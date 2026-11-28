@@ -68,6 +68,7 @@ and well indexed.
 | A biblical word, name, place or custom | reference | commentaries |
 | The Christian life: sin, assurance, prayer, affections | **practical** | standards, theology |
 | Pastoral work, preaching, worship practice | **ministry**, `standards/church_order` | theology on the church |
+| "How was this preached?", applying a doctrine or a text | **sermons** (`-c sermons`) | theology for the doctrine, commentaries for the text |
 | "Why did the church decide…?", "Who held…?" | **history** | standards, theology |
 
 The dictionaries are aids, not authorities. Note each apologist's method: Butler is
@@ -79,6 +80,15 @@ Revelation* is the Reformed root of presuppositional thought.
 God* (`bavinck`) is a 2024 AI-assisted rendering. When both speak to a point, quote
 `bavinck_revelation`. Use `bavinck` only for topics the earlier book doesn't cover (most of
 dogmatics), and say once that it is a modern rendering.
+
+**Sermons are preaching, not doctrinal definition.** Spurgeon (`spurgeon_mtp`, Reformed
+Baptist) applies doctrine to hearers; use him to show how a truth is preached and pressed home,
+and take definitions from the standards and theology. Each sermon's heading gives its text
+(`No. 979. Faith and Regeneration (1 John 5:1)`), so `st search "1 John 5:1" -c sermons` lists
+the sermons on a passage (overlapping texts and whole chapters count), and `st toc spurgeon_mtp.v17`
+lists them all. The text is spurgeongems.org's lightly
+edited one (spelling, punctuation, capitalised pronouns for God); cite it as `st` prints it
+(`Spurgeon, MTP Vol. 17 No. 979 II, pdf p. 7`). Only volume 17 (1871) is in the library so far.
 
 Most of the shelves outside theology hold only a few books so far. If a shelf has nothing on a
 question, say so and don't stretch.
@@ -120,7 +130,8 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | Command | Use |
 |---|---|
 | `uv run st search "terms" [-w hodge,grudem] [-k 3] [--within NODE]` | Keyword search (BM25), top K sections per work. Use the books' vocabulary and try 2–3 phrasings. By default it searches `theology` (systematic and monographs). |
-| `… -c commentaries` · `-c reference` · `-c apologetics,history` · `-c standards` · `-c all` | Other shelves (comma-separated; a parent folder includes its subfolders) |
+| `… -c commentaries` · `-c reference` · `-c apologetics,history` · `-c sermons` · `-c standards` · `-c all` | Other shelves (comma-separated; a parent folder includes its subfolders) |
+| `uv run st search "Rom 5:12" -c all -k 1` | A query that is just a Bible reference first lists sermons preached on that text, then the passages that cite it, however the book writes it (`Rom. 5:12`, `Romans v. 12`). |
 | `… -t puritan` · `-t westminster` · `-t reformed-baptist` | Only works with these tags, across all shelves. `st works` shows each work's tags. |
 | `uv run st toc WORK_OR_NODE [-d 2]` | Outline with word counts. `st toc hodge` lists the volumes, `st toc hodge.vol1 -d 2` the parts and chapters. |
 | `uv run st read NODE [-m 3000]` | The section's text. If it is too long, you get its own text plus its children to choose from. |

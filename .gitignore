@@ -19,3 +19,8 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 study/.claude/settings.local.json
+
+# Secrets (API keys); keep them in your shell profile or here, never in git
+.env
+# Derived vectors (st.index.vectors)
+data/vectors/

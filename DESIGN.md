@@ -673,6 +673,19 @@ The categories follow how books are *used*, not only their subject. `texts/READM
 - **commentaries:** looked up by verse. Keyword search works for now. The Scripture index (§7) is the natural next step, because commentaries grow fast (Henry vol. 6 alone is 1.2M words).
 - **reference:** Bible dictionaries, with one node per entry (`easton.p.propitiation`).
 - **apologetics, history, practical, ministry:** "practical" merges devotional writing and ethics, which is how the Puritans' "practical divinity" works.
+- **sermons** (added 2026-11-28): Spurgeon's *New Park Street / Metropolitan Tabernacle Pulpit* from
+  spurgeongems.org, one PDF per sermon, read by `src/st/ingest/spurgeon.py`. Tree: Volume › Sermon ›
+  Division, where divisions are Spurgeon's own numbered heads (`spurgeon_mtp.v17.s979.ii`). The sermon
+  heading carries its text (`No. 979. Faith and Regeneration (1 John 5:1)`). Pages are PDF pages within
+  each sermon. The files are listed under `collections:` in `sources.yaml` (one line per file, fetched
+  with a delay). The pilot is vol. 17 (60 sermons, 432K words). The full set of 63 volumes would be
+  about 27M words, roughly six times the rest of the library, which is why sermons have their own
+  category outside the default search.
+- **Reference queries** (added 2026-11-28): when the whole `st search` query is a Bible reference, it
+  first returns nodes whose heading ends in an overlapping passage (`(Luke 15:8-10)`), then text
+  matches for the reference in each book's spelling (the full name and the `st.bible` abbreviations,
+  with Arabic or Roman chapter numbers: `Rom. 5:12`, `Romans v. 12`). If nothing matches, it falls
+  back to a word search. This is a stopgap until the Scripture index (§13, next step 1).
 
 How it works:
 - **Import.** New books come from CCEL ThML through the generic `src/st/ingest/thml.py`. It keeps the book's own divisions, turns `<pb>` into print pages and notes into footnotes, makes one node per dictionary entry, and treats a wrapping `<div>` as transparent.

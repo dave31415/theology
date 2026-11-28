@@ -14,7 +14,7 @@ SHORT = {"hodge": "Hodge", "strong": "Strong", "grudem": "Grudem",
          "berkhof": "Berkhof", "bavinck": "Bavinck", "boyce": "Boyce"}
 BOOK_ABBR = {"hodge": "ST", "strong": "ST", "grudem": "ST", "berkhof": "ST",
              "bavinck": "WWG", "boyce": "Abstract"}
-PDF_PAGED = {"grudem", "bavinck", "boyce"}
+PDF_PAGED = {"grudem", "bavinck", "boyce", "spurgeon_mtp"}
 UNPAGED = {"berkhof"}
 
 
@@ -110,7 +110,7 @@ def cite(db, node_id: str, page: str | None = None) -> str:
 
 CATEGORY_ORDER = ["standards/confessions", "standards/catechisms", "standards/church_order",
                   "theology/systematic", "theology/monographs", "commentaries", "reference", "apologetics",
-                  "history", "practical", "ministry"]
+                  "history", "practical", "ministry", "sermons"]
 
 
 def is_confessional(w) -> bool:
@@ -133,12 +133,83 @@ def _cite_confessional(w, anc) -> str:
     return f"{w['short']} {label}".strip()
 
 
+HEAD_REF = re.compile(r"\(([^()]*\d[^()]*)\)\s*$")     # 'Faith and Regeneration (1 John 5:1)'
+
+
+def _refs(q: str):
+    """The query as Bible references, or None if it isn't one ('1 John 5:1', 'Ps 70')."""
+    from st.bible import parse
+    if not re.search(r"\d", q):
+        return None
+    try:
+        return parse(q.strip())
+    except ValueError:
+        return None
+
+
+def _roman(n: int) -> str:
+    out = ""
+    for v, r in ((100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
+        while n >= v:
+            out, n = out + r, n - v
+    return out
+
+
+def _ref_query(refs) -> str:
+    """FTS phrases for a reference as the books write it: 'Romans 5:12', 'Rom. 5:12', 'Rom. v. 12'."""
+    from st.bible import BOOKS, DISPLAY
+    abbrs = dict(BOOKS)
+    phrases = set()
+    for r in refs:
+        names = {DISPLAY[r.book], r.book, *abbrs.get(r.book, [])}
+        for name in names:
+            toks = re.findall(r"\w+", name.lower())
+            for ch in (str(r.ch1), _roman(r.ch1)):
+                nums = [ch] + ([str(r.v1)] if r.v1 is not None else [])
+                phrases.add(" ".join(toks + nums))
+    return "text : (" + " OR ".join(f'"{p}"' for p in sorted(phrases)) + ")"
+
+
+def _overlaps(a, b) -> bool:
+    lo = lambda r: (r.ch1, r.v1 or 0)
+    hi = lambda r: (r.ch2, r.v2 or 999)
+    return a.book == b.book and lo(a) <= hi(b) and lo(b) <= hi(a)
+
+
+def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
+    """Nodes whose heading names a passage overlapping `refs`: a sermon's text, for now."""
+    from st.bible import parse
+    out = []
+    rows = db.execute(f"SELECT n.* FROM nodes n WHERE n.title LIKE '%(%)' {filt} ORDER BY n.work_id, n.seq",
+                      fargs)
+    for r in rows:
+        m = HEAD_REF.search(r["title"] or "")
+        if not m:
+            continue
+        try:
+            theirs = parse(m.group(1))
+        except ValueError:
+            continue
+        if any(_overlaps(a, b) for a in refs for b in theirs):
+            out.append(Hit(node_id=r["id"], work_id=r["work_id"], heading=r["heading"],
+                           path=path_str(db, r["id"]), level=r["level"], words=r["total_words"],
+                           page=r["page_start"], snippet=f"on this text: {m.group(1)}", score=-1e9,
+                           cite=cite(db, r["id"])))
+    return out
+
+
 def search(q: str, works: list[str] | None = None, within: str | None = None,
            k_per_work: int = 3, include_apparatus: bool = False,
            categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
+    """Keyword search. A query that is a Bible reference first lists the nodes preached on or
+    headed by that passage, then text matches for the reference as a phrase."""
     db = connect()
+    refs = _refs(q)
     where = ["chunks_fts MATCH ?"]
-    args: list = [_fts_query(q)]
+    if refs:
+        args: list = [_ref_query(refs)]
+    else:
+        args = [_fts_query(q)]
     if categories and not works and not within:
         cond = " OR ".join("category = ? OR category LIKE ?" for _ in categories)
         where.append(f"n.work_id IN (SELECT id FROM works WHERE {cond})")
@@ -156,6 +227,10 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
         args += [within, within + ".%"]
     if not include_apparatus:
         where.append("n.kind = 'body'")
+    text_hits = []
+    if refs:
+        filt = "".join(f" AND {w}" for w in where[1:])
+        text_hits = _text_hits(db, refs, filt, args[1:])
     sql = f"""
       SELECT c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score,
              snippet(chunks_fts, 1, '«', '»', ' … ', 24) AS snip
@@ -165,7 +240,10 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
       ORDER BY score LIMIT 2000
     """
     best: dict[str, sqlite3.Row] = {}
+    seen = {h.node_id for h in text_hits}
     for r in db.execute(sql, args):
+        if r["node_id"] in seen:
+            continue
         if r["node_id"] not in best:          # rows arrive best-first
             best[r["node_id"]] = r
     per_work: dict[str, int] = {}
@@ -180,7 +258,11 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
                         words=node["total_words"], page=r["page"],
                         snippet=" ".join(r["snip"].split()), score=r["score"],
                         cite=cite(db, r["node_id"], r["page"])))
-    return hits
+    if refs and not hits:
+        # no source writes the reference exactly so: fall back to the words
+        hits = [h for h in search(q.replace(":", " "), works, within, k_per_work, include_apparatus,
+                                  categories, tags) if h.node_id not in seen] if q != q.replace(":", " ") else []
+    return text_hits + hits
 
 
 def get(db, node_id: str):

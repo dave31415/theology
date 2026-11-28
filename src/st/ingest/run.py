@@ -16,6 +16,11 @@ def _book(wid: str):
     return importlib.import_module(f"st.ingest.books.{wid}").build(TEXTS / "theology" / "systematic")
 
 
+def _spurgeon():
+    from st.ingest.spurgeon import build
+    return build(TEXTS)
+
+
 def _ccel(path, wid, author, title, year, tradition, category, short="", **kw):
     from st.ingest.thml import Spec, build
     return partial(build, Spec(TEXTS / category / path, wid, author, title, year, tradition, category,
@@ -50,6 +55,7 @@ TAGS = {
     "butler_analogy": ["anglican", "18th-century", "evidentialist"],
     "schaff_hcc8": ["reformation", "19th-century"], "schaff_creeds1": ["19th-century"],
     "easton": ["19th-century"], "hitchcock": ["19th-century"],
+    "spurgeon_mtp": ["reformed-baptist", "baptist", "19th-century"],
 }
 
 
@@ -138,6 +144,8 @@ def registry() -> dict:
         "spurgeon_comment": _ccel("spurgeon_commenting.xml", "spurgeon_comment", "C. H. Spurgeon",
                                   "Commenting and Commentaries", 1876, "Reformed Baptist", "ministry",
                                   "Commenting", levels=["Lecture"]),
+        # sermons
+        "spurgeon_mtp": _spurgeon,
         # church order (historical Westminster documents)
         "fog": partial(C.sections, order, "government", "fog", "Form of Govt.",
                        "The Form of Presbyterial Church-Government", 1645, first_title="Prefatory Acts"),

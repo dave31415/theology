@@ -38,6 +38,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `theology/`:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*;
     - `monographs/`: Edwards, *Freedom of the Will*.
+  - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
+    (volume 17 so far), listed under `collections:` in `sources.yaml`.
   - `commentaries/`, `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
     CCEL classics each (ThML).
 - `sources.yaml` lists where every file in `texts/` comes from, with checksums. `uv run st fetch`
