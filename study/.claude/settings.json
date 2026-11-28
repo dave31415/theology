@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run st:*)"
+    ],
+    "deny": [
+      "Edit(../src/**)",
+      "Edit(../data/**)",
+      "Edit(../texts/**)",
+      "Edit(../study/**)",
+      "Grep",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(egrep:*)"
+    ],
+    "additionalDirectories": [
+      "../data/books"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uv run --quiet st save-conversation >/dev/null 2>&1; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

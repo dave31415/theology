@@ -1,0 +1,277 @@
+# Where every file in texts/ comes from. `uv run st fetch` downloads the ones with a URL and
+# checks each file's SHA-256. Files marked user_supplied can't be downloaded (copyright, or no
+# recorded source): put your own copy at `path`. The importers expect these exact files, so a
+# different copy may need importer changes.
+# GitHub sources are pinned to a commit. CCEL, eBible and the PCA can update their files, and
+# then the checksum will differ: `st fetch` warns but keeps the file.
+sources:
+- path: texts/theology/systematic/hodge_theology1.pdf
+  url: https://ccel.org/ccel/h/hodge/theology1/cache/theology1.pdf
+  licence: public domain
+  sha256: 8931839ab0f89d49b6e6074197b9a24cb406415cd86434d9278a312576a6cb49
+- path: texts/theology/systematic/hodge_theology2.pdf
+  url: https://ccel.org/ccel/h/hodge/theology2/cache/theology2.pdf
+  licence: public domain
+  sha256: 244d614992ce12dd698b45f8929a31143d6c90c601d26388583f140ec7955b1c
+- path: texts/theology/systematic/hodge_theology3.pdf
+  url: https://ccel.org/ccel/h/hodge/theology3/cache/theology3.pdf
+  licence: public domain
+  sha256: f872028af516c96c4dea529597c8e145720c5a2dff033d748e1d5405ff157267
+- path: texts/theology/systematic/berkhof_systematictheology.xml
+  url: https://ccel.org/ccel/b/berkhof/systematictheology.xml
+  licence: public domain
+  sha256: 49b9eeeb21b0a4f2ff78748ba04a28e612044c454b020c64f98fac8d7ea73345
+- path: texts/theology/systematic/calvin_institutes.xml
+  url: https://ccel.org/ccel/c/calvin/institutes.xml
+  licence: public domain
+  sha256: d7995178c1fe1723d1124126010e430f12d0444239ad7f9a7c8c818aa9766717
+- path: texts/theology/systematic/Strong_Systematic-Theology.pdf
+  user_supplied: true
+  licence: public domain (1907); source of this PDF not recorded
+  note: Any PDF of Strong's 1907 one-volume edition with [pg N] markers; the importer expects this file's layout.
+  sha256: b6d8c17c2d1ca1f71ff170b0b7a114a0ca3711394be618e229256c582a8e907d
+- path: texts/theology/systematic/Boyce_SystematicTheology.pdf
+  user_supplied: true
+  licence: public domain (1887); source of this PDF not recorded
+  note: The importer expects this file's layout.
+  sha256: 3da4640ee3fe7b18e0e46c5572b8a5811e9fdc707b8fe28e2700f8d06fee69a5
+- path: texts/theology/systematic/Grudem_Systematic-Theology.pdf
+  user_supplied: true
+  licence: © Wayne Grudem / Zondervan / IVP — bring your own copy
+  sha256: be1ca26e7a4faf3169795b1e01ac156c8cff0794ce11ffecfe2d96a142f24972
+- path: texts/theology/systematic/Bavinck_The-Wonderful-Works-of-God.pdf
+  user_supplied: true
+  licence: © 2024 Monergism edition (AI-assisted rendering) — bring your own copy
+  sha256: 8e3037080f20754b91b4e5d751c7f0a1f15909adaf6c7aa876fd1342a7024362
+- path: texts/theology/monographs/edwards_freedom_of_the_will.xml
+  url: https://ccel.org/ccel/e/edwards/will.xml
+  licence: public domain
+  sha256: c710571e9f6993e732e7fab88a1c60f2f9c62770a16c32729d3559a18c4e9600
+- path: texts/commentaries/calvin_romans.xml
+  url: https://ccel.org/ccel/c/calvin/calcom38.xml
+  licence: public domain
+  sha256: 83f148d977bb0e02928d209dd4cb2b19ebea440dd9c5e85fe3e73131fb53289c
+- path: texts/commentaries/henry_acts_revelation.xml
+  url: https://ccel.org/ccel/h/henry/mhc6.xml
+  licence: public domain
+  sha256: 296195d09d4fbb1e7516ea77c100dbc87ce37542c3109f9f570c3cf155b594c1
+- path: texts/reference/easton_bible_dictionary.xml
+  url: https://ccel.org/ccel/e/easton/ebd2.xml
+  licence: public domain
+  sha256: 10e3f432e38ee8197c30a613576dc363af3f29fa4aa90ebd0782533df906e5f1
+- path: texts/reference/hitchcock_bible_names.xml
+  url: https://ccel.org/ccel/h/hitchcock/bible_names.xml
+  licence: public domain
+  sha256: 43390f72248bb3687cc69598b4dc6fd80dc6e406225eed3cd05e66594386d836
+- path: texts/apologetics/bavinck_philosophy_of_revelation.xml
+  url: https://ccel.org/ccel/b/bavinck/revelation.xml
+  licence: public domain
+  sha256: 089eb8cbe1d01058b933464154e80b83f48f14ba33f4413a3a1edabb84d745dc
+- path: texts/apologetics/orr_christian_view.xml
+  url: https://ccel.org/ccel/o/orr/view.xml
+  licence: public domain
+  sha256: 1803c312ed4d736253f53ce4696b2c9ec2eae3e8d62817edd6f2be37fb3624bf
+- path: texts/apologetics/butler_analogy.xml
+  url: https://ccel.org/ccel/b/butler/analogy.xml
+  licence: public domain
+  sha256: 1e075db3555e003b2338f7317d9eecb0aaa8e800462f3a41485c95bdb2eff0e7
+- path: texts/history/schaff_history_vol8.xml
+  url: https://ccel.org/ccel/s/schaff/hcc8.xml
+  licence: public domain
+  sha256: 95f835fe5d69bf1f1f94303cb4cc6a4487f4ae3b45e60c41f7a522db095d07ec
+- path: texts/history/schaff_creeds_vol1.xml
+  url: https://ccel.org/ccel/s/schaff/creeds1.xml
+  licence: public domain
+  sha256: 450960af42f600534f15429546e0a00696a9fbfc4ea32df55545ef5a02c491e7
+- path: texts/practical/owen_mortification.xml
+  url: https://ccel.org/ccel/o/owen/mort.xml
+  licence: public domain
+  sha256: e3577b8e81583250a41df8b0bd6504dc37209a60944cbd5e20ec2ae82779c211
+- path: texts/practical/edwards_religious_affections.xml
+  url: https://ccel.org/ccel/e/edwards/affections.xml
+  licence: public domain
+  sha256: 2ffd4300ada5d0cc5b3929ed5b61ed0e1053042a065419ee35943facc79738ce
+- path: texts/ministry/baxter_reformed_pastor.xml
+  url: https://ccel.org/ccel/b/baxter/pastor.xml
+  licence: public domain
+  sha256: a747146c22fe37acdd6018455ebb40dd2b6b7eb7ddaf309d261857a43ba31ea5
+- path: texts/ministry/spurgeon_commenting.xml
+  url: https://ccel.org/ccel/s/spurgeon/comment.xml
+  licence: public domain
+  sha256: 34f9646f054bf936d1d4225c40c5c5a5a93b3250a714989dcf8b68f00096a6c6
+- path: texts/bibles/KJV.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/KJV.json
+  licence: public domain (repository MIT)
+  sha256: f0b09dc49dfb97bb84f03aae1fbf026485048c3cab31a7a41017e2d86ac1d11c
+- path: texts/bibles/ASV.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/ASV.json
+  licence: public domain (repository MIT)
+  sha256: 602445e22c280a682ac4c489117ead179271f5ee50a78ee4531b249c71e7ce99
+- path: texts/bibles/BSB.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/BSB.json
+  licence: public domain (repository MIT)
+  sha256: cec3c644088a8ef4a50cf1e2de035f79d8825f394625d116bb7ee7e1d57739c9
+- path: texts/bibles/DutSVV.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/DutSVV.json
+  licence: public domain (repository MIT)
+  sha256: 3e26f268bfceb22ac99863f369351fc6c9c5fec3132a5d456fc005f705e73f4f
+- path: texts/bibles/TR.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/TR.json
+  licence: public domain (repository MIT)
+  sha256: dd3e5782f2b2b0b00013d3e85ca164e891a066f439c90dc2e4ba619410c068a4
+- path: texts/bibles/WLC.json
+  url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/WLC.json
+  licence: public domain (repository MIT)
+  sha256: 9e126b91beee6feb87378b7bb84092093c2f76752cf0f043f3c81b611a3473fa
+- path: texts/bibles/ebible/eng-rv/eng-rv_vpl.txt
+  url: https://ebible.org/Scriptures/eng-rv_vpl.zip
+  zip_member: eng-rv_vpl.txt
+  licence: public domain
+  sha256: 017b7e3ae72c1b37a0a670849c89708fce4a1398f9c1851154d53b536914cdf9
+- path: texts/bibles/ebible/eng-rv/eng-rv_about.htm
+  url: https://ebible.org/Scriptures/eng-rv_vpl.zip
+  zip_member: eng-rv_about.htm
+  licence: public domain
+  sha256: b5794d7f31a87fbc59e3ac4ac12044f9559f47414b47926f53dd448e7c7e42b0
+- path: texts/bibles/ebible/enggnv/enggnv_vpl.txt
+  url: https://ebible.org/Scriptures/enggnv_vpl.zip
+  zip_member: enggnv_vpl.txt
+  licence: public domain
+  sha256: 85b72aa8e565b8283a85237cfa58148f3a4f34a6c22bc3d61cd2a07104d65ab8
+- path: texts/bibles/ebible/enggnv/enggnv_about.htm
+  url: https://ebible.org/Scriptures/enggnv_vpl.zip
+  zip_member: enggnv_about.htm
+  licence: public domain
+  sha256: b62c096ea6d271b310bb8aa5966d1fc274fe63c7ea6a8e9a8a9f8cf68ac5d946
+- path: texts/bibles/ebible/engwebp/engwebp_vpl.txt
+  url: https://ebible.org/Scriptures/engwebp_vpl.zip
+  zip_member: engwebp_vpl.txt
+  licence: public domain
+  sha256: a6df38da0fa7f92b7a5d249b14799dcfd583986db3fca0a3ab4c26857ca7d3f8
+- path: texts/bibles/ebible/engwebp/engwebp_about.htm
+  url: https://ebible.org/Scriptures/engwebp_vpl.zip
+  zip_member: engwebp_about.htm
+  licence: public domain
+  sha256: 2d89677e7bfe70a2810a25ab4621cbdae0edf4df1fd4da121b6ec38aff71da4f
+- path: texts/bibles/ebible/grcbrent/grcbrent_vpl.txt
+  url: https://ebible.org/Scriptures/grcbrent_vpl.zip
+  zip_member: grcbrent_vpl.txt
+  licence: public domain
+  sha256: dcd97e62bab7ff629dd6c5201d1b7ff6237254c665a79535f622e31e72fc4b50
+- path: texts/bibles/ebible/grcbrent/grcbrent_about.htm
+  url: https://ebible.org/Scriptures/grcbrent_vpl.zip
+  zip_member: grcbrent_about.htm
+  licence: public domain
+  sha256: b08758f4aaa75aa8b108fdf66d6d1cdbf76f153ff11b0321a7ebb01ee83f42d1
+- path: texts/bibles/ebible/eng-Brenton/eng-Brenton_vpl.txt
+  url: https://ebible.org/Scriptures/eng-Brenton_vpl.zip
+  zip_member: eng-Brenton_vpl.txt
+  licence: public domain
+  sha256: 947192dd992c598465d7cddc613ecacb1cef4fdeb553e5bcb28e99c3c7f31f53
+- path: texts/bibles/ebible/eng-Brenton/eng-Brenton_about.htm
+  url: https://ebible.org/Scriptures/eng-Brenton_vpl.zip
+  zip_member: eng-Brenton_about.htm
+  licence: public domain
+  sha256: 215642fba5e66fbd9fe6592686325c2e33dc9bcb79353348135286f9adfb11db
+- path: texts/bibles/ebible/grcsbl/grcsbl_vpl.txt
+  url: https://ebible.org/Scriptures/grcsbl_vpl.zip
+  zip_member: grcsbl_vpl.txt
+  licence: CC BY 4.0 — © 2010 Society of Biblical Literature and Logos Bible Software
+  sha256: c988cf06edc1478675684fee865d5416c7a9983c33febe82e03772079d71c562
+- path: texts/bibles/ebible/grcsbl/grcsbl_about.htm
+  url: https://ebible.org/Scriptures/grcsbl_vpl.zip
+  zip_member: grcsbl_about.htm
+  licence: CC BY 4.0 — © 2010 Society of Biblical Literature and Logos Bible Software
+  sha256: 4103bd6eb8d2668494d7500c6a67f383263752d3777430d4d594a9888f43531b
+- path: texts/standards/confessions/compendium/belgic-confession.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/belgic-confession.yaml
+  licence: Apache-2.0
+  sha256: 72db61cdf7bae198ce372e8343e2913bb82ea1af972593ae3abfbad44fd6da83
+- path: texts/standards/confessions/compendium/canons-of-dort.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/canons-of-dort.yaml
+  licence: Apache-2.0
+  sha256: 01ba8b8920493d491135d07ba8fa9eb117bddad1784cb3ce67b86425fff26cea
+- path: texts/standards/confessions/compendium/scots-confession.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/scottish/scots-confession.yaml
+  licence: Apache-2.0
+  sha256: eb1eb9ac8e14e1e1b9fea0abc32ea43b8ab66106c212ecc567c9584d3d7c0a0b
+- path: texts/standards/confessions/compendium/second-helvetic.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/swiss/second-helvetic.yaml
+  licence: Apache-2.0
+  sha256: 5fdecac53acb6c901a194efac7bb28a290190b5c79d5b73e5abade484d171663
+- path: texts/standards/confessions/compendium/39-articles.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/anglican/39-articles.yaml
+  licence: Apache-2.0
+  sha256: 1442f8f8e2a799d55bb4f60123ea508973aae8b038ef152dcccf38cdda559049
+- path: texts/standards/confessions/compendium/1689-confession.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/second-london/1689-confession.yaml
+  licence: Apache-2.0
+  sha256: adcf3c3f81093f031dae5a8d6086f593f0c1c057f64f32b2b5cd2dfd89a5310a
+- path: texts/standards/confessions/compendium/savoy.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/british/savoy.yaml
+  licence: Apache-2.0
+  sha256: 81d119151daa868891e7bdecde2ad2d46941786350df0408eaa768b9d265e39d
+- path: texts/standards/confessions/compendium/apostles-creed.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/apostles-creed.yaml
+  licence: Apache-2.0
+  sha256: a1038791d65336985624bf07b99acbc9a132dd3e30b6558faead9e33bc880ed4
+- path: texts/standards/confessions/compendium/nicene-creed.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/nicene-creed.yaml
+  licence: Apache-2.0
+  sha256: 27f289bd69b4143019a7368c2c9cdaa788434fd26866384161e4a1a585e8328a
+- path: texts/standards/confessions/compendium/athanasian-creed.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/athanasian-creed.yaml
+  licence: Apache-2.0
+  sha256: fc6d469c30f4573f6e277a03b8686cac5dff7cf1dbaeb3935b5942692693c934
+- path: texts/standards/confessions/compendium/chalcedonian-definition.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/chalcedonian-definition.yaml
+  licence: Apache-2.0
+  sha256: cbf88fc162639e29e29d1bb825c163dd8a5b77ad54f4542b6a8a07ddd9bd791c
+- path: texts/standards/catechisms/compendium/heidelberg-catechism.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/heidelberg-catechism.yaml
+  licence: Apache-2.0
+  sha256: dc9d0023f306fbeabddea69a4b99b5e68e767388422c4a91f61005bed5e3cc0b
+- path: texts/standards/catechisms/compendium/catechism-young-children.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/miscellany/catechism-young-children.yaml
+  licence: Apache-2.0
+  sha256: 1cfbab741179cb974aa4d5ea840c8c2a559862c12932bcf30420056dcf3a3e07
+- path: texts/standards/church_order/compendium/government.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/government.yaml
+  licence: Apache-2.0
+  sha256: d6fe51976abc93e9fb8802fd895397d14286dc1aabaa350c0a79b43b611216a0
+- path: texts/standards/church_order/compendium/directory-for-publick-worship.yaml
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/directory-for-publick-worship.yaml
+  licence: Apache-2.0
+  sha256: 50aeae3e911a301f7c711c652ca7472702b34a08255c77f72e977fc07d7b184f
+- path: texts/standards/confessions/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  licence: Apache-2.0
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- path: texts/standards/catechisms/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  licence: Apache-2.0
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- path: texts/standards/church_order/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  licence: Apache-2.0
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- path: texts/standards/confessions/westminster_pca/WCFScripureProofs2022.pdf
+  url: https://www.pcaac.org/wp-content/uploads/2022/04/WCFScripureProofs2022.pdf
+  licence: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+  sha256: d24cbbcdd3e581f24830e7da88ca670d0ab5da7a1d644d1eb42c7bd115556955
+- path: texts/standards/confessions/westminster_pca/WCFPreface.pdf
+  url: https://www.pcaac.org/wp-content/uploads/2019/11/WCFPreface.pdf
+  licence: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+  sha256: c40baa2f624a50671632812a2ff6b12ce1af219d7fc0d544881e5dc959444f46
+- path: texts/standards/catechisms/westminster_pca/ShorterCatechismwithScriptureProofs.pdf
+  url: https://www.pcaac.org/wp-content/uploads/2026/09/ShorterCatechismwithScriptureProofs.pdf
+  licence: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+  sha256: 11059bca9a8d2ee29de6ba574d39817f291bb1578ea9f7b36ec87e49f882c80a
+- path: texts/standards/catechisms/westminster_pca/LargerCatechismwithScriptureProofs1.pdf
+  url: https://www.pcaac.org/wp-content/uploads/2019/11/LargerCatechismwithScriptureProofs1.pdf
+  licence: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+  sha256: abc1fa2c5424038078dde59ac946badeaf312415648b202bcb5f9a2c265351e1
+- path: texts/standards/catechisms/westminster_pca/03-LCLayout2.pdf
+  url: https://www.pcaac.org/wp-content/uploads/2024/02/03-LCLayout2.pdf
+  licence: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+  sha256: a02675c4d22298d8197239a0619fa6a6beab3bc1bc7e5b2586a3dec61c26efc6

@@ -1,0 +1,56 @@
+# Systematic Theology Library
+
+A personal study tool for questions in systematic theology. Answers come from a library of source
+texts:
+- Scripture;
+- the Reformed standards;
+- systematic theology;
+- starter shelves of commentaries, reference works, apologetics, church history, practical
+  divinity and ministry.
+
+See `DESIGN.md` for the full design and `texts/README.md` for what is in each category.
+
+## Theological context
+
+The project is focused primarily on **Reformed theology**, from the perspective of the
+**Presbyterian Church in America (PCA)**. The PCA's doctrinal standards are the **Westminster Confession of Faith
+and the Larger and Shorter Catechisms**, in the PCA's text (the American revisions plus the
+PCA's amendments). Those are the confessional reference point.
+
+Other traditions in the library are there to be compared fairly, not dismissed:
+- the Three Forms of Unity (Belgic, Heidelberg, Dort);
+- the Baptist authors and the 1689 Confession;
+- the Anglican Thirty-Nine Articles;
+- Grudem's broader evangelicalism.
+
+## Layout
+
+- `texts/` holds the source texts, one folder per category; see `texts/README.md`. Never modify
+  the files.
+  - `bibles/`: KJV, ASV, BSB, Statenvertaling, Greek TR and Hebrew WLC (JSON), loaded straight into
+    the index.
+  - `standards/`:
+    - `confessions/`: the WCF (PCA text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
+      Thirty-Nine Articles, Savoy and the 1689;
+    - `catechisms/`: the WSC and WLC (PCA text), Heidelberg, and the Catechism for Young Children;
+    - `church_order/`: the 1645 Westminster Form of Government and Directory for Worship. These are
+      historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
+  - `theology/`:
+    - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*;
+    - `monographs/`: Edwards, *Freedom of the Will*.
+  - `commentaries/`, `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
+    CCEL classics each (ThML).
+- `sources.yaml` lists where every file in `texts/` comes from, with checksums. `uv run st fetch`
+  downloads them. `texts/` itself is not in git, except its READMEs.
+- `data/books/<category>/<work>/` (e.g. `theology/systematic/hodge`) is built by `st ingest` and
+  not kept in git. Fix errors in the source texts in `data/corrections.yaml`, never by editing
+  `data/books/`. Its layout: each work as Markdown following its own
+  hierarchy. Every heading carries a node ID (`{#hodge.vol3.part3.ch17.s2}`, `{#wcf.11.1}`,
+  `{#wsc.q33}`), and `<!-- p.N -->` marks pages.
+- `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
+  it with `uv run st index`.
+- `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
+  `sources`, `verse`, `bible-search` and `bibles`. Run `uv run st --help`.
+- `study/` is study mode, the chat interface (`cd study && claude`).
+
+Development work on this project uses the `/dev` skill.

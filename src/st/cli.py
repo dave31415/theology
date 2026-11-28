@@ -1,0 +1,318 @@
+"""st — command-line tools over the systematic theology library.
+
+Output is plain Markdown so that both people and Claude can read it.
+"""
+
+from __future__ import annotations
+
+from typing import Optional
+
+import typer
+
+from st.index import query as Q
+from st.model import strip_markers
+
+app = typer.Typer(add_completion=False, no_args_is_help=True,
+                  help="Search, browse and read the systematic theology library.")
+
+
+def _size(words: int) -> str:
+    return f"{words:,}w"
+
+
+@app.command()
+def fetch(force: bool = typer.Option(False, "--force", help="Download again even if present")):
+    """Download the source texts listed in sources.yaml into texts/ (checksums verified)."""
+    from st.fetch import fetch as run
+    for line in run(force):
+        typer.echo(line)
+
+
+@app.command()
+def ingest(works: list[str] = typer.Argument(None, help="Work IDs (default: all)")):
+    """Extract works from texts/<category>/ into data/books/<category>/ (applies data/corrections.yaml)."""
+    from st.ingest.run import ingest as run
+    for line in run(works or None):
+        typer.echo(line)
+
+
+@app.command()
+def index():
+    """Rebuild data/theology.db from data/books/."""
+    from st.index.build import build
+    for wid, s in build().items():
+        if wid == "bibles":
+            typer.echo(f"bibles: {s['verses']:,} verses")
+        else:
+            typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
+
+
+@app.command()
+def works():
+    """List the works in the library."""
+    db = Q.connect()
+    cat = None
+    for w in Q.works(db):
+        if w["category"] != cat:
+            cat = w["category"]
+            typer.echo(f"\n## {cat}")
+        by = f"{w['author']}, " if w["author"] else ""
+        typer.echo(f"- **{w['id']}** — {by}*{w['title']}* ({w['year']}); {w['tradition']}")
+        tags = f"  [{w['tags']}]" if w["tags"] else ""
+        typer.echo(f"  {w['page_note']}{tags}")
+
+
+@app.command()
+def search(
+    query: str,
+    works: Optional[str] = typer.Option(None, "--works", "-w", help="Comma-separated work IDs"),
+    within: Optional[str] = typer.Option(None, help="Only inside this node's subtree"),
+    k: int = typer.Option(3, "--k", "-k", help="Results per work"),
+    all_: bool = typer.Option(False, "--all", help="Include study aids / apparatus"),
+    category: Optional[str] = typer.Option(None, "--category", "-c",
+                                 help="Folder(s) under texts/, comma-separated: theology, theology/systematic, "
+                                      "standards, standards/confessions, apologetics, history, practical, "
+                                      "ministry, commentaries, reference — or 'all'. Default: theology "
+                                      "(all categories when --tag is given). Ignored with --works/--within."),
+    tag: Optional[str] = typer.Option(None, "--tag", "-t", help="Only works with any of these tags (comma-separated)"),
+):
+    """Keyword search, balanced across works (top K nodes per work)."""
+    category = category or ("all" if tag else "theology")
+    cats = None if category == "all" else category.split(",")
+    hits = Q.search(query, works.split(",") if works else None, within, k, all_, cats,
+                    tag.split(",") if tag else None)
+    if not hits:
+        typer.echo("No matches.")
+        return
+    for h in hits:
+        typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}")
+        typer.echo(f"  {h.path}")
+        typer.echo(f"  > {h.snippet}")
+
+
+@app.command()
+def toc(node: str, depth: int = typer.Option(1, "--depth", "-d")):
+    """Outline of a work or node: children with sizes (and summaries, when present)."""
+    db = Q.connect()
+    w = db.execute("SELECT * FROM works WHERE id=?", (node,)).fetchone()
+    if w:
+        typer.echo(f"# {w['author']}, {w['title']}")
+    else:
+        n = Q.get(db, node)
+        typer.echo(f"# {Q.path_str(db, node)}  ({_size(n['total_words'])}; own text {_size(n['own_words'])})")
+
+    def show(nid: str, d: int, indent: str):
+        for c in Q.children(db, nid):
+            extra = f" — {c['summary']}" if c["summary"] else ""
+            kind = f" [{c['kind']}]" if c["kind"] != "body" else ""
+            pages = f", p. {c['page_start']}" if c["page_start"] else ""
+            typer.echo(f"{indent}- `{c['id']}` {c['heading']} ({_size(c['total_words'])}{pages}){kind}{extra}")
+            if d > 1:
+                show(c["id"], d - 1, indent + "  ")
+
+    show(node, depth, "")
+
+
+@app.command()
+def read(node: str, max_words: int = typer.Option(3000, "--max-words", "-m"),
+         pages: bool = typer.Option(False, "--pages", help="Keep <!-- p.N --> page markers")):
+    """Read a node. Includes its children if the whole fits in --max-words;
+    otherwise shows its own text plus the outline of its children."""
+    db = Q.connect()
+    n = Q.get(db, node)
+    clean = (lambda t: t) if pages else (lambda t: strip_markers(t).replace("\n\n\n\n", "\n\n"))
+    typer.echo(f"# {Q.path_str(db, node)}")
+    typer.echo(f"Cite as: {Q.cite(db, node)}  ·  file: data/books/{n['file']}\n")
+    if n["total_words"] <= max_words:
+        for r in Q.subtree(db, node):
+            if r["id"] != node:
+                depth = r["depth"] - n["depth"] + 1
+                typer.echo(f"\n{'#' * min(depth + 1, 6)} {r['heading']}  (`{r['id']}`)\n")
+            if r["text"]:
+                typer.echo(clean(r["text"]).strip())
+        return
+    own = n["text"] or ""
+    words = own.split()
+    if len(words) > max_words:
+        typer.echo(clean(" ".join(words[:max_words])) + " …")
+        typer.echo(f"\n[own text continues: {len(words):,} words in all; use --max-words to read more]")
+    elif own:
+        typer.echo(clean(own).strip())
+    kids = Q.children(db, node)
+    if kids:
+        typer.echo(f"\n[{n['total_words']:,} words in all — too long to show whole. Read a child:]")
+        for c in kids:
+            typer.echo(f"- `{c['id']}` {c['heading']} ({_size(c['total_words'])})")
+
+
+@app.command()
+def find(query: str = typer.Argument(..., help='Words (all must appear) and/or "an exact phrase"'),
+         within: str = typer.Option(..., "--within", "-i", help="Node or work ID to look inside, or 'all' for the whole library"),
+         limit: int = typer.Option(5, "--limit", "-n")):
+    """Find the paragraphs inside a section (or a whole work) that contain a phrase or words,
+    with their section ID, page and citation. Use it instead of grep for long sections."""
+    db = Q.connect()
+    total, hits = Q.find(db, query, within, limit)
+    if not hits:
+        typer.echo(f"No paragraph in `{within}` contains that.")
+        return
+    typer.echo(f"{total} matching paragraph{'s' if total != 1 else ''} in `{within}`"
+               + (f" (showing {len(hits)}; use -n for more)" if total > len(hits) else "") + "\n")
+    for nid, page, excerpt in hits:
+        typer.echo(f"- `{nid}` — {Q.cite(db, nid, page)}")
+        typer.echo(f"  > {excerpt}\n")
+
+
+@app.command()
+def near(node: str):
+    """Parent, previous and next sibling of a node."""
+    db = Q.connect()
+    n = Q.get(db, node)
+    sib = Q.children(db, n["parent_id"])
+    i = [s["id"] for s in sib].index(node)
+    par = db.execute("SELECT * FROM nodes WHERE id=?", (n["parent_id"],)).fetchone()
+    typer.echo(f"- parent: `{n['parent_id']}` {par['heading'] if par else '(work)'}")
+    if i > 0:
+        typer.echo(f"- previous: `{sib[i-1]['id']}` {sib[i-1]['heading']} ({_size(sib[i-1]['total_words'])})")
+    if i + 1 < len(sib):
+        typer.echo(f"- next: `{sib[i+1]['id']}` {sib[i+1]['heading']} ({_size(sib[i+1]['total_words'])})")
+
+
+@app.command()
+def sources(nodes: list[str] = typer.Argument(..., help="Node IDs")):
+    """A readable Sources list: one bullet per node with author, book, headings and pages."""
+    db = Q.connect()
+    for n in nodes:
+        typer.echo(f"- {Q.source_line(db, n)}")
+
+
+def _versions(v: Optional[str]) -> list[str]:
+    from st.bible import DEFAULT, VERSIONS
+    ids = [x for x, *_ in VERSIONS]
+    if not v:
+        return DEFAULT
+    if v == "all":
+        return ids
+    out = [x.strip().lower() for x in v.split(",")]
+    bad = [x for x in out if x not in ids]
+    if bad:
+        raise SystemExit(f"Unknown version(s) {bad}; choose from {', '.join(ids)}")
+    return out
+
+
+@app.command()
+def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 18", "Ps 23"'),
+          version: Optional[str] = typer.Option(None, "--version", "-v",
+                                                help="Comma-separated: kjv,asv,bsb,svv,tr,wlc or 'all' "
+                                                     "(default kjv,asv,bsb)"),
+          max_verses: int = typer.Option(40, "--max-verses", "-m")):
+    """Look up a Bible passage in one or more public-domain versions."""
+    from st.bible import LXX, VERSIONS, lxx_psalm, parse
+    labels = {v: lab for v, _, lab, _ in VERSIONS}
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    db = Q.connect()
+    for r in refs:
+        typer.echo(f"**{r}**")
+        for v in _versions(version):
+            note = ""
+            rr = r
+            if v in LXX and r.book == "Psalms":
+                from dataclasses import replace
+                c1, c2 = lxx_psalm(r.ch1, r.v1), lxx_psalm(r.ch2, r.v2)
+                rr = replace(r, ch1=c1, ch2=c2)
+                if c1 != r.ch1:
+                    note = f" *(LXX Ps {c1}; verse numbers may be offset by the title)*"
+            rows = Q.verses(db, rr, v)
+            if not rows:
+                typer.echo(f"- {labels[v]}: (not in this version)")
+                continue
+            more = len(rows) > max_verses
+            rows = rows[:max_verses]
+            if len(rows) == 1:
+                typer.echo(f"- {labels[v]}{note}: {rows[0]['text']}")
+            else:
+                multi = rows[0]["chapter"] != rows[-1]["chapter"]
+                body = " ".join((f"[{x['chapter']}:{x['verse']}] " if multi else f"[{x['verse']}] ") + x["text"]
+                                for x in rows)
+                typer.echo(f"- {labels[v]}{note}: {body}" + (" … [more verses; use -m]" if more else ""))
+        typer.echo("")
+
+
+@app.command("bible-search")
+def bible_search(query: str,
+                 version: Optional[str] = typer.Option("kjv", "--version", "-v",
+                                                       help="Comma-separated versions, or 'all'"),
+                 k: int = typer.Option(10, "--k", "-k")):
+    """Find verses by their words, e.g. to identify a quotation an author gives without a reference."""
+    from st.bible import DISPLAY, VERSIONS
+    labels = {v: lab for v, _, lab, _ in VERSIONS}
+    rows = Q.bible_search(Q.connect(), query, _versions(version), k)
+    if not rows:
+        typer.echo("No matches.")
+    for r in rows:
+        typer.echo(f"- {DISPLAY[r['book']]} {r['chapter']}:{r['verse']} ({labels[r['version']]}): {r['text']}")
+
+
+@app.command()
+def bibles():
+    """List the Bible versions available to `st verse`."""
+    from st.bible import DEFAULT, VERSIONS
+    for v, _, lab, note in VERSIONS:
+        typer.echo(f"- **{v}** — {lab}{' (default)' if v in DEFAULT else ''}: {note}")
+
+
+LOG_KINDS = ["slow-lookup", "user-unhappy", "author-missed", "tool-gap", "repeated-procedure", "data-problem"]
+
+
+@app.command("log-improvement")
+def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: " + ", ".join(LOG_KINDS)),
+                    what: str = typer.Option(..., "--what", help="What happened"),
+                    suggestion: str = typer.Option("", "--suggestion", help="What might fix it"),
+                    evidence: str = typer.Option("", "--evidence", help="Conversation, node IDs, queries tried")):
+    """Append an entry to improvements/log.md (study mode's only way to write there)."""
+    from datetime import date
+    from st.books import ROOT
+    if kind not in LOG_KINDS:
+        raise SystemExit(f"--kind must be one of: {', '.join(LOG_KINDS)}")
+    entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**What happened:** {what.strip()}"]
+    if suggestion:
+        entry.append(f"**Suggestion:** {suggestion.strip()}")
+    if evidence:
+        entry.append(f"**Evidence:** {evidence.strip()}")
+    log = ROOT / "improvements" / "log.md"
+    log.parent.mkdir(exist_ok=True)
+    with log.open("a", encoding="utf-8") as f:
+        f.write("\n".join(entry) + "\n")
+    typer.echo(f"Logged ({kind}).")
+
+
+@app.command("save-conversation", hidden=True)
+def save_conversation():
+    """Stop hook: read the hook JSON on stdin and save the session as Markdown. Never fails loudly."""
+    import json
+    import sys
+    from pathlib import Path
+    from st.conversation import save
+    try:
+        hook = json.load(sys.stdin)
+        save(hook["session_id"], Path(hook["transcript_path"]))
+    except Exception as e:                      # a hook must never break the chat
+        from st.books import ROOT
+        (ROOT / "improvements").mkdir(exist_ok=True)
+        with open(ROOT / "improvements" / "hook-errors.log", "a") as f:
+            f.write(f"save-conversation: {e!r}\n")
+
+
+@app.command()
+def cite(node: str):
+    """Citation for a node in the author's own divisions."""
+    db = Q.connect()
+    Q.get(db, node)
+    typer.echo(Q.cite(db, node))
+
+
+if __name__ == "__main__":
+    app()

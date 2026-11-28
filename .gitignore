@@ -1,0 +1,21 @@
+# Derived: rebuilt by `st fetch && st ingest && st index`
+data/theology.db
+data/theology.db.tmp
+data/books/
+
+# Source texts are not redistributed here: `st fetch` downloads them (see sources.yaml).
+# Only our own READMEs inside texts/ are tracked.
+texts/**
+!texts/**/
+!texts/**/README.md
+
+# Personal study notes (saved automatically by study mode)
+conversations/
+
+# Local
+.venv/
+__pycache__/
+.idea/
+.DS_Store
+.claude/settings.local.json
+study/.claude/settings.local.json

@@ -1,0 +1,294 @@
+"""Read-side queries over data/theology.db: search, outline, read, neighbours, citations."""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from dataclasses import dataclass
+from functools import lru_cache
+
+from st.index.build import DB_PATH
+from st.model import strip_markers
+
+SHORT = {"hodge": "Hodge", "strong": "Strong", "grudem": "Grudem",
+         "berkhof": "Berkhof", "bavinck": "Bavinck", "boyce": "Boyce"}
+BOOK_ABBR = {"hodge": "ST", "strong": "ST", "grudem": "ST", "berkhof": "ST",
+             "bavinck": "WWG", "boyce": "Abstract"}
+PDF_PAGED = {"grudem", "bavinck", "boyce"}
+UNPAGED = {"berkhof"}
+
+
+def connect() -> sqlite3.Connection:
+    if not DB_PATH.exists():
+        raise SystemExit("No index yet. Run: st index")
+    db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+@dataclass
+class Hit:
+    node_id: str
+    work_id: str
+    heading: str
+    path: str
+    level: str
+    words: int
+    page: str | None
+    snippet: str
+    score: float
+    cite: str
+
+
+def _fts_query(q: str) -> str:
+    """Plain words are OR'd (BM25 ranks documents with more of them higher);
+    quoted phrases and explicit FTS syntax pass through."""
+    if re.search(r'"|\b(AND|OR|NOT|NEAR)\b|\*', q):
+        return q
+    terms = re.findall(r"[\w’']+", q, flags=re.UNICODE)
+    terms = [t for t in terms if len(t) > 1]
+    return " OR ".join(f'"{t}"' for t in terms) or '""'
+
+
+def ancestors(db, node_id: str) -> list[sqlite3.Row]:
+    rows = []
+    cur = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
+    while cur is not None:
+        rows.append(cur)
+        cur = db.execute("SELECT * FROM nodes WHERE id=?", (cur["parent_id"],)).fetchone()
+    return list(reversed(rows))
+
+
+def path_str(db, node_id: str) -> str:
+    return " › ".join(r["heading"] for r in ancestors(db, node_id))
+
+
+def cite(db, node_id: str, page: str | None = None) -> str:
+    """Citation in the author's own divisions, e.g. 'Hodge, ST III, Ch. XVII § 2, p. 118'."""
+    anc = ancestors(db, node_id)
+    if not anc:
+        return node_id
+    wid = anc[0]["work_id"]
+    w = db.execute("SELECT * FROM works WHERE id=?", (wid,)).fetchone()
+    if is_confessional(w):
+        return _cite_confessional(w, anc)
+    parts = []
+    for r in anc:
+        num = r["number"] or ""
+        lvl = r["level"]
+        if lvl == "Volume":
+            parts.append(num.replace("Volume ", ""))
+        elif lvl in ("Chapter", "Part", "Section") and num:
+            parts.append(num.replace("Chapter ", "ch. ").replace("Section ", "sec. ").replace("Part ", "Pt "))
+        elif lvl == "Part":
+            parts.append(f'"{r["title"]}"')
+        elif lvl == "§":
+            parts.append(num)
+        elif num:
+            parts.append(num.rstrip("."))
+        elif lvl in ("Division", "Study aids", "Glossary", "Appendix"):
+            parts.append(f'"{r["title"]}"')
+    pg = page or anc[-1]["page_start"]
+    pgs = ""
+    if wid not in UNPAGED and pg:
+        pgs = f", {'pdf ' if wid in PDF_PAGED else ''}p. {pg}"
+    name = SHORT.get(wid) or _surname(w["author"]) or wid
+    abbr = BOOK_ABBR.get(wid) or w["short"] or ""
+    if wid not in SHORT:
+        # works added later: every division counts, numbered ones by number, the rest by title
+        # ('Henry, Commentary "Romans" ch. V'; 'Calvin, Romans ch. 5 "Romans 5:12-14"')
+        parts = []
+        for r in anc:
+            num = (r["number"] or "").replace("Chapter ", "ch. ").replace("Section ", "sec. ") \
+                .replace("Part ", "Pt ").replace("Book ", "Bk ").replace("Lecture ", "Lect. ")
+            if num:
+                parts.append(num)
+            elif r["title"] and r["level"] not in ("Letter",):
+                parts.append(f'"{r["title"]}"')
+    return f"{name}, {abbr} {' '.join(parts)}{pgs}".replace("  ", " ").replace(" ,", ",")
+
+
+CATEGORY_ORDER = ["standards/confessions", "standards/catechisms", "standards/church_order",
+                  "theology/systematic", "theology/monographs", "commentaries", "reference", "apologetics",
+                  "history", "practical", "ministry"]
+
+
+def is_confessional(w) -> bool:
+    return (w["category"] or "").startswith("standards")
+
+
+def _surname(author: str) -> str:
+    return author.split(" and ")[0].split(",")[0].split()[-1] if author else ""
+
+
+def _cite_confessional(w, anc) -> str:
+    """'WCF 11.1', 'WSC Q. 33', 'HC Q. 1 (LD 1)', 'Dort I, Rej. 3', 'BC Art. 22', 'The Nicene Creed (381)'."""
+    n = anc[-1]
+    label = (n["number"] or "").replace("Chapter ", "ch. ").replace("Article ", "Art. ")
+    if not label:
+        label = f'"{n["title"]}"' if w["short"] else n["title"]
+    lds = [r for r in anc if r["level"] == "Lord’s Day"]
+    if lds and n["level"] != "Lord’s Day":
+        label += f" ({lds[0]['number'].replace('Lord’s Day', 'LD')})"
+    return f"{w['short']} {label}".strip()
+
+
+def search(q: str, works: list[str] | None = None, within: str | None = None,
+           k_per_work: int = 3, include_apparatus: bool = False,
+           categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
+    db = connect()
+    where = ["chunks_fts MATCH ?"]
+    args: list = [_fts_query(q)]
+    if categories and not works and not within:
+        cond = " OR ".join("category = ? OR category LIKE ?" for _ in categories)
+        where.append(f"n.work_id IN (SELECT id FROM works WHERE {cond})")
+        for c in categories:
+            args += [c, c + "/%"]
+    if tags and not works:
+        cond = " OR ".join("(',' || tags || ',') LIKE ?" for _ in tags)
+        where.append(f"n.work_id IN (SELECT id FROM works WHERE {cond})")
+        args += [f"%,{t},%" for t in tags]
+    if works:
+        where.append(f"n.work_id IN ({','.join('?' * len(works))})")
+        args += works
+    if within:
+        where.append("(n.id = ? OR n.id LIKE ?)")
+        args += [within, within + ".%"]
+    if not include_apparatus:
+        where.append("n.kind = 'body'")
+    sql = f"""
+      SELECT c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score,
+             snippet(chunks_fts, 1, '«', '»', ' … ', 24) AS snip
+      FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid
+      JOIN nodes n ON n.id = c.node_id
+      WHERE {' AND '.join(where)}
+      ORDER BY score LIMIT 2000
+    """
+    best: dict[str, sqlite3.Row] = {}
+    for r in db.execute(sql, args):
+        if r["node_id"] not in best:          # rows arrive best-first
+            best[r["node_id"]] = r
+    per_work: dict[str, int] = {}
+    hits = []
+    for r in best.values():
+        if per_work.get(r["work_id"], 0) >= k_per_work:
+            continue
+        per_work[r["work_id"]] = per_work.get(r["work_id"], 0) + 1
+        node = db.execute("SELECT * FROM nodes WHERE id=?", (r["node_id"],)).fetchone()
+        hits.append(Hit(node_id=r["node_id"], work_id=r["work_id"], heading=node["heading"],
+                        path=path_str(db, r["node_id"]), level=node["level"],
+                        words=node["total_words"], page=r["page"],
+                        snippet=" ".join(r["snip"].split()), score=r["score"],
+                        cite=cite(db, r["node_id"], r["page"])))
+    return hits
+
+
+def get(db, node_id: str):
+    row = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
+    if row is None:
+        work = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
+        if work is None:
+            raise SystemExit(f"No such node: {node_id}")
+    return row
+
+
+def children(db, node_id: str):
+    return db.execute("SELECT * FROM nodes WHERE parent_id=? ORDER BY ord", (node_id,)).fetchall()
+
+
+def subtree(db, node_id: str):
+    return db.execute("SELECT * FROM nodes WHERE id=? OR id LIKE ? ORDER BY seq",
+                      (node_id, node_id + ".%")).fetchall()
+
+
+def works(db):
+    rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
+    rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
+    return sorted(rows, key=lambda r: rank.get(r["category"], len(rank)))
+
+
+def source_line(db, node_id: str) -> str:
+    """One readable bullet for a Sources list: author, book, the path of headings, pages."""
+    anc = ancestors(db, node_id)
+    if not anc:
+        raise SystemExit(f"No such node: {node_id}")
+    w = db.execute("SELECT * FROM works WHERE id=?", (anc[0]["work_id"],)).fetchone()
+    path = " › ".join(r["heading"] for r in anc)
+    if is_confessional(w):
+        return f"*{w['title']}* — {path} ({cite(db, node_id)})"
+    n = anc[-1]
+    pages = ""
+    if w["id"] not in UNPAGED and n["page_start"]:
+        a, b = n["page_start"], n["page_end"]
+        pdf = "pdf " if w["id"] in PDF_PAGED else ""
+        pages = f" ({pdf}pp. {a}–{b})" if b and b != a else f" ({pdf}p. {a})"
+    return f"{w['author']}, *{w['title']}* — {path}{pages}"
+
+
+def verses(db, ref, version: str) -> list[sqlite3.Row]:
+    """Rows for one parsed Ref in one version."""
+    from st.bible import BOOKS
+    ord_ = [n for n, _ in BOOKS].index(ref.book) + 1
+    lo = ref.ch1 * 1000 + (ref.v1 or 0)
+    hi = ref.ch2 * 1000 + (ref.v2 or 999)
+    return db.execute("""SELECT chapter, verse, text FROM verses
+                         WHERE version=? AND book_ord=? AND chapter*1000+verse BETWEEN ? AND ?
+                         ORDER BY chapter, verse""", (version, ord_, lo, hi)).fetchall()
+
+
+def bible_search(db, q: str, versions: list[str], k: int = 10):
+    marks = ",".join("?" * len(versions))
+    return db.execute(f"""
+      SELECT v.version, v.book, v.chapter, v.verse, v.text, bm25(verses_fts) AS score
+      FROM verses_fts JOIN verses v ON v.id = verses_fts.rowid
+      WHERE verses_fts MATCH ? AND v.version IN ({marks})
+      ORDER BY score LIMIT ?""", [_fts_query(q), *versions, k]).fetchall()
+
+
+_QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "—": "-", "–": "-"})
+
+
+def _norm(s: str) -> str:
+    return " ".join(strip_markers(s).translate(_QUOTES).lower().split())
+
+
+def find(db, q: str, within: str, limit: int = 5, window: int = 120):
+    """Paragraphs inside `within` (a node or a whole work) that contain the query.
+    "Quoted phrases" must appear exactly (case, spacing and curly quotes ignored);
+    other words must all appear in the paragraph. Returns (total, [(node_id, page, excerpt)])."""
+    from st.model import PAGE_MARKER
+    phrases = [_norm(p) for p in re.findall(r'"([^"]+)"', q)]
+    words = [w for w in re.findall(r"[\w']+", re.sub(r'"[^"]*"', " ", q).translate(_QUOTES).lower()) if len(w) > 1]
+    pats = [re.compile(r"\b" + re.escape(w)) for w in words]
+    if not phrases and not pats:
+        return 0, []
+    rows = (db.execute("SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq").fetchall()
+            if within == "all" else subtree(db, within))
+    if not rows:
+        get(db, within)                     # raises "No such node"
+        rows = db.execute("SELECT * FROM nodes WHERE work_id=? ORDER BY seq", (within,)).fetchall()
+    total, out = 0, []
+    for r in rows:
+        page = r["page_start"]
+        for para in re.split(r"\n\s*\n", r["text"] or ""):
+            markers = PAGE_MARKER.findall(para)
+            start_page = page
+            if markers:
+                page = markers[-1]
+            n = _norm(para)
+            if not n or not all(p in n for p in phrases) or not all(p.search(n) for p in pats):
+                continue
+            total += 1
+            if len(out) >= limit:
+                continue
+            words_ = strip_markers(para).split()
+            if len(words_) > 2 * window:          # cut a window around the first match
+                key = phrases[0] if phrases else words[0]
+                at = n.find(key)
+                i = len(n[:at].split()) if at >= 0 else 0
+                lo = max(0, i - window)
+                excerpt = ("… " if lo else "") + " ".join(words_[lo:lo + 2 * window]) + " …"
+            else:
+                excerpt = " ".join(words_)
+            out.append((r["id"], start_page, excerpt))
+    return total, out

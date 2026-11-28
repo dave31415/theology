@@ -1,0 +1,16 @@
+# Corrections to errors in the source texts, applied by `st ingest` after extraction.
+# texts/ is never edited, and hand edits to data/books/ would be lost on re-ingest, so a fix
+# that must survive re-extraction goes here. Each `find` must occur in the node's text, or
+# ingest warns. Keep a note on why the change is right.
+
+hodge:
+  - node: hodge.vol3.part3.ch16.s8
+    find: "(Rom. vii. 1.)"
+    replace: "(Rom. viii. 1.)"
+    note: >-
+      "There is therefore now no condemnation…" is Rom. 8:1. The CCEL source PDF has "vii.",
+      a transcription error (reported by study mode, 2026-11-27).
+  - node: hodge.vol3.part3.ch17.s2
+    find: "(Rom. vii. 1)"
+    replace: "(Rom. viii. 1)"
+    note: Same verse, same transcription error.

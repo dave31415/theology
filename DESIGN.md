@@ -1,0 +1,661 @@
+# Systematic Theology Study Assistant — Design
+
+## 1. Goal
+
+**Perspective:** the project is primarily focused on Reformed theology, from the perspective of the Presbyterian Church in America (PCA). The PCA's doctrinal standards (the Westminster Confession and Catechisms, in the PCA's own text) are the confessional reference point. Other traditions are represented fairly for comparison.
+
+A personal study tool. You ask a question in systematic theology, and it answers **from the library in `texts/` only** (the systematic theologies, the confessions and catechisms, and the Bibles), citing author, work, section and page so you can go to the passage itself.
+
+Example questions:
+
+General questions:
+
+- Why does evil exist?
+- Where is heaven?
+- Can people born before Christ be saved?
+
+Specific to the books:
+
+- "How does Hodge define justification, and how does Grudem's definition differ?"
+- "What is the covenant of works? Who affirms it and who doesn't?"
+- "Strong on the order of the decrees."
+- "Is regeneration prior to faith? Summarize each author's position."
+
+### Non-goals
+
+- Answering from general knowledge. If the books don't address the question, the tool says so.
+    It can make suggestions, possibly about adding sources but it is clear when something comes
+    from memory and not the texts on file. 
+- A public website, multiple users, or redistributing the texts (Grudem is under copyright).
+- Pastoral counsel or devotional writing. The output is study notes with sources.
+
+---
+
+## 2. Corpus
+
+| ID | Work | File | Format | Size | Structure available |
+|---|---|---|---|---|---|
+| `hodge` | Charles Hodge, *Systematic Theology*, 3 vols (1871–73) | `hodge_theology{1,2,3}.pdf` | PDF (CCEL / RenderX) | 2,182 pp, 1.06M words | PDF outline (136/154/108 entries); `§` section numbers in text |
+| `strong` | A. H. Strong, *Systematic Theology* (1907) | `Strong_Systematic-Theology.pdf` | PDF, reflowed ebook | 3,759 pp, 889K words | Shallow outline (30 entries); Part/Chapter/Section headings in text |
+| `grudem` | Wayne Grudem, *Systematic Theology* (1994) | `Grudem_Systematic-Theology.pdf` | PDF | 1,123 pp, 671K words | Detailed outline (400 entries); 57 numbered chapters |
+| `berkhof` | Louis Berkhof, *Systematic Theology* (1938/1969) | `berkhof_systematictheology.xml` | ThML XML (CCEL) | 376K words | Explicit `div1/div2/div3` with titles; no page breaks |
+| `bavinck` | Herman Bavinck, *The Wonderful Works of God* (1909) | `Bavinck_The-Wonderful-Works-of-God.pdf` | PDF, modern edition | 777 pp, 226K words | Outline (26 chapters) |
+| `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_SystematicTheology.pdf` | PDF (Ghostscript) | 397 pp, 202K words | No outline; "CHAPTER" headings in text |
+
+Total: about 3.4M words, or about 4.5M tokens. That is too much to put in a prompt, so the tool has to search the books first.
+
+### Known quirks to handle
+
+- **Bavinck study questions.** This edition adds "Study Questions for Reflection" after each chapter. They are modern additions, not Bavinck's words. **They are dropped during ingestion.**
+- **Strong's page numbers** belong to a reflowed ebook and don't match any printed edition. Cite Strong by his own divisions; give the PDF page only as a locator.
+- **Berkhof has no page numbers.** Cite him by Part/Section title.
+- **Front matter** (tables of contents, indexes, bibliographies). Tables of contents in particular would pollute keyword search. Detect and drop them, or tag them `kind = 'front_matter'` and leave them out of search.
+- **Strong's small-print notes.** The original sets illustrative material in smaller type, but in the extracted text it can't be told apart from the main text. Accept this.
+- **Text cleanup.** Re-join words hyphenated across lines, remove running headers and footers and page numbers, and normalize quotation marks.
+
+---
+
+## 3. Data model: each book keeps its own hierarchy
+
+The books are organised differently, and the design does **not** force them into one fixed scheme (Part → Chapter → Section). Each book is stored as **a tree of nodes that follows its own table of contents**:
+
+```
+Hodge                                   Bavinck                    Berkhof
+└─ Volume III                           └─ Ch. 15 Justification    └─ Part Four: Doctrine of the Application…
+   └─ Part III. Soteriology                                           └─ Justification
+      └─ Ch. XVII. Justification                                         └─ I. The Scriptural Terms…
+         ├─ § 1. Symbolical Statement                                    └─ II. The Doctrine of Justification in History
+         ├─ § 2. Justification is a Forensic Act
+         └─ …
+```
+
+The tree can be a different depth in each book, and in different parts of the same book. For example, some of Hodge's chapters have `§` subdivisions and some don't.
+
+### 3.1 Node
+
+Every division of every book is a **node**: a volume, part, chapter, `§`, lettered subhead, and so on. The type is called `Node` rather than "section" because *Section* is already a level name in two of the books (Hodge's `§`, Strong's "Section"). The location of a passage is its **path**: the list of nodes from the book down to that point, e.g. `Hodge › Vol. III › Part III › Ch. XVII › § 2`.
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable, readable ID built from the path: `hodge.vol3.part3.ch17.s2`, `bavinck.ch15`, `grudem.ch36.a` |
+| `work` | `hodge`, `grudem`, … |
+| `parent_id`, `ord` | Position in the tree (the ordinal among its siblings) |
+| `level` | **The book's own name for this level**: `Volume`, `Part`, `Chapter`, `§`, `Section`, `Subhead`, … |
+| `number` | The number as printed: `XVII`, `§ 2`, `A.` |
+| `title` | The heading text |
+| `text` | **The node's own text only**: the prose between its heading and its first child. A chapter's introduction belongs to the chapter, and the text of its `§`s belongs to them. Nothing is stored twice. |
+| `own_words`, `total_words` | Word count of its own text, and of its whole subtree |
+| `page_start`, `page_end` | Page range (see §4.4 for which page numbers) |
+| `summary` | *(M4)* A 1–2 sentence summary generated by Claude, for internal nodes |
+| `kind` | `body` or `front_matter` |
+
+Each book also has a small **manifest** with author, title, year and tradition, and the names of its levels in order:
+
+```yaml
+# data/books/hodge/_book.yaml
+id: hodge
+author: Charles Hodge
+title: Systematic Theology
+year: 1871
+tradition: Old Princeton
+levels: [Volume, Part, Chapter, "§"]
+file_level: Chapter          # see §5
+```
+
+### 3.2 Why this helps
+
+- **Navigation follows the author's own outline.** This is how you would look something up in the printed book: open the table of contents, go to Soteriology, then Justification, then the § on its forensic character.
+- **The agent can control how much it reads.** It can look at the outline of a node (titles, word counts and summaries of its children) for a few hundred tokens, then read only the branch it needs. It never has to load a 14,000-word chapter to find two paragraphs (§8.2).
+- **Citations use the author's own labels.** "Hodge, ST III, ch. XVII, § 2" is recognisable, whereas an artificial "section 4.2.17" would not be.
+- **The topic map can point at any depth.** "Justification" maps to a whole chapter in Grudem and Bavinck, but to a `div2` in Berkhof.
+
+---
+
+## 4. Ingestion
+
+### 4.1 Extraction
+
+- **PDFs:** run `pdftotext -layout -f N -l N` page by page (Poppler is already installed), keeping a `(work, volume, pdf_page) → text` record for every page. Read each PDF's outline with `pdftohtml -xml` to get the tree skeleton and the page where each node starts.
+- **Berkhof:** parse the ThML with `lxml`. The `div1 → div2 → div3` nesting *is* the tree. Keep each `title`, and convert the inner markup to plain text. Keep Scripture references, which are tagged `<scripRef>` in ThML.
+- **Boyce:** there is no outline, so split on `CHAPTER [IVXL]+` headings with a regular expression, then check the result by hand against the book's table of contents.
+
+### 4.2 Building the tree
+
+Each book gets a small extractor module that turns its source into a `Node` tree. All extractors share one interface, so adding a book later (Turretin, Dabney, Calvin's *Institutes*, Bavinck's *Reformed Dogmatics*) means writing one more module.
+
+| Work | Tree source | Typical depth |
+|---|---|---|
+| Hodge | PDF outline (Volume/Part/Chapter), with `§` headings found in the text | 4 |
+| Strong | Shallow PDF outline, filled in with Part/Chapter/Section headings found in the text | 3–5 |
+| Grudem | Detailed PDF outline (Part/Chapter/lettered subheads) | 3–4 |
+| Berkhof | ThML `div1/div2/div3` | 3 |
+| Bavinck | PDF outline (26 chapters), plus subheads found in the text if present | 1–2 |
+| Boyce | Chapter headings found in the text | 1–2 |
+
+The PDF outlines give where each node starts. Its text runs from there to the start of the next node, with the boundary placed at the heading line inside the page, not at the page break.
+
+### 4.3 Chunking (for search only)
+
+Search needs units of similar size, and nodes vary widely in length. So for search only, each node's *own text* is split into **chunks**:
+
+- Target about 400–600 words. Split at paragraph boundaries and never in the middle of a sentence. Overlap neighbouring chunks by one paragraph.
+- **A chunk never crosses a node boundary.** Every search hit therefore belongs to exactly one node.
+- Every chunk is indexed together with its node's path titles. This lets a search for "justification" match a chunk whose body only says "this act".
+
+Chunks are an implementation detail of search. Reading, navigation and citation all work with nodes.
+
+### 4.4 Page numbers
+
+Decision: **cite the printed page where the source carries one, and otherwise cite the PDF page, marked as such.** What M1 found:
+
+| Work | Pages cited | Source |
+|---|---|---|
+| Hodge | Printed (Scribner 1871–73) | Each CCEL volume's hidden "Index of Pages of the Print Edition" links every print page to its PDF page. Accurate to about ±1 page; typos in the index are corrected. |
+| Strong | Printed (Judson Press 1907, one-volume pagination) | Inline `[pg N]` markers in the text, so exact. |
+| Grudem | PDF page (`pdf p. N`) | This PDF does not carry the printed pagination. |
+| Bavinck | PDF page | The Monergism edition has no page numbers. |
+| Boyce | PDF page | No printed pagination in this PDF. |
+| Berkhof | None; cite by Part / chapter / lettered section | The ThML has no page breaks. |
+
+### 4.5 Corpus findings from M1
+
+- **Bavinck's edition is an AI-assisted modern rendering** (Monergism, 2024; the front matter says AI was used "under careful human oversight"). It is not the 1909 Dutch text or the 1956 Eerdmans translation. Quotations are of this edition's wording, and answers should say so when quoting Bavinck. It is also under copyright, like Grudem.
+- **Grudem's end-of-chapter study aids** (application questions, special terms, bibliography, memory passage, hymn) are a separate child node of `kind = 'apparatus'`, left out of search by default (`st search --all` includes them). The bibliographies cross-reference Hodge, Strong, Berkhof and others by page, which may help build the topic map in M3.
+- **Footnotes.** Grudem's become Markdown footnotes (`[^14]`) at the end of their node; Berkhof's come from the XML. Hodge's footnote text still sits where the PDF page ended, which can break a paragraph at a page boundary. To be fixed if it affects quote verification.
+- **Headings not located** in the text, so the node starts at its page top or is empty: 9 of 468 in Strong and 6 in Grudem (mostly numbered lists printed in columns). Listed by `st ingest`.
+
+---
+
+## 5. Storage
+
+### 5.1 Markdown on disk
+
+> **Update (2026-11-28):** `data/books/` is no longer hand-edited or kept in git. It is rebuilt from `texts/` by `st ingest`. Fixes to errors in the sources go in `data/corrections.yaml`, which ingest applies, so they survive re-extraction and are versioned. See §18.
+
+
+The cleaned text lives in `data/books/`. **The directories mirror each book's tree down to its `file_level`** (usually Chapter). Each chapter is one Markdown file, and the nodes below it are headings inside that file.
+
+```
+data/books/
+  hodge/
+    _book.yaml
+    vol1/
+      part1-theology-proper/
+        ch01-on-method.md
+    vol3/
+      part3-soteriology/
+        ch17-justification.md
+  grudem/
+    _book.yaml
+    part5-doctrine-of-the-application-of-redemption/
+      ch36-justification.md
+  bavinck/
+    _book.yaml
+    ch15-justification.md
+  berkhof/  strong/  boyce/
+```
+
+Inside a chapter file, heading depth follows the tree. Each heading carries its node ID, and page markers are inline:
+
+```markdown
+---
+id: hodge.vol3.part3.ch17
+level: Chapter
+number: XVII
+title: Justification
+pages: [114, 212]
+---
+
+Introductory text of the chapter…
+
+## § 1. Symbolical Statement {#hodge.vol3.part3.ch17.s1}
+
+<!-- p.114 -->
+Justification is an act of God's free grace…
+
+## § 2. Justification is a Forensic Act {#hodge.vol3.part3.ch17.s2}
+…
+```
+
+- **You can read a chapter whole**, in any editor or in Obsidian, exactly as the author wrote it.
+- **Text can be fixed by hand.** Correct a bad extraction in the file and re-index.
+- **Citations link straight to the passage**, e.g. `ch17-justification.md#hodge.vol3.part3.ch17.s2`.
+
+### 5.2 SQLite: a derived copy for search and navigation
+
+`data/theology.db` is **rebuilt entirely from `data/books/`** and can be deleted at any time. It holds the node tree, a copy of the text for fast access, and the search index.
+
+```sql
+CREATE TABLE works (
+  id TEXT PRIMARY KEY, author TEXT, title TEXT, year INT, tradition TEXT,
+  levels TEXT                         -- JSON: ["Volume","Part","Chapter","§"]
+);
+
+CREATE TABLE nodes (
+  id TEXT PRIMARY KEY,                -- 'hodge.vol3.part3.ch17.s2'
+  work_id TEXT REFERENCES works,
+  parent_id TEXT REFERENCES nodes,
+  ord INT,                            -- position among siblings
+  seq INT,                            -- reading order across the whole work
+  depth INT,
+  level TEXT, number TEXT, title TEXT,
+  text TEXT,                          -- own text only
+  own_words INT, total_words INT,
+  page_start TEXT, page_end TEXT,
+  summary TEXT,
+  kind TEXT,                          -- body | front_matter
+  file TEXT                           -- path of the Markdown file + anchor
+);
+
+CREATE TABLE chunks (
+  id INTEGER PRIMARY KEY,
+  node_id TEXT REFERENCES nodes,
+  ord INT, text TEXT, page TEXT
+);
+
+CREATE VIRTUAL TABLE chunks_fts USING fts5(
+  path_titles, text,
+  content='chunks', content_rowid='id',
+  tokenize='porter unicode61 remove_diacritics 2'
+);
+
+CREATE TABLE loci (locus TEXT, sublocus TEXT, node_id TEXT REFERENCES nodes);
+
+CREATE TABLE scripture_refs (        -- phase 2
+  chunk_id INT, book TEXT, chapter INT, verse_start INT, verse_end INT
+);
+```
+
+The full text of a subtree is its nodes' own text concatenated in `seq` order. A recursive query returns it, or a range query, since a subtree's nodes are contiguous in `seq`.
+
+**Why SQLite is enough:** the whole database is about 50–80 MB, with roughly 7,000 chunks and a few thousand nodes. Keyword searches take milliseconds. It is written only by `st index`, which builds a new file and renames it into place, so readers never see a half-built index. Any number of readers can use it at once, with one connection per thread.
+
+---
+
+## 6. Architecture
+
+**Claude Code is the runtime.** The project does not include a custom agent loop. Claude Code already provides one, along with conversation handling, context management, file reading, subagents, skills and hooks. The project supplies the things Claude Code can't:
+
+- **Well-structured text:** `data/books/`.
+- **Exact tools:** the `st` CLI for search, outlines, reading and quote verification.
+- **Written knowledge:** instructions, skills, the topic map, and a log of suggested improvements.
+
+```
+ texts/systematic_theology/*.pdf, *.xml
+        │  ingest (per-book extractors)
+        ▼
+ data/books/<category>/<work>/…/NN-<slug>.md      ← built by st ingest (not in git)
+        │  st index
+        ▼
+ data/theology.db                         ← derived; rebuildable
+        ▲
+        │  st search / toc / read / verify   (via Bash)
+ ┌──────┴──────────────────────────────────────────────┐
+ │ Claude Code, study mode  (study/)                    │
+ │   CLAUDE.md rules · skills · author-reader subagent  │
+ │   hooks: quote verification, metrics                 │
+ │   writes: conversations/, improvements/log.md        │
+ └──────────────────────────────────────────────────────┘
+ ┌──────────────────────────────────────────────────────┐
+ │ Claude Code, dev mode  (project root, via /dev)      │
+ │   reviews improvements/log.md with the developer     │
+ │   changes skills, st, extractors, topic map, evals   │
+ └──────────────────────────────────────────────────────┘
+```
+
+A later web UI would use the **Claude Agent SDK**, which is the same runtime used from code. It would reuse the same `st` tools, skills and rules (§10).
+
+---
+
+
+## 7. Retrieval
+
+### Phase 1: keyword search (BM25 ranking via FTS5)
+
+Keyword search comes first because technical theological vocabulary is precise: *supralapsarianism*, *communicatio idiomatum*, *ordo salutis*, *traducianism*, *Amyraldianism*. Exact matching on these terms works very well.
+
+- **Balance results across authors.** Strong and Hodge together make up more than half the corpus and would dominate a simple top-k list. The default search returns the **top k nodes per work** (e.g. 3), so that every author is represented when they have something relevant.
+- **Group hits by node.** Several matching chunks in one node collapse into a single hit. Each hit shows its path, its size and an excerpt, so the agent can decide whether to read the node, go up to its parent, or move to a neighbouring node.
+- **Searches can be filtered** by work, tradition, or subtree (`within="hodge.vol3"`).
+
+### Phase 2 (only if recall is weak): add embeddings
+
+Embedding search would help plain-English questions ("can a Christian lose their salvation?") find passages that use different vocabulary ("perseverance of the saints"). It would be implemented as:
+
+- Local embeddings (e.g. `bge-small` or `nomic-embed-text`) stored in SQLite with `sqlite-vec`.
+- Results from keyword and embedding search merged by reciprocal rank fusion.
+
+Embeddings should be added only if the evaluation set (§11.6) shows that keyword search, plus outline navigation and the agent's own query rewriting, is missing relevant passages.
+
+### Scripture lookup (phase 2)
+
+Extract Scripture references from all texts and index them. This enables questions like "Which authors discuss Romans 5:12, and how do they interpret it?" Reformed systematic theology argues heavily from proof texts, so this is a high-value feature.
+
+---
+
+## 8. Topic map (loci)
+
+All six works follow, roughly, the classic order of topics. A hand-checked table maps each topic to the relevant node in each book, **at whatever depth that book treats it**.
+
+| Locus | Sub-loci (examples) |
+|---|---|
+| Prolegomena / Scripture | revelation, inspiration, inerrancy, canon |
+| Theology proper | existence, attributes, Trinity, decrees, predestination |
+| Creation & providence | creation, angels, providence, miracles, problem of evil |
+| Anthropology | origin of the soul, image of God, covenant of works |
+| Hamartiology | the Fall, original sin, imputation |
+| Christology | person, two natures, offices, states |
+| Atonement | nature, extent |
+| Soteriology | calling, regeneration, faith, justification, adoption, sanctification, perseverance, salvation of OT saints / the unevangelized |
+| Ecclesiology | church, sacraments, baptism, Lord's Supper |
+| Eschatology | death, intermediate state, heaven, return of Christ, millennium, resurrection, judgment |
+
+How it gets built: Claude drafts it automatically from each book's outline, then I review and correct it once. It is stored in the `loci` table and versioned as `data/loci.yaml`.
+
+The topic map matters most for general questions. "Where is heaven?" contains no technical term to search for, but maps directly to *Eschatology › heaven* in each book.
+
+---
+
+## 9. Study mode
+
+Study mode is where questions get asked and answered. It runs as a Claude Code session started in `study/`:
+
+```
+cd study && claude          # or: st study
+```
+
+### 9.1 Layers
+
+| Layer | When it applies | Contents |
+|---|---|---|
+| `study/CLAUDE.md` | Every conversation | The basic rules (§9.2) and how to use `st` |
+| Skills (`study/.claude/skills/`) | When a task matches the skill's description | Procedures, starting with `research-question` |
+| Subagent `author-reader` | When Claude starts one | Reads one author on one question in its own context and returns cited findings |
+| Hooks | Always, enforced by the harness | Quote verification before an answer is final; metrics logging (§11.2) |
+| `st` CLI | Called through Bash | Deterministic search, outline, reading and verification over SQLite |
+| Permissions | Always | Study mode may **read** `data/` and **write only** `conversations/` and `improvements/`. It cannot edit skills, code, the topic map or the book text. |
+
+**Model:** whatever the session is set to, chosen with `/model`. Sonnet is enough for everyday questions; Opus suits difficult comparisons. The `author-reader` subagent can run on a smaller model.
+
+### 9.2 Basic rules (`study/CLAUDE.md`)
+
+1. Base the answer on text read through `st`. If the books don't address the question, say so, and say which authors were checked.
+2. Anything **not** from the books goes in a clearly marked section at the end, **"Beyond your library"**. That covers notes from general knowledge, other views, and suggestions of books worth adding. It is never mixed into the cited answer.
+3. Use general knowledge to *find* passages: rewrite questions into the books' vocabulary, recall where topics usually sit, read outlines. Never use it to *answer*.
+4. Represent each author **fairly, in his own terms**. Distinguish what an author affirms from what he reports or refutes.
+5. Give a citation for every claim, using the book's own labels: `[Hodge, ST III, ch. XVII § 2, p. 118]`, `[Berkhof, Pt IV, "Justification", II]`.
+6. Quote sparingly and only verbatim. Keep quotations short: about one or two sentences each.
+7. Note differences in tradition where they matter, without taking sides.
+8. **Brief answer by default**; expand on request (§9.4).
+9. Watch for problems with your own work and log them (§11).
+
+### 9.3 `st` commands Claude uses
+
+| Command | Returns |
+|---|---|
+| `st search "<query>" [--works a,b] [--within node] [--k 3]` | Matching nodes, balanced across authors, each with path, level, word count, page and an excerpt |
+| `st toc <node> [--depth N]` | Children of a node, with number, title, word count and summary. Given a work ID, this is that book's table of contents. |
+| `st read <node> [--max-words 3000]` | The node's text with its children's text if it fits. Otherwise its own text, the outline of its children and a note such as "14,200 words — read a child". |
+| `st near <node>` | Parent, previous sibling and next sibling |
+| `st topic <locus>` | Each work's nodes for a topic |
+| `st verify <answer.md>` | Checks every quote and citation against the stored text (§9.5) |
+| `st log-improvement …` | Appends a structured entry to the improvement log (§11) |
+
+Because `read` is capped, a single call can never flood the context. The usual pattern is search or topic map, then table of contents, then read.
+
+### 9.4 Answer format
+
+**Brief, by default:**
+
+```
+A combined answer of 1–3 paragraphs, with citations, noting where the authors
+divide.
+
+Sources: Hodge ST III.XVII §2 · Berkhof IV "Justification" · Grudem ch. 36 · …
+(Beyond your library: … only if needed)
+```
+
+**Expanded**, when you say "more" or "compare", or the `compare-authors` skill is used: Claude starts one `author-reader` subagent per author, in parallel. Each reads only its own author and returns cited findings. Claude then writes:
+
+```
+## Summary
+## By author            (authors who don't address it: "not addressed")
+## Agreements and differences
+## Read further         (3–5 nodes worth reading in full, linked to the Markdown files)
+```
+
+### 9.5 Quote verification
+
+`st verify` checks every quoted passage (`"…"`) against the stored text of the node it cites, after normalizing whitespace and quotation marks.
+
+- Exact match: passes.
+- Close match (fuzzy similarity of 0.9 or higher): replaced with the exact text.
+- No match: reported, so Claude fixes or removes the quote. If it can't, the quote is marked ⚠.
+- Every cited node must exist.
+
+A **hook** runs verification on each answer, so it does not depend on Claude remembering to do it. Each failure is also logged automatically as an improvement signal.
+
+### 9.6 Conversations
+
+Every conversation is saved as Markdown in `conversations/YYYY-MM-DD-<slug>.md`, with citations as links into `data/books/`. Saved conversations are your study notes, and they are also the evidence the improvement log points to.
+
+---
+
+## 10. Interface
+
+- **Phase 1:** Claude Code in `study/` is the interface. `st` also works by hand for browsing (`st toc hodge.vol3`, `st read …`).
+- **Phase 3 (optional):** a local web UI on the Claude Agent SDK, using the same `study/` instructions, skills and `st` tools. It would add a chat pane, citations that open the node in a side panel with the quote highlighted, and a topic browser for reading all six authors side by side. It is served on `localhost` only.
+
+---
+
+## 11. Learning from use: the improvement log
+
+The model doesn't change between sessions, so the system improves only through files that get updated: skills, `st`, the topic map, the book text and the evaluation set. Study mode **notices and records** problems. Dev mode **decides and changes** things.
+
+### 11.1 What study mode logs
+
+After each answer, Claude briefly checks how it went. It logs an entry when one of these happens:
+
+| Signal | Example |
+|---|---|
+| **Slow or costly lookup** | Many tool calls, or a lot of text read, for a simple question |
+| **You were unhappy** | Pushback ("that's not what Hodge says", "you missed Strong"), a correction, or asking the same question again in other words |
+| **Author not found** | An author had nothing, then turned out to have it under an unexpected heading |
+| **Tool gap** | Claude had to grep raw files or chain several commands because `st` lacked something |
+| **Repeated procedure** | The same multi-step sequence done several times; a candidate for a skill |
+| **Verification failure** | A quote or citation failed `st verify` (logged automatically by the hook) |
+| **Data problem** | Bad extraction, a wrong heading or page, a missing topic-map entry |
+
+You can also flag something directly, for example "log that" or `/flag <note>`.
+
+### 11.2 Objective metrics
+
+Claude's self-assessment can miss things, so a hook also records hard numbers for each answer in `improvements/metrics.jsonl`: number of `st` calls, words read, elapsed time, and verification results. Unusual values are flagged when the log is reviewed, even if Claude didn't log anything.
+
+### 11.3 Entry format
+
+`improvements/log.md`, appended through `st log-improvement` so the format stays consistent:
+
+```markdown
+### 2026-12-03 · slow-lookup · open
+- **Question:** "Where is heaven?"  → conversations/2026-12-03-where-is-heaven.md
+- **What happened:** 14 st calls, ~22k words read; Boyce found only by brute search.
+- **Likely cause:** topic map has no eschatology/heaven entry for Boyce or Strong.
+- **Suggested fix:** topic-map — add Boyce ch. XXXVIII, Strong Pt VIII ch. ?. Add eval question.
+- **Kind:** topic-map | skill | script | extraction | eval | instructions
+```
+
+Study mode only appends entries. It never makes the changes itself.
+
+### 11.4 Dev mode review
+
+Dev mode is a Claude Code session in the project root with you, like this one, started by typing `/dev` (§11.5). Its triage procedure does the following:
+
+1. Reads open entries and unusual metrics, and groups duplicates. Several "slow lookup on eschatology" entries are likely one root cause.
+2. Proposes a fix for each group, with the evidence: a new or edited skill, a new `st` feature, a topic-map correction, an extraction fix, or a rule change.
+3. Makes the changes you approve.
+4. **Adds a regression question to the evaluation set** for each fix, so the problem stays fixed.
+5. Marks the entries `done`, with a pointer to what changed, or `wontfix` with a reason.
+
+### 11.5 The `dev` skill
+
+All developer guidance lives in one skill, `.claude/skills/dev/`, and **not** in a `CLAUDE.md`. That keeps it out of study sessions. The root `CLAUDE.md` holds only a neutral overview of the project: what it is, where things live, and a pointer to `DESIGN.md`. It says nothing about how to behave in either mode.
+
+```
+.claude/skills/dev/
+  SKILL.md            # dev-mode guidance + index of procedures
+  triage.md           # §11.4: review the improvement log
+  add-book.md         # ingest a new text: extractor, _book.yaml, tree check, topic map
+  conventions.md      # code style, node-ID rules, how to run st index / eval
+```
+
+- **Only you can start it.** The skill sets `disable-model-invocation: true`, so it loads when you type `/dev` and never on its own. A study session can't drift into dev mode.
+- **`SKILL.md` contents.** It tells Claude this is a development session with the developer, so it may change code, skills, the topic map and the book text. It summarizes the architecture and links to `DESIGN.md`. It says to start by checking the improvement log for open entries and unusual metrics. It requires running `eval/run.py` after any change to skills, `st`, extraction or the topic map, and adding an evaluation question for each fix.
+- **Procedures load only when needed.** The detailed procedures sit in separate files that `SKILL.md` points to, so a `/dev` session loads triage or add-book only when that task comes up.
+- **Study permissions stay in force.** `study/.claude/settings.json` blocks edits outside `conversations/` and `improvements/`, so a study session can't change anything even if the `dev` skill were somehow visible there. Whether skills in the root `.claude/skills/` appear in sessions started in `study/` gets checked in M4. Either way, `disable-model-invocation` and the permissions keep study mode safe.
+
+### 11.6 Evaluation
+
+`eval/questions.yaml` holds about 30 hand-written questions to start, both technical and general, and grows with each fix in §11.4. Each question lists the nodes that should be found. A node counts as found if Claude read it, or one of its ancestors or descendants.
+
+```yaml
+- q: "What is the covenant of works?"
+  expect:
+    hodge:   [hodge.vol2.part2.ch?]   # filled in once IDs exist
+    berkhof: [berkhof.part2.…]
+    grudem:  [grudem.ch25]
+```
+
+`eval/run.py` sends each question through Claude Code in non-interactive mode (`claude -p`) in `study/`, then scores from the metrics log:
+- **Recall:** for each work, was an expected node read?
+- **Cost:** `st` calls and words read.
+- **Quote validity:** the target is 100%.
+
+It is run in dev mode after any change to skills, `st`, extraction or the topic map. These numbers decide whether embeddings (§7) are needed.
+
+---
+
+## 12. Project layout
+
+```
+theology/                         # dev mode runs here
+  DESIGN.md
+  CLAUDE.md                       # neutral project overview only
+  .claude/skills/
+    dev/                          # /dev — SKILL.md, triage.md, add-book.md, conventions.md
+  pyproject.toml                  # uv; deps: lxml, rich, typer, rapidfuzz, pyyaml
+  texts/                          # source texts by category (files untouched)
+    bibles/                       # public-domain Bibles (JSON) + README; loaded by st index
+    standards/                    # confessions/ catechisms/ church_order/ (Westminster in the PCA text)
+    theology/                     # systematic/ (the six + Calvin's Institutes), monographs/
+    commentaries/ reference/ apologetics/ history/ practical/ ministry/   # CCEL ThML starters
+  src/st/
+    model.py                      # Node, Work
+    ingest/
+      pdf.py  thml.py  write_md.py
+      books/  hodge.py strong.py grudem.py berkhof.py bavinck.py boyce.py
+    index/   build.py  search.py  tree.py
+    verify.py  improvements.py  cli.py
+  data/
+    books/                        # built by st ingest; not in git
+    corrections.yaml              # fixes to source-text errors, applied at ingest
+    loci.yaml
+    theology.db                   # derived; gitignored
+  study/                          # study mode runs here
+    CLAUDE.md                     # the rules, §9.2
+    .claude/
+      settings.json               # permissions + hooks
+      skills/   research-question/  compare-authors/
+      agents/   author-reader.md
+  conversations/
+  improvements/
+    log.md  metrics.jsonl
+  eval/
+    questions.yaml  run.py
+```
+
+---
+
+## 13. Milestones
+
+**Status (2026-11-27):** M1 and M2 are done. All six books are in `data/books/`: 1,678 nodes and 3.27M words. `data/theology.db` (78 MB, 10.5K chunks) builds in about 2 seconds, and `st search / toc / read / near / cite` work.
+
+| # | Milestone | Done when |
+|---|---|---|
+| M1 | **Extraction**: a tree for each of the six books, written to `data/books/` | `st toc <work>` matches each book's printed table of contents; 5 random nodes per work spot-checked; Bavinck study questions gone; page-number check done (§4.4) |
+| M2 | **Index, plus `st search / toc / read / near`** | Searching "justification forensic" returns relevant nodes from every author; `read` respects its cap |
+| M3 | **Topic map** drafted and reviewed | `st topic <locus>` works for every top-level topic |
+| M4 | **Study mode**: `study/CLAUDE.md`, `research-question` skill, `st verify` and its hook, permissions | 10 sample questions give well-cited brief answers; verification runs automatically |
+| M5 | **Improvement loop**: `st log-improvement`, metrics hook, `/dev` skill with its triage procedure, `eval/run.py` | One full cycle done: use it in study mode, triage in dev mode, fix, eval passes |
+| M6 | **Comparisons**: `author-reader` subagent and `compare-authors` skill; node summaries | Expanded answers cover all six authors in parallel |
+| M7 | *(driven by the log)* Embeddings, Scripture index, new skills | Added when the log or eval shows they're needed |
+| M8 | *(optional)* Web UI on the Agent SDK | — |
+
+M1 is the step most likely to need manual adjustment, especially Strong's and Boyce's trees, which have to be built mostly from headings found in the text. After M5, new work is mostly chosen from the improvement log.
+
+---
+
+## 14. Decisions
+
+| Question | Decision |
+|---|---|
+| Page numbers | Printed page where the PDF carries one, otherwise the PDF page marked as such; Strong and Berkhof are cited by their own divisions (§4.4) |
+| Bavinck study questions | Dropped |
+| Adding books later | Each book has its own extractor behind a common interface; an `add-book` dev skill handles the procedure |
+| Default answer length | Brief by default; expand to the author-by-author version on request |
+| Notes | Conversations saved as Markdown; no tagging or search over them for now |
+| Hierarchy | Each book keeps its own tree of `Node`s; there is no fixed Part/Chapter/Section scheme (§3) |
+| Storage | SQLite, derived from the Markdown; rebuilt into a new file and swapped in; one connection per thread |
+| Runtime | Claude Code (Agent SDK if a web UI is built later); no custom agent loop |
+| Learning | Study mode logs problems; dev mode, with the developer, decides on and makes changes (§11) |
+| Dev guidance | One `dev` skill, started only by typing `/dev`; the root `CLAUDE.md` stays neutral so study sessions don't inherit it (§11.5) |
+
+## 15. Open questions
+
+1. **File granularity.** One Markdown file per chapter is proposed. Strong's chapters can run very long; should a book be allowed to set `file_level` deeper than Chapter?
+2. **Node summaries.** Generating a 1–2 sentence summary for every internal node (several thousand nodes in all) is a one-off cost that makes outline browsing much more useful, for you and for the agent. This is planned for M6, but could move earlier if the outlines aren't informative enough.
+
+---
+
+## 16. Confessions and catechisms (added 2026-11-27)
+
+- **Sources.** The Westminster Standards come from the PCA's own PDFs (pcaac.org). They are parsed by font size: body, footnote markers, footnote text and bold references are each set at a different size. They were checked word for word against the 1646/47 text, and the differences are exactly the American revisions and the PCA's amendments (WCF 20.4, 22.3, 23.3, 24.4, 25.6 and ch. 31; WLC Q. 109). The other documents come from the Apache-licensed Reformed Standards compendium (YAML). See `texts/confessions/README.md` and `texts/catechisms/README.md`.
+- **Structure.** Each document keeps its own numbering:
+  - WCF, LBCF, Savoy: Chapter › Section (`wcf.11.1`);
+  - WSC, WLC, CYC: Questions (`wsc.q33`);
+  - Heidelberg: Lord's Day › Question (`hc.ld23.q60`);
+  - Dort: Head › Article, plus Rejection of Errors (`dort.i.a7`, `dort.i.rej.r3`);
+  - Belgic, Scots, Second Helvetic, Thirty-Nine Articles: Articles or Chapters (`belgic.22`);
+  - the creeds: one node each.
+
+  Proof texts are Markdown footnotes, holding references only.
+- **Citations** use the conventional short forms: `WCF 11.1`, `WSC Q. 33`, `HC Q. 60 (LD 23)`, `Dort I, Rej. 3`, `BC Art. 22`. Each work's `_book.yaml` carries `category` and `short`.
+- **Search.** `st search` defaults to `-c theology`, so the per-work balance stays readable. Study mode searches the Westminster Standards explicitly (`-w wcf,wlc,wsc`) for doctrinal questions, and all standards with `-c standards`.
+
+## 17. Library categories (added 2026-11-27)
+
+The categories follow how books are *used*, not only their subject. `texts/README.md` lists what is on each shelf.
+
+- **Bibles, standards and theology:** described above. Calvin's *Institutes* has joined the systematic theologies, and `theology/monographs/` holds works on a single doctrine.
+- **commentaries:** looked up by verse. Keyword search works for now. The Scripture index (§7) is the natural next step, because commentaries grow fast (Henry vol. 6 alone is 1.2M words).
+- **reference:** Bible dictionaries, with one node per entry (`easton.p.propitiation`).
+- **apologetics, history, practical, ministry:** "practical" merges devotional writing and ethics, which is how the Puritans' "practical divinity" works.
+
+How it works:
+- **Import.** New books come from CCEL ThML through the generic `src/st/ingest/thml.py`. It keeps the book's own divisions, turns `<pb>` into print pages and notes into footnotes, makes one node per dictionary entry, and treats a wrapping `<div>` as transparent.
+- **Storage.** The category is the folder path under `texts/` (`theology/systematic`). `data/books/` mirrors it. `st search -c theology` includes its subfolders.
+- **Tags.** These cut across categories (tradition, era) and live in `TAGS` in `ingest/run.py`. Each work's `_book.yaml` and the `works.tags` column carry them, and `st search -t puritan` filters by them across all categories.
+- **Citations.** For the new works, every division counts: numbered divisions by number and the rest by title, as in *Henry, Commentary "Romans" ch. V, p. 363*.
+
+## 18. Repository and source texts (added 2026-11-28)
+
+The public GitHub repository holds **code, docs, the study-mode setup, `sources.yaml` and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the PCA's proof-text PDFs are under copyright, and so is their extracted text in `data/books/` and in the index.
+
+- **`sources.yaml`** records every file in `texts/`: its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit), its licence and its SHA-256.
+- **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds.
+- **User-supplied books** (`user_supplied: true`) are Grudem, the Bavinck edition, and the Strong and Boyce PDFs, whose source wasn't recorded. `st ingest` skips any work whose source file is missing.
+- **Ignored by git:** `data/books/` and `data/theology.db` are derived. `conversations/` holds personal notes.
+- **Study mode** writes the improvement log only through `st log-improvement`. Its permissions allow just `uv run st`. Claude Code doesn't support `../` paths in Edit rules, and this keeps the permissions simple anyway.
+
+Rebuild from a clean clone: `uv sync && uv run st fetch && uv run st ingest && uv run st index`.
+
