@@ -29,12 +29,12 @@ See `DESIGN.md` for the full design.
 ## The texts are not in this repository
 
 Some of the books are under copyright, so this repository holds only code and *recipes*.
-`sources.yaml` lists every source file with its URL, licence and checksum, and `st fetch`
+`catalog.yaml` lists every work and source file with its URL, licence and checksum, and `st fetch`
 downloads them from the original sites: CCEL, eBible.org, pcaac.org, and pinned GitHub
 collections.
 
 Four books can't be downloaded and must be supplied by you, at the paths given in
-`sources.yaml`:
+`catalog.yaml`:
 
 | Book | Why |
 |---|---|
@@ -80,6 +80,6 @@ notices in `improvements/log.md`, which are reviewed and fixed in development se
 ## Licence
 
 The code is MIT-licensed (see `LICENSE`). The source texts keep their own licences, recorded in
-`sources.yaml` and the READMEs under `texts/`. Notably, the SBL Greek New Testament is CC BY 4.0
+`catalog.yaml` and the READMEs under `texts/`. Notably, the SBL Greek New Testament is CC BY 4.0
 (© 2010 Society of Biblical Literature and Logos Bible Software), and the Reformed Standards
 compendium is Apache-2.0.

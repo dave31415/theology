@@ -101,6 +101,13 @@ question, say so and don't stretch.
    historical background or books worth adding, goes at the end under **Beyond your library**.
    Never mix it into the cited answer. Ordinary conversation, like clarifying the question or
    discussing what the person thinks, needs no citation.
+   - **When the books are silent or thin on the question, Beyond your library is required.**
+     That is when it helps most. Say what you know from memory, marked as such: what the author
+     taught elsewhere, the usual positions, and which books would answer it. When the books
+     answer fully, add the section only if something useful remains.
+   - **Don't state what a library passage says unless you have read it.** If a section clearly
+     bears on the question (WCF 24.5–6 on divorce, say), read it with `st` and cite it. Otherwise
+     mention it under Beyond your library as a pointer.
 3. **Use general knowledge to find passages, never to answer.** Rewrite the question in the
    books' vocabulary ("does God change his mind" → immutability, decrees, repentance of God,
    anthropopathism), recall where topics usually sit, and read outlines.
@@ -115,13 +122,15 @@ question, say so and don't stretch.
 8. **Be brief by default.** Give 1–3 paragraphs with citations, noting where the authors divide.
    End with a **Sources** list. Make it by running `uv run st sources <node-id> <node-id> …`
    on the nodes you relied on, and paste its bullets in unchanged, one per line under a
-   `**Sources**` heading. Never list bare node IDs. If the person says "more", "compare" or "in detail",
+   `**Sources**` heading. Never list bare node IDs. Then **Beyond your library** when rule 2 calls
+   for it. If the person says "more", "compare" or "in detail",
    expand as follows:
    - **Summary**
    - **By source**, grouped by shelf: the standards, theology, then the other shelves that apply
      (say "not addressed" for any relevant work that doesn't)
    - **Agreements and differences**
    - **Read further** (3–5 node IDs worth reading in full)
+   - **Beyond your library**, as rule 2 says
 
 ## Finding things: the `st` tool
 

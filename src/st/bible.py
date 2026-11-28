@@ -15,30 +15,20 @@ from st.books import ROOT
 
 BIBLES_DIR = ROOT / "texts" / "bibles"
 
-# id, file, label, note
-VERSIONS = [
-    ("kjv", "KJV.json", "KJV", "King James (Authorized) Version, 1769 text. Used by Hodge and Boyce."),
-    ("asv", "ASV.json", "ASV", "American Standard Version, 1901: the American edition of the 1881–85 "
-                              "Revised Version. Close to Strong's 'Rev. Vers.'; Berkhof's usual text."),
-    ("bsb", "BSB.json", "BSB", "Berean Standard Bible (public domain since 2023): a modern translation."),
-    ("svv", "DutSVV.json", "Statenvertaling", "Dutch States Bible (1637): Bavinck's Bible."),
-    ("tr", "TR.json", "Greek TR", "Greek New Testament, Textus Receptus (1550/1894), unaccented."),
-    ("wlc", "WLC.json", "Hebrew WLC", "Hebrew Old Testament, Westminster Leningrad Codex. Hebrew verse "
-                                      "numbering, which differs from English in places (e.g. Mal. 4 = 3:19–24)."),
-    # eBible.org VPL files (one verse per line: "ROM 5:12 text")
-    ("rv", "ebible/eng-rv/eng-rv_vpl.txt", "RV", "English Revised Version (1885; 1895 ed.): Strong's “Rev. Vers.” itself."),
-    ("geneva", "ebible/enggnv/enggnv_vpl.txt", "Geneva", "Geneva Bible (1599): the Bible of the Reformers, Puritans "
-                                                        "and Scots before the KJV."),
-    ("web", "ebible/engwebp/engwebp_vpl.txt", "WEB", "World English Bible: a modern public-domain translation."),
-    ("sblgnt", "ebible/grcsbl/grcsbl_vpl.txt", "Greek SBLGNT", "Greek New Testament, SBL Edition (2010): a modern "
-                                                             "critical text, to compare with the TR. CC BY 4.0, "
-                                                             "© Society of Biblical Literature and Logos Bible Software."),
-    ("lxx", "ebible/grcbrent/grcbrent_vpl.txt", "Greek LXX", "Septuagint (Greek OT, Brenton's text). LXX numbering: "
-                                                            "most Psalms are one lower than English (LXX Ps 22 = Ps 23), "
-                                                            "and Jeremiah is ordered differently."),
-    ("lxx_en", "ebible/eng-Brenton/eng-Brenton_vpl.txt", "LXX (Brenton)", "Brenton's English Septuagint (1844). "
-                                                                        "LXX numbering, as for lxx."),
-]
+# id, file (under texts/bibles/), label, note — files, labels and notes come from catalog.yaml
+_ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgnt", "lxx", "lxx_en"]
+
+
+def _versions():
+    from st import catalog
+    out = []
+    for vid in _ORDER:
+        e = catalog.bible(vid)
+        out.append((vid, str(catalog.bible_path(vid).relative_to(BIBLES_DIR)), e.label, e.note))
+    return out
+
+
+VERSIONS = _versions()
 LXX = {"lxx", "lxx_en"}
 
 # USFM book codes (eBible), in the same canonical order as BOOKS

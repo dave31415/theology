@@ -17,7 +17,7 @@ from pathlib import Path
 from st.ingest.pdf import join_lines, link_targets, norm_key, normalize, outline, page_texts
 from st.model import Node, Work, roman_to_int, strip_markers
 
-VOLUMES = {1: "hodge_theology1.pdf", 2: "hodge_theology2.pdf", 3: "hodge_theology3.pdf"}
+VOLUMES = (1, 2, 3)                 # files: catalog.yaml roles vol1..vol3
 SKIP_TOP = {"Cover", "About this book", "Table of Contents", "Title", "Prefatory", "Indexes"}
 PRINT_INDEX = "Index of Pages of the Print Edition"
 ROMAN_TITLES = ["I", "II", "III", "IV", "V", "VI"]
@@ -98,8 +98,9 @@ def heading_keys(title: str, number: str) -> set[str]:
 
 def build(texts_dir: Path) -> Work:
     root = Node(id="hodge", level="Work", title="Systematic Theology")
-    for vol, fname in VOLUMES.items():
-        path = texts_dir / fname
+    from st import catalog
+    for vol in VOLUMES:
+        path = catalog.path("hodge", f"vol{vol}")
         pages = page_texts(path)
         items = outline(path)
         index_page = next(i.page for i in items if i.title == PRINT_INDEX)

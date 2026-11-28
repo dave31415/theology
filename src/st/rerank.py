@@ -5,8 +5,8 @@ Each candidate node is represented by its chunk closest to the question (heading
 about 400 tokens). One request per (question, passage) pair, as in TypeSafe's rerank cookbook;
 answers are cached in data/vectors/rerank_cache.jsonl, so re-running the eval costs nothing.
 
-Copyrighted works (Grudem, the 2024 Bavinck rendering) are not sent to the service unless
-include_copyrighted=True; their candidates keep the hybrid order.
+Works whose catalog licence has send_to_external_services: false (Grudem, the 2024 Bavinck
+rendering) are not sent unless include_copyrighted=True; their candidates keep the hybrid order.
 """
 
 from __future__ import annotations
@@ -22,7 +22,13 @@ import numpy as np
 from st.index.build import DB_PATH
 from st.index import vectors as V
 
-COPYRIGHTED = {"grudem", "bavinck"}
+from st import catalog
+
+
+def _held(wid: str) -> bool:
+    """Not to be sent to an external service (catalog.yaml licence)."""
+    return not catalog.external_ok(wid)
+
 CACHE = V.OUT.parent / "rerank_cache.jsonl"
 
 INSTRUCTIONS = (
@@ -100,7 +106,7 @@ def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: in
     out = []
     for w in works:
         cands = V.hybrid(question, [w], candidates)
-        if w in COPYRIGHTED and not include_copyrighted:
+        if _held(w) and not include_copyrighted:
             out += [(n, w, s) for n, w, s in cands[:k_per_work]]
             continue
         passages = [best_passage(db, n, qv) for n, _, _ in cands]
@@ -121,7 +127,7 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
     come last, with probability None."""
     db = sqlite3.connect(DB_PATH)
     qv = V.embed_query(question)
-    send = [h for h in hits if include_copyrighted or h.work_id not in COPYRIGHTED]
+    send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]
     with ThreadPoolExecutor(threads) as ex:
         probs = dict(zip((h.node_id for h in send), ex.map(lambda p: judge(question, p), passages)))
@@ -130,7 +136,7 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
         by_work.setdefault(h.work_id, []).append((i, h))
     ranked, held = [], []
     for w, items in by_work.items():
-        if w in COPYRIGHTED and not include_copyrighted:
+        if _held(w) and not include_copyrighted:
             held += [(h, None) for _, h in items[:k_per_work]]
             continue
         items.sort(key=lambda t: (-round(probs[t[1].node_id], 3), t[0]))

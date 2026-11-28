@@ -15,16 +15,16 @@ import re
 from pathlib import Path
 
 from st.ingest.pdf import Head, assemble, finish, normalize, outline, page_texts
+from st import catalog
 from st.model import Node, Work
 
-FILE = "Bavinck_The-Wonderful-Works-of-God.pdf"
 # Variants found in this edition: "Study Questions for Reflection", "Study Questions
 # for Relection", "Questions for Reflection" (each on a line of its own).
 STUDY_Q = re.compile(r"^\s*(Study\s+)?Questions\s+for\s+Re\w*ections?\s*$", re.M | re.I)
 
 
 def build(texts_dir: Path) -> Work:
-    path = texts_dir / FILE
+    path = catalog.path("bavinck")
     pages = [normalize(t) for t in page_texts(path)]
     items = [i for i in outline(path) if re.match(r"^\d+\.", i.title)]
     root = Node(id="bavinck", level="Work", title="The Wonderful Works of God")

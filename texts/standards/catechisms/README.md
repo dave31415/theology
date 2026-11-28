@@ -14,9 +14,9 @@ file per catechism.
 
 These files come from the PCA Administrative Committee
 (<https://www.pcaac.org/bco/westminster-confession/>) and were downloaded on 2026-11-27:
-- `ShorterCatechismwithScriptureProofs.pdf`;
-- `LargerCatechismwithScriptureProofs1.pdf` (Q. 1–115);
-- `03-LCLayout2.pdf` (Q. 113–196). The two parts overlap, and the importer keeps the fuller copy of
+- `Westminster-Shorter-Catechism_PCA_Scripture-Proofs.pdf` (the PCA's `ShorterCatechismwithScriptureProofs.pdf`);
+- `Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-1.pdf` (Q. 1–115; the PCA's `LargerCatechismwithScriptureProofs1.pdf`);
+- `Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-2.pdf` (Q. 113–196; the PCA's `03-LCLayout2.pdf`). The two parts overlap, and the importer keeps the fuller copy of
   each question.
 
 The proof-text edition is © 2005, 2007 by the Orthodox Presbyterian Church and republished by

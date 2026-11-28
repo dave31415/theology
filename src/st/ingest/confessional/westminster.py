@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from st.ingest.confessional.common import with_footnotes
+from st import catalog
 from st.model import Node, Work
 
 HEADER_Y = 38
@@ -119,7 +120,7 @@ def _footnoted(text: str, proofs: dict[str, str], prefix: str) -> str:
 
 
 def build_wcf(src: Path) -> Work:
-    text, proofs = parse([src / "WCFScripureProofs2022.pdf"], WCF)
+    text, proofs = parse([catalog.path("wcf")], WCF)
     text = text[text.index("Chapter 1 "):]
     root = Node(id="wcf", level="Work", title="The Westminster Confession of Faith")
     chapters = list(re.finditer(r"Chapter (\d+) ", text))
@@ -165,9 +166,9 @@ def _questions(text: str, prefix: str) -> list[tuple[int, str, str]]:
 
 def build_catechism(src: Path, which: str) -> Work:
     if which == "wsc":
-        pdfs, title, wid = [src / "ShorterCatechismwithScriptureProofs.pdf"], "The Westminster Shorter Catechism", "wsc"
+        pdfs, title, wid = [catalog.path("wsc")], "The Westminster Shorter Catechism", "wsc"
     else:
-        pdfs = [src / "LargerCatechismwithScriptureProofs1.pdf", src / "03-LCLayout2.pdf"]
+        pdfs = [catalog.path("wlc"), catalog.path("wlc", "part2")]
         title, wid = "The Westminster Larger Catechism", "wlc"
     root = Node(id=wid, level="Work", title=title)
     seen: dict[int, Node] = {}

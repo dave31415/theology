@@ -35,12 +35,12 @@ Specific to the books:
 
 | ID | Work | File | Format | Size | Structure available |
 |---|---|---|---|---|---|
-| `hodge` | Charles Hodge, *Systematic Theology*, 3 vols (1871–73) | `hodge_theology{1,2,3}.pdf` | PDF (CCEL / RenderX) | 2,182 pp, 1.06M words | PDF outline (136/154/108 entries); `§` section numbers in text |
+| `hodge` | Charles Hodge, *Systematic Theology*, 3 vols (1871–73) | `Hodge_Systematic-Theology_Vol-{1,2,3}.pdf` | PDF (CCEL / RenderX) | 2,182 pp, 1.06M words | PDF outline (136/154/108 entries); `§` section numbers in text |
 | `strong` | A. H. Strong, *Systematic Theology* (1907) | `Strong_Systematic-Theology.pdf` | PDF, reflowed ebook | 3,759 pp, 889K words | Shallow outline (30 entries); Part/Chapter/Section headings in text |
 | `grudem` | Wayne Grudem, *Systematic Theology* (1994) | `Grudem_Systematic-Theology.pdf` | PDF | 1,123 pp, 671K words | Detailed outline (400 entries); 57 numbered chapters |
-| `berkhof` | Louis Berkhof, *Systematic Theology* (1938/1969) | `berkhof_systematictheology.xml` | ThML XML (CCEL) | 376K words | Explicit `div1/div2/div3` with titles; no page breaks |
+| `berkhof` | Louis Berkhof, *Systematic Theology* (1938/1969) | `Berkhof_Systematic-Theology.xml` | ThML XML (CCEL) | 376K words | Explicit `div1/div2/div3` with titles; no page breaks |
 | `bavinck` | Herman Bavinck, *The Wonderful Works of God* (1909) | `Bavinck_The-Wonderful-Works-of-God.pdf` | PDF, modern edition | 777 pp, 226K words | Outline (26 chapters) |
-| `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_SystematicTheology.pdf` | PDF (Ghostscript) | 397 pp, 202K words | No outline; "CHAPTER" headings in text |
+| `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_Abstract-of-Systematic-Theology.pdf` | PDF (Ghostscript) | 397 pp, 202K words | No outline; "CHAPTER" headings in text |
 
 Total: about 3.4M words, or about 4.5M tokens. That is too much to put in a prompt, so the tool has to search the books first.
 
@@ -596,7 +596,7 @@ theology/                         # dev mode runs here
 - **The library:** 41 works on 9 shelves (§17), the standards with the PCA's Westminster text (§16), and 12 Bibles with LXX Psalm numbering (§7).
 - **Most of M4:** `study/CLAUDE.md` with the shelf guide, the `research-question` skill, the conversation-saving hook, and permissions limited to `uv run st`.
 - **Part of M5:** `st log-improvement` and the log, with a few triage cycles done by hand.
-- **Commands added:** `st find` (search within a section or `all`), `st fetch` with `sources.yaml` (§18), and `data/corrections.yaml`.
+- **Commands added:** `st find` (search within a section or `all`), `st fetch` with a source manifest, now `catalog.yaml` (§18), and `data/corrections.yaml`.
 - **Public repo:** github.com/dave31415/theology.
 
 *Not built yet*
@@ -688,7 +688,7 @@ The categories follow how books are *used*, not only their subject. `texts/READM
   spurgeongems.org, one PDF per sermon, read by `src/st/ingest/spurgeon.py`. Tree: Volume › Sermon ›
   Division, where divisions are Spurgeon's own numbered heads (`spurgeon_mtp.v17.s979.ii`). The sermon
   heading carries its text (`No. 979. Faith and Regeneration (1 John 5:1)`). Pages are PDF pages within
-  each sermon. The files are listed under `collections:` in `sources.yaml` (one line per file, fetched
+  each sermon. The files are listed in `sources/spurgeon_mtp.yaml` (one line per file, fetched
   with a delay). The pilot is vol. 17 (60 sermons, 432K words). The full set of 63 volumes would be
   about 27M words, roughly six times the rest of the library, which is why sermons have their own
   category outside the default search.
@@ -706,9 +706,10 @@ How it works:
 
 ## 18. Repository and source texts (added 2026-11-28)
 
-The public GitHub repository holds **code, docs, the study-mode setup, `sources.yaml` and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the PCA's proof-text PDFs are under copyright, and so is their extracted text in `data/books/` and in the index.
+The public GitHub repository holds **code, docs, the study-mode setup, `catalog.yaml` (with `sources/`) and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the PCA's proof-text PDFs are under copyright, and so is their extracted text in `data/books/` and in the index.
 
-- **`sources.yaml`** records every file in `texts/`: its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit), its licence and its SHA-256.
+- **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, `send_to_external_services`, which the Jev reranker obeys) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
+- **File names** follow `Author_Title[_Qualifier].ext`, with underscores between fields and hyphens within them (`Hodge_Systematic-Theology_Vol-1.pdf`, `King-James-Version_1769.json`); no author for Bibles and confessions. Third-party bundles keep their upstream names inside a readable folder. A file's previous name is kept as `was:`, and `st fetch` moves an existing copy to the new name when its checksum matches.
 - **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds.
 - **User-supplied books** (`user_supplied: true`) are Grudem, the Bavinck edition, and the Strong and Boyce PDFs, whose source wasn't recorded. `st ingest` skips any work whose source file is missing.
 - **Ignored by git:** `data/books/` and `data/theology.db` are derived. `conversations/` holds personal notes.

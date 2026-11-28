@@ -22,7 +22,7 @@ def _size(words: int) -> str:
 
 @app.command()
 def fetch(force: bool = typer.Option(False, "--force", help="Download again even if present")):
-    """Download the source texts listed in sources.yaml into texts/ (checksums verified)."""
+    """Download the source texts listed in catalog.yaml into texts/ (checksums verified)."""
     from st.fetch import fetch as run
     for line in run(force):
         typer.echo(line)
@@ -50,6 +50,42 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
         from st.index import vectors as V
         s = V.build()
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
+
+
+@app.command("catalog")
+def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):
+    """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
+    from st import catalog
+    from st.fetch import _sha
+    from st.ingest.run import registry
+    if not check:
+        for e in [*catalog.entries().values(), *catalog.bibles()]:
+            lic = e.licence.get("status", "?") + ("" if e.licence.get("send_to_external_services") else ", local only")
+            typer.echo(f"- **{e.id}** ({e.kind}) — {e.display} [{lic}]")
+        return
+    problems = []
+    reg = registry()
+    for wid in reg:
+        if wid not in catalog.entries():
+            problems.append(f"{wid}: in the importer registry but not in catalog.yaml")
+    for wid, e in catalog.entries().items():
+        if wid not in reg:
+            problems.append(f"{wid}: in catalog.yaml but no importer")
+        if not e.display or "status" not in e.licence:
+            problems.append(f"{wid}: missing display name or licence status")
+    for f in catalog.all_files():
+        if not f.abspath.exists():
+            problems.append(f"missing file: texts/{f.path}" + (" (user-supplied)" if f.user_supplied else ""))
+        elif f.sha256 and _sha(f.abspath.read_bytes()) != f.sha256:
+            problems.append(f"checksum differs: texts/{f.path}")
+    for e, c in catalog.collections():
+        missing = sum(1 for n in c["files"] if not (catalog.TEXTS / c["dir"] / n).exists())
+        if missing:
+            problems.append(f"{e.id}: {missing} of {len(c['files'])} collection files missing")
+    typer.echo("\n".join(problems) or f"catalog OK: {len(catalog.entries())} works, {len(catalog.bibles())} Bibles, "
+                                       f"{len(catalog.all_files())} files")
+    if problems:
+        raise typer.Exit(1)
 
 
 @app.command()

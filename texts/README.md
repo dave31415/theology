@@ -36,6 +36,7 @@ They are public domain and could come from archive.org or Project Gutenberg late
 
 ## Adding a CCEL book
 
-Download the `.xml` file into the right folder. Add a line to `registry()` in
-`src/st/ingest/run.py` using `_ccel(file, id, author, title, year, tradition, category, short,
-levels=[…])`, and add its tags to `TAGS`. Then run `uv run st ingest <id> && uv run st index`.
+Add an entry to `catalog.yaml` (display name, author, title, year, tradition, tags, licence) with
+the file's path, URL and SHA-256, naming the file `Author_Title.xml`. Add a line to `registry()` in
+`src/st/ingest/run.py` using `_ccel(id, author, title, year, tradition, category, short,
+levels=[…])`. Then run `uv run st fetch && uv run st ingest <id> && uv run st index`.

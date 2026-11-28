@@ -1,0 +1,1206 @@
+# The library catalog: one entry per work (and per Bible), and every file in texts/ it is built from.
+#
+# The single source of truth for each work's display name, citation style, licence and files.
+# `uv run st fetch` downloads the files with a URL and checks each SHA-256 (CCEL, eBible and the
+# PCA can update theirs: a changed checksum is a warning, not an error). Files marked
+# user_supplied can't be downloaded (copyright, or no recorded source): put your own copy at
+# `path`. `was:` is the file's previous name; `st fetch` moves an existing copy there to `path`.
+# Large file lists live in their own manifest under sources/ (see `collection:`).
+#
+#   kind:     work (ingested into data/books/) | bible (loaded straight into the index)
+#   cite:     name/abbr used in citations; style 'classic' = the six systematics' format
+#   pages:    printed | pdf (PDF page numbers) | none
+#   licence:  status public-domain | permissive | free-use-terms | copyrighted;
+#             send_to_external_services: false keeps the text off external services (Jev rerank)
+works:
+- id: hodge
+  kind: work
+  author: Charles Hodge
+  title: Systematic Theology
+  cite:
+    name: Hodge
+    abbr: ST
+    style: classic
+  display: Charles Hodge, Systematic Theology (1871–73)
+  year: 1871
+  tradition: Old Princeton (Reformed)
+  category: theology/systematic
+  tags:
+  - reformed
+  - presbyterian
+  - old-princeton
+  - 19th-century
+  pages: printed
+  page_note: Print-edition page numbers (Scribner, 1871–73), from the CCEL page index; accurate to about ±1 page.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: theology/systematic/Hodge_Systematic-Theology_Vol-1.pdf
+    role: vol1
+    url: https://ccel.org/ccel/h/hodge/theology1/cache/theology1.pdf
+    sha256: 8931839ab0f89d49b6e6074197b9a24cb406415cd86434d9278a312576a6cb49
+    was: theology/systematic/hodge_theology1.pdf
+  - path: theology/systematic/Hodge_Systematic-Theology_Vol-2.pdf
+    role: vol2
+    url: https://ccel.org/ccel/h/hodge/theology2/cache/theology2.pdf
+    sha256: 244d614992ce12dd698b45f8929a31143d6c90c601d26388583f140ec7955b1c
+    was: theology/systematic/hodge_theology2.pdf
+  - path: theology/systematic/Hodge_Systematic-Theology_Vol-3.pdf
+    role: vol3
+    url: https://ccel.org/ccel/h/hodge/theology3/cache/theology3.pdf
+    sha256: f872028af516c96c4dea529597c8e145720c5a2dff033d748e1d5405ff157267
+    was: theology/systematic/hodge_theology3.pdf
+- id: strong
+  kind: work
+  author: Augustus Hopkins Strong
+  title: Systematic Theology
+  cite:
+    name: Strong
+    abbr: ST
+    style: classic
+  display: Augustus Hopkins Strong, Systematic Theology (1907)
+  year: 1907
+  tradition: Baptist (Calvinistic)
+  category: theology/systematic
+  tags:
+  - baptist
+  - 19th-century
+  - 20th-century
+  pages: printed
+  page_note: Print-edition page numbers (Judson Press, 1907, one-volume pagination), from inline [pg N] markers.
+  licence:
+    status: public-domain
+    terms: public domain (1907); source of this PDF not recorded
+    send_to_external_services: true
+  files:
+  - path: theology/systematic/Strong_Systematic-Theology.pdf
+    user_supplied: true
+    note: Any PDF of Strong's 1907 one-volume edition with [pg N] markers; the importer expects this file's layout.
+    sha256: b6d8c17c2d1ca1f71ff170b0b7a114a0ca3711394be618e229256c582a8e907d
+- id: grudem
+  kind: work
+  author: Wayne Grudem
+  title: Systematic Theology
+  cite:
+    name: Grudem
+    abbr: ST
+    style: classic
+  display: Wayne Grudem, Systematic Theology (1994)
+  year: 1994
+  tradition: Evangelical (Reformed Baptist)
+  category: theology/systematic
+  tags:
+  - evangelical
+  - reformed-baptist
+  - modern
+  pages: pdf
+  page_note: PDF page numbers ('pdf N'); this PDF does not carry the printed pagination.
+  licence:
+    status: copyrighted
+    terms: © Wayne Grudem / Zondervan / IVP — bring your own copy
+    send_to_external_services: false
+  files:
+  - path: theology/systematic/Grudem_Systematic-Theology.pdf
+    user_supplied: true
+    sha256: be1ca26e7a4faf3169795b1e01ac156c8cff0794ce11ffecfe2d96a142f24972
+- id: berkhof
+  kind: work
+  author: Louis Berkhof
+  title: Systematic Theology
+  cite:
+    name: Berkhof
+    abbr: ST
+    style: classic
+  display: Louis Berkhof, Systematic Theology (1938)
+  year: 1938
+  tradition: Dutch Reformed
+  category: theology/systematic
+  tags:
+  - reformed
+  - dutch-reformed
+  - 20th-century
+  pages: none
+  page_note: This edition (CCEL) has no page numbers; cite by Part, chapter and lettered section.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: theology/systematic/Berkhof_Systematic-Theology.xml
+    url: https://ccel.org/ccel/b/berkhof/systematictheology.xml
+    sha256: 49b9eeeb21b0a4f2ff78748ba04a28e612044c454b020c64f98fac8d7ea73345
+    was: theology/systematic/berkhof_systematictheology.xml
+- id: bavinck
+  kind: work
+  author: Herman Bavinck
+  title: The Wonderful Works of God (Magnalia Dei)
+  cite:
+    name: Bavinck
+    abbr: WWG
+    style: classic
+  display: Herman Bavinck, The Wonderful Works of God (Magnalia Dei) (1909; 2024 AI-assisted rendering)
+  year: 1909
+  tradition: Dutch Reformed
+  category: theology/systematic
+  tags:
+  - reformed
+  - dutch-reformed
+  - 20th-century
+  pages: pdf
+  page_note: PDF page numbers of the Monergism 2024 edition, an AI-assisted modern rendering; quotations are of
+    this edition's wording, not Bavinck's original or the 1956 translation.
+  provenance: Monergism 2024 edition, an AI-assisted modern rendering of Bavinck's 1909 work (not the 1956 Eerdmans
+    translation). Quote it as this edition's wording.
+  licence:
+    status: copyrighted
+    terms: © 2024 Monergism edition (AI-assisted rendering) — bring your own copy
+    send_to_external_services: false
+  files:
+  - path: theology/systematic/Bavinck_The-Wonderful-Works-of-God_2024-Rendering.pdf
+    user_supplied: true
+    sha256: 8e3037080f20754b91b4e5d751c7f0a1f15909adaf6c7aa876fd1342a7024362
+    was: theology/systematic/Bavinck_The-Wonderful-Works-of-God.pdf
+- id: boyce
+  kind: work
+  author: James Petigru Boyce
+  title: Abstract of Systematic Theology
+  cite:
+    name: Boyce
+    abbr: Abstract
+    style: classic
+  display: James Petigru Boyce, Abstract of Systematic Theology (1887)
+  year: 1887
+  tradition: Baptist (Calvinistic)
+  category: theology/systematic
+  tags:
+  - baptist
+  - reformed-baptist
+  - 19th-century
+  pages: pdf
+  page_note: PDF page numbers; this PDF does not carry the 1887 printed pagination.
+  licence:
+    status: public-domain
+    terms: public domain (1887); source of this PDF not recorded
+    send_to_external_services: true
+  files:
+  - path: theology/systematic/Boyce_Abstract-of-Systematic-Theology.pdf
+    user_supplied: true
+    note: The importer expects this file's layout.
+    sha256: 3da4640ee3fe7b18e0e46c5572b8a5811e9fdc707b8fe28e2700f8d06fee69a5
+    was: theology/systematic/Boyce_SystematicTheology.pdf
+- id: calvin_inst
+  kind: work
+  author: John Calvin
+  title: Institutes of the Christian Religion
+  cite:
+    abbr: Inst.
+  display: John Calvin, Institutes of the Christian Religion (1559 (Beveridge tr. 1845))
+  year: 1559
+  tradition: Reformed
+  category: theology/systematic
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: theology/systematic/Calvin_Institutes-of-the-Christian-Religion.xml
+    url: https://ccel.org/ccel/c/calvin/institutes.xml
+    sha256: d7995178c1fe1723d1124126010e430f12d0444239ad7f9a7c8c818aa9766717
+    was: theology/systematic/calvin_institutes.xml
+- id: edwards_will
+  kind: work
+  author: Jonathan Edwards
+  title: Freedom of the Will
+  cite:
+    abbr: Freedom of the Will
+  display: Jonathan Edwards, Freedom of the Will (1754)
+  year: 1754
+  tradition: Reformed (New England)
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  - american
+  - 18th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: theology/monographs/Edwards_Freedom-of-the-Will.xml
+    url: https://ccel.org/ccel/e/edwards/will.xml
+    sha256: c710571e9f6993e732e7fab88a1c60f2f9c62770a16c32729d3559a18c4e9600
+    was: theology/monographs/edwards_freedom_of_the_will.xml
+- id: calvin_romans
+  kind: work
+  author: John Calvin
+  title: Commentary on Romans
+  cite:
+    abbr: Romans
+  display: John Calvin, Commentary on Romans (1540)
+  year: 1540
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Romans.xml
+    url: https://ccel.org/ccel/c/calvin/calcom38.xml
+    sha256: 83f148d977bb0e02928d209dd4cb2b19ebea440dd9c5e85fe3e73131fb53289c
+    was: commentaries/calvin_romans.xml
+- id: henry_nt
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 6: Acts to Revelation'
+  cite:
+    abbr: Commentary
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 6: Acts to Revelation (1706–21 (NT completed 1714))'
+  year: 1714
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-6_Acts-to-Revelation.xml
+    url: https://ccel.org/ccel/h/henry/mhc6.xml
+    sha256: 296195d09d4fbb1e7516ea77c100dbc87ce37542c3109f9f570c3cf155b594c1
+    was: commentaries/henry_acts_revelation.xml
+- id: easton
+  kind: work
+  author: M. G. Easton
+  title: Illustrated Bible Dictionary
+  cite:
+    abbr: Bible Dict.
+  display: M. G. Easton, Illustrated Bible Dictionary (1897)
+  year: 1897
+  tradition: Scottish Presbyterian
+  category: reference
+  tags:
+  - 19th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: reference/Easton_Illustrated-Bible-Dictionary.xml
+    url: https://ccel.org/ccel/e/easton/ebd2.xml
+    sha256: 10e3f432e38ee8197c30a613576dc363af3f29fa4aa90ebd0782533df906e5f1
+    was: reference/easton_bible_dictionary.xml
+- id: hitchcock
+  kind: work
+  author: Roswell D. Hitchcock
+  title: Bible Names Dictionary
+  cite:
+    abbr: Bible Names
+  display: Roswell D. Hitchcock, Bible Names Dictionary (1869)
+  year: 1869
+  tradition: American Presbyterian
+  category: reference
+  tags:
+  - 19th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: reference/Hitchcock_Bible-Names-Dictionary.xml
+    url: https://ccel.org/ccel/h/hitchcock/bible_names.xml
+    sha256: 43390f72248bb3687cc69598b4dc6fd80dc6e406225eed3cd05e66594386d836
+    was: reference/hitchcock_bible_names.xml
+- id: bavinck_revelation
+  kind: work
+  author: Herman Bavinck
+  title: The Philosophy of Revelation
+  cite:
+    abbr: Phil. of Revelation
+  display: Herman Bavinck, The Philosophy of Revelation (1909)
+  year: 1909
+  tradition: Dutch Reformed
+  category: apologetics
+  tags:
+  - reformed
+  - dutch-reformed
+  - 20th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: apologetics/Bavinck_The-Philosophy-of-Revelation.xml
+    url: https://ccel.org/ccel/b/bavinck/revelation.xml
+    sha256: 089eb8cbe1d01058b933464154e80b83f48f14ba33f4413a3a1edabb84d745dc
+    was: apologetics/bavinck_philosophy_of_revelation.xml
+- id: butler_analogy
+  kind: work
+  author: Joseph Butler
+  title: The Analogy of Religion
+  cite:
+    abbr: Analogy
+  display: Joseph Butler, The Analogy of Religion (1736)
+  year: 1736
+  tradition: Anglican
+  category: apologetics
+  tags:
+  - anglican
+  - 18th-century
+  - evidentialist
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: apologetics/Butler_The-Analogy-of-Religion.xml
+    url: https://ccel.org/ccel/b/butler/analogy.xml
+    sha256: 1e075db3555e003b2338f7317d9eecb0aaa8e800462f3a41485c95bdb2eff0e7
+    was: apologetics/butler_analogy.xml
+- id: orr_view
+  kind: work
+  author: James Orr
+  title: The Christian View of God and the World
+  cite:
+    abbr: Christian View
+  display: James Orr, The Christian View of God and the World (1893)
+  year: 1893
+  tradition: Scottish Presbyterian (United Presbyterian)
+  category: apologetics
+  tags:
+  - reformed
+  - presbyterian
+  - scottish
+  - 19th-century
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: apologetics/Orr_The-Christian-View-of-God-and-the-World.xml
+    url: https://ccel.org/ccel/o/orr/view.xml
+    sha256: 1803c312ed4d736253f53ce4696b2c9ec2eae3e8d62817edd6f2be37fb3624bf
+    was: apologetics/orr_christian_view.xml
+- id: schaff_hcc8
+  kind: work
+  author: Philip Schaff
+  title: 'History of the Christian Church, vol. 8: The Swiss Reformation'
+  cite:
+    abbr: History VIII
+  display: 'Philip Schaff, History of the Christian Church, vol. 8: The Swiss Reformation (1892)'
+  year: 1892
+  tradition: German Reformed (Mercersburg)
+  category: history
+  tags:
+  - reformation
+  - 19th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: history/Schaff_History-of-the-Christian-Church_Vol-8.xml
+    url: https://ccel.org/ccel/s/schaff/hcc8.xml
+    sha256: 95f835fe5d69bf1f1f94303cb4cc6a4487f4ae3b45e60c41f7a522db095d07ec
+    was: history/schaff_history_vol8.xml
+- id: schaff_creeds1
+  kind: work
+  author: Philip Schaff
+  title: 'The Creeds of Christendom, vol. 1: The History of Creeds'
+  cite:
+    abbr: Creeds I
+  display: 'Philip Schaff, The Creeds of Christendom, vol. 1: The History of Creeds (1877)'
+  year: 1877
+  tradition: German Reformed (Mercersburg)
+  category: history
+  tags:
+  - 19th-century
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: history/Schaff_The-Creeds-of-Christendom_Vol-1.xml
+    url: https://ccel.org/ccel/s/schaff/creeds1.xml
+    sha256: 450960af42f600534f15429546e0a00696a9fbfc4ea32df55545ef5a02c491e7
+    was: history/schaff_creeds_vol1.xml
+- id: owen_mort
+  kind: work
+  author: John Owen
+  title: Of the Mortification of Sin in Believers
+  cite:
+    abbr: Mortification
+  display: John Owen, Of the Mortification of Sin in Believers (1656)
+  year: 1656
+  tradition: Reformed (Puritan)
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: practical/Owen_Of-the-Mortification-of-Sin.xml
+    url: https://ccel.org/ccel/o/owen/mort.xml
+    sha256: e3577b8e81583250a41df8b0bd6504dc37209a60944cbd5e20ec2ae82779c211
+    was: practical/owen_mortification.xml
+- id: edwards_affections
+  kind: work
+  author: Jonathan Edwards
+  title: A Treatise Concerning Religious Affections
+  cite:
+    abbr: Religious Affections
+  display: Jonathan Edwards, A Treatise Concerning Religious Affections (1746)
+  year: 1746
+  tradition: Reformed (New England)
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  - american
+  - 18th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: practical/Edwards_Religious-Affections.xml
+    url: https://ccel.org/ccel/e/edwards/affections.xml
+    sha256: 2ffd4300ada5d0cc5b3929ed5b61ed0e1053042a065419ee35943facc79738ce
+    was: practical/edwards_religious_affections.xml
+- id: baxter_pastor
+  kind: work
+  author: Richard Baxter
+  title: The Reformed Pastor
+  cite:
+    abbr: Reformed Pastor
+  display: Richard Baxter, The Reformed Pastor (1656)
+  year: 1656
+  tradition: English Puritan
+  category: ministry
+  tags:
+  - puritan
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: ministry/Baxter_The-Reformed-Pastor.xml
+    url: https://ccel.org/ccel/b/baxter/pastor.xml
+    sha256: a747146c22fe37acdd6018455ebb40dd2b6b7eb7ddaf309d261857a43ba31ea5
+    was: ministry/baxter_reformed_pastor.xml
+- id: spurgeon_comment
+  kind: work
+  author: C. H. Spurgeon
+  title: Commenting and Commentaries
+  cite:
+    abbr: Commenting
+  display: C. H. Spurgeon, Commenting and Commentaries (1876)
+  year: 1876
+  tradition: Reformed Baptist
+  category: ministry
+  tags:
+  - reformed-baptist
+  - baptist
+  - 19th-century
+  pages: printed
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: ministry/Spurgeon_Commenting-and-Commentaries.xml
+    url: https://ccel.org/ccel/s/spurgeon/comment.xml
+    sha256: 34f9646f054bf936d1d4225c40c5c5a5a93b3250a714989dcf8b68f00096a6c6
+    was: ministry/spurgeon_commenting.xml
+- id: wcf
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Confession of Faith
+  cite:
+    abbr: WCF
+  display: Westminster Assembly, The Westminster Confession of Faith (1646)
+  year: 1646
+  tradition: Reformed (Presbyterian) — PCA text
+  category: standards/confessions
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  - pca
+  pages: printed
+  page_note: Cited by chapter and section. Text and proof texts as adopted by the PCA (American revisions; 24.4
+    and 25.6 as amended).
+  provenance: 'The PCA''s text: the American revisions plus the PCA''s amendments; proof texts from the OPC proof-text
+    edition.'
+  licence:
+    status: copyrighted
+    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/westminster_pca/Westminster-Confession_PCA_Scripture-Proofs_2022.pdf
+    url: https://www.pcaac.org/wp-content/uploads/2022/04/WCFScripureProofs2022.pdf
+    sha256: d24cbbcdd3e581f24830e7da88ca670d0ab5da7a1d644d1eb42c7bd115556955
+    was: standards/confessions/westminster_pca/WCFScripureProofs2022.pdf
+  - path: standards/confessions/westminster_pca/Westminster-Confession_PCA_Preface.pdf
+    role: preface
+    url: https://www.pcaac.org/wp-content/uploads/2019/11/WCFPreface.pdf
+    sha256: c40baa2f624a50671632812a2ff6b12ce1af219d7fc0d544881e5dc959444f46
+    was: standards/confessions/westminster_pca/WCFPreface.pdf
+- id: wsc
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Shorter Catechism
+  cite:
+    abbr: WSC
+  display: Westminster Assembly, The Westminster Shorter Catechism (1647)
+  year: 1647
+  tradition: Reformed (Presbyterian) — PCA text
+  category: standards/catechisms
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  - pca
+  pages: printed
+  page_note: Cited by question. Text and proof texts as adopted by the PCA.
+  licence:
+    status: copyrighted
+    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    send_to_external_services: true
+  files:
+  - path: standards/catechisms/westminster_pca/Westminster-Shorter-Catechism_PCA_Scripture-Proofs.pdf
+    url: https://www.pcaac.org/wp-content/uploads/2026/09/ShorterCatechismwithScriptureProofs.pdf
+    sha256: 11059bca9a8d2ee29de6ba574d39817f291bb1578ea9f7b36ec87e49f882c80a
+    was: standards/catechisms/westminster_pca/ShorterCatechismwithScriptureProofs.pdf
+- id: wlc
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Larger Catechism
+  cite:
+    abbr: WLC
+  display: Westminster Assembly, The Westminster Larger Catechism (1647)
+  year: 1647
+  tradition: Reformed (Presbyterian) — PCA text
+  category: standards/catechisms
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  - pca
+  pages: printed
+  page_note: Cited by question. Text and proof texts as adopted by the PCA.
+  licence:
+    status: copyrighted
+    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    send_to_external_services: true
+  files:
+  - path: standards/catechisms/westminster_pca/Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-1.pdf
+    url: https://www.pcaac.org/wp-content/uploads/2019/11/LargerCatechismwithScriptureProofs1.pdf
+    sha256: abc1fa2c5424038078dde59ac946badeaf312415648b202bcb5f9a2c265351e1
+    was: standards/catechisms/westminster_pca/LargerCatechismwithScriptureProofs1.pdf
+  - path: standards/catechisms/westminster_pca/Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-2.pdf
+    role: part2
+    url: https://www.pcaac.org/wp-content/uploads/2024/02/03-LCLayout2.pdf
+    sha256: a02675c4d22298d8197239a0619fa6a6beab3bc1bc7e5b2586a3dec61c26efc6
+    was: standards/catechisms/westminster_pca/03-LCLayout2.pdf
+- id: belgic
+  kind: work
+  author: null
+  title: The Belgic Confession
+  cite:
+    abbr: BC
+  display: The Belgic Confession (1561)
+  year: 1561
+  tradition: Reformed (Dutch)
+  category: standards/confessions
+  tags:
+  - reformed
+  - three-forms-of-unity
+  pages: printed
+  page_note: Cited by article.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/belgic-confession.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/belgic-confession.yaml
+    sha256: 72db61cdf7bae198ce372e8343e2913bb82ea1af972593ae3abfbad44fd6da83
+- id: dort
+  kind: work
+  author: Synod of Dort
+  title: The Canons of Dort
+  cite:
+    abbr: Dort
+  display: Synod of Dort, The Canons of Dort (1619)
+  year: 1619
+  tradition: Reformed (Dutch)
+  category: standards/confessions
+  tags:
+  - reformed
+  - three-forms-of-unity
+  pages: printed
+  page_note: Cited by head and article (e.g. Dort I.7; Dort I, Rej. 3).
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/canons-of-dort.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/canons-of-dort.yaml
+    sha256: 01ba8b8920493d491135d07ba8fa9eb117bddad1784cb3ce67b86425fff26cea
+- id: scots
+  kind: work
+  author: null
+  title: The Scots Confession
+  cite:
+    abbr: Scots Conf.
+  display: The Scots Confession (1560)
+  year: 1560
+  tradition: Reformed (Scottish)
+  category: standards/confessions
+  tags:
+  - reformed
+  - presbyterian
+  - reformation
+  pages: printed
+  page_note: Cited by chapter.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/scots-confession.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/scottish/scots-confession.yaml
+    sha256: eb1eb9ac8e14e1e1b9fea0abc32ea43b8ab66106c212ecc567c9584d3d7c0a0b
+- id: helvetic2
+  kind: work
+  author: null
+  title: The Second Helvetic Confession
+  cite:
+    abbr: 2nd Helv.
+  display: The Second Helvetic Confession (1566)
+  year: 1566
+  tradition: Reformed (Swiss)
+  category: standards/confessions
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  page_note: Cited by chapter.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/second-helvetic.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/swiss/second-helvetic.yaml
+    sha256: 5fdecac53acb6c901a194efac7bb28a290190b5c79d5b73e5abade484d171663
+- id: art39
+  kind: work
+  author: null
+  title: The Thirty-Nine Articles
+  cite:
+    abbr: 39 Articles,
+  display: The Thirty-Nine Articles (1571)
+  year: 1571
+  tradition: Anglican (Reformed)
+  category: standards/confessions
+  tags:
+  - anglican
+  - reformation
+  pages: printed
+  page_note: Cited by article.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/39-articles.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/anglican/39-articles.yaml
+    sha256: 1442f8f8e2a799d55bb4f60123ea508973aae8b038ef152dcccf38cdda559049
+- id: lbcf
+  kind: work
+  author: null
+  title: The Second London Baptist Confession (1689)
+  cite:
+    abbr: LBCF
+  display: The Second London Baptist Confession (1689) (1689)
+  year: 1689
+  tradition: Reformed Baptist
+  category: standards/confessions
+  tags:
+  - reformed-baptist
+  - baptist
+  - puritan
+  pages: printed
+  page_note: Cited by chapter and section.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/1689-confession.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/second-london/1689-confession.yaml
+    sha256: adcf3c3f81093f031dae5a8d6086f593f0c1c057f64f32b2b5cd2dfd89a5310a
+- id: savoy
+  kind: work
+  author: null
+  title: The Savoy Declaration
+  cite:
+    abbr: Savoy
+  display: The Savoy Declaration (1658)
+  year: 1658
+  tradition: Reformed (Congregational)
+  category: standards/confessions
+  tags:
+  - reformed
+  - congregational
+  - puritan
+  pages: printed
+  page_note: Cited by chapter and section.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/savoy.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/british/savoy.yaml
+    sha256: 81d119151daa868891e7bdecde2ad2d46941786350df0408eaa768b9d265e39d
+- id: creeds
+  kind: work
+  author: null
+  title: The Ecumenical Creeds
+  display: The Ecumenical Creeds (451)
+  year: 451
+  tradition: Ancient church
+  category: standards/confessions
+  tags:
+  - ancient
+  - ecumenical
+  pages: printed
+  page_note: Cited by creed. The Apostles’ Creed here is the modern ecumenical (ELLC) wording (“descended to the
+    dead”); the traditional form (“descended into hell”, “Holy Ghost”) is quoted in HC Q. 23.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/confessions/compendium/apostles-creed.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/apostles-creed.yaml
+    sha256: a1038791d65336985624bf07b99acbc9a132dd3e30b6558faead9e33bc880ed4
+  - path: standards/confessions/compendium/nicene-creed.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/nicene-creed.yaml
+    sha256: 27f289bd69b4143019a7368c2c9cdaa788434fd26866384161e4a1a585e8328a
+  - path: standards/confessions/compendium/athanasian-creed.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/athanasian-creed.yaml
+    sha256: fc6d469c30f4573f6e277a03b8686cac5dff7cf1dbaeb3935b5942692693c934
+  - path: standards/confessions/compendium/chalcedonian-definition.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/chalcedonian-definition.yaml
+    sha256: cbf88fc162639e29e29d1bb825c163dd8a5b77ad54f4542b6a8a07ddd9bd791c
+- id: hc
+  kind: work
+  author: Zacharias Ursinus and Caspar Olevianus
+  title: The Heidelberg Catechism
+  cite:
+    abbr: HC
+  display: Zacharias Ursinus and Caspar Olevianus, The Heidelberg Catechism (1563)
+  year: 1563
+  tradition: Reformed (German/Dutch)
+  category: standards/catechisms
+  tags:
+  - reformed
+  - three-forms-of-unity
+  pages: printed
+  page_note: Cited by question (Lord’s Day in brackets).
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/catechisms/compendium/heidelberg-catechism.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/heidelberg-catechism.yaml
+    sha256: dc9d0023f306fbeabddea69a4b99b5e68e767388422c4a91f61005bed5e3cc0b
+- id: cyc
+  kind: work
+  author: Joseph P. Engles
+  title: Catechism for Young Children
+  cite:
+    abbr: CYC
+  display: Joseph P. Engles, Catechism for Young Children (1840)
+  year: 1840
+  tradition: Reformed (Presbyterian)
+  category: standards/catechisms
+  tags:
+  - reformed
+  - presbyterian
+  pages: printed
+  page_note: Cited by question.
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/catechisms/compendium/catechism-young-children.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/miscellany/catechism-young-children.yaml
+    sha256: 1cfbab741179cb974aa4d5ea840c8c2a559862c12932bcf30420056dcf3a3e07
+- id: fog
+  kind: work
+  author: Westminster Assembly
+  title: The Form of Presbyterial Church-Government
+  cite:
+    abbr: Form of Govt.
+  display: Westminster Assembly, The Form of Presbyterial Church-Government (1645)
+  year: 1645
+  tradition: Reformed (Presbyterian) — historical
+  category: standards/church_order
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  - historical
+  pages: printed
+  page_note: 'Historical Westminster Assembly document (1645), not a PCA standard: the PCA''s own rules are in its
+    Book of Church Order. Cited by section title.'
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/church_order/compendium/government.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/government.yaml
+    sha256: d6fe51976abc93e9fb8802fd895397d14286dc1aabaa350c0a79b43b611216a0
+- id: dpw
+  kind: work
+  author: Westminster Assembly
+  title: The Directory for the Publick Worship of God
+  cite:
+    abbr: Directory
+  display: Westminster Assembly, The Directory for the Publick Worship of God (1645)
+  year: 1645
+  tradition: Reformed (Presbyterian) — historical
+  category: standards/church_order
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  - historical
+  pages: printed
+  page_note: 'Historical Westminster Assembly document (1645), not a PCA standard: the PCA''s own rules are in its
+    Book of Church Order. Cited by section title.'
+  licence:
+    status: permissive
+    terms: Apache-2.0
+    send_to_external_services: true
+  files:
+  - path: standards/church_order/compendium/directory-for-publick-worship.yaml
+    url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/directory-for-publick-worship.yaml
+    sha256: 50aeae3e911a301f7c711c652ca7472702b34a08255c77f72e977fc07d7b184f
+- id: kjv
+  kind: bible
+  label: KJV
+  display: King James Version (1769 text)
+  category: bibles
+  note: King James (Authorized) Version, 1769 text. Used by Hodge and Boyce.
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/King-James-Version_1769.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/KJV.json
+    sha256: f0b09dc49dfb97bb84f03aae1fbf026485048c3cab31a7a41017e2d86ac1d11c
+    was: bibles/KJV.json
+- id: asv
+  kind: bible
+  label: ASV
+  display: American Standard Version (1901)
+  category: bibles
+  note: 'American Standard Version, 1901: the American edition of the 1881–85 Revised Version. Close to Strong''s
+    ''Rev. Vers.''; Berkhof''s usual text.'
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/American-Standard-Version_1901.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/ASV.json
+    sha256: 602445e22c280a682ac4c489117ead179271f5ee50a78ee4531b249c71e7ce99
+    was: bibles/ASV.json
+- id: bsb
+  kind: bible
+  label: BSB
+  display: Berean Standard Bible
+  category: bibles
+  note: 'Berean Standard Bible (public domain since 2023): a modern translation.'
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/Berean-Standard-Bible.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/BSB.json
+    sha256: cec3c644088a8ef4a50cf1e2de035f79d8825f394625d116bb7ee7e1d57739c9
+    was: bibles/BSB.json
+- id: svv
+  kind: bible
+  label: Statenvertaling
+  display: Statenvertaling (Dutch States Bible, 1637)
+  category: bibles
+  note: 'Dutch States Bible (1637): Bavinck''s Bible.'
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/Statenvertaling_1637.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/DutSVV.json
+    sha256: 3e26f268bfceb22ac99863f369351fc6c9c5fec3132a5d456fc005f705e73f4f
+    was: bibles/DutSVV.json
+- id: tr
+  kind: bible
+  label: Greek TR
+  display: Greek New Testament, Textus Receptus (1550/1894)
+  category: bibles
+  note: Greek New Testament, Textus Receptus (1550/1894), unaccented.
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/Greek-New-Testament_Textus-Receptus.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/TR.json
+    sha256: dd3e5782f2b2b0b00013d3e85ca164e891a066f439c90dc2e4ba619410c068a4
+    was: bibles/TR.json
+- id: wlc
+  kind: bible
+  label: Hebrew WLC
+  display: Hebrew Old Testament, Westminster Leningrad Codex
+  category: bibles
+  note: Hebrew Old Testament, Westminster Leningrad Codex. Hebrew verse numbering, which differs from English in
+    places (e.g. Mal. 4 = 3:19–24).
+  licence:
+    status: permissive
+    terms: public domain (repository MIT)
+    send_to_external_services: true
+  files:
+  - path: bibles/Hebrew-Old-Testament_Westminster-Leningrad-Codex.json
+    url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/WLC.json
+    sha256: 9e126b91beee6feb87378b7bb84092093c2f76752cf0f043f3c81b611a3473fa
+    was: bibles/WLC.json
+- id: rv
+  kind: bible
+  label: RV
+  display: English Revised Version (1885)
+  category: bibles
+  note: 'English Revised Version (1885; 1895 ed.): Strong''s “Rev. Vers.” itself.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: bibles/English-Revised-Version_1885/eng-rv_vpl.txt
+    url: https://ebible.org/Scriptures/eng-rv_vpl.zip
+    zip_member: eng-rv_vpl.txt
+    sha256: 017b7e3ae72c1b37a0a670849c89708fce4a1398f9c1851154d53b536914cdf9
+    was: bibles/ebible/eng-rv/eng-rv_vpl.txt
+  - path: bibles/English-Revised-Version_1885/eng-rv_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/eng-rv_vpl.zip
+    zip_member: eng-rv_about.htm
+    sha256: b5794d7f31a87fbc59e3ac4ac12044f9559f47414b47926f53dd448e7c7e42b0
+    was: bibles/ebible/eng-rv/eng-rv_about.htm
+- id: geneva
+  kind: bible
+  label: Geneva
+  display: Geneva Bible (1599)
+  category: bibles
+  note: 'Geneva Bible (1599): the Bible of the Reformers, Puritans and Scots before the KJV.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: bibles/Geneva-Bible_1599/enggnv_vpl.txt
+    url: https://ebible.org/Scriptures/enggnv_vpl.zip
+    zip_member: enggnv_vpl.txt
+    sha256: 85b72aa8e565b8283a85237cfa58148f3a4f34a6c22bc3d61cd2a07104d65ab8
+    was: bibles/ebible/enggnv/enggnv_vpl.txt
+  - path: bibles/Geneva-Bible_1599/enggnv_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/enggnv_vpl.zip
+    zip_member: enggnv_about.htm
+    sha256: b62c096ea6d271b310bb8aa5966d1fc274fe63c7ea6a8e9a8a9f8cf68ac5d946
+    was: bibles/ebible/enggnv/enggnv_about.htm
+- id: web
+  kind: bible
+  label: WEB
+  display: World English Bible
+  category: bibles
+  note: 'World English Bible: a modern public-domain translation.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: bibles/World-English-Bible/engwebp_vpl.txt
+    url: https://ebible.org/Scriptures/engwebp_vpl.zip
+    zip_member: engwebp_vpl.txt
+    sha256: a6df38da0fa7f92b7a5d249b14799dcfd583986db3fca0a3ab4c26857ca7d3f8
+    was: bibles/ebible/engwebp/engwebp_vpl.txt
+  - path: bibles/World-English-Bible/engwebp_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/engwebp_vpl.zip
+    zip_member: engwebp_about.htm
+    sha256: 2d89677e7bfe70a2810a25ab4621cbdae0edf4df1fd4da121b6ec38aff71da4f
+    was: bibles/ebible/engwebp/engwebp_about.htm
+- id: lxx
+  kind: bible
+  label: Greek LXX
+  display: Septuagint, Greek (Brenton's text)
+  category: bibles
+  note: 'Septuagint (Greek OT, Brenton''s text). LXX numbering: most Psalms are one lower than English (LXX Ps 22
+    = Ps 23), and Jeremiah is ordered differently.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: bibles/Septuagint_Greek_Brenton/grcbrent_vpl.txt
+    url: https://ebible.org/Scriptures/grcbrent_vpl.zip
+    zip_member: grcbrent_vpl.txt
+    sha256: dcd97e62bab7ff629dd6c5201d1b7ff6237254c665a79535f622e31e72fc4b50
+    was: bibles/ebible/grcbrent/grcbrent_vpl.txt
+  - path: bibles/Septuagint_Greek_Brenton/grcbrent_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/grcbrent_vpl.zip
+    zip_member: grcbrent_about.htm
+    sha256: b08758f4aaa75aa8b108fdf66d6d1cdbf76f153ff11b0321a7ebb01ee83f42d1
+    was: bibles/ebible/grcbrent/grcbrent_about.htm
+- id: lxx_en
+  kind: bible
+  label: LXX (Brenton)
+  display: Septuagint, English (Brenton, 1844)
+  category: bibles
+  note: Brenton's English Septuagint (1844). LXX numbering, as for lxx.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  files:
+  - path: bibles/Septuagint_English_Brenton_1844/eng-Brenton_vpl.txt
+    url: https://ebible.org/Scriptures/eng-Brenton_vpl.zip
+    zip_member: eng-Brenton_vpl.txt
+    sha256: 947192dd992c598465d7cddc613ecacb1cef4fdeb553e5bcb28e99c3c7f31f53
+    was: bibles/ebible/eng-Brenton/eng-Brenton_vpl.txt
+  - path: bibles/Septuagint_English_Brenton_1844/eng-Brenton_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/eng-Brenton_vpl.zip
+    zip_member: eng-Brenton_about.htm
+    sha256: 215642fba5e66fbd9fe6592686325c2e33dc9bcb79353348135286f9adfb11db
+    was: bibles/ebible/eng-Brenton/eng-Brenton_about.htm
+- id: sblgnt
+  kind: bible
+  label: Greek SBLGNT
+  display: Greek New Testament, SBL Edition (2010)
+  category: bibles
+  note: 'Greek New Testament, SBL Edition (2010): a modern critical text, to compare with the TR. CC BY 4.0, © Society
+    of Biblical Literature and Logos Bible Software.'
+  licence:
+    status: permissive
+    terms: CC BY 4.0 — © 2010 Society of Biblical Literature and Logos Bible Software
+    send_to_external_services: true
+  files:
+  - path: bibles/Greek-New-Testament_SBL-Edition_2010/grcsbl_vpl.txt
+    url: https://ebible.org/Scriptures/grcsbl_vpl.zip
+    zip_member: grcsbl_vpl.txt
+    sha256: c988cf06edc1478675684fee865d5416c7a9983c33febe82e03772079d71c562
+    was: bibles/ebible/grcsbl/grcsbl_vpl.txt
+  - path: bibles/Greek-New-Testament_SBL-Edition_2010/grcsbl_about.htm
+    role: about
+    url: https://ebible.org/Scriptures/grcsbl_vpl.zip
+    zip_member: grcsbl_about.htm
+    sha256: 4103bd6eb8d2668494d7500c6a67f383263752d3777430d4d594a9888f43531b
+    was: bibles/ebible/grcsbl/grcsbl_about.htm
+- id: spurgeon_mtp
+  kind: work
+  author: C. H. Spurgeon
+  title: The New Park Street and Metropolitan Tabernacle Pulpit
+  cite:
+    abbr: MTP
+  display: C. H. Spurgeon, The New Park Street and Metropolitan Tabernacle Pulpit (1855–1917)
+  year: 1855
+  tradition: Reformed Baptist
+  category: sermons
+  tags:
+  - reformed-baptist
+  - baptist
+  - 19th-century
+  pages: pdf
+  page_note: 'Pages are pages of each sermon''s spurgeongems.org PDF (lightly edited text: spelling, punctuation,
+    deity pronouns); the printed volume pagination isn''t carried. Cite by volume and sermon number.'
+  provenance: 'spurgeongems.org PDFs: lightly edited (spelling, punctuation, capitalised pronouns for God, minimal
+    updating of archaic words); unabridged.'
+  licence:
+    status: free-use-terms
+    terms: 'Spurgeon''s text is public domain; this edition © spurgeongems.org (Chapel Library / Mt Zion Bible Church).
+      Their terms: free use, no charge, no changes to the content, credit Spurgeon and cite www.spurgeongems.org.'
+    send_to_external_services: true
+  collection: sources/spurgeon_mtp.yaml
+support_files:
+- path: standards/confessions/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  note: Apache-2.0 licence of the Reformed Standards compendium
+- path: standards/catechisms/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  note: Apache-2.0 licence of the Reformed Standards compendium
+- path: standards/church_order/compendium/LICENSE
+  url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
+  sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  note: Apache-2.0 licence of the Reformed Standards compendium

@@ -21,42 +21,12 @@ def _spurgeon():
     return build(TEXTS)
 
 
-def _ccel(path, wid, author, title, year, tradition, category, short="", **kw):
+def _ccel(wid, author, title, year, tradition, category, short="", **kw):
+    """A CCEL ThML book; its file comes from catalog.yaml."""
+    from st import catalog
     from st.ingest.thml import Spec, build
-    return partial(build, Spec(TEXTS / category / path, wid, author, title, year, tradition, category,
-                               short=short, **kw))
-
-
-# cross-cutting tags (tradition, era); kept here so every work's tags are visible in one place
-TAGS = {
-    "hodge": ["reformed", "presbyterian", "old-princeton", "19th-century"],
-    "strong": ["baptist", "19th-century", "20th-century"],
-    "grudem": ["evangelical", "reformed-baptist", "modern"],
-    "berkhof": ["reformed", "dutch-reformed", "20th-century"],
-    "bavinck": ["reformed", "dutch-reformed", "20th-century"],
-    "boyce": ["baptist", "reformed-baptist", "19th-century"],
-    "calvin_inst": ["reformed", "reformation"],
-    "wcf": ["reformed", "presbyterian", "westminster", "pca"], "wsc": ["reformed", "presbyterian", "westminster", "pca"],
-    "wlc": ["reformed", "presbyterian", "westminster", "pca"],
-    "fog": ["reformed", "presbyterian", "westminster", "historical"],
-    "dpw": ["reformed", "presbyterian", "westminster", "historical"],
-    "belgic": ["reformed", "three-forms-of-unity"], "hc": ["reformed", "three-forms-of-unity"],
-    "dort": ["reformed", "three-forms-of-unity"], "scots": ["reformed", "presbyterian", "reformation"],
-    "helvetic2": ["reformed", "reformation"], "art39": ["anglican", "reformation"],
-    "savoy": ["reformed", "congregational", "puritan"], "lbcf": ["reformed-baptist", "baptist", "puritan"],
-    "cyc": ["reformed", "presbyterian"], "creeds": ["ancient", "ecumenical"],
-    "edwards_will": ["reformed", "puritan", "american", "18th-century"],
-    "edwards_affections": ["reformed", "puritan", "american", "18th-century"],
-    "owen_mort": ["reformed", "puritan"], "baxter_pastor": ["puritan"],
-    "spurgeon_comment": ["reformed-baptist", "baptist", "19th-century"],
-    "calvin_romans": ["reformed", "reformation"], "henry_nt": ["reformed", "puritan", "presbyterian"],
-    "bavinck_revelation": ["reformed", "dutch-reformed", "20th-century"],
-    "orr_view": ["reformed", "presbyterian", "scottish", "19th-century"],
-    "butler_analogy": ["anglican", "18th-century", "evidentialist"],
-    "schaff_hcc8": ["reformation", "19th-century"], "schaff_creeds1": ["19th-century"],
-    "easton": ["19th-century"], "hitchcock": ["19th-century"],
-    "spurgeon_mtp": ["reformed-baptist", "baptist", "19th-century"],
-}
+    return lambda: build(Spec(catalog.path(wid), wid, author, title, year, tradition, category,
+                              short=short, **kw))
 
 
 def registry() -> dict:
@@ -93,55 +63,55 @@ def registry() -> dict:
         "hc": partial(C.heidelberg, cat),
         "cyc": partial(C.young_children, cat),
         # theology
-        "calvin_inst": _ccel("calvin_institutes.xml", "calvin_inst", "John Calvin",
+        "calvin_inst": _ccel("calvin_inst", "John Calvin",
                              "Institutes of the Christian Religion", 1559, "Reformed", "theology/systematic",
                              "Inst.", levels=["Book", "Chapter"]),
-        "edwards_will": _ccel("edwards_freedom_of_the_will.xml", "edwards_will", "Jonathan Edwards",
+        "edwards_will": _ccel("edwards_will", "Jonathan Edwards",
                               "Freedom of the Will", 1754, "Reformed (New England)", "theology/monographs",
                               "Freedom of the Will", levels=["Part", "Section"]),
         # reference
-        "easton": _ccel("easton_bible_dictionary.xml", "easton", "M. G. Easton", "Illustrated Bible Dictionary",
+        "easton": _ccel("easton", "M. G. Easton", "Illustrated Bible Dictionary",
                         1897, "Scottish Presbyterian", "reference", "Bible Dict.", levels=["Letter", "Entry"]),
-        "hitchcock": _ccel("hitchcock_bible_names.xml", "hitchcock", "Roswell D. Hitchcock",
+        "hitchcock": _ccel("hitchcock", "Roswell D. Hitchcock",
                            "Bible Names Dictionary", 1869, "American Presbyterian", "reference", "Bible Names",
                            levels=["Letter", "Entry"]),
         # commentaries
-        "calvin_romans": _ccel("calvin_romans.xml", "calvin_romans", "John Calvin", "Commentary on Romans",
+        "calvin_romans": _ccel("calvin_romans", "John Calvin", "Commentary on Romans",
                                1540, "Reformed", "commentaries", "Romans", levels=["Chapter", "Section"]),
-        "henry_nt": _ccel("henry_acts_revelation.xml", "henry_nt", "Matthew Henry",
+        "henry_nt": _ccel("henry_nt", "Matthew Henry",
                           "Commentary on the Whole Bible, vol. 6: Acts to Revelation", 1714,
                           "English Presbyterian (Nonconformist)", "commentaries", "Commentary",
                           levels=["Book", "Chapter", "Section"]),
         # apologetics
-        "bavinck_revelation": _ccel("bavinck_philosophy_of_revelation.xml", "bavinck_revelation", "Herman Bavinck",
+        "bavinck_revelation": _ccel("bavinck_revelation", "Herman Bavinck",
                                     "The Philosophy of Revelation", 1909, "Dutch Reformed", "apologetics",
                                     "Phil. of Revelation", levels=["Lecture"]),
-        "orr_view": _ccel("orr_christian_view.xml", "orr_view", "James Orr",
+        "orr_view": _ccel("orr_view", "James Orr",
                           "The Christian View of God and the World", 1893, "Scottish Presbyterian (United Presbyterian)",
                           "apologetics", "Christian View", levels=["Lecture"]),
-        "butler_analogy": _ccel("butler_analogy.xml", "butler_analogy", "Joseph Butler", "The Analogy of Religion",
+        "butler_analogy": _ccel("butler_analogy", "Joseph Butler", "The Analogy of Religion",
                                 1736, "Anglican", "apologetics", "Analogy", levels=["Part", "Chapter"]),
         # history
-        "schaff_hcc8": _ccel("schaff_history_vol8.xml", "schaff_hcc8", "Philip Schaff",
+        "schaff_hcc8": _ccel("schaff_hcc8", "Philip Schaff",
                              "History of the Christian Church, vol. 8: The Swiss Reformation", 1892,
                              "German Reformed (Mercersburg)", "history", "History VIII",
                              levels=["Part", "Chapter", "Section"]),
-        "schaff_creeds1": _ccel("schaff_creeds_vol1.xml", "schaff_creeds1", "Philip Schaff",
+        "schaff_creeds1": _ccel("schaff_creeds1", "Philip Schaff",
                                 "The Creeds of Christendom, vol. 1: The History of Creeds", 1877,
                                 "German Reformed (Mercersburg)", "history", "Creeds I",
                                 levels=["Chapter", "Section", "Subsection"]),
         # practical
-        "owen_mort": _ccel("owen_mortification.xml", "owen_mort", "John Owen",
+        "owen_mort": _ccel("owen_mort", "John Owen",
                            "Of the Mortification of Sin in Believers", 1656, "Reformed (Puritan)", "practical",
                            "Mortification", levels=["Chapter"]),
-        "edwards_affections": _ccel("edwards_religious_affections.xml", "edwards_affections", "Jonathan Edwards",
+        "edwards_affections": _ccel("edwards_affections", "Jonathan Edwards",
                                     "A Treatise Concerning Religious Affections", 1746, "Reformed (New England)",
                                     "practical", "Religious Affections", levels=["Part", "Section"]),
         # ministry
-        "baxter_pastor": _ccel("baxter_reformed_pastor.xml", "baxter_pastor", "Richard Baxter", "The Reformed Pastor",
+        "baxter_pastor": _ccel("baxter_pastor", "Richard Baxter", "The Reformed Pastor",
                                1656, "English Puritan", "ministry", "Reformed Pastor",
                                levels=["Chapter", "Section", "Subsection"]),
-        "spurgeon_comment": _ccel("spurgeon_commenting.xml", "spurgeon_comment", "C. H. Spurgeon",
+        "spurgeon_comment": _ccel("spurgeon_comment", "C. H. Spurgeon",
                                   "Commenting and Commentaries", 1876, "Reformed Baptist", "ministry",
                                   "Commenting", levels=["Lecture"]),
         # sermons
@@ -156,6 +126,21 @@ def registry() -> dict:
 
 
 CORRECTIONS = ROOT / "data" / "corrections.yaml"
+
+
+def _apply_catalog(work) -> None:
+    """catalog.yaml is the source of truth for a work's descriptive metadata; the importer
+    supplies the tree, levels and file layout."""
+    from st import catalog
+    e = catalog.work(work.id)
+    work.author = e.author if e.author is not None else work.author
+    work.title = e.title or work.title
+    work.year = e.year or work.year
+    work.tradition = e.tradition or work.tradition
+    work.category = e.category or work.category
+    work.short = e.cite.get("abbr", work.short) if e.cite.get("style") != "classic" else work.short
+    work.page_note = e.page_note if e.page_note is not None else work.page_note
+    work.tags = list(e.tags)
 
 
 def apply_corrections(work) -> list[str]:
@@ -184,9 +169,9 @@ def ingest(work_ids: list[str] | None = None) -> list[str]:
         try:
             work = reg[wid]()
         except (FileNotFoundError, OSError, subprocess.CalledProcessError) as e:
-            done.append(f"{wid}: skipped, source file missing ({e.__class__.__name__}); see sources.yaml")
+            done.append(f"{wid}: skipped, source file missing ({e.__class__.__name__}); see catalog.yaml")
             continue
-        work.tags = TAGS.get(wid, work.tags)
+        _apply_catalog(work)
         done += apply_corrections(work)
         write_work(work, BOOKS_DIR)
         done.append(f"{wid}: {len(list(work.root.walk())) - 1} nodes, {work.root.total_words:,} words")

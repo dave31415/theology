@@ -18,9 +18,9 @@
 
 These files come from the PCA Administrative Committee
 (<https://www.pcaac.org/bco/westminster-confession/>) and were downloaded on 2026-11-27.
-- `WCFScripureProofs2022.pdf`: the Confession with Scripture proofs (the filename's spelling is
-  the PCA's).
-- `WCFPreface.pdf`: the front matter.
+- `Westminster-Confession_PCA_Scripture-Proofs_2022.pdf`: the Confession with Scripture proofs
+  (the PCA's `WCFScripureProofs2022.pdf`).
+- `Westminster-Confession_PCA_Preface.pdf`: the front matter (the PCA's `WCFPreface.pdf`).
 
 According to the front matter, this is the Confession "as adopted by the Presbyterian Church in
 America", with proof texts. It was originally prepared by the Orthodox Presbyterian Church, and

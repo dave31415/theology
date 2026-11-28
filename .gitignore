@@ -3,7 +3,7 @@ data/theology.db
 data/theology.db.tmp
 data/books/
 
-# Source texts are not redistributed here: `st fetch` downloads them (see sources.yaml).
+# Source texts are not redistributed here: `st fetch` downloads them (see catalog.yaml).
 # Only our own READMEs inside texts/ are tracked.
 texts/**
 !texts/**/

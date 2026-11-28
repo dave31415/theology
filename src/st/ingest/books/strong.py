@@ -15,9 +15,9 @@ import re
 from pathlib import Path
 
 from st.ingest.pdf import _keys, _match_len, finish, normalize, outline, page_texts
+from st import catalog
 from st.model import Node, Work, roman_to_int
 
-FILE = "Strong_Systematic-Theology.pdf"
 TOC_PAGES = range(6, 29)        # 1-based, inclusive of 28
 BODY = (38, 3317)               # first body page, first index page
 
@@ -56,7 +56,7 @@ def parse_toc(pages: list[str]) -> list[tuple[str, str, str, str]]:
 
 
 def build(texts_dir: Path) -> Work:
-    pages = [normalize(t) for t in page_texts(texts_dir / FILE)]
+    pages = [normalize(t) for t in page_texts(catalog.path("strong"))]
     toc = parse_toc(pages)
 
     # Build the tree. Parts IV and VI each appear twice ("Continued"): merge.
@@ -107,7 +107,7 @@ def build(texts_dir: Path) -> Work:
     for p in range(BODY[0], BODY[1]):
         line_of_page[p] = n_
         n_ += len(pages[p - 1].split("\n"))
-    ch_items = [it for it in outline(texts_dir / FILE) if it.title.startswith(("Chapter", "Part"))]
+    ch_items = [it for it in outline(catalog.path("strong")) if it.title.startswith(("Chapter", "Part"))]
     ch_seq = [k for k, (n, _) in enumerate(seq) if n.level in ("Part", "Chapter")]
     if len(ch_items) != len(ch_seq):
         raise ValueError(f"strong: outline has {len(ch_items)} parts/chapters, contents has {len(ch_seq)}")

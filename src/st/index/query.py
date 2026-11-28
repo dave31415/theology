@@ -10,12 +10,14 @@ from functools import lru_cache
 from st.index.build import DB_PATH
 from st.model import strip_markers
 
-SHORT = {"hodge": "Hodge", "strong": "Strong", "grudem": "Grudem",
-         "berkhof": "Berkhof", "bavinck": "Bavinck", "boyce": "Boyce"}
-BOOK_ABBR = {"hodge": "ST", "strong": "ST", "grudem": "ST", "berkhof": "ST",
-             "bavinck": "WWG", "boyce": "Abstract"}
-PDF_PAGED = {"grudem", "bavinck", "boyce", "spurgeon_mtp"}
-UNPAGED = {"berkhof"}
+from st import catalog as _catalog
+
+# citation style per work, from catalog.yaml
+_CAT = _catalog.entries()
+SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
+BOOK_ABBR = {w: e.cite["abbr"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
+PDF_PAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "pdf"}
+UNPAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "none"}
 
 
 def connect() -> sqlite3.Connection:
@@ -299,12 +301,40 @@ def source_line(db, node_id: str) -> str:
     if is_confessional(w):
         return f"*{w['title']}* — {path} ({cite(db, node_id)})"
     n = anc[-1]
+    if w["category"] == "sermons":
+        return _sermon_source(w, anc)
     pages = ""
     if w["id"] not in UNPAGED and n["page_start"]:
         a, b = n["page_start"], n["page_end"]
         pdf = "pdf " if w["id"] in PDF_PAGED else ""
         pages = f" ({pdf}pp. {a}–{b})" if b and b != a else f" ({pdf}p. {a})"
     return f"{w['author']}, *{w['title']}* — {path}{pages}"
+
+
+def _sermon_source(w, anc) -> str:
+    """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
+    (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
+    from st.ingest.spurgeon import CAPS_RUN, tidy_title
+    vol = next((r for r in anc if r["level"] == "Volume"), None)
+    serm = next((r for r in anc if r["level"] == "Sermon"), None)
+    div = next((r for r in anc if r["level"] == "Division"), None)
+    vno = int(vol["number"].split()[-1]) if vol else 0
+    book = "New Park Street Pulpit" if vno and vno <= 6 else "Metropolitan Tabernacle Pulpit"
+    out = f"{w['author']}, *{book}* {vno}" if vol else f"{w['author']}, *{w['title']}*"
+    if serm:
+        m = re.match(r"^(.*?)\s*(\([^()]*\d[^()]*\))?$", serm["title"])
+        out += f", {serm['number']}, “{m.group(1).strip('“”')}”" + (f" {m.group(2)}" if m.group(2) else "")
+    if div:
+        opening = strip_markers(div["text"] or "")[:600]      # the head's own sentence
+        caps = next((c.group(0) for src in (div["title"], opening) for c in CAPS_RUN.finditer(src)
+                     if len(c.group(0).replace(" ", "")) >= 4), None)
+        label = tidy_title(caps.strip(" ,;—")) if caps else div["title"]
+        out += f", {div['number']}: {label}"
+    n = anc[-1]
+    if n["page_start"]:
+        a, b = n["page_start"], n["page_end"]
+        out += f" (pdf pp. {a}–{b})" if b and b != a else f" (pdf p. {a})"
+    return out
 
 
 def verses(db, ref, version: str) -> list[sqlite3.Row]:

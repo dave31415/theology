@@ -17,9 +17,9 @@ from pathlib import Path
 
 from st.ingest.books.common import distribute_footnotes
 from st.ingest.pdf import Head, assemble, normalize, outline, page_texts, split_footnotes
+from st import catalog
 from st.model import Node, Work
 
-FILE = "Grudem_Systematic-Theology.pdf"
 FRONT = {"SYSTEMATIC THEOLOGY", "Dedication", "Abbreviations", "Preface"}
 APPARATUS = ["QUESTIONS FOR PERSONAL APPLICATION", "SPECIAL TERMS", "BIBLIOGRAPHY",
              "SCRIPTURE MEMORY PASSAGE", "HYMN"]
@@ -28,7 +28,7 @@ SKIP_APPENDIX = {"1", "2", "3", "4", "5"}
 
 
 def build(texts_dir: Path) -> Work:
-    path = texts_dir / FILE
+    path = catalog.path("grudem")
     pages = [normalize(t) for t in page_texts(path)]
     notes_by_page: dict[int, list[tuple[str, str]]] = {}
     for i, t in enumerate(pages):

@@ -18,7 +18,7 @@ from st.model import slugify
 CONV_DIR = ROOT / "conversations"
 SESSIONS = CONV_DIR / ".sessions.json"
 NODE_IN_READ = re.compile(r"\bst\s+read\s+([a-z]\w*(?:\.[\w-]+)*)")
-NODE_IN_FIND = re.compile(r"\bst\s+find\b[^;|&\n]*?(?:--within|-i)\s+([a-z]\w*(?:\.[\w-]+)*)")
+ST_FIND = re.compile(r"\bst\s+find\b")
 
 
 def _user_text(content) -> str | None:
@@ -35,9 +35,24 @@ def _user_text(content) -> str | None:
     return text
 
 
+FIND_HIT = re.compile(r"^- `([a-z]\w*(?:\.[\w-]+)+)` — ", re.M)
+
+
+def _result_text(block) -> str:
+    c = block.get("content")
+    if isinstance(c, str):
+        return c
+    return "\n".join(x.get("text", "") for x in (c or []) if isinstance(x, dict))
+
+
 def parse(transcript: Path) -> tuple[str | None, list[dict]]:
-    """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids]}."""
+    """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids]}.
+
+    Passages read: the node of each `st read`, and the paragraphs each `st find` printed
+    (its output lists them as "- `node` — cite"), since a find across a whole work is a
+    search, not a reading of the work."""
     title, turns = None, []
+    finds: dict[str, int] = {}          # tool_use id of a Bash call containing `st find` -> turn index
     for line in transcript.open(encoding="utf-8"):
         try:
             d = json.loads(line)
@@ -51,6 +66,13 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
         content = (d.get("message") or {}).get("content")
         if content is None:
             continue
+        if t == "user" and isinstance(content, list):
+            for b in content:
+                if b.get("type") == "tool_result" and b.get("tool_use_id") in finds:
+                    turn = turns[finds.pop(b["tool_use_id"])]
+                    for nid in FIND_HIT.findall(_result_text(b)):
+                        if nid not in turn["read"]:
+                            turn["read"].append(nid)
         if t == "user":
             q = _user_text(content)
             if q:
@@ -62,7 +84,9 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
                 elif b.get("type") == "tool_use" and b.get("name") == "Bash":
                     turns[-1]["answer"] = []      # text before a lookup is a progress note
                     cmd = b.get("input", {}).get("command", "")
-                    for nid in NODE_IN_READ.findall(cmd) + NODE_IN_FIND.findall(cmd):
+                    if ST_FIND.search(cmd):
+                        finds[b.get("id")] = len(turns) - 1
+                    for nid in NODE_IN_READ.findall(cmd):
                         if nid not in turns[-1]["read"]:
                             turns[-1]["read"].append(nid)
     return title, turns

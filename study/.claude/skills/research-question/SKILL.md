@@ -37,7 +37,8 @@ description: Thorough lookup of a question across the whole library (standards, 
      where a relevant work is silent);
    - Agreements and differences, including differences of method;
    - Read further (as `st sources` bullets);
-   - Beyond your library, if needed.
+   - Beyond your library: required when the books are silent or thin (CLAUDE.md rule 2),
+     otherwise only if something useful remains.
 
    Cite everything, and copy quotes exactly from `st` output.
 7. **Reflect.** Log an entry with `uv run st log-improvement` if any of these happened:

@@ -13,16 +13,16 @@ from pathlib import Path
 
 from st.ingest.pdf import Head, assemble, finish, normalize, page_texts
 from st.ingest.books.berkhof import _tidy_caps
+from st import catalog
 from st.model import Node, Work, roman_to_int
 
-FILE = "Boyce_SystematicTheology.pdf"
 CHAPTER = re.compile(r"^\s*CHAPTER\s+([IVXL]+)\s*[:.]\s*(.*)$", re.I)
 SECTION = re.compile(r"^([IVX]+)\.\s+([A-Z][A-Z ;,'’\-]{6,}\.?)$")
 TOC_PAGES = 2
 
 
 def build(texts_dir: Path) -> Work:
-    pages = [normalize(t) for t in page_texts(texts_dir / FILE)]
+    pages = [normalize(t) for t in page_texts(catalog.path("boyce"))]
     root = Node(id="boyce", level="Work", title="Abstract of Systematic Theology")
     heads: list[Head] = []
     last = 0

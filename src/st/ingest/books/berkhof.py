@@ -13,6 +13,7 @@ from pathlib import Path
 
 from lxml import etree
 
+from st import catalog
 from st.model import Node, Work, roman_to_int
 
 SKIP = {"Title Page", "Preface", "Bibliography"}
@@ -117,7 +118,7 @@ def _chapter_node(parent: Node, el, ordinal: int) -> Node:
 
 
 def build(texts_dir: Path) -> Work:
-    tree = etree.parse(str(texts_dir / "berkhof_systematictheology.xml"))
+    tree = etree.parse(str(catalog.path("berkhof")))
     body = tree.find(".//ThML.body")
     root = Node(id="berkhof", level="Work", title="Systematic Theology")
     for d1 in body.findall("div1"):

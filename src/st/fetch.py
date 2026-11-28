@@ -1,7 +1,9 @@
-"""Download the source texts listed in sources.yaml into texts/, verifying checksums.
+"""Download the source texts listed in catalog.yaml into texts/, verifying checksums.
 
 Nothing in texts/ is kept in git: this module rebuilds it from the original sites.
 Files marked `user_supplied` can't be downloaded and must be copied in by hand.
+A file whose entry has `was:` (its previous name) is moved there from the old name when the
+checksum matches, so renaming files in the catalog never needs a new download.
 """
 
 from __future__ import annotations
@@ -14,11 +16,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-import yaml
-
+from st import catalog
 from st.books import ROOT
 
-MANIFEST = ROOT / "sources.yaml"
 UA = {"User-Agent": "Mozilla/5.0 (st fetch; personal study library)"}
 
 
@@ -32,51 +32,79 @@ def _get(url: str) -> bytes:
         return r.read()
 
 
-def fetch(force: bool = False, root: Path = ROOT) -> list[str]:
-    sources = yaml.safe_load(MANIFEST.read_text())["sources"]
-    report: list[str] = []
-    zips: dict[str, bytes] = {}
-    missing_supplied = []
-    for s in sources:
-        dest = root / s["path"]
-        if dest.exists() and not force:
-            if _sha(dest.read_bytes()) != s["sha256"]:
-                report.append(f"changed   {s['path']} (differs from the recorded version)")
+def migrate(root: Path = ROOT) -> list[str]:
+    """Move files from their previous names (`was:`) to their catalog paths."""
+    report = []
+    texts = root / "texts"
+    for f in catalog.all_files():
+        if not f.was:
             continue
-        if s.get("user_supplied") or not s.get("url"):
-            missing_supplied.append(s)
+        new, old = texts / f.path, texts / f.was
+        if new.exists() or not old.exists():
             continue
-        try:
-            if s.get("zip_member"):
-                if s["url"] not in zips:
-                    zips[s["url"]] = _get(s["url"])
-                with zipfile.ZipFile(io.BytesIO(zips[s["url"]])) as z:
-                    data = z.read(s["zip_member"])
-            else:
-                data = _get(s["url"])
-        except Exception as e:                       # keep going; report at the end
-            report.append(f"FAILED    {s['path']}: {e}")
+        if f.sha256 and _sha(old.read_bytes()) != f.sha256:
+            report.append(f"changed   {f.was}: not renamed to {f.path} (differs from the recorded version)")
             continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
-        ok = _sha(data) == s["sha256"]
-        report.append(f"{'fetched ' if ok else 'fetched*'}  {s['path']}"
-                      + ("" if ok else "  (* upstream file has changed since sources.yaml was written)"))
-    for s in missing_supplied:
-        report.append(f"MISSING   {s['path']}: user-supplied ({s['licence']}). Copy your own file here.")
-    n_coll = 0
-    for c in yaml.safe_load(MANIFEST.read_text()).get("collections") or []:
-        n_coll += len(c["files"])
-        report += _fetch_collection(c, force, root)
-    if not report:
-        report.append(f"All {len(sources) + n_coll} source files present and unchanged.")
+        new.parent.mkdir(parents=True, exist_ok=True)
+        old.rename(new)
+        report.append(f"renamed   {f.was} -> {f.path}")
+        try:                                   # drop folders the rename emptied
+            for d in (old.parent, old.parent.parent):
+                if d != texts and not any(d.iterdir()):
+                    d.rmdir()
+        except OSError:
+            pass
     return report
 
 
-def _fetch_collection(c: dict, force: bool, root: Path) -> list[str]:
+def fetch(force: bool = False, root: Path = ROOT) -> list[str]:
+    report = migrate(root)
+    texts = root / "texts"
+    files = catalog.all_files()
+    zips: dict[str, bytes] = {}
+    missing_supplied = []
+    for f in files:
+        dest = texts / f.path
+        if dest.exists() and not force:
+            if f.sha256 and _sha(dest.read_bytes()) != f.sha256:
+                report.append(f"changed   {f.path} (differs from the recorded version)")
+            continue
+        if f.user_supplied or not f.url:
+            missing_supplied.append(f)
+            continue
+        try:
+            if f.zip_member:
+                if f.url not in zips:
+                    zips[f.url] = _get(f.url)
+                with zipfile.ZipFile(io.BytesIO(zips[f.url])) as z:
+                    data = z.read(f.zip_member)
+            else:
+                data = _get(f.url)
+        except Exception as e:                       # keep going; report at the end
+            report.append(f"FAILED    {f.path}: {e}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        ok = not f.sha256 or _sha(data) == f.sha256
+        report.append(f"{'fetched ' if ok else 'fetched*'}  {f.path}"
+                      + ("" if ok else "  (* upstream file has changed since catalog.yaml was written)"))
+    for f in missing_supplied:
+        lic = next((e.licence.get("terms") for e in [*catalog.entries().values(), *catalog.bibles()]
+                    if f in e.files), "")
+        report.append(f"MISSING   {f.path}: user-supplied ({lic}). Copy your own file here.")
+    n_coll = 0
+    for _, c in catalog.collections():
+        n_coll += len(c["files"])
+        report += _fetch_collection(c, force, texts)
+    if not report:
+        report.append(f"All {len(files) + n_coll} source files present and unchanged.")
+    return report
+
+
+def _fetch_collection(c: dict, force: bool, texts: Path) -> list[str]:
     """One directory of files from one site (e.g. a sermon per PDF), politely spaced."""
     report: list[str] = []
-    d = root / c["dir"]
+    d = texts / c["dir"]
     changed = fetched = failed = 0
     first = True
     for name, sha in c["files"].items():
@@ -100,7 +128,7 @@ def _fetch_collection(c: dict, force: bool, root: Path) -> list[str]:
         fetched += 1
         if _sha(data) != sha:
             changed += 1
-            report.append(f"fetched*  {c['dir']}/{name}  (* upstream file has changed since sources.yaml was written)")
+            report.append(f"fetched*  {c['dir']}/{name}  (* upstream file has changed since it was listed)")
     if fetched or changed or failed:
         report.append(f"collection {c['dir']}: {fetched} fetched, {changed} changed, {failed} failed, "
                       f"{len(c['files'])} in all")
