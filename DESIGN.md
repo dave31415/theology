@@ -689,9 +689,9 @@ The categories follow how books are *used*, not only their subject. `texts/READM
   Division, where divisions are Spurgeon's own numbered heads (`spurgeon_mtp.v17.s979.ii`). The sermon
   heading carries its text (`No. 979. Faith and Regeneration (1 John 5:1)`). Pages are PDF pages within
   each sermon. The files are listed in `sources/spurgeon_mtp.yaml` (one line per file, fetched
-  with a delay). The pilot is vol. 17 (60 sermons, 432K words). The full set of 63 volumes would be
-  about 27M words, roughly six times the rest of the library, which is why sermons have their own
-  category outside the default search.
+  with a delay). The pilot was vol. 17 (60 sermons, 432K words); all 63 volumes are now in (3,556
+  sermons, 24.9M words, about four times the rest of the library), which is why sermons have their
+  own category outside the default search.
 - **Reference queries** (added 2026-11-28): when the whole `st search` query is a Bible reference, it
   first returns nodes whose heading ends in an overlapping passage (`(Luke 15:8-10)`), then text
   matches for the reference in each book's spelling (the full name and the `st.bible` abbreviations,

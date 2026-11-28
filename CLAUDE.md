@@ -39,7 +39,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*;
     - `monographs/`: Edwards, *Freedom of the Will*.
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
-    (volume 17 so far), listed in `sources/spurgeon_mtp.yaml`.
+    (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
   - `commentaries/`, `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
     CCEL classics each (ThML).
 - `catalog.yaml` has one entry per work and per Bible: display name, citation style, tags, licence

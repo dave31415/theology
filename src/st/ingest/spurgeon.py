@@ -21,11 +21,26 @@ from st.bible import parse as parse_ref
 from st.ingest.pdf import finish, normalize, page_texts
 from st.model import Node, Work, roman_to_int
 
-DIR = Path("sermons") / "spurgeon_mtp"
+DIR = Path("sermons") / "Spurgeon_Metropolitan-Tabernacle-Pulpit"
 
-SERMON_TAG = re.compile(r"^Sermon\s*#\s*(\d+)\w*$", re.I)
+SERMON_TAG = re.compile(r"^Sermons?\s*#\s*\d+[\w\-–—, ]*$", re.I)
 VOLUME = re.compile(r"^Volume\s+(\d+)$", re.I)
-NUMBER = re.compile(r"^NO\.\s*(\d+)\w*\.?$")
+# 'NO. 1000', 'NO 1406', 'N0. 165', 'NOS. 141-142', 'NO. 1451A', 'NO. 388-A', 'SERMON NO. 2001-A'
+NUMBER = re.compile(r"^(?:SERMON\s+)?N[O0]S?\.?\s*(\d+)(?:\s*[-–—]\s*(\d+)|\s*[-–—]?\s*([A-Za-z]))?\.?$")
+
+# Files not ingested, with the reason (the site keeps several duplicate or alternate copies)
+SKIP = {
+    "chs 566.pdf": "older copy of chs566.pdf",
+    "chs 567.pdf": "older copy of chs567.pdf",
+    "chs221-A.pdf": "second copy of the pastoral letter No. 221",
+    "chs388-A.pdf": "copy of chs388a.pdf",
+    "chs388-B.pdf": "copy of chs388b.pdf",
+    "chs30 E.pdf": "alternate edition of No. 30 with one paragraph removed",
+}
+
+
+class NotASermon(ValueError):
+    """A preface, notice or address by someone else: skipped, not an error."""
 EDITORIAL = re.compile(r"^Taken from The (?:Metropolitan Tabernacle|New Park Street) Pulpit", re.I)
 END_MATTER = re.compile(r"^(PORTION[S]? OF SCRIPTURE READ|HYMNS? FROM|EXPOSITION BY)", re.I)
 HEAD = re.compile(r"^([IVXL]+)\.\s+(.*)", re.S)
@@ -87,22 +102,39 @@ def _header(lines: list[str]) -> tuple[dict, list[str]]:
     """Parse the first page's header. Returns (meta, remaining lines)."""
     nonblank = [l.strip() for l in lines if l.strip()]
     meta = {"title": "", "number": None, "delivery": "", "text": "", "ref": "", "note": ""}
-    i = 0
-    title = []
-    while i < len(nonblank) and not NUMBER.match(nonblank[i]):
-        title.append(nonblank[i])
-        i += 1
-    if i == len(nonblank):
-        raise ValueError("no 'NO. N' line in the header")
-    meta["number"] = int(NUMBER.match(nonblank[i]).group(1))
-    meta["title"] = re.sub(r",?\s+Or\s+", ", or ", tidy_title(" ".join(title)))
+    meta["preamble"] = []
+    i = next((k for k, l in enumerate(nonblank[:60]) if NUMBER.match(l)), None)
+    if i is None:
+        raise NotASermon("no 'NO. N' line in the header")
+    if i <= 6:
+        t0 = 0
+    else:                         # a letter printed before the sermon: the title is the caps block above
+        t0 = i
+        while t0 > 0 and i - t0 < 4 and nonblank[t0 - 1].isupper():
+            t0 -= 1
+        meta["preamble"] = nonblank[:t0]
+    m = NUMBER.match(nonblank[i])
+    meta["number"], meta["to"], meta["letter"] = int(m.group(1)), m.group(2), (m.group(3) or "").upper()
+    banner = re.compile(r"TABERNACLE\s+PULPIT\s+VOL|^THE METROPOLITAN$|^Published in \d{4}", re.I)
+    title_lines = [l for l in nonblank[t0:i] if not banner.search(l)]
+    meta["title"] = re.sub(r",?\s+Or\s+", ", or ", tidy_title(" ".join(title_lines)))
     i += 1
-    if i < len(nonblank) and nonblank[i].upper() == "A SERMON":
+    if i < len(nonblank) and nonblank[i].upper() in ("A SERMON", "A SHORT SERMON"):
         i += 1
-    delivery = []
-    while i < len(nonblank) and nonblank[i][0] not in "“\"" and i < 14:
-        delivery.append(nonblank[i])
-        i += 1
+    # the delivery block runs to the text's opening quote; with no text (a letter, a notice), it is
+    # the run of capitalised lines, so the letter's body isn't swallowed
+    q = next((k for k in range(i, min(i + 8, len(nonblank))) if nonblank[k][0] in "“\""), None)
+    if q is not None:
+        delivery, i = nonblank[i:q], q
+    else:
+        delivery = []
+        while i < len(nonblank) and nonblank[i].isupper() and len(delivery) < 6:
+            delivery.append(nonblank[i])
+            i += 1
+    joined = " ".join(delivery)
+    by = re.search(r"\bBY\s+((?:THE\s+)?(?:REV\.?\s+)?[A-Z’'. ]+)", joined)
+    if by and "SPURGEON" not in joined.upper():        # an address by another preacher at the Tabernacle
+        raise NotASermon(f"by {by.group(1).strip().title()}, not Spurgeon")
     # text: from the opening quote to the reference line
     j = i
     while j < len(nonblank) and j < i + 30 and not _is_ref(nonblank[j]):
@@ -111,8 +143,12 @@ def _header(lines: list[str]) -> tuple[dict, list[str]]:
         meta["text"] = " ".join(nonblank[i:j])
         meta["ref"] = nonblank[j].rstrip(".")
         i = j + 1
-    elif not delivery:
+    elif not delivery and not meta["title"]:
         raise ValueError("header not recognised")
+    if not meta["title"] and delivery:      # title printed in the delivery block ('X BY C. H. SPURGEON')
+        meta["title"] = tidy_title(re.split(r"\s+BY\s+", delivery[0])[0])
+        delivery[0] = delivery[0][len(re.split(r"\s+BY\s+", delivery[0])[0]):].strip()
+        delivery = [d for d in delivery if d]
     meta["delivery"] = tidy_title(" ".join(delivery).replace(",", " ,")).replace(" ,", ",")
     if i < len(nonblank) and nonblank[i].startswith("("):
         k = i
@@ -158,16 +194,16 @@ def _division_title(para: str) -> str:
     return " ".join(words[:12]).rstrip(",;:") + "…"
 
 
-def sermon(path: Path) -> tuple[int, Node]:
-    """(volume, sermon node) for one PDF."""
+def sermon(path: Path) -> tuple[int | None, Node]:
+    """(volume, sermon node) for one PDF. The volume is None when the PDF has no footer."""
     pages = [normalize(t) for t in page_texts(path)]
     first = pages[0].split("\n")
     vol = next((int(VOLUME.match(l.strip()).group(1)) for p in pages for l in p.split("\n")
                 if VOLUME.match(l.strip())), None)
-    if vol is None:
-        raise ValueError(f"{path.name}: no 'Volume N' footer")
     meta, body0 = _header(_strip_page(pages[0]))
     raw = list(body0)
+    if meta["preamble"]:           # e.g. a letter "To the Readers" printed before the sermon
+        raw = ["*Printed with this sermon:*", ""] + meta["preamble"] + [""] + raw
     for p, t in enumerate(pages[1:], 2):
         raw += [f"\n<!-- p.{p} -->\n"] + _strip_page(t)
     # drop the site's editorial note; keep the Scripture-reading line as a closing note
@@ -187,9 +223,11 @@ def sermon(path: Path) -> tuple[int, Node]:
         out.append(l)
     text = finish("\n".join(out))
 
-    sid = f"spurgeon_mtp.v{vol}.s{meta['number']}"
+    n, letter = meta["number"], meta["letter"]
+    sid = f"spurgeon_mtp.v{vol or 0}.s{n}{letter.lower()}"
+    label = f"Nos. {n}–{meta['to']}" if meta["to"] else f"No. {n}{letter}"
     title = meta["title"] + (f" ({meta['ref']})" if meta["ref"] else "")
-    node = Node(id=sid, level="Sermon", number=f"No. {meta['number']}", title=title,
+    node = Node(id=sid, level="Sermon", number=label, title=title,
                 page_start="1", page_end=str(len(pages)))
     head = [f"*{_delivery_sentence(meta['delivery'])}*"] if meta["delivery"] else []
     if meta["text"]:
@@ -224,6 +262,17 @@ def sermon(path: Path) -> tuple[int, Node]:
     return vol, node
 
 
+def _num(s: Node) -> int:
+    return int(re.match(r"s(\d+)", s.id.rsplit(".", 1)[1]).group(1))
+
+
+def _renumber(s: Node, vol: int) -> None:
+    """Move a sermon (and its divisions) into volume `vol`."""
+    old = s.id
+    for n in s.walk():
+        n.id = n.id.replace(old, f"spurgeon_mtp.v{vol}.{old.rsplit('.', 1)[1]}", 1)
+
+
 def _file_key(p: Path) -> tuple[int, str]:
     m = re.match(r"chs(\d+)", p.stem)
     return (int(m.group(1)) if m else 10**6, p.stem)
@@ -235,23 +284,45 @@ def build(texts_dir: Path) -> Work:
     if not files:
         raise FileNotFoundError(d)
     root = Node(id="spurgeon_mtp", level="Work", title="The Metropolitan Tabernacle Pulpit")
-    vols: dict[int, Node] = {}
-    problems = []
+    parsed: list[tuple[int | None, Node, str]] = []
+    skipped, problems = [], []
     for f in files:
+        if f.name in SKIP:
+            skipped.append(f"{f.name} ({SKIP[f.name]})")
+            continue
         try:
             vol, s = sermon(f)
+        except NotASermon as e:
+            skipped.append(f"{f.name} ({e})")
+            continue
         except ValueError as e:
             problems.append(f"{f.name}: {e}")
             continue
+        parsed.append((vol, s, f.name))
+    # a PDF without the 'Volume N' footer takes the volume of the sermons numbered around it
+    known = sorted((_num(s), v) for v, s, _ in parsed if v is not None)
+    vols: dict[int, Node] = {}
+    seen: dict[str, str] = {}
+    for vol, s, fname in parsed:
+        if vol is None:
+            vol = max((v for k, v in known if k <= _num(s)), default=known[0][1])
+            _renumber(s, vol)
+        if s.id in seen:
+            problems.append(f"{fname}: duplicate of {seen[s.id]} ({s.id}), skipped")
+            continue
+        seen[s.id] = fname
         if vol not in vols:
             vols[vol] = Node(id=f"spurgeon_mtp.v{vol}", level="Volume", number=f"Vol. {vol}", title="")
         vols[vol].children.append(s)
     for v in sorted(vols):
         node = vols[v]
+        node.children.sort(key=lambda s: (_num(s), s.id))
         node.page_start, node.page_end = None, None
         root.children.append(node)
-    if problems:
-        print("spurgeon_mtp: skipped " + "; ".join(problems[:10]))
+    print(f"spurgeon_mtp: {len(seen)} sermons in {len(vols)} volumes; {len(skipped)} files skipped "
+          f"(prefaces, duplicates, other preachers); {len(problems)} problems")
+    for p in problems:
+        print("  problem: " + p)
     return Work(
         id="spurgeon_mtp", author="C. H. Spurgeon",
         title="The New Park Street and Metropolitan Tabernacle Pulpit", year=1855,

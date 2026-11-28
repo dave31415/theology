@@ -46,6 +46,8 @@ The library holds:
   Schaff, *Creeds of Christendom* vol. 1.
 - **Practical divinity:** Owen, *Of the Mortification of Sin*; Edwards, *Religious Affections*.
 - **Ministry:** Baxter, *The Reformed Pastor*; Spurgeon, *Commenting and Commentaries*.
+- **Sermons** (`sermons`): Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*,
+  all 63 volumes (1855–1917).
 - **Bibles:** see the Scripture section below.
 
 Run `uv run st works` for details.
@@ -86,9 +88,12 @@ Baptist) applies doctrine to hearers; use him to show how a truth is preached an
 and take definitions from the standards and theology. Each sermon's heading gives its text
 (`No. 979. Faith and Regeneration (1 John 5:1)`), so `st search "1 John 5:1" -c sermons` lists
 the sermons on a passage (overlapping texts and whole chapters count), and `st toc spurgeon_mtp.v17`
-lists them all. The text is spurgeongems.org's lightly
+lists one volume's sermons. The text is spurgeongems.org's lightly
 edited one (spelling, punctuation, capitalised pronouns for God); cite it as `st` prints it
-(`Spurgeon, MTP Vol. 17 No. 979 II, pdf p. 7`). Only volume 17 (1871) is in the library so far.
+(`Spurgeon, MTP Vol. 17 No. 979 II, pdf p. 7`). All 63 volumes are in the library (1855–1917,
+3,557 sermons; volumes 1–6 are *The New Park Street Pulpit*), so a question about Spurgeon can be
+traced across his whole ministry. With this many sermons, search with `--rerank` and read the
+top few; don't try to survey every hit.
 
 Most of the shelves outside theology hold only a few books so far. If a shelf has nothing on a
 question, say so and don't stretch.

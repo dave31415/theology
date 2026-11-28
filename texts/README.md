@@ -17,7 +17,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vol. 1 (the history of the creeds)** | starter |
 | `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
-| `sermons/` | Spurgeon, *The Metropolitan Tabernacle Pulpit*, vol. 17 (1871, Nos. 968–1027) | pilot; see `sermons/README.md` |
+| `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
 ## The books added in bold
 
