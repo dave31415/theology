@@ -578,7 +578,40 @@ theology/                         # dev mode runs here
 
 ## 13. Milestones
 
-**Status (2026-11-27):** M1 and M2 are done. All six books are in `data/books/`: 1,678 nodes and 3.27M words. `data/theology.db` (78 MB, 10.5K chunks) builds in about 2 seconds, and `st search / toc / read / near / cite` work.
+**Status (2026-11-28):**
+
+*Done*
+- **M1 and M2** (extraction and index).
+- **The library:** 41 works on 9 shelves (§17), the standards with the PCA's Westminster text (§16), and 12 Bibles with LXX Psalm numbering (§7).
+- **Most of M4:** `study/CLAUDE.md` with the shelf guide, the `research-question` skill, the conversation-saving hook, and permissions limited to `uv run st`.
+- **Part of M5:** `st log-improvement` and the log, with a few triage cycles done by hand.
+- **Commands added:** `st find` (search within a section or `all`), `st fetch` with `sources.yaml` (§18), and `data/corrections.yaml`.
+- **Public repo:** github.com/dave31415/theology.
+
+*Not built yet*
+- **M3:** the topic map (`data/loci.yaml`, `st topic`).
+- **M4:** `st verify` and its hook. Quotes aren't checked automatically yet.
+- **M5:** the metrics hook, the `/dev` skill, and the eval set (`eval/questions.yaml`, `eval/run.py`).
+- **M6:** the `author-reader` subagent and `compare-authors` skill.
+
+*Next, in suggested order*
+1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse.
+2. **`st verify`** and its hook.
+3. **The `/dev` skill and the eval set**, to formalize the triage loop.
+4. **The topic map.**
+
+*Known rough edges*
+- **Missing headings:** 6 in Strong and 4 in Grudem, which fall back to the page top.
+- **Hodge:** footnotes sit mid-paragraph at page breaks. Other `vii.`/`viii.` slips besides Rom. 8:1 haven't been checked.
+- **Calvin's *Institutes*:** the CCEL page numbers are odd, so cite by book and chapter.
+- **Edwards, *Religious Affections*:** the signs get clumsy citations ("I XII").
+- **LXX Jeremiah** chapter order isn't converted.
+- **Kuyper, Warfield and Machen** aren't on the CCEL; they need an archive.org or Gutenberg importer.
+- **Open log entry:** no book on the historical-Jesus question (candidates are Paley's *Evidences* and Lardner).
+
+*Deferred decisions*
+- Where to version the public-domain texts, if anywhere (§18).
+- Whether to back up `conversations/` to a private repo.
 
 | # | Milestone | Done when |
 |---|---|---|
