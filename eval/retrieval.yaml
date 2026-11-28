@@ -1,0 +1,207 @@
+# Retrieval eval: plain-English questions and the nodes that should be found.
+#
+# Unlike eval/questions.yaml (DESIGN §11.6, end-to-end through study mode), this one tests the
+# search layer alone: `uv run python eval/retrieval.py` runs each question, as typed, through
+# st search and checks, for each expected work, where its first expected node ranks.
+# A hit counts if the returned node is an expected node, inside one, or contains one.
+#
+# style:  plain  = in the books' own vocabulary ("perseverance of the saints")
+#         paraphrase = everyday wording that avoids it ("can a real Christian lose salvation")
+# expect: work -> nodes that treat the question (chapter/section level, checked against st toc)
+#
+# Drafted 2026-11-28; sermon expectations are vol. 17 only. Review and correct before relying on it.
+
+questions:
+
+# --- Spurgeon, vol. 17 -------------------------------------------------------------------
+
+- id: faith-and-new-birth
+  q: Does someone have to be born again before they can believe in Jesus?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s979]
+    grudem: [grudem.ch34]
+    berkhof: [berkhof.part4.ch6]
+    hodge: [hodge.vol3.part3.ch15]
+    strong: [strong.part6.ch2.sec2.t2]
+    boyce: [boyce.ch32]
+
+- id: not-your-own
+  q: Since Christ paid for me, does my body still belong to me?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1004]
+
+- id: burden-for-the-lost
+  q: Why should Christians weep and agonise over people who are not saved?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s974, spurgeon_mtp.v17.s1009]
+
+- id: arguing-with-god
+  q: Is it right to argue with God in prayer and remind him of what he has promised?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1018, spurgeon_mtp.v17.s994]
+    grudem: [grudem.ch18]
+    hodge: [hodge.vol3.part3.ch20.s20]
+    calvin_inst: [calvin_inst.b3.ch20]
+
+- id: household-baptism
+  q: When a father became a Christian in the New Testament, were his children baptized too?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1019]
+    grudem: [grudem.ch49]
+    berkhof: [berkhof.part5.d2.ch4]
+    hodge: [hodge.vol3.part3.ch20.s10]
+    strong: [strong.part7.ch2.t1]
+    calvin_inst: [calvin_inst.b4.ch16]
+    wcf: [wcf.28]
+
+- id: bible-speaks-personally
+  q: How does the Bible guide me through the day and speak to me personally?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1017]
+
+- id: because-he-lives
+  q: Because Jesus is alive, are believers guaranteed to live too?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s968]
+
+- id: why-ascension
+  q: Why did Jesus go back up to heaven, and what did his going there give the church?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s982]
+    grudem: [grudem.ch28]
+    berkhof: [berkhof.part3.d2.ch2]
+    hodge: [hodge.vol2.part3.ch13]
+    calvin_inst: [calvin_inst.b2.ch16]
+
+- id: ready-to-die
+  q: How can a Christian be at peace about dying?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1014, spurgeon_mtp.v17.s989]
+    grudem: [grudem.ch41]
+    boyce: [boyce.ch39]
+
+- id: spiritual-darkness
+  q: What hope is there for someone who feels completely hopeless and in the dark about God?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1010]
+
+- id: better-days-past
+  q: Is it wrong to look back and wish I were as close to God as I used to be?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1011]
+
+- id: complacent-christians
+  q: How do Christians become spiritually lazy and drowsy, and how can they wake up?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1022, spurgeon_mtp.v17.s996]
+
+- id: persecution-growth
+  q: Why does the church often grow when it is persecuted?
+  style: plain
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s997]
+
+- id: wedding-garment
+  q: In the parable of the wedding feast, what is the wedding garment the guest lacked?
+  style: plain
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s976]
+
+- id: bitter-trials
+  q: Why does God let his people go through bitter disappointments right after a great blessing?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s987]
+    calvin_inst: [calvin_inst.b3.ch8]
+
+- id: fake-faith
+  q: How can you tell whether someone's religion is real or just an act?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s985]
+
+- id: spirit-humbles-first
+  q: Does the Holy Spirit first make people feel their own emptiness before he gives them life?
+  style: paraphrase
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s999]
+
+- id: joy-strength
+  q: How does joy in God make a believer strong?
+  style: plain
+  expect:
+    spurgeon_mtp: [spurgeon_mtp.v17.s1027]
+
+# --- Doctrine, mostly the systematics --------------------------------------------------------
+
+- id: lose-salvation
+  q: Can a real Christian lose their salvation?
+  style: paraphrase
+  expect:
+    grudem: [grudem.ch40]
+    berkhof: [berkhof.part4.ch11]
+    hodge: [hodge.vol3.part3.ch16.s8]
+    strong: [strong.part6.ch2.sec3.t2]
+    boyce: [boyce.ch38]
+    calvin_inst: [calvin_inst.b3.ch24]
+    wcf: [wcf.17]
+
+- id: perseverance-plain
+  q: perseverance of the saints
+  style: plain
+  expect:
+    grudem: [grudem.ch40]
+    berkhof: [berkhof.part4.ch11]
+    hodge: [hodge.vol3.part3.ch16.s8]
+    strong: [strong.part6.ch2.sec3.t2]
+    boyce: [boyce.ch38]
+    wcf: [wcf.17]
+
+- id: know-saved
+  q: How can I know for sure that I am going to heaven?
+  style: paraphrase
+  expect:
+    grudem: [grudem.ch40.d]
+    berkhof: [berkhof.part4.ch8.g]
+    hodge: [hodge.vol3.part3.ch16.s8]
+    wcf: [wcf.18]
+
+- id: after-death
+  q: Where do people go right after they die, before the resurrection?
+  style: paraphrase
+  expect:
+    grudem: [grudem.ch41]
+    berkhof: [berkhof.part6.d2.ch3]
+    hodge: [hodge.vol3.part4.ch1]
+    strong: [strong.part8.t2]
+    boyce: [boyce.ch39]
+    wcf: [wcf.32]
+
+- id: credited-righteousness
+  q: How can God count me as good when I am not?
+  style: paraphrase
+  expect:
+    grudem: [grudem.ch36]
+    hodge: [hodge.vol3.part3.ch17]      # justification chapter (the § on imputation alone was too narrow)
+    calvin_inst: [calvin_inst.b3.ch11]
+
+- id: why-pray
+  q: If God already knows everything and has decided everything, why pray?
+  style: paraphrase
+  expect:
+    grudem: [grudem.ch18]
+    hodge: [hodge.vol3.part3.ch20.s20]
+    strong: [strong.part4.ch4.sec3.t4.p2]
+    calvin_inst: [calvin_inst.b3.ch20]

@@ -1,0 +1,112 @@
+"""Experimental Jev reranking: take a work's top candidates from hybrid search and order them by
+Jev's probability that the passage actually addresses the question.
+
+Each candidate node is represented by its chunk closest to the question (heading path + text,
+about 400 tokens). One request per (question, passage) pair, as in TypeSafe's rerank cookbook;
+answers are cached in data/vectors/rerank_cache.jsonl, so re-running the eval costs nothing.
+
+Copyrighted works (Grudem, the 2024 Bavinck rendering) are not sent to the service unless
+include_copyrighted=True; their candidates keep the hybrid order.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+
+from st.index.build import DB_PATH
+from st.index import vectors as V
+
+COPYRIGHTED = {"grudem", "bavinck"}
+CACHE = V.OUT.parent / "rerank_cache.jsonl"
+
+INSTRUCTIONS = (
+    "`question` is a question someone brought to a library of theology books and sermons. "
+    "`passage` is an excerpt from one book, with its chapter headings first. Does this passage "
+    "address what the question asks, so that someone looking for an answer would want to read it?"
+)
+CRITERIA = {
+    "true": "The passage discusses the subject of the question itself, even in different words "
+            "or from a different angle: explaining, arguing, or applying it.",
+    "false": "The passage is about something else, or mentions the subject only in passing.",
+}
+
+_lock = threading.Lock()
+_local = threading.local()
+_cache: dict[str, float] | None = None
+
+
+def _load_cache() -> dict[str, float]:
+    global _cache
+    if _cache is None:
+        _cache = {}
+        if CACHE.exists():
+            for line in CACHE.read_text().splitlines():
+                d = json.loads(line)
+                _cache[d["key"]] = d["noul"]
+    return _cache
+
+
+def _key(question: str, passage: str) -> str:
+    return hashlib.sha256(f"{INSTRUCTIONS}\x00{question}\x00{passage}".encode()).hexdigest()
+
+
+def _client():
+    if not hasattr(_local, "c"):
+        from st.jev import client
+        _local.c = client()
+    return _local.c
+
+
+def judge(question: str, passage: str) -> float:
+    cache = _load_cache()
+    k = _key(question, passage)
+    if k in cache:
+        return cache[k]
+    from typesafe_sdk import Noul
+    r = _client().system_one(state={"question": question, "passage": passage},
+                             questions={"addresses": Noul(instructions=INSTRUCTIONS, criteria=CRITERIA)})
+    p = float(r.nouls["addresses"].noul)
+    with _lock:
+        cache[k] = p
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        with CACHE.open("a") as f:
+            f.write(json.dumps({"key": k, "noul": p}) + "\n")
+    return p
+
+
+def best_passage(db, node_id: str, qv: np.ndarray) -> str:
+    """The node's chunk nearest the query, with its heading path."""
+    ids, nodes, _, vecs = V._load()
+    idx = np.nonzero(nodes == node_id)[0]
+    j = idx[np.argmax(vecs[idx] @ qv)] if len(idx) else None
+    if j is None:
+        return ""
+    row = db.execute("SELECT f.path_titles, c.text FROM chunks c JOIN chunks_fts f ON f.rowid = c.id "
+                     "WHERE c.id = ?", (int(ids[j]),)).fetchone()
+    return f"{row[0]}\n\n{row[1]}"
+
+
+def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: int = 10,
+           include_copyrighted: bool = False, threads: int = 8) -> list[tuple[str, str, float]]:
+    db = sqlite3.connect(DB_PATH)
+    qv = next(iter(V._model().query_embed([question])))
+    qv = qv / np.linalg.norm(qv)
+    out = []
+    for w in works:
+        cands = V.hybrid(question, [w], candidates)
+        if w in COPYRIGHTED and not include_copyrighted:
+            out += [(n, w, s) for n, w, s in cands[:k_per_work]]
+            continue
+        passages = [best_passage(db, n, qv) for n, _, _ in cands]
+        with ThreadPoolExecutor(threads) as ex:
+            probs = list(ex.map(lambda p: judge(question, p), passages))
+        # Jev's probability first; hybrid order breaks ties
+        order = sorted(range(len(cands)), key=lambda i: (-round(probs[i], 3), i))
+        out += [(cands[i][0], w, probs[i]) for i in order[:k_per_work]]
+    return out

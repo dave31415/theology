@@ -1,0 +1,36 @@
+"""TypeSafe (Jev) client for the experimental search work: topic tagging and reranking.
+
+The API key is taken from, in order:
+  1. the TYPESAFE_API_KEY environment variable (the SDK's own convention);
+  2. the file named by TYPESAFE_API_KEY_FILE;
+  3. ~/.config/jev/api_key.txt.
+It is never stored in the repo. Install the SDK with `uv sync --extra jev`.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+DEFAULT_KEY_FILE = Path.home() / ".config" / "jev" / "api_key.txt"
+
+
+def api_key() -> str:
+    if key := os.environ.get("TYPESAFE_API_KEY", "").strip():
+        return key
+    path = Path(os.environ.get("TYPESAFE_API_KEY_FILE") or DEFAULT_KEY_FILE).expanduser()
+    try:
+        key = path.read_text().strip()
+    except FileNotFoundError:
+        raise SystemExit(f"No TypeSafe API key: set TYPESAFE_API_KEY or put the key in {path}") from None
+    if not key:
+        raise SystemExit(f"TypeSafe API key file is empty: {path}")
+    return key
+
+
+def client(**kw):
+    try:
+        from typesafe_sdk import TypeSafeClient
+    except ImportError:
+        raise SystemExit("TypeSafe SDK not installed: run `uv sync --extra jev`") from None
+    return TypeSafeClient(api_key=api_key(), **kw)
