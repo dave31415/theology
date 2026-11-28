@@ -318,6 +318,17 @@ Keyword search comes first because technical theological vocabulary is precise: 
 - **Group hits by node.** Several matching chunks in one node collapse into a single hit. Each hit shows its path, its size and an excerpt, so the agent can decide whether to read the node, go up to its parent, or move to a neighbouring node.
 - **Searches can be filtered** by work, tradition, or subtree (`within="hodge.vol3"`).
 
+> **Update (2026-11-28): built.** `eval/retrieval.yaml` (42 questions, 101 question–work pairs) showed
+> keyword search finding the expected passage first for 0.41 of questions in everyday wording, against
+> 0.93 for questions in the books' vocabulary. So `st search` now fuses BM25 with local
+> `bge-small-en-v1.5` vectors (fastembed; `src/st/index/vectors.py`, built by `st index`, cached by
+> chunk hash) by reciprocal rank fusion, and `--rerank` asks Jev (TypeSafe) a yes/no question, "does
+> this passage address the question?", over a 400-candidate pool filled round-robin across works
+> (`src/st/rerank.py`; Grudem and the Bavinck rendering are not sent). Per work, paraphrase hit@1 is
+> keyword 0.41, vector 0.66, hybrid 0.62, hybrid + rerank 0.77. In a library-wide sweep with `-k 3`,
+> the share of expected works found is 0.55 / 0.75 / 0.85. Run `uv run python eval/retrieval.py -m
+> {bm25,vector,hybrid,rerank} [--scope library -k 3]`.
+
 ### Phase 2 (only if recall is weak): add embeddings
 
 Embedding search would help plain-English questions ("can a Christian lose their salvation?") find passages that use different vocabulary ("perseverance of the saints"). It would be implemented as:

@@ -129,7 +129,8 @@ Run it through Bash as `uv run st …`. It works from this folder.
 
 | Command | Use |
 |---|---|
-| `uv run st search "terms" [-w hodge,grudem] [-k 3] [--within NODE]` | Keyword search (BM25), top K sections per work. Use the books' vocabulary and try 2–3 phrasings. By default it searches `theology` (systematic and monographs). |
+| `uv run st search "terms" [-w hodge,grudem] [-k 3] [--within NODE]` | Search, top K sections per work. It combines keywords with meaning (local vectors), so a question in everyday words finds passages in the books' own vocabulary. Still try 2–3 phrasings, including the technical terms: old wording ("fall away from the state of grace") can be missed. By default it searches `theology` (systematic and monographs). `--keyword` gives keyword ranking alone. |
+| `uv run st search "the question in plain words" -c all -k 3 --rerank` | The same candidates judged by Jev (an external service) for whether each actually addresses the question; each hit shows `jev 0.93`. About 4 seconds. Best for the first sweep of a plain-English question. Grudem and the Bavinck rendering are copyrighted, so they are not sent: they come last, marked *not reranked*. |
 | `… -c commentaries` · `-c reference` · `-c apologetics,history` · `-c sermons` · `-c standards` · `-c all` | Other shelves (comma-separated; a parent folder includes its subfolders) |
 | `uv run st search "Rom 5:12" -c all -k 1` | A query that is just a Bible reference first lists sermons preached on that text, then the passages that cite it, however the book writes it (`Rom. 5:12`, `Romans v. 12`). |
 | `… -t puritan` · `-t westminster` · `-t reformed-baptist` | Only works with these tags, across all shelves. `st works` shows each work's tags. |
@@ -141,8 +142,10 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 
 **The usual path:**
-1. **Sweep:** `uv run st search "terms" -c all -k 1`, one hit per work across the whole library,
-   to see which books touch the question at all.
+1. **Sweep:** `uv run st search "the question" -c all -k 3 --rerank` (or `-k 1` without
+   `--rerank` for a quick look), across the whole library, to see which books touch the
+   question at all. A low `jev` value (below about 0.3) means that book probably doesn't
+   address it.
 2. **Choose:** use the shelf table above to decide what leads.
 3. **Read** the best hits on the leading shelf, then the standards and theology. For a hit
    inside a long section, read it with `st find` rather than skipping it. A matching chapter in

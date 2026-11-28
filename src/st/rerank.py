@@ -110,3 +110,30 @@ def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: in
         order = sorted(range(len(cands)), key=lambda i: (-round(probs[i], 3), i))
         out += [(cands[i][0], w, probs[i]) for i in order[:k_per_work]]
     return out
+
+
+def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
+                include_copyrighted: bool = False) -> list[tuple[object, float | None]]:
+    """Rerank a library-wide candidate list (query.Hit objects) for `st search --rerank`.
+
+    Within each work, candidates are ordered by Jev's probability; works are ordered by their
+    best probability. Works not sent to the service (copyrighted) keep their search order and
+    come last, with probability None."""
+    db = sqlite3.connect(DB_PATH)
+    qv = V.embed_query(question)
+    send = [h for h in hits if include_copyrighted or h.work_id not in COPYRIGHTED]
+    passages = [best_passage(db, h.node_id, qv) for h in send]
+    with ThreadPoolExecutor(threads) as ex:
+        probs = dict(zip((h.node_id for h in send), ex.map(lambda p: judge(question, p), passages)))
+    by_work: dict[str, list] = {}
+    for i, h in enumerate(hits):
+        by_work.setdefault(h.work_id, []).append((i, h))
+    ranked, held = [], []
+    for w, items in by_work.items():
+        if w in COPYRIGHTED and not include_copyrighted:
+            held += [(h, None) for _, h in items[:k_per_work]]
+            continue
+        items.sort(key=lambda t: (-round(probs[t[1].node_id], 3), t[0]))
+        ranked.append([(h, probs[h.node_id]) for _, h in items[:k_per_work]])
+    ranked.sort(key=lambda grp: -grp[0][1])
+    return [x for grp in ranked for x in grp] + held

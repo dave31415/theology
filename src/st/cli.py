@@ -37,14 +37,19 @@ def ingest(works: list[str] = typer.Argument(None, help="Work IDs (default: all)
 
 
 @app.command()
-def index():
-    """Rebuild data/theology.db from data/books/."""
+def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
+                                       help="Also update the local embedding vectors for hybrid search")):
+    """Rebuild data/theology.db from data/books/, then the vectors (only changed chunks are re-embedded)."""
     from st.index.build import build
     for wid, s in build().items():
         if wid == "bibles":
             typer.echo(f"bibles: {s['verses']:,} verses")
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
+    if vectors:
+        from st.index import vectors as V
+        s = V.build()
+        typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
 
 
 @app.command()
@@ -62,6 +67,21 @@ def works():
         typer.echo(f"  {w['page_note']}{tags}")
 
 
+def rerank_search(query, works, within, k, include_apparatus, cats, tags, pool: int = 400):
+    """Hybrid candidates, pooled round-robin across works (every work's best candidate first),
+    then judged by Jev. Returns [(Hit, probability or None)]."""
+    from st.index import vectors as V
+    from st.rerank import rerank_hits
+    cand = V.hybrid_search(query, works, within, max(k * 3, 5), include_apparatus, cats, tags)
+    rank_in_work: dict[str, int] = {}
+    order = []
+    for h in cand:
+        rank_in_work[h.work_id] = rank_in_work.get(h.work_id, 0) + 1
+        order.append((rank_in_work[h.work_id], -h.score, h))
+    cand = [h for *_, h in sorted(order, key=lambda t: (t[0], t[1]))][:pool]
+    return rerank_hits(query, cand, k, threads=16)
+
+
 @app.command()
 def search(
     query: str,
@@ -75,17 +95,38 @@ def search(
                                       "ministry, commentaries, reference — or 'all'. Default: theology "
                                       "(all categories when --tag is given). Ignored with --works/--within."),
     tag: Optional[str] = typer.Option(None, "--tag", "-t", help="Only works with any of these tags (comma-separated)"),
+    keyword: bool = typer.Option(False, "--keyword", help="Keyword (BM25) ranking only, without vectors"),
+    rerank: bool = typer.Option(False, "--rerank", "-r",
+                                help="Rerank candidates with Jev (TypeSafe): best for plain-English questions"),
+    pool: int = typer.Option(400, "--pool", help="With --rerank: most candidates sent for judging"),
 ):
-    """Keyword search, balanced across works (top K nodes per work)."""
+    """Search, balanced across works (top K nodes per work).
+
+    Default ranking fuses keyword (BM25) and local vector similarity, so a question in everyday
+    words finds passages that use the books' vocabulary. A query that is just a Bible reference
+    lists sermons on that text, then passages citing it. --rerank asks Jev whether each candidate
+    actually addresses the question (copyrighted works are not sent and keep their order)."""
     category = category or ("all" if tag else "theology")
     cats = None if category == "all" else category.split(",")
-    hits = Q.search(query, works.split(",") if works else None, within, k, all_, cats,
-                    tag.split(",") if tag else None)
+    wl = works.split(",") if works else None
+    tl = tag.split(",") if tag else None
+    from st.index import vectors as V
+    use_vectors = not keyword and V.available()
+    probs: list = []
+    if rerank and use_vectors and not Q._refs(query):
+        pairs = rerank_search(query, wl, within, k, all_, cats, tl, pool)
+        hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
+    elif use_vectors:
+        hits = V.hybrid_search(query, wl, within, k, all_, cats, tl)
+    else:
+        hits = Q.search(query, wl, within, k, all_, cats, tl)
     if not hits:
         typer.echo("No matches.")
         return
-    for h in hits:
-        typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}")
+    for i, h in enumerate(hits):
+        p = probs[i] if probs else None
+        tagp = f" · jev {p:.2f}" if p is not None else (" · not reranked (copyrighted)" if probs else "")
+        typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}{tagp}")
         typer.echo(f"  {h.path}")
         typer.echo(f"  > {h.snippet}")
 

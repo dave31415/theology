@@ -205,3 +205,127 @@ questions:
     hodge: [hodge.vol3.part3.ch20.s20]
     strong: [strong.part4.ch4.sec3.t4.p2]
     calvin_inst: [calvin_inst.b3.ch20]
+
+# --- Added 2026-11-28: the other shelves and the standards ----------------------------------
+
+- id: besetting-sin
+  q: How do I fight a sin that keeps beating me no matter how hard I try?
+  style: paraphrase
+  expect:
+    owen_mort: [owen_mort.ch9, owen_mort.ch10, owen_mort.ch11, owen_mort.ch12, owen_mort.ch13, owen_mort.ch14]
+
+- id: emotional-worship
+  q: Does having very strong emotions in worship prove that someone is really converted?
+  style: paraphrase
+  expect:
+    edwards_affections: [edwards_affections.pt2]
+
+- id: miracles-credible
+  q: Isn't it unreasonable to believe a revelation from God that comes with miracles?
+  style: paraphrase
+  expect:
+    butler_analogy: [butler_analogy.x4.pt2.ch2]
+
+- id: worldviews
+  q: How does the Christian view of the world compare with the alternatives to it?
+  style: plain
+  expect:
+    orr_view: [orr_view.l2]
+
+- id: science-and-faith
+  q: Does what we learn from studying nature conflict with what God has revealed?
+  style: paraphrase
+  expect:
+    bavinck_revelation: [bavinck_revelation.l4]
+
+- id: pastor-catechizing
+  q: Should a pastor meet with each family in the congregation to teach them personally?
+  style: paraphrase
+  expect:
+    baxter_pastor: [baxter_pastor.ch3.s2]
+
+- id: sin-through-adam
+  q: What does Paul mean when he says sin came into the world through one man?
+  style: paraphrase
+  expect:
+    calvin_romans: [calvin_romans.ch5]
+    hodge: [hodge.vol2.part2.ch8.s9]
+
+- id: hebrews-six
+  q: Who are the people in Hebrews who once tasted the heavenly gift and then fell away?
+  style: plain
+  expect:
+    henry_nt: [henry_nt.x17.ch6]
+
+- id: servetus
+  q: Why was Servetus burned in Geneva and what part did Calvin play?
+  style: plain
+  expect:
+    schaff_hcc8: [schaff_hcc8.x4.x16]
+
+- id: westminster-assembly
+  q: How did the Westminster Confession and catechisms come to be written?
+  style: plain
+  expect:
+    schaff_creeds1: [schaff_creeds1.ch7.x8]
+
+- id: passover
+  q: What was the Passover?
+  style: plain
+  expect:
+    easton: [easton.p.passover]
+
+- id: purpose-of-life
+  q: What is the purpose of human life?
+  style: paraphrase
+  expect:
+    wsc: [wsc.q1]
+    wlc: [wlc.q1]
+
+- id: only-comfort
+  q: What can comfort me in life and when I face death?
+  style: paraphrase
+  expect:
+    hc: [hc.ld1.q1]
+
+- id: sunday-rest
+  q: What should Christians do and not do on Sunday?
+  style: paraphrase
+  expect:
+    wcf: [wcf.21.7, wcf.21.8]
+    wsc: [wsc.q60, wsc.q61]
+
+- id: real-presence
+  q: Is Christ's body physically present in the bread and wine of communion?
+  style: paraphrase
+  expect:
+    wcf: [wcf.29]
+    hc: [hc.ld28, hc.ld29, hc.ld30]
+    belgic: [belgic.35]
+    art39: [art39.28]
+
+- id: chosen-beforehand
+  q: Does God decide who will be saved before they have done anything good or bad?
+  style: paraphrase
+  expect:
+    dort: [dort.i]
+    wcf: [wcf.3]
+    belgic: [belgic.16]
+    lbcf: [lbcf.3]
+
+- id: obey-government
+  q: Do Christians have to obey the government, and may they serve in it?
+  style: paraphrase
+  expect:
+    wcf: [wcf.23]
+    belgic: [belgic.36]
+    art39: [art39.37]
+
+- id: who-to-baptize
+  q: Who should be baptized, believers only or their children too?
+  style: paraphrase
+  expect:
+    wcf: [wcf.28.4]
+    lbcf: [lbcf.29]
+    hc: [hc.ld27]
+    wsc: [wsc.q95]

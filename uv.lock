@@ -1228,34 +1228,27 @@ name = "st"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "fastembed" },
     { name = "lxml" },
     { name = "pypdf" },
     { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "rich" },
     { name = "typer" },
-]
-
-[package.optional-dependencies]
-jev = [
     { name = "typesafe-sdk" },
-]
-vectors = [
-    { name = "fastembed" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "fastembed", marker = "extra == 'vectors'", specifier = ">=0.9.1" },
+    { name = "fastembed", specifier = ">=0.9.1" },
     { name = "lxml", specifier = ">=5" },
     { name = "pypdf", specifier = ">=7.2.0" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "rapidfuzz", specifier = ">=3" },
     { name = "rich", specifier = ">=13" },
     { name = "typer", specifier = ">=0.12" },
-    { name = "typesafe-sdk", marker = "extra == 'jev'", specifier = ">=0.7.6" },
+    { name = "typesafe-sdk", specifier = ">=0.7.6" },
 ]
-provides-extras = ["jev", "vectors"]
 
 [[package]]
 name = "tenacity"
