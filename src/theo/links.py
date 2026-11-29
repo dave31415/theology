@@ -1,0 +1,104 @@
+"""Pure helpers for the web UI: plain-language activity labels for tool calls, and turning the
+answer's Sources bullets into links to the passages they name.
+
+Answers cite in readable form (the bullets `st sources` prints), not by node ID. The backend
+sees the commands the agent ran, so it knows which IDs went into `st sources`; it renders each
+ID's source line exactly as `st sources` does and links the matching bullet.
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+
+from st.conversation import NODE_IN_READ, NODES_IN_SOURCES
+
+NODE_LINK = "#node:"          # href prefix the front end opens in the side panel
+
+
+def cited_ids(commands: list[str]) -> list[str]:
+    """Node IDs passed to `st sources`, in order, without repeats."""
+    out: list[str] = []
+    for cmd in commands:
+        for m in NODES_IN_SOURCES.finditer(cmd):
+            for nid in m.group(1).split():
+                if nid not in out:
+                    out.append(nid)
+    return out
+
+
+def read_ids(commands: list[str]) -> list[str]:
+    """Node IDs opened with `st read`, in order, without repeats."""
+    out: list[str] = []
+    for cmd in commands:
+        for nid in NODE_IN_READ.findall(cmd):
+            if nid not in out:
+                out.append(nid)
+    return out
+
+
+def link_sources(answer: str, lines: dict[str, str]) -> str:
+    """Make each bullet `- <source line>` in answer a link to its node.
+
+    lines maps a node ID to its source line (as `st sources` prints it). A bullet that matches
+    no line is left as it is."""
+    by_line = {line.strip(): nid for nid, line in lines.items()}
+
+    def sub(m: re.Match) -> str:
+        text = m.group(2).strip()
+        nid = by_line.get(text)
+        if not nid:
+            return m.group(0)
+        label = text.replace("[", "\\[").replace("]", "\\]")
+        return f"{m.group(1)}[{label}]({NODE_LINK}{nid})"
+
+    return re.sub(r"^(\s*[-*] )(.+)$", sub, answer, flags=re.M)
+
+
+_VERBS = {
+    "search": "Searching",
+    "read": "Reading",
+    "toc": "Browsing the contents of",
+    "verse": "Looking up",
+    "bible-search": "Searching the Bible for",
+    "sources": "Listing the sources",
+    "cite": "Checking a citation",
+    "topic": "Looking up the topic",
+    "works": "Checking the library",
+    "near": "Looking near",
+    "log-improvement": "Noting something for the developers",
+}
+
+
+def activity(tool: str, tool_input: dict, cite=None) -> str:
+    """A short, non-technical status line for one tool call. cite(node_id) -> str is optional
+    and turns node IDs into readable citations."""
+    if tool == "Skill":
+        return "Doing a thorough lookup across the library"
+    if tool == "Read":
+        return "Reading a book"
+    if tool != "Bash":
+        return "Working"
+    cmd = tool_input.get("command", "")
+    try:
+        argv = shlex.split(cmd)
+    except ValueError:
+        return "Looking something up"
+    if "st" not in argv or argv.index("st") + 1 >= len(argv):
+        return "Looking something up"
+    rest = argv[argv.index("st") + 1:]
+    sub, args = rest[0], [a for a in rest[1:] if not a.startswith("-")]
+    verb = _VERBS.get(sub, "Looking something up")
+    if sub in ("sources", "works", "log-improvement", "cite") or not args:
+        return verb
+    if sub == "find":
+        return f"Looking for “{args[0]}”"
+    target = args[0]
+    if sub in ("read", "toc", "near") and cite:
+        try:
+            target = cite(target)
+        except BaseException:          # unknown node: keep the ID
+            pass
+    if sub in ("search", "bible-search", "topic"):
+        target = f"“{target}”"
+    return f"{verb} {target}"

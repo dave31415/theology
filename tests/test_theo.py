@@ -1,0 +1,84 @@
+"""Tests for the Theo web backend: linking sources, activity labels, and the read-only API."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from st.index import query as Q
+from theo.agent import _finish
+from theo.api import app
+from theo.links import NODE_LINK, activity, cited_ids, link_sources, read_ids
+
+try:
+    Q.connect()
+    HAVE_DB = True
+except SystemExit:
+    HAVE_DB = False
+needs_db = pytest.mark.skipif(not HAVE_DB, reason="no data/theology.db (run st index)")
+
+
+def test_ids_from_commands():
+    cmds = ['uv run st search "justification" -c standards',
+            "uv run st read wcf.11.1",
+            "uv run st read wsc.q33 --max-words 500",
+            "uv run st sources wcf.11.1 wsc.q33 berkhof.part4.ch8",
+            "uv run st read wcf.11.1"]
+    assert read_ids(cmds) == ["wcf.11.1", "wsc.q33"]
+    assert cited_ids(cmds) == ["wcf.11.1", "wsc.q33", "berkhof.part4.ch8"]
+
+
+def test_link_sources_only_links_matching_bullets():
+    answer = ("Justification is an act of God's free grace.\n\n**Sources**\n"
+              "- *Westminster Confession* — Of Justification (WCF 11.1)\n"
+              "- Something the agent wrote by hand\n"
+              "  - Hodge, *Systematic Theology* [vol. 3] — Justification")
+    lines = {"wcf.11.1": "*Westminster Confession* — Of Justification (WCF 11.1)",
+             "hodge.x": "Hodge, *Systematic Theology* [vol. 3] — Justification"}
+    out = link_sources(answer, lines)
+    assert f"- [*Westminster Confession* — Of Justification (WCF 11.1)]({NODE_LINK}wcf.11.1)" in out
+    assert "- Something the agent wrote by hand" in out
+    assert f"  - [Hodge, *Systematic Theology* \\[vol. 3\\] — Justification]({NODE_LINK}hodge.x)" in out
+    assert out.startswith("Justification is an act")
+
+
+def test_activity_labels():
+    assert activity("Bash", {"command": 'uv run st search "free grace" -c all -k 2'}) == "Searching “free grace”"
+    assert activity("Bash", {"command": "uv run st read wcf.11.1"}, cite=lambda n: "WCF 11.1") == "Reading WCF 11.1"
+    assert activity("Bash", {"command": 'uv run st find "infancy" --within hodge'}) == "Looking for “infancy”"
+    assert activity("Bash", {"command": "uv run st sources a.b c.d"}) == "Listing the sources"
+    assert activity("Bash", {"command": "uv run st log-improvement -k tool-gap --what x"}) == \
+        "Noting something for the developers"
+    assert activity("Skill", {"skill": "research-question"}).startswith("Doing a thorough lookup")
+    assert activity("Bash", {"command": "ls -la"}) == "Looking something up"
+    assert activity("Bash", {"command": 'uv run st search "unclosed'}) == "Looking something up"
+
+
+@needs_db
+def test_finish_links_real_source_lines():
+    db = Q.connect()
+    line = Q.source_line(db, "wsc.q33")
+    answer = f"Justification is …\n\n**Sources**\n- {line}"
+    out = _finish(answer, ["uv run st read wsc.q33", "uv run st sources wsc.q33 no.such.node"], db)
+    assert f"({NODE_LINK}wsc.q33)" in out["answer"]
+    assert out["read"] == [{"id": "wsc.q33", "line": line}]
+
+
+@needs_db
+def test_node_endpoint():
+    c = TestClient(app)
+    r = c.get("/api/node/wsc.q33")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["cite"] == "WSC Q. 33"
+    assert "justification" in d["markdown"].lower()
+    assert d["path"][-1]["id"] == "wsc.q33"
+    assert c.get("/api/node/no.such.node").status_code == 404
+
+
+def test_conversation_names_are_checked():
+    c = TestClient(app)
+    assert c.get("/api/conversations").status_code == 200
+    assert c.get("/api/conversations/..%2F..%2Fcatalog.yaml").status_code == 404
+    assert c.get("/api/conversations/nope.md").status_code == 404
+    assert c.post("/api/sessions/nope/messages", json={"text": "hi"}).status_code == 404

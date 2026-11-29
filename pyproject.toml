@@ -12,14 +12,24 @@ dependencies = [
   "typer>=0.12",
   "fastembed>=0.9.1",
   "typesafe-sdk>=0.7.6",
+  "fastapi>=0.165.0",
+  "uvicorn[standard]>=0.55.0",
+  "claude-agent-sdk>=0.2.189",
 ]
 
 [project.scripts]
 st = "st.cli:app"
+theo = "theo.cli:app"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/st"]
+packages = ["src/st", "src/theo"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]

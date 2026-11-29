@@ -1,0 +1,177 @@
+"""One Agent SDK session per browser chat, run exactly as study mode runs in the terminal.
+
+The session starts in study/ and loads that folder's project settings. So study/CLAUDE.md, the
+research-question skill, the permissions (only `uv run st …`) and the Stop hook that saves the
+conversation to conversations/ all apply unchanged.
+
+ask() yields plain dict events for the browser:
+  {"type": "text", "text": ...}          a piece of the reply as it streams
+  {"type": "reset"}                      the text so far was a progress note before a lookup
+  {"type": "activity", "label", "tool", "detail"}   a tool call (label is for regular users)
+  {"type": "result", "detail"}           the start of a tool's output (for the details view)
+  {"type": "done", "answer", "read", "cost_usd", "error"}   the final answer, Sources linked
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import time
+import uuid
+from pathlib import Path
+
+from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient,
+                              PermissionResultDeny, ResultMessage, StreamEvent, TextBlock,
+                              ToolResultBlock, ToolUseBlock, UserMessage)
+
+from st.books import ROOT
+from st.index import query as Q
+from theo.links import activity, cited_ids, link_sources, read_ids
+
+STUDY_DIR = ROOT / "study"
+IDLE_SECONDS = 60 * 60
+
+
+async def _deny(tool_name, tool_input, context):
+    """Anything the study settings don't already allow is refused; there is nobody to ask."""
+    return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
+
+
+def _options() -> ClaudeAgentOptions:
+    return ClaudeAgentOptions(
+        cwd=STUDY_DIR,
+        setting_sources=["project", "local"],
+        system_prompt={"type": "preset", "preset": "claude_code"},
+        tools=["Bash", "Read", "Skill"],
+        can_use_tool=_deny,
+        include_partial_messages=True,
+        model=os.environ.get("THEO_MODEL") or None,
+    )
+
+
+def _db():
+    try:
+        return Q.connect()
+    except SystemExit:
+        return None
+
+
+def _cite(db):
+    return (lambda nid: Q.cite(db, nid)) if db else None
+
+
+def _tool_result_text(block: ToolResultBlock) -> str:
+    c = block.content
+    if isinstance(c, str):
+        return c
+    return "\n".join(x.get("text", "") for x in (c or []) if isinstance(x, dict))
+
+
+class Session:
+    def __init__(self) -> None:
+        self.id = uuid.uuid4().hex
+        self.client = ClaudeSDKClient(options=_options())
+        self.lock = asyncio.Lock()
+        self.connected = False
+        self.last_used = time.monotonic()
+
+    async def close(self) -> None:
+        if self.connected:
+            try:
+                await self.client.disconnect()
+            finally:
+                self.connected = False
+
+    async def interrupt(self) -> None:
+        if self.connected:
+            await self.client.interrupt()
+
+    async def ask(self, text: str):
+        async with self.lock:
+            self.last_used = time.monotonic()
+            if not self.connected:
+                await self.client.connect()
+                self.connected = True
+            db = _db()
+            commands: list[str] = []
+            answer: list[str] = []
+            cost, error = None, None
+            await self.client.query(text)
+            async for msg in self.client.receive_response():
+                if isinstance(msg, StreamEvent):
+                    ev = msg.event
+                    if (msg.parent_tool_use_id is None and ev.get("type") == "content_block_delta"
+                            and ev.get("delta", {}).get("type") == "text_delta"):
+                        yield {"type": "text", "text": ev["delta"]["text"]}
+                elif isinstance(msg, AssistantMessage):
+                    for b in msg.content:
+                        if isinstance(b, ToolUseBlock):
+                            if b.name == "Bash":
+                                commands.append(b.input.get("command", ""))
+                            if msg.parent_tool_use_id is None:
+                                answer = []            # text before a lookup is a progress note
+                                yield {"type": "reset"}
+                            yield {"type": "activity", "tool": b.name,
+                                   "label": activity(b.name, b.input, _cite(db)),
+                                   "detail": b.input.get("command") or b.input.get("file_path")
+                                   or b.input.get("skill") or str(b.input)}
+                        elif isinstance(b, TextBlock) and msg.parent_tool_use_id is None:
+                            if b.text.strip():
+                                answer.append(b.text.strip())
+                elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
+                    for b in msg.content:
+                        if isinstance(b, ToolResultBlock):
+                            yield {"type": "result", "detail": _tool_result_text(b)[:600]}
+                elif isinstance(msg, ResultMessage):
+                    cost = msg.total_cost_usd
+                    if msg.is_error:
+                        error = msg.result or msg.subtype
+            self.last_used = time.monotonic()
+            yield {"type": "done", "cost_usd": cost, "error": error,
+                   **_finish("\n\n".join(answer), commands, db)}
+
+
+def _finish(answer: str, commands: list[str], db) -> dict:
+    """Link the Sources bullets, and list the passages read, each with its source line."""
+    if not db:
+        return {"answer": answer, "read": []}
+    lines: dict[str, str] = {}
+    for nid in cited_ids(commands) + read_ids(commands):
+        try:
+            lines[nid] = Q.source_line(db, nid)
+        except BaseException:          # unknown node ID: nothing to link
+            pass
+    read = [{"id": nid, "line": lines[nid]} for nid in read_ids(commands) if nid in lines]
+    return {"answer": link_sources(answer, lines), "read": read}
+
+
+class Sessions:
+    """Live chat sessions, closed after an hour idle."""
+
+    def __init__(self) -> None:
+        self.by_id: dict[str, Session] = {}
+
+    def new(self) -> Session:
+        s = Session()
+        self.by_id[s.id] = s
+        return s
+
+    def get(self, sid: str) -> Session | None:
+        return self.by_id.get(sid)
+
+    async def reap(self) -> None:
+        now = time.monotonic()
+        for sid, s in list(self.by_id.items()):
+            if now - s.last_used > IDLE_SECONDS and not s.lock.locked():
+                del self.by_id[sid]
+                await s.close()
+
+    async def close_all(self) -> None:
+        for s in list(self.by_id.values()):
+            await s.close()
+        self.by_id.clear()
+
+
+def conversations_dir() -> Path:
+    from st.conversation import CONV_DIR
+    return CONV_DIR

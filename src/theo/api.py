@@ -1,0 +1,163 @@
+"""Theo's HTTP API. The browser only renders; everything it does maps to one of these calls.
+
+  POST /api/sessions                       new chat -> {"id"}
+  POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
+  POST /api/sessions/{id}/interrupt        stop the reply in progress
+  GET  /api/node/{node_id}                 a passage for the side panel
+  GET  /api/conversations                  saved conversations, newest first
+  GET  /api/conversations/{name}           one saved conversation (Markdown)
+
+The built front end (web/dist) is served at /.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import re
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from st.books import ROOT
+from st.index import query as Q
+from st.render import node_markdown
+from theo.agent import Sessions, conversations_dir
+
+WEB_DIST = ROOT / "web" / "dist"
+CONV_NAME = re.compile(r"^[\w.-]+\.md$")
+
+sessions = Sessions()
+
+
+async def _reaper():
+    while True:
+        await asyncio.sleep(300)
+        await sessions.reap()
+
+
+@contextlib.asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(_reaper())
+    try:
+        yield
+    finally:
+        task.cancel()
+        await sessions.close_all()
+
+
+app = FastAPI(title="Theo", lifespan=lifespan)
+
+
+class Message(BaseModel):
+    text: str
+
+
+def _session(sid: str):
+    s = sessions.get(sid)
+    if not s:
+        raise HTTPException(404, "No such chat session (it may have expired). Start a new chat.")
+    return s
+
+
+@app.post("/api/sessions")
+async def new_session():
+    return {"id": sessions.new().id}
+
+
+@app.post("/api/sessions/{sid}/messages")
+async def send(sid: str, msg: Message):
+    s = _session(sid)
+    if not msg.text.strip():
+        raise HTTPException(400, "Empty message")
+    if s.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+
+    async def stream():
+        finished = False
+        try:
+            async for ev in s.ask(msg.text):
+                yield json.dumps(ev) + "\n"
+            finished = True
+        except Exception as e:                       # report it to the browser, keep the server up
+            yield json.dumps({"type": "done", "answer": "", "read": [], "cost_usd": None,
+                              "error": f"{type(e).__name__}: {e}"}) + "\n"
+            finished = True
+        finally:
+            if not finished:                         # browser went away mid-reply
+                with contextlib.suppress(Exception):
+                    await s.interrupt()
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+@app.post("/api/sessions/{sid}/interrupt")
+async def interrupt(sid: str):
+    await _session(sid).interrupt()
+    return {"ok": True}
+
+
+@app.get("/api/node/{node_id}")
+def node(node_id: str):
+    try:
+        db = Q.connect()
+    except SystemExit as e:
+        raise HTTPException(503, str(e))
+    try:
+        n = Q.get(db, node_id)
+    except SystemExit:
+        n = None
+    if not n:
+        raise HTTPException(404, f"No such passage: {node_id}")
+    path = [{"id": r["id"], "heading": r["heading"]} for r in Q.ancestors(db, node_id)]
+    children = [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]}
+                for c in Q.children(db, node_id)]
+    return {
+        "id": node_id,
+        "heading": n["heading"],
+        "path": path,
+        "cite": Q.cite(db, node_id),
+        "source": Q.source_line(db, node_id),
+        "words": n["total_words"],
+        "markdown": node_markdown(db, node_id, max_words=6000, header=False),
+        "children": children,
+    }
+
+
+def _title(path) -> str:
+    with path.open(encoding="utf-8") as f:
+        first = f.readline().strip()
+    return first[2:] if first.startswith("# ") else path.stem
+
+
+@app.get("/api/conversations")
+def conversations():
+    d = conversations_dir()
+    if not d.exists():
+        return []
+    files = sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return [{"name": p.name, "title": _title(p), "date": p.name[:10]} for p in files]
+
+
+@app.get("/api/conversations/{name}")
+def conversation(name: str):
+    path = conversations_dir() / name
+    if not CONV_NAME.match(name) or not path.is_file():
+        raise HTTPException(404, "No such conversation")
+    return {"name": name, "markdown": path.read_text(encoding="utf-8")}
+
+
+if WEB_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
+
+    @app.get("/{rest:path}", include_in_schema=False)
+    def spa(rest: str):
+        if rest.startswith("api/"):
+            raise HTTPException(404)
+        f = WEB_DIST / rest
+        if rest and f.is_file() and WEB_DIST in f.resolve().parents:
+            return FileResponse(f)
+        return FileResponse(WEB_DIST / "index.html")
