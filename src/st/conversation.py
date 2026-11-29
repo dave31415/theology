@@ -93,9 +93,12 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
                     for nid in NODE_IN_READ.findall(cmd):
                         if nid not in turns[-1]["read"]:
                             turns[-1]["read"].append(nid)
+    def related(a: str, b: str) -> bool:
+        return a == b or a.startswith(b + ".") or b.startswith(a + ".")
     for t in turns:
         for nid in t.pop("found"):
-            if nid in t["cited"] and nid not in t["read"]:
+            # cited as itself, or through the section around it (or a paragraph inside it)
+            if any(related(nid, c) for c in t["cited"]) and nid not in t["read"]:
                 t["read"].append(nid)
         t.pop("cited")
     return title, turns

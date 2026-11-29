@@ -1,5 +1,6 @@
 """C. H. Spurgeon's sermons (New Park Street and Metropolitan Tabernacle Pulpit), from the
-spurgeongems.org PDFs: one PDF per sermon, texts/sermons/spurgeon_mtp/chsN.pdf.
+spurgeongems.org PDFs: one PDF per sermon (chsN.pdf), in the folder named by `dir:` in
+sources/spurgeon_mtp.yaml (texts/sermons/Spurgeon_Metropolitan-Tabernacle-Pulpit/).
 
 Each PDF's first page carries the title, "NO. N", the delivery line ("DELIVERED ON LORD'S-DAY
 MORNING, JULY 16, 1871 ...") and the text with its reference; the footer names the volume.
@@ -21,7 +22,11 @@ from st.bible import parse as parse_ref
 from st.ingest.pdf import finish, normalize, page_texts
 from st.model import Node, Work, roman_to_int
 
-DIR = Path("sermons") / "Spurgeon_Metropolitan-Tabernacle-Pulpit"
+def _folder(texts_dir: Path) -> Path:
+    """The sermon folder, from the collection manifest (catalog.yaml → sources/spurgeon_mtp.yaml)."""
+    from st import catalog
+    c = next(c for e, c in catalog.collections() if e.id == "spurgeon_mtp")
+    return texts_dir / c["dir"]
 
 SERMON_TAG = re.compile(r"^Sermons?\s*#\s*\d+[\w\-–—, ]*$", re.I)
 VOLUME = re.compile(r"^Volume\s+(\d+)$", re.I)
@@ -197,6 +202,8 @@ def _division_title(para: str) -> str:
 def sermon(path: Path) -> tuple[int | None, Node]:
     """(volume, sermon node) for one PDF. The volume is None when the PDF has no footer."""
     pages = [normalize(t) for t in page_texts(path)]
+    if not pages or not pages[0].strip():
+        raise ValueError("no extractable text (damaged or empty PDF?)")
     first = pages[0].split("\n")
     vol = next((int(VOLUME.match(l.strip()).group(1)) for p in pages for l in p.split("\n")
                 if VOLUME.match(l.strip())), None)
@@ -279,7 +286,7 @@ def _file_key(p: Path) -> tuple[int, str]:
 
 
 def build(texts_dir: Path) -> Work:
-    d = texts_dir / DIR
+    d = _folder(texts_dir)
     files = sorted(d.glob("chs*.pdf"), key=_file_key)
     if not files:
         raise FileNotFoundError(d)
@@ -295,8 +302,8 @@ def build(texts_dir: Path) -> Work:
         except NotASermon as e:
             skipped.append(f"{f.name} ({e})")
             continue
-        except ValueError as e:
-            problems.append(f"{f.name}: {e}")
+        except Exception as e:                 # one unreadable PDF must not sink the whole ingest
+            problems.append(f"{f.name}: {type(e).__name__}: {e}")
             continue
         parsed.append((vol, s, f.name))
     # a PDF without the 'Volume N' footer takes the volume of the sermons numbered around it
@@ -305,6 +312,9 @@ def build(texts_dir: Path) -> Work:
     seen: dict[str, str] = {}
     for vol, s, fname in parsed:
         if vol is None:
+            if not known:
+                problems.append(f"{fname}: no volume footer, and no other sermon to infer it from")
+                continue
             vol = max((v for k, v in known if k <= _num(s)), default=known[0][1])
             _renumber(s, vol)
         if s.id in seen:

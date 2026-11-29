@@ -48,13 +48,16 @@ _cache: dict[str, float] | None = None
 
 
 def _load_cache() -> dict[str, float]:
+    """Loaded once, under the lock, so worker threads never see a half-filled cache."""
     global _cache
-    if _cache is None:
-        _cache = {}
-        if CACHE.exists():
-            for line in CACHE.read_text().splitlines():
-                d = json.loads(line)
-                _cache[d["key"]] = d["noul"]
+    with _lock:
+        if _cache is None:
+            c = {}
+            if CACHE.exists():
+                for line in CACHE.read_text().splitlines():
+                    d = json.loads(line)
+                    c[d["key"]] = d["noul"]
+            _cache = c
     return _cache
 
 
@@ -110,6 +113,7 @@ def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: in
             out += [(n, w, s) for n, w, s in cands[:k_per_work]]
             continue
         passages = [best_passage(db, n, qv) for n, _, _ in cands]
+        _load_cache()
         with ThreadPoolExecutor(threads) as ex:
             probs = list(ex.map(lambda p: judge(question, p), passages))
         # Jev's probability first; hybrid order breaks ties
@@ -125,12 +129,23 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
     Within each work, candidates are ordered by Jev's probability; works are ordered by their
     best probability. Works not sent to the service (copyrighted) keep their search order and
     come last, with probability None."""
+    global LAST_ERRORS
     db = sqlite3.connect(DB_PATH)
     qv = V.embed_query(question)
     send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]
+    _load_cache()
+
+    def safe(p):
+        try:
+            return judge(question, p), None
+        except Exception as e:                 # network, rate limit, bad key, SDK error
+            return None, e
     with ThreadPoolExecutor(threads) as ex:
-        probs = dict(zip((h.node_id for h in send), ex.map(lambda p: judge(question, p), passages)))
+        results = list(ex.map(safe, passages))
+    failed = [e for _, e in results if e is not None]
+    LAST_ERRORS = (len(failed), repr(failed[0])[:160] if failed else "")
+    probs = {h.node_id: p for h, (p, _) in zip(send, results) if p is not None}
     by_work: dict[str, list] = {}
     for i, h in enumerate(hits):
         by_work.setdefault(h.work_id, []).append((i, h))
@@ -139,7 +154,14 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
         if _held(w) and not include_copyrighted:
             held += [(h, None) for _, h in items[:k_per_work]]
             continue
-        items.sort(key=lambda t: (-round(probs[t[1].node_id], 3), t[0]))
-        ranked.append([(h, probs[h.node_id]) for _, h in items[:k_per_work]])
-    ranked.sort(key=lambda grp: -grp[0][1])
+        if not any(h.node_id in probs for _, h in items):   # every call for this work failed
+            held += [(h, None) for _, h in items[:k_per_work]]
+            continue
+        # judged candidates by probability; any whose call failed follow, in search order
+        items.sort(key=lambda t: (t[1].node_id not in probs, -round(probs.get(t[1].node_id, 0), 3), t[0]))
+        ranked.append([(h, probs.get(h.node_id)) for _, h in items[:k_per_work]])
+    ranked.sort(key=lambda grp: -(grp[0][1] or 0))
     return [x for grp in ranked for x in grp] + held
+
+
+LAST_ERRORS: tuple[int, str] = (0, "")

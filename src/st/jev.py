@@ -4,7 +4,7 @@ The API key is taken from, in order:
   1. the TYPESAFE_API_KEY environment variable (the SDK's own convention);
   2. the file named by TYPESAFE_API_KEY_FILE;
   3. ~/.config/jev/api_key.txt.
-It is never stored in the repo. Install the SDK with `uv sync --extra jev`.
+It is never stored in the repo. The SDK (typesafe-sdk) is a regular dependency: `uv sync`.
 """
 
 from __future__ import annotations
@@ -32,5 +32,5 @@ def client(**kw):
     try:
         from typesafe_sdk import TypeSafeClient
     except ImportError:
-        raise SystemExit("TypeSafe SDK not installed: run `uv sync --extra jev`") from None
+        raise SystemExit("TypeSafe SDK not installed: run `uv sync`") from None
     return TypeSafeClient(api_key=api_key(), **kw)

@@ -234,7 +234,11 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
     text_hits = []
     if refs:
         filt = "".join(f" AND {w}" for w in where[1:])
-        text_hits = _text_hits(db, refs, filt, args[1:])
+        per: dict[str, int] = {}
+        for h in _text_hits(db, refs, filt, args[1:]):     # -k applies to these too
+            if per.get(h.work_id, 0) < k_per_work:
+                per[h.work_id] = per.get(h.work_id, 0) + 1
+                text_hits.append(h)
     sql = f"""
       SELECT c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score,
              snippet(chunks_fts, 1, '«', '»', ' … ', 24) AS snip
@@ -251,6 +255,8 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
         if r["node_id"] not in best:          # rows arrive best-first
             best[r["node_id"]] = r
     per_work: dict[str, int] = {}
+    for h in text_hits:                      # heading matches count toward the same -k
+        per_work[h.work_id] = per_work.get(h.work_id, 0) + 1
     hits = []
     for r in best.values():
         if per_work.get(r["work_id"], 0) >= k_per_work:
@@ -395,9 +401,9 @@ def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words
     from st.model import PAGE_MARKER
     phrases = [_norm(p) for p in re.findall(r'"([^"]+)"', q)]
     words = [w for w in re.findall(r"[\w']+", re.sub(r'"[^"]*"', " ", q).translate(_QUOTES).lower()) if len(w) > 1]
-    end = r"\b" if whole_words else ""
-    pats = [re.compile(r"\b" + re.escape(w) + end) for w in words]
-    pats += [re.compile(r"\b" + re.escape(p) + r"\b") for p in phrases] if whole_words else []
+    end = r"(?!\w)" if whole_words else ""
+    pats = [re.compile(r"(?<!\w)" + re.escape(w) + end) for w in words]
+    pats += [re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)") for p in phrases] if whole_words else []
     if not phrases and not pats:
         return 0, []
     rows = (db.execute("SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq").fetchall()

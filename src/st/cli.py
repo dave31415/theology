@@ -150,8 +150,13 @@ def search(
     use_vectors = not keyword and V.available()
     probs: list = []
     if rerank and use_vectors and not Q._refs(query):
+        from st import rerank as R
         pairs = rerank_search(query, wl, within, k, all_, cats, tl, pool)
         hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
+        n_err, first = R.LAST_ERRORS
+        if n_err:
+            typer.echo(f"**Note: {n_err} of the Jev judgments failed** ({first}). Those candidates keep "
+                       "their search order, marked *not judged*.\n")
     elif use_vectors:
         hits = V.hybrid_search(query, wl, within, k, all_, cats, tl)
     elif rerank and not keyword and not Q._refs(query):
@@ -165,7 +170,9 @@ def search(
         return
     for i, h in enumerate(hits):
         p = probs[i] if probs else None
-        tagp = f" · jev {p:.2f}" if p is not None else (" · not reranked (copyrighted)" if probs else "")
+        from st import catalog as _cat
+        why = "copyrighted" if probs and not _cat.external_ok(h.work_id) else "not judged"
+        tagp = f" · jev {p:.2f}" if p is not None else (f" · not reranked ({why})" if probs else "")
         typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}{tagp}")
         typer.echo(f"  {h.path}")
         typer.echo(f"  > {h.snippet}")

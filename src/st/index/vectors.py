@@ -61,11 +61,8 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
     cached: dict[str, np.ndarray] = {}
     if OUT.exists():
         z = np.load(OUT)
-        if "hashes" in z.files:
+        if "hashes" in z.files:      # reuse a vector only for identical text (hash of model + text)
             cached = dict(zip(z["hashes"].tolist(), z["vecs"]))
-        else:                       # first-version file: keyed by chunk id, same index
-            old = dict(zip(z["ids"].tolist(), z["vecs"]))
-            cached = {h: old[r[0]] for r, h in zip(rows, hashes) if r[0] in old}
     todo = [i for i, h in enumerate(hashes) if h not in cached]
     vecs = np.zeros((len(rows), DIM), dtype=np.float16)
     for i, h in enumerate(hashes):
@@ -174,7 +171,7 @@ def _allowed_nodes(db, works, within, include_apparatus, categories, tags) -> tu
         wsql.append(f"id IN ({','.join('?' * len(works))})")
         wargs += works
     else:
-        if categories:
+        if categories and not within:      # as query.search: --within overrides the category
             wsql.append("(" + " OR ".join("category = ? OR category LIKE ?" for _ in categories) + ")")
             for c in categories:
                 wargs += [c, c + "/%"]
