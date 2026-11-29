@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Cached, ReadPassage } from "../api";
-import { AnswerView } from "./AnswerView";
+import { AnswerView, SavedConversation } from "./AnswerView";
 import { Markdown } from "./Markdown";
 
 export type Step =
@@ -121,6 +121,8 @@ export function Chat({
   onPassage,
   onRefresh,
   currentSession,
+  earlier,
+  canContinue = true,
 }: {
   turns: Turn[];
   busy: boolean;
@@ -129,8 +131,10 @@ export function Chat({
   onSend: (text: string) => void;
   onStop: () => void;
   onPassage: (id: string) => void;
-  onRefresh: (turn: number) => void;
+  onRefresh: ((turn: number) => void) | null;
   currentSession: string | null; // Refresh is offered only on turns this server chat answered
+  earlier?: string; // a saved conversation being continued, shown above the new turns
+  canContinue?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -149,8 +153,9 @@ export function Chat({
 
   return (
     <section className="chat">
-      <div className="turns">
-        {turns.length === 0 && (
+      <div className={`turns ${earlier ? "saved" : ""}`}>
+        {earlier && <SavedConversation markdown={earlier} onPassage={onPassage} />}
+        {turns.length === 0 && !earlier && (
           <div className="welcome">
             <h1>Theo</h1>
             <p>
@@ -178,7 +183,7 @@ export function Chat({
             details={details}
             busy={busy}
             onPassage={onPassage}
-            onRefresh={t.server?.sid === currentSession ? () => onRefresh(i) : null}
+            onRefresh={onRefresh && t.server?.sid === currentSession ? () => onRefresh(i) : null}
           />
         ))}
         {notice && <p className="notice">{notice}</p>}
@@ -195,7 +200,14 @@ export function Chat({
           ref={input}
           value={draft}
           rows={1}
-          placeholder="Ask a question…"
+          placeholder={
+            !canContinue
+              ? "This conversation can't be continued (its transcript is missing)"
+              : earlier
+                ? "Continue this conversation…"
+                : "Ask a question…"
+          }
+          disabled={!canContinue}
           aria-label="Your question"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {

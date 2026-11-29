@@ -17,6 +17,7 @@ export type AgentEvent =
       cost_usd: number | null;
       error: string | null;
       cached?: Cached;
+      conversation?: string | null;
     };
 
 export type Passage = {
@@ -30,7 +31,8 @@ export type Passage = {
   children: { id: string; heading: string; words: number }[];
 };
 
-export type ConversationSummary = { name: string; title: string; date: string };
+/** session: the ID to continue it with, or null if it can't be continued. */
+export type ConversationSummary = { name: string; title: string; date: string; session: string | null };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -51,8 +53,14 @@ async function json<T>(r: Response): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export async function newSession(): Promise<string> {
-  return (await json<{ id: string }>(await fetch("/api/sessions", { method: "POST" }))).id;
+/** A new chat; with resume (a saved conversation's session ID) it continues that conversation. */
+export async function newSession(resume?: string | null): Promise<string> {
+  const r = await fetch("/api/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(resume ? { resume } : {}),
+  });
+  return (await json<{ id: string }>(r)).id;
 }
 
 /** Sends a message and calls onEvent for each streamed event until the reply is done. */

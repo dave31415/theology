@@ -1,6 +1,6 @@
 """Theo's HTTP API. The browser only renders; everything it does maps to one of these calls.
 
-  POST /api/sessions                       new chat -> {"id"}
+  POST /api/sessions                       {"resume"?} new chat, or continue a saved one -> {"id"}
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
@@ -29,7 +29,7 @@ from st.books import ROOT
 from st.index import query as Q
 from st.render import node_markdown
 from theo import llmproxy
-from theo.agent import Sessions, conversations_dir
+from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
 
 WEB_DIST = ROOT / "web" / "dist"
 CONV_NAME = re.compile(r"^[\w.-]+\.md$")
@@ -62,6 +62,10 @@ class Message(BaseModel):
     text: str
 
 
+class NewSession(BaseModel):
+    resume: str | None = None     # a saved conversation's session ID
+
+
 class Refresh(BaseModel):
     turn: int
     question: str        # must match that turn, so a stale page can't refresh the wrong one
@@ -75,8 +79,11 @@ def _session(sid: str):
 
 
 @app.post("/api/sessions")
-async def new_session():
-    return {"id": sessions.new().id}
+async def new_session(req: NewSession | None = None):
+    resume = req.resume if req else None
+    if resume and not resumable(resume):
+        raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
+    return {"id": sessions.new(resume).id}
 
 
 @app.post("/api/sessions/{sid}/messages")
@@ -115,6 +122,8 @@ async def refresh(sid: str, req: Refresh):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     old = _session(sid)
+    if old.resumed:
+        raise HTTPException(409, "Answers in a continued conversation can't be refreshed yet.")
     if old.busy or old.lock.locked():
         raise HTTPException(409, "Still answering the last question")
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
@@ -189,7 +198,10 @@ def conversations():
     if not d.exists():
         return []
     files = sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return [{"name": p.name, "title": _title(p), "date": p.name[:10]} for p in files]
+    by_name = {name: sid for sid, name in saved_sessions().items()}
+    return [{"name": p.name, "title": _title(p), "date": p.name[:10],
+             "session": by_name.get(p.name) if by_name.get(p.name) and resumable(by_name[p.name]) else None}
+            for p in files]
 
 
 @app.get("/api/conversations/{name}")

@@ -11,12 +11,12 @@ import {
   type ConversationSummary,
 } from "./api";
 import { Chat, type Turn } from "./components/Chat";
-import { SavedConversation } from "./components/AnswerView";
 import { PassagePanel } from "./components/PassagePanel";
 import { Sidebar } from "./components/Sidebar";
 import { useSettings } from "./settings";
 
-type View = { kind: "chat" } | { kind: "saved"; name: string; markdown: string };
+// A saved conversation is shown with its own composer, so it can be continued.
+type View = { kind: "chat" } | { kind: "saved"; name: string; markdown: string; session: string | null };
 
 export default function App() {
   const [settings, setSettings] = useSettings();
@@ -28,6 +28,16 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const session = useRef<string | null>(null);
+  // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
+  // chat after a server restart).
+  const conversation = useRef<string | null>(null);
+  // Server chats opened by resuming one; the server can't refresh their answers (yet).
+  const resumed = useRef(new Set<string>());
+  const openSession = async (resume: string | null) => {
+    const id = await newSession(resume);
+    if (resume) resumed.current.add(id);
+    return id;
+  };
 
   const refreshHistory = useCallback(() => {
     listConversations().then(setConversations).catch(() => {});
@@ -43,6 +53,7 @@ export default function App() {
   // Apply one streamed event to the turn being answered.
   const applier = (gen: number) => (e: AgentEvent) => {
     if (gen !== generation.current || e.type === "session") return;
+    if (e.type === "done" && e.conversation) conversation.current = e.conversation;
     setTurns((ts) => {
       if (!ts.length) return ts;
       const t = { ...ts[ts.length - 1] };
@@ -83,19 +94,24 @@ export default function App() {
   const ask = async (text: string) => {
     const gen = generation.current;
     const apply = applier(gen);
-    setView({ kind: "chat" });
     setNotice(null);
     setBusy(true);
     setTurns((ts) => [...ts, { question: text, text: "", steps: [], read: [], streaming: true }]);
     try {
-      if (!session.current) session.current = await newSession();
+      if (!session.current) session.current = await openSession(conversation.current);
       try {
         await sendMessage(session.current, text, apply);
       } catch (err) {
-        // The server was restarted or the chat expired: start a fresh one and ask again.
+        // The server was restarted or the chat expired: pick the conversation up again if it was
+        // saved, otherwise start afresh, and ask again.
         if (!(err instanceof ApiError && err.status === 404)) throw err;
-        session.current = await newSession();
-        setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
+        try {
+          session.current = await openSession(conversation.current);
+        } catch {
+          conversation.current = null;
+          session.current = await newSession();
+          setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
+        }
         await sendMessage(session.current, text, apply);
       }
       placeLastTurn(gen, session.current);
@@ -152,6 +168,7 @@ export default function App() {
     if (busy) stop();
     generation.current++;
     session.current = null;
+    conversation.current = null;
     setTurns([]);
     setNotice(null);
     setView({ kind: "chat" });
@@ -160,10 +177,17 @@ export default function App() {
   };
 
   const openConversation = async (name: string) => {
+    if (busy) return;
     setSidebarOpen(false);
     try {
       const c = await getConversation(name);
-      setView({ kind: "saved", name: c.name, markdown: c.markdown });
+      const resume = conversations.find((x) => x.name === name)?.session ?? null;
+      generation.current++;
+      session.current = null;
+      conversation.current = resume;
+      setTurns([]);
+      setNotice(null);
+      setView({ kind: "saved", name: c.name, markdown: c.markdown, session: resume });
     } catch (err) {
       setNotice(String((err as Error).message ?? err));
     }
@@ -190,30 +214,26 @@ export default function App() {
           </button>
           <span className="topbar-title">{view.kind === "saved" ? "Saved conversation" : "Theo"}</span>
           {view.kind === "saved" && (
-            <button className="btn" onClick={() => setView({ kind: "chat" })}>
-              Back to chat
+            <button className="btn" onClick={newChat}>
+              New chat
             </button>
           )}
         </header>
-        {view.kind === "chat" ? (
-          <Chat
-            turns={turns}
-            busy={busy}
-            details={settings.details}
-            notice={notice}
-            onSend={ask}
-            onStop={stop}
-            onPassage={setPassage}
-            onRefresh={refresh}
-            currentSession={busy ? null : session.current}
-          />
-        ) : (
-          <section className="chat">
-            <div className="turns saved">
-              <SavedConversation markdown={view.markdown} onPassage={setPassage} />
-            </div>
-          </section>
-        )}
+        <Chat
+          turns={turns}
+          busy={busy}
+          details={settings.details}
+          notice={notice}
+          onSend={ask}
+          onStop={stop}
+          onPassage={setPassage}
+          // A continued conversation's earlier turns aren't in this chat's own history, so a
+          // refresh couldn't replay them (see /api/sessions/{id}/refresh).
+          onRefresh={view.kind === "saved" ? null : refresh}
+          currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
+          earlier={view.kind === "saved" ? view.markdown : undefined}
+          canContinue={view.kind === "chat" || view.session !== null}
+        />
       </main>
       {passage && <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />}
     </div>

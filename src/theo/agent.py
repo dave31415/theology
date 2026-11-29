@@ -9,14 +9,16 @@ ask() yields plain dict events for the browser:
   {"type": "reset"}                      the text so far was a progress note before a lookup
   {"type": "activity", "label", "tool", "detail"}   a tool call (label is for regular users)
   {"type": "result", "detail"}           the start of a tool's output (for the details view)
-  {"type": "done", "answer", "read", "cost_usd", "error", "cached"}   the final answer, Sources
-      linked; cached is "all" if every API call came from the response cache, "some" or "none"
+  {"type": "done", "answer", "read", "cost_usd", "error", "cached", "conversation"}   the final
+      answer, Sources linked; cached is "all" if every API call came from the response cache,
+      "some" or "none"; conversation is the Claude Code session ID, which can be resumed later
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import os
 import time
 import uuid
@@ -40,7 +42,7 @@ async def _deny(tool_name, tool_input, context):
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options(sid: str) -> ClaudeAgentOptions:
+def _options(sid: str, resume: str | None = None) -> ClaudeAgentOptions:
     port = os.environ.get("THEO_PORT", "8000")
     return ClaudeAgentOptions(
         env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{sid}",
@@ -53,6 +55,7 @@ def _options(sid: str) -> ClaudeAgentOptions:
         can_use_tool=_deny,
         include_partial_messages=True,
         model=os.environ.get("THEO_MODEL") or None,
+        resume=resume,
     )
 
 
@@ -75,9 +78,12 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self) -> None:
+    def __init__(self, resume: str | None = None) -> None:
+        """resume: a Claude Code session ID to continue (its earlier turns are the context)."""
         self.id = uuid.uuid4().hex
-        self.client = ClaudeSDKClient(options=_options(self.id))
+        self.resumed = resume
+        self.conversation: str | None = resume
+        self.client = ClaudeSDKClient(options=_options(self.id, resume))
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()
@@ -159,6 +165,7 @@ class Session:
                     if isinstance(b, ToolResultBlock):
                         yield {"type": "result", "detail": _tool_result_text(b)[:600]}
             elif isinstance(msg, ResultMessage):
+                self.conversation = msg.session_id or self.conversation
                 cost = msg.total_cost_usd
                 if msg.is_error:
                     error = msg.result or msg.subtype
@@ -168,6 +175,7 @@ class Session:
         if cached == "all":
             cost = 0.0          # Claude Code prices replayed responses as if they were new
         yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
+               "conversation": self.conversation,
                **_finish("\n\n".join(answer), commands, db)}
 
 
@@ -191,8 +199,8 @@ class Sessions:
     def __init__(self) -> None:
         self.by_id: dict[str, Session] = {}
 
-    def new(self) -> Session:
-        s = Session()
+    def new(self, resume: str | None = None) -> Session:
+        s = Session(resume)
         self.by_id[s.id] = s
         return s
 
@@ -220,3 +228,23 @@ class Sessions:
 def conversations_dir() -> Path:
     from st.conversation import CONV_DIR
     return CONV_DIR
+
+
+def saved_sessions() -> dict[str, str]:
+    """Claude Code session ID -> saved conversation file name (kept by the Stop hook)."""
+    from st.conversation import SESSIONS
+    try:
+        return json.loads(SESSIONS.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def resumable(session_id: str) -> bool:
+    """A session can be continued if it was saved as a conversation and its transcript exists."""
+    from claude_agent_sdk import get_session_info
+    if session_id not in saved_sessions():
+        return False
+    try:
+        return get_session_info(session_id, directory=str(STUDY_DIR)) is not None
+    except Exception:
+        return False
