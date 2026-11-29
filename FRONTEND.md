@@ -81,8 +81,9 @@ Widgets to support above features as needed. We can discuss or experiment with a
 
 ### Technology
 
-Start with SQLIte which we have now. Might add extension such as SQLite-vec (or whatever it is called)
-to support vector search on embeddings when we add that. Possibly move to Postgres (or other) in the future if that
+Start with SQLIte which we have now. Vector search already exists: `bge-small` embeddings via
+fastembed, built by `st index` (`src/st/index/vectors.py`). sqlite-vec remains an option if it
+outgrows that. Possibly move to Postgres (or other) in the future if that
 makes sense. Try to keep fairly agnostic/flexible to relational DB when it is easy to do. 
 
 Frontend tech. Don't really care. React or VUE is fine but open to suggestions.
@@ -97,3 +98,65 @@ Backend logic: Python preferred to best mesh with current backend.
 
 Other?:
 
+
+---
+
+## Decisions and plan (2026-11-29)
+
+### Architecture
+- **Backend:** `src/theo/`, a FastAPI service in Python.
+  - Each chat is a Claude Agent SDK session started in `study/`, so the study instructions,
+    skills, permissions and `st` stay the single implementation.
+  - The UI only renders and maps clicks to API calls (`src/theo/api.py` lists them). The CLI
+    (`st`, and `claude` in `study/`) keeps working independently.
+- **Front end:** `web/`, React + Vite + TypeScript, laid out responsively so it works in a phone
+  browser before any native app.
+- **App data:** users, conversations, preferences and feedback (from Phase B on) go in their own
+  database (`data/app.db`, accessed through SQLAlchemy so Postgres stays an option). They never
+  go in `theology.db`, which `st index` rebuilds.
+
+### Phases
+- **A. Localhost, single user (done):**
+  - `uv run theo serve`;
+  - streaming chat with a plain-language status line, a Stop button and a details view;
+  - Sources and Passages read open the passage in a side panel (a bottom sheet on phones);
+  - read-only history of saved conversations;
+  - light/dark/system theme and text size.
+- **B. Accounts:**
+  - login;
+  - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and
+    the feedback/log queue. Changing code stays in the CLI `/dev` workflow;
+  - conversations stored per user;
+  - preferences: theme and text size, plus answer length, favoured shelves and showing sources,
+    passed to the agent as an addition to the study prompt;
+  - feedback box;
+  - usage tracking.
+- **C. Acquaintances (church members):**
+  - **licence filtering:** a `serve_to_others` field in each work's `licence` in `catalog.yaml`.
+    Copyrighted works (e.g. Grudem) are visible only to the owner, and user-added texts only to
+    whoever added them;
+  - per-user quotas, since the owner pays for the API;
+  - replacing the agent's Bash access with typed in-process `st` tools, so no user session has a
+    shell;
+  - a plain privacy page;
+  - deployment.
+- **D. Later:**
+  - Personal Mode (nothing stored);
+  - encrypted history: each user gets a data key, wrapped by an Argon2 key derived from their
+    password, plus a recovery code. A forgotten password without the code loses the history;
+  - user-added sources through a dynamic ingest pipeline with admin approval.
+
+### Privacy: what we can and can't promise
+- Every conversation is sent to Anthropic's API and falls under its retention policy, even in
+  Personal Mode.
+- Encryption protects stored history. It does not protect a live session, where the server and
+  the API provider see plaintext.
+- We can't hand over what we can't decrypt, but that only covers stored, encrypted history.
+- Sensitive topics (self-harm, confessions of crimes) follow the model's own safety behaviour.
+  Theo should point people to their pastor or elders; it is a study tool, not pastoral counsel.
+
+### Deployment (Phase C)
+- For 10–12 users, one small VM (about 4 GB) is enough. Each SDK session is a subprocess.
+- Docker, with Caddy for TLS, and SQLite backed up by Litestream.
+- A subdomain pointed from the church website.
+- Scaling further would mean Postgres and several app servers behind a load balancer.

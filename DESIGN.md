@@ -26,7 +26,9 @@ Specific to the books:
 - Answering from general knowledge. If the books don't address the question, the tool says so.
     It can make suggestions, possibly about adding sources but it is clear when something comes
     from memory and not the texts on file. 
-- A public website, multiple users, or redistributing the texts (Grudem is under copyright).
+- Redistributing copyrighted texts (Grudem is under copyright). A web front end for a few
+  acquaintances, and perhaps more users later, is planned in phases in `FRONTEND.md`; copyrighted
+  works will stay visible only to the owner.
 - Pastoral counsel or devotional writing. The output is study notes with sources.
 
 ---
@@ -477,7 +479,7 @@ Every conversation is saved as Markdown in `conversations/YYYY-MM-DD-<slug>.md`,
 ## 10. Interface
 
 - **Phase 1:** Claude Code in `study/` is the interface. `st` also works by hand for browsing (`st toc hodge.vol3`, `st read …`).
-- **Phase 3 (optional):** a local web UI on the Claude Agent SDK, using the same `study/` instructions, skills and `st` tools. It would add a chat pane, citations that open the node in a side panel with the quote highlighted, and a topic browser for reading all six authors side by side. It is served on `localhost` only.
+- **Phase 3:** Theo, a web UI on the Claude Agent SDK (`src/theo/`, `web/`; plan in `FRONTEND.md`). It runs each chat as study mode, with the same `study/` instructions, skills, permissions and `st` tools. It adds a streaming chat pane and citations that open the passage in a side panel. Phase A is served on `localhost` only. Still to come: highlighting the quote in the panel, and a topic browser for reading the authors side by side.
 
 ---
 
@@ -668,7 +670,7 @@ theology/                         # dev mode runs here
 | M5 | **Improvement loop**: `st log-improvement`, metrics hook, `/dev` skill with its triage procedure, `eval/run.py` | One full cycle done: use it in study mode, triage in dev mode, fix, eval passes |
 | M6 | **Comparisons**: `author-reader` subagent and `compare-authors` skill; node summaries | Expanded answers cover all six authors in parallel |
 | M7 | *(driven by the log)* Embeddings, Scripture index, new skills | Added when the log or eval shows they're needed |
-| M8 | *(optional)* Web UI on the Agent SDK | — |
+| M8 | Web UI on the Agent SDK (Theo; phases in `FRONTEND.md`) | Phase A: localhost chat with streaming and citation panel |
 
 M1 is the step most likely to need manual adjustment, especially Strong's and Boyce's trees, which have to be built mostly from headings found in the text. After M5, new work is mostly chosen from the improvement log.
 
