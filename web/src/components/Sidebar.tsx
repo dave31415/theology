@@ -24,7 +24,10 @@ export function Sidebar({
     <>
       {open && <div className="scrim" onClick={onClose} aria-hidden="true" />}
       <nav className={`sidebar ${open ? "open" : ""}`} aria-label="Conversations and settings">
-        <div className="brand">Theo</div>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          Theo
+        </div>
         <button className="btn primary wide" onClick={onNewChat}>
           New chat
         </button>

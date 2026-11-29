@@ -157,7 +157,10 @@ export function Chat({
         {earlier && <SavedConversation markdown={earlier} onPassage={onPassage} />}
         {turns.length === 0 && !earlier && (
           <div className="welcome">
-            <h1>Theo</h1>
+            <h1 className="welcome-logo">
+              <img className="logo-for-light" src="/logo-light.png" alt="Theo — Explore theology" width="200" height="200" />
+              <img className="logo-for-dark" src="/logo-dark.png" alt="Theo — Explore theology" width="200" height="200" />
+            </h1>
             <p>
               Ask a question in systematic theology. Answers come from the library: Scripture, the
               Westminster Standards and other confessions, the systematic theologies, and the
