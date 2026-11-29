@@ -5,6 +5,7 @@ import {
   interrupt,
   listConversations,
   newSession,
+  refreshTurn,
   sendMessage,
   type AgentEvent,
   type ConversationSummary,
@@ -37,6 +38,7 @@ export default function App() {
   const apply = (e: AgentEvent) =>
     setTurns((ts) => {
       const t = { ...ts[ts.length - 1] };
+      if (e.type === "session") return ts;
       if (e.type === "text") t.text += e.text;
       else if (e.type === "reset") {
         if (t.text.trim()) t.steps = [...t.steps, { kind: "note", text: t.text.trim() }];
@@ -50,6 +52,7 @@ export default function App() {
         t.read = e.read;
         t.error = e.error;
         t.cost = e.cost_usd;
+        t.cached = e.cached;
       }
       return [...ts.slice(0, -1), t];
     });
@@ -72,6 +75,37 @@ export default function App() {
       }
     } catch (err) {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
+    } finally {
+      setTurns((ts) => ts.map((t) => (t.streaming ? { ...t, streaming: false } : t)));
+      setBusy(false);
+      refreshHistory();
+    }
+  };
+
+  // Answer turn i again without the cache. The server starts a new chat, replays the earlier
+  // questions from the cache, and asks this one fresh; later turns are dropped.
+  const refresh = async (i: number) => {
+    if (busy || !session.current) return;
+    const later = turns.length - 1 - i;
+    if (later > 0 && !window.confirm(`Refreshing this answer removes the ${later} question${later > 1 ? "s" : ""} after it. Continue?`))
+      return;
+    setNotice(null);
+    setBusy(true);
+    const before = turns;
+    setTurns((ts) => [...ts.slice(0, i), { question: ts[i].question, text: "", steps: [], read: [], streaming: true }]);
+    try {
+      await refreshTurn(session.current, i, turns[i].question, (e) => {
+        if (e.type === "session") session.current = e.id;
+        else apply(e);
+      });
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 404 || err.status === 409)) {
+        // Refused before anything ran: put the answers back and explain.
+        session.current = null;
+        setTurns(before);
+        setNotice(`${err.message.replace(/\.?$/, ".")} The answers above are still shown.`);
+      } else
+        apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
     } finally {
       setTurns((ts) => ts.map((t) => (t.streaming ? { ...t, streaming: false } : t)));
       setBusy(false);
@@ -138,6 +172,7 @@ export default function App() {
             onSend={ask}
             onStop={stop}
             onPassage={setPassage}
+            onRefresh={refresh}
           />
         ) : (
           <section className="chat">

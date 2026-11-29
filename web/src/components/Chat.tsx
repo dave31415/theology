@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReadPassage } from "../api";
+import type { Cached, ReadPassage } from "../api";
 import { AnswerView } from "./AnswerView";
 import { Markdown } from "./Markdown";
 
@@ -16,6 +16,7 @@ export type Turn = {
   streaming: boolean;
   error?: string | null;
   cost?: number | null;
+  cached?: Cached;
 };
 
 function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
@@ -48,11 +49,15 @@ function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
 function TurnView({
   turn,
   details,
+  busy,
   onPassage,
+  onRefresh,
 }: {
   turn: Turn;
   details: boolean;
+  busy: boolean;
   onPassage: (id: string) => void;
+  onRefresh: () => void;
 }) {
   const last = [...turn.steps].reverse().find((s) => s.kind === "activity");
   return (
@@ -63,6 +68,23 @@ function TurnView({
           <div className="status" role="status">
             <span className="spinner" aria-hidden="true" />
             {last && last.kind === "activity" ? last.label : "Thinking"}…
+          </div>
+        )}
+        {!turn.streaming && (turn.cached === "all" || turn.cached === "some") && (
+          <div className="cache-bar">
+            <span
+              className="tag"
+              title={
+                turn.cached === "all"
+                  ? "This answer was replayed from the local cache: the same question, with the same library and instructions, was answered before."
+                  : "Part of this answer was replayed from the local cache."
+              }
+            >
+              {turn.cached === "all" ? "Cached" : "Partly cached"}
+            </span>
+            <button className="link-btn" onClick={onRefresh} disabled={busy}>
+              Refresh
+            </button>
           </div>
         )}
         {turn.text && <AnswerView text={turn.text} onPassage={onPassage} />}
@@ -94,6 +116,7 @@ export function Chat({
   onSend,
   onStop,
   onPassage,
+  onRefresh,
 }: {
   turns: Turn[];
   busy: boolean;
@@ -102,6 +125,7 @@ export function Chat({
   onSend: (text: string) => void;
   onStop: () => void;
   onPassage: (id: string) => void;
+  onRefresh: (turn: number) => void;
 }) {
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -143,7 +167,14 @@ export function Chat({
           </div>
         )}
         {turns.map((t, i) => (
-          <TurnView key={i} turn={t} details={details} onPassage={onPassage} />
+          <TurnView
+            key={i}
+            turn={t}
+            details={details}
+            busy={busy}
+            onPassage={onPassage}
+            onRefresh={() => onRefresh(i)}
+          />
         ))}
         {notice && <p className="notice">{notice}</p>}
         <div ref={end} />

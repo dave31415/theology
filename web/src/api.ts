@@ -2,7 +2,10 @@
 
 export type ReadPassage = { id: string; line: string };
 
+export type Cached = "all" | "some" | "none";
+
 export type AgentEvent =
+  | { type: "session"; id: string }
   | { type: "text"; text: string }
   | { type: "reset" }
   | { type: "activity"; tool: string; label: string; detail: string }
@@ -13,6 +16,7 @@ export type AgentEvent =
       read: ReadPassage[];
       cost_usd: number | null;
       error: string | null;
+      cached?: Cached;
     };
 
 export type Passage = {
@@ -52,15 +56,20 @@ export async function newSession(): Promise<string> {
 }
 
 /** Sends a message and calls onEvent for each streamed event until the reply is done. */
-export async function sendMessage(
-  sid: string,
-  text: string,
-  onEvent: (e: AgentEvent) => void,
-): Promise<void> {
-  const r = await fetch(`/api/sessions/${sid}/messages`, {
+export async function sendMessage(sid: string, text: string, onEvent: (e: AgentEvent) => void) {
+  return streamEvents(`/api/sessions/${sid}/messages`, { text }, onEvent);
+}
+
+/** Answers turn `turn` again without the cache, in a new chat (its id arrives as a "session" event). */
+export async function refreshTurn(sid: string, turn: number, question: string, onEvent: (e: AgentEvent) => void) {
+  return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent);
+}
+
+async function streamEvents(url: string, payload: unknown, onEvent: (e: AgentEvent) => void): Promise<void> {
+  const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(payload),
   });
   if (!r.ok || !r.body) await json(r); // throws ApiError
   const reader = r.body!.getReader();
