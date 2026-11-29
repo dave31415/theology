@@ -7,6 +7,7 @@ export function Sidebar({
   current,
   settings,
   onSettings,
+  onOpenPrefs,
   onNewChat,
   onOpenConversation,
   onClose,
@@ -16,6 +17,7 @@ export function Sidebar({
   current: string | null;
   settings: Settings;
   onSettings: (s: Partial<Settings>) => void;
+  onOpenPrefs: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
   onClose: () => void;
@@ -48,6 +50,9 @@ export function Sidebar({
           ))}
         </ul>
         <div className="settings">
+          <button className="btn wide" onClick={onOpenPrefs}>
+            Answer preferences…
+          </button>
           <h2 className="side-h">Display</h2>
           <label>
             Theme

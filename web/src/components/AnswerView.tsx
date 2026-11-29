@@ -1,10 +1,13 @@
+import { useContext } from "react";
 import { countItems, splitAnswer } from "../sections";
+import { SourcesContext } from "../settings";
 import { Markdown } from "./Markdown";
 
 /** An answer as collapsible sections: the answer and Beyond your library open, Sources closed.
  *  An answer with neither extra section (e.g. a clarifying question) is shown plainly. */
 export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: string) => void }) {
   const s = splitAnswer(text);
+  const sourcesMode = useContext(SourcesContext);
   const sectioned = Boolean(s.beyond || s.sources);
   return (
     <>
@@ -23,8 +26,8 @@ export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: 
               <Markdown text={s.beyond} onPassage={onPassage} />
             </details>
           )}
-          {s.sources && (
-            <details className="section">
+          {s.sources && sourcesMode !== "hidden" && (
+            <details className="section" open={sourcesMode === "expanded"}>
               <summary>
                 Sources <span className="count">({countItems(s.sources)})</span>
               </summary>

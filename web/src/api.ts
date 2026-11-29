@@ -1,4 +1,5 @@
 // Thin client for the Theo API (src/theo/api.py). The UI only renders what comes back.
+import type { AnswerPrefs } from "./settings";
 
 export type ReadPassage = { id: string; line: string };
 
@@ -54,11 +55,11 @@ async function json<T>(r: Response): Promise<T> {
 }
 
 /** A new chat; with resume (a saved conversation's session ID) it continues that conversation. */
-export async function newSession(resume?: string | null): Promise<string> {
+export async function newSession(resume?: string | null, prefs?: AnswerPrefs): Promise<string> {
   const r = await fetch("/api/sessions", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(resume ? { resume } : {}),
+    body: JSON.stringify({ ...(resume ? { resume } : {}), ...(prefs ? { prefs } : {}) }),
   });
   return (await json<{ id: string }>(r)).id;
 }
@@ -110,4 +111,10 @@ export async function listConversations(): Promise<ConversationSummary[]> {
 
 export async function getConversation(name: string): Promise<{ name: string; markdown: string }> {
   return json(await fetch(`/api/conversations/${encodeURIComponent(name)}`));
+}
+
+export type Shelf = { id: string; name: string };
+
+export async function listShelves(): Promise<Shelf[]> {
+  return json(await fetch("/api/shelves"));
 }

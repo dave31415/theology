@@ -1,17 +1,38 @@
-// Per-browser display settings. Server-side preferences arrive with accounts (Phase B).
-import { useEffect, useState } from "react";
+// Per-browser settings: display, and answer preferences. They move to the server with accounts.
+import { createContext, useEffect, useState } from "react";
 
 export type Theme = "system" | "light" | "dark";
 export type FontSize = "small" | "medium" | "large";
-export type Settings = { theme: Theme; fontSize: FontSize; details: boolean };
+export type Length = "terse" | "regular" | "extended";
+export type SourcesMode = "collapsed" | "expanded" | "hidden";
+/** Sent to the server when a chat starts (src/theo/prefs.py). */
+export type AnswerPrefs = { length: Length; shelves: string[]; notes: string };
+export type Settings = {
+  theme: Theme;
+  fontSize: FontSize;
+  details: boolean;
+  answer: AnswerPrefs;
+  sources: SourcesMode; // display only; the agent always cites
+};
 
 const KEY = "theo.settings";
-const DEFAULTS: Settings = { theme: "system", fontSize: "medium", details: false };
+const DEFAULTS: Settings = {
+  theme: "system",
+  fontSize: "medium",
+  details: false,
+  answer: { length: "regular", shelves: [], notes: "" },
+  sources: "collapsed",
+};
+
+/** How answers show their Sources section. */
+export const SourcesContext = createContext<SourcesMode>("collapsed");
 
 function load(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    if (!raw) return DEFAULTS;
+    const saved = JSON.parse(raw);
+    return { ...DEFAULTS, ...saved, answer: { ...DEFAULTS.answer, ...(saved.answer ?? {}) } };
   } catch {
     return DEFAULTS;
   }

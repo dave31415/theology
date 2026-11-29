@@ -13,7 +13,8 @@ import {
 import { Chat, type Turn } from "./components/Chat";
 import { PassagePanel } from "./components/PassagePanel";
 import { Sidebar } from "./components/Sidebar";
-import { useSettings } from "./settings";
+import { SourcesContext, useSettings } from "./settings";
+import { PrefsDialog } from "./components/PrefsDialog";
 
 // A saved conversation is shown with its own composer, so it can be continued.
 type View = { kind: "chat" } | { kind: "saved"; name: string; markdown: string; session: string | null };
@@ -26,6 +27,7 @@ export default function App() {
   const [view, setView] = useState<View>({ kind: "chat" });
   const [passage, setPassage] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const session = useRef<string | null>(null);
   // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
@@ -34,7 +36,7 @@ export default function App() {
   // Server chats opened by resuming one; the server can't refresh their answers (yet).
   const resumed = useRef(new Set<string>());
   const openSession = async (resume: string | null) => {
-    const id = await newSession(resume);
+    const id = await newSession(resume, settings.answer);
     if (resume) resumed.current.add(id);
     return id;
   };
@@ -109,7 +111,7 @@ export default function App() {
           session.current = await openSession(conversation.current);
         } catch {
           conversation.current = null;
-          session.current = await newSession();
+          session.current = await newSession(null, settings.answer);
           setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
         }
         await sendMessage(session.current, text, apply);
@@ -196,46 +198,53 @@ export default function App() {
   const closePassage = useCallback(() => setPassage(null), []);
 
   return (
-    <div className={`app ${passage ? "with-panel" : ""}`}>
-      <Sidebar
-        open={sidebarOpen}
-        conversations={conversations}
-        current={view.kind === "saved" ? view.name : null}
-        settings={settings}
-        onSettings={setSettings}
-        onNewChat={newChat}
-        onOpenConversation={openConversation}
-        onClose={() => setSidebarOpen(false)}
-      />
-      <main className="main">
-        <header className="topbar">
-          <button className="icon-btn menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-            ☰
-          </button>
-          <span className="topbar-title">{view.kind === "saved" ? "Saved conversation" : "Theo"}</span>
-          {view.kind === "saved" && (
-            <button className="btn" onClick={newChat}>
-              New chat
-            </button>
-          )}
-        </header>
-        <Chat
-          turns={turns}
-          busy={busy}
-          details={settings.details}
-          notice={notice}
-          onSend={ask}
-          onStop={stop}
-          onPassage={setPassage}
-          // A continued conversation's earlier turns aren't in this chat's own history, so a
-          // refresh couldn't replay them (see /api/sessions/{id}/refresh).
-          onRefresh={view.kind === "saved" ? null : refresh}
-          currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
-          earlier={view.kind === "saved" ? view.markdown : undefined}
-          canContinue={view.kind === "chat" || view.session !== null}
+    <SourcesContext.Provider value={settings.sources}>
+      <div className={`app ${passage ? "with-panel" : ""}`}>
+        <Sidebar
+          open={sidebarOpen}
+          conversations={conversations}
+          current={view.kind === "saved" ? view.name : null}
+          settings={settings}
+          onSettings={setSettings}
+          onOpenPrefs={() => {
+            setSidebarOpen(false);
+            setPrefsOpen(true);
+          }}
+          onNewChat={newChat}
+          onOpenConversation={openConversation}
+          onClose={() => setSidebarOpen(false)}
         />
-      </main>
-      {passage && <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />}
-    </div>
+        <main className="main">
+          <header className="topbar">
+            <button className="icon-btn menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
+              ☰
+            </button>
+            <span className="topbar-title">{view.kind === "saved" ? "Saved conversation" : "Theo"}</span>
+            {view.kind === "saved" && (
+              <button className="btn" onClick={newChat}>
+                New chat
+              </button>
+            )}
+          </header>
+          <Chat
+            turns={turns}
+            busy={busy}
+            details={settings.details}
+            notice={notice}
+            onSend={ask}
+            onStop={stop}
+            onPassage={setPassage}
+            // A continued conversation's earlier turns aren't in this chat's own history, so a
+            // refresh couldn't replay them (see /api/sessions/{id}/refresh).
+            onRefresh={view.kind === "saved" ? null : refresh}
+            currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
+            earlier={view.kind === "saved" ? view.markdown : undefined}
+            canContinue={view.kind === "chat" || view.session !== null}
+          />
+        </main>
+        {passage && <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />}
+        <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
+      </div>
+    </SourcesContext.Provider>
   );
 }
