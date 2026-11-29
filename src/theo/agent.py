@@ -30,7 +30,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 
 from st.books import ROOT
 from st.index import query as Q
-from theo import llmcache
+from theo import llmcache, usage
 from theo.prefs import Prefs, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
@@ -86,7 +86,9 @@ class Session:
         self.resumed = resume
         self.conversation: str | None = resume
         self.prefs = prefs
-        self.client = ClaudeSDKClient(options=_options(self.id, resume, prompt_addition(prefs)))
+        # Appended to the study prompt: the reader's preferences, and the hidden usage report.
+        append = "\n\n".join(x for x in (prompt_addition(prefs), usage.INSTRUCTION) if x)
+        self.client = ClaudeSDKClient(options=_options(self.id, resume, append))
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()
@@ -140,6 +142,9 @@ class Session:
         db = _db()
         commands: list[str] = []
         answer: list[str] = []
+        calls: dict[str, str] = {}             # tool_use id -> Bash command
+        outputs: list[tuple[str, str]] = []    # (command, output) for the usage log
+        hide = usage.StreamFilter()            # keeps the usage block out of the stream
         cost, error = None, None
         await self.client.query(text)
         self.dirty = True          # until the whole response has been read
@@ -148,14 +153,18 @@ class Session:
                 ev = msg.event
                 if (msg.parent_tool_use_id is None and ev.get("type") == "content_block_delta"
                         and ev.get("delta", {}).get("type") == "text_delta"):
-                    yield {"type": "text", "text": ev["delta"]["text"]}
+                    shown = hide.feed(ev["delta"]["text"])
+                    if shown:
+                        yield {"type": "text", "text": shown}
             elif isinstance(msg, AssistantMessage):
                 for b in msg.content:
                     if isinstance(b, ToolUseBlock):
                         if b.name == "Bash":
                             commands.append(b.input.get("command", ""))
+                            calls[b.id] = b.input.get("command", "")
                         if msg.parent_tool_use_id is None:
                             answer = []            # text before a lookup is a progress note
+                            hide.reset()
                             yield {"type": "reset"}
                         yield {"type": "activity", "tool": b.name,
                                "label": activity(b.name, b.input, _cite(db)),
@@ -167,7 +176,10 @@ class Session:
             elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
                 for b in msg.content:
                     if isinstance(b, ToolResultBlock):
-                        yield {"type": "result", "detail": _tool_result_text(b)[:600]}
+                        output = _tool_result_text(b)
+                        if b.tool_use_id in calls:
+                            outputs.append((calls[b.tool_use_id], output))
+                        yield {"type": "result", "detail": output[:600]}
             elif isinstance(msg, ResultMessage):
                 self.conversation = msg.session_id or self.conversation
                 if msg.total_cost_usd is not None:   # a running total for the whole chat
@@ -178,11 +190,23 @@ class Session:
         self.dirty = False
         self.last_used = time.monotonic()
         cached = llmcache.stats.summary(self.id)
+        tail = hide.flush()
+        if tail:
+            yield {"type": "text", "text": tail}
+        shown_answer, report = usage.split_report("\n\n".join(answer))
+        if outputs and cached != "all":            # a replay from the cache was logged the first time
+            try:
+                usage.record(conversation=self.conversation, question=text,
+                             prefs=self.prefs.model_dump() if self.prefs else None,
+                             cost=None if cost is None else max(0.0, cost), answer=shown_answer,
+                             report=report, calls=outputs, commands=commands)
+            except Exception as e:                  # logging must never break an answer
+                print(f"usage log failed: {e!r}")
         if cached == "all":
             cost = 0.0          # Claude Code prices replayed responses as if they were new
         yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
                "conversation": self.conversation,
-               **_finish("\n\n".join(answer), commands, db)}
+               **_finish(shown_answer, commands, db)}
 
 
 def _finish(answer: str, commands: list[str], db) -> dict:

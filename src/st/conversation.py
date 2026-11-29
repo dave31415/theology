@@ -36,6 +36,7 @@ def _user_text(content) -> str | None:
     return text
 
 
+USAGE_BLOCK = re.compile(r"\s*<theo-usage>.*?</theo-usage>\s*", re.S)
 FIND_HIT = re.compile(r"^- `([a-z]\w*(?:\.[\w-]+)+)` — ", re.M)
 
 
@@ -82,7 +83,9 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
         elif turns and isinstance(content, list):
             for b in content:
                 if b.get("type") == "text" and b.get("text", "").strip():
-                    turns[-1]["answer"].append(b["text"].strip())
+                    text = USAGE_BLOCK.sub("\n", b["text"]).strip()   # Theo's hidden usage report
+                    if text:
+                        turns[-1]["answer"].append(text)
                 elif b.get("type") == "tool_use" and b.get("name") == "Bash":
                     turns[-1]["answer"] = []      # text before a lookup is a progress note
                     cmd = b.get("input", {}).get("command", "")

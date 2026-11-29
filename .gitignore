@@ -24,5 +24,7 @@ study/.claude/settings.local.json
 .env
 # Theo's API response cache (theo cache clear)
 data/llm_cache.db
+# Theo's context-usage log (theo.usage)
+data/usage.db
 # Derived vectors (st.index.vectors)
 data/vectors/
