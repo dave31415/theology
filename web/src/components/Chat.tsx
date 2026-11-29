@@ -18,7 +18,59 @@ export type Turn = {
   cost?: number | null;
   cached?: Cached;
   server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
+  // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
+  // thorough follow-up ("Go deeper"). `text` is whichever is shown.
+  versions?: Partial<Record<Version, string>>;
+  view?: Version;
+  working?: Version | null; // a version being made
+  note?: string | null; // e.g. a summary citation that couldn't be checked
 };
+
+export type Version = "terse" | "regular" | "extended";
+
+function LengthTabs({
+  turn,
+  busy,
+  canDeeper,
+  onLength,
+}: {
+  turn: Turn;
+  busy: boolean;
+  canDeeper: boolean;
+  onLength: (v: Version) => void;
+}) {
+  const tabs: { v: Version; label: string; title: string }[] = [
+    { v: "terse", label: "Terse", title: "A one-paragraph summary of this answer" },
+    { v: "regular", label: "Regular", title: "The answer as written" },
+    {
+      v: "extended",
+      label: turn.versions?.extended ? "Extended" : "Go deeper",
+      title: "A thorough look across the library: slower (a minute or two) and several times the cost",
+    },
+  ];
+  return (
+    <div className="length-tabs" role="tablist" aria-label="Answer length">
+      {tabs.map(({ v, label, title }) => {
+        const disabled =
+          busy || (v === "extended" && !turn.versions?.extended && !canDeeper);
+        return (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={turn.view === v}
+            className={`length-tab ${turn.view === v ? "active" : ""} ${v === "extended" && !turn.versions?.extended ? "deeper" : ""}`}
+            title={v === "extended" && !turn.versions?.extended && !canDeeper ? "Only for the latest answer" : title}
+            disabled={disabled}
+            onClick={() => onLength(v)}
+          >
+            {turn.working === v ? <span className="spinner small" aria-hidden="true" /> : null}
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
   const shown = details ? steps : steps.filter((s) => s.kind === "activity");
@@ -53,12 +105,16 @@ function TurnView({
   busy,
   onPassage,
   onRefresh,
+  onLength,
+  canDeeper,
 }: {
   turn: Turn;
   details: boolean;
   busy: boolean;
   onPassage: (id: string) => void;
   onRefresh: (() => void) | null;
+  onLength: (v: Version) => void;
+  canDeeper: boolean;
 }) {
   const last = [...turn.steps].reverse().find((s) => s.kind === "activity");
   return (
@@ -90,6 +146,10 @@ function TurnView({
             )}
           </div>
         )}
+        {!turn.streaming && turn.versions?.regular && (
+          <LengthTabs turn={turn} busy={busy} canDeeper={canDeeper} onLength={onLength} />
+        )}
+        {turn.note && <p className="muted small">{turn.note}</p>}
         {turn.text && <AnswerView text={turn.text} onPassage={onPassage} />}
         {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
         {!turn.streaming && turn.read.length > 0 && (
@@ -120,6 +180,7 @@ export function Chat({
   onStop,
   onPassage,
   onRefresh,
+  onLength,
   currentSession,
   earlier,
   canContinue = true,
@@ -132,6 +193,7 @@ export function Chat({
   onStop: () => void;
   onPassage: (id: string) => void;
   onRefresh: ((turn: number) => void) | null;
+  onLength: (turn: number, v: Version) => void;
   currentSession: string | null; // Refresh is offered only on turns this server chat answered
   earlier?: string; // a saved conversation being continued, shown above the new turns
   canContinue?: boolean;
@@ -187,6 +249,8 @@ export function Chat({
             busy={busy}
             onPassage={onPassage}
             onRefresh={onRefresh && t.server?.sid === currentSession ? () => onRefresh(i) : null}
+            onLength={(v) => onLength(i, v)}
+            canDeeper={i === turns.length - 1 && t.server?.sid === currentSession}
           />
         ))}
         {notice && <p className="notice">{notice}</p>}

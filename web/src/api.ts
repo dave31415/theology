@@ -69,6 +69,22 @@ export async function sendMessage(sid: string, text: string, onEvent: (e: AgentE
   return streamEvents(`/api/sessions/${sid}/messages`, { text }, onEvent);
 }
 
+/** The thorough answer to `question`, as a follow-up in the same chat. */
+export async function goDeeper(sid: string, question: string, onEvent: (e: AgentEvent) => void) {
+  return streamEvents(`/api/sessions/${sid}/deeper`, { question }, onEvent);
+}
+
+/** A terse version of an answer's main text; `unverified` lists citations not in the original. */
+export async function summarize(text: string): Promise<{ text: string; unverified: string[] }> {
+  return json(
+    await fetch("/api/summarize", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+    }),
+  );
+}
+
 /** Answers turn `turn` again without the cache, in a new chat (its id arrives as a "session" event). */
 export async function refreshTurn(sid: string, turn: number, question: string, onEvent: (e: AgentEvent) => void) {
   return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent);

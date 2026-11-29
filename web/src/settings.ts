@@ -3,15 +3,17 @@ import { createContext, useEffect, useState } from "react";
 
 export type Theme = "system" | "light" | "dark";
 export type FontSize = "small" | "medium" | "large";
-export type Length = "terse" | "regular" | "extended";
+/** Which version of an answer is shown first. */
+export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";
 /** Sent to the server when a chat starts (src/theo/prefs.py). */
-export type AnswerPrefs = { length: Length; shelves: string[]; notes: string };
+export type AnswerPrefs = { shelves: string[]; notes: string };
 export type Settings = {
   theme: Theme;
   fontSize: FontSize;
   details: boolean;
   answer: AnswerPrefs;
+  length: Length; // display: the agent always writes the regular answer
   sources: SourcesMode; // display only; the agent always cites
 };
 
@@ -20,7 +22,8 @@ const DEFAULTS: Settings = {
   theme: "system",
   fontSize: "medium",
   details: false,
-  answer: { length: "regular", shelves: [], notes: "" },
+  answer: { shelves: [], notes: "" },
+  length: "regular",
   sources: "collapsed",
 };
 
@@ -32,7 +35,13 @@ function load(): Settings {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULTS;
     const saved = JSON.parse(raw);
-    return { ...DEFAULTS, ...saved, answer: { ...DEFAULTS.answer, ...(saved.answer ?? {}) } };
+    const { length: oldLength, ...answer } = saved.answer ?? {}; // length used to live in answer
+    return {
+      ...DEFAULTS,
+      ...saved,
+      answer: { ...DEFAULTS.answer, ...answer },
+      length: saved.length ?? (oldLength === "terse" ? "terse" : "regular"),
+    };
   } catch {
     return DEFAULTS;
   }

@@ -4,13 +4,16 @@ import {
   getConversation,
   interrupt,
   listConversations,
+  goDeeper,
   newSession,
   refreshTurn,
+  summarize,
   sendMessage,
   type AgentEvent,
   type ConversationSummary,
 } from "./api";
-import { Chat, type Turn } from "./components/Chat";
+import { Chat, type Turn, type Version } from "./components/Chat";
+import { splitAnswer } from "./sections";
 import { PassagePanel } from "./components/PassagePanel";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesContext, useSettings } from "./settings";
@@ -22,6 +25,8 @@ type View = { kind: "chat" } | { kind: "saved"; name: string; markdown: string; 
 export default function App() {
   const [settings, setSettings] = useSettings();
   const [turns, setTurns] = useState<Turn[]>([]);
+  const turnsRef = useRef(turns); // the latest turns, for async code
+  turnsRef.current = turns;
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: "chat" });
@@ -69,6 +74,11 @@ export default function App() {
       else if (e.type === "done") {
         t.streaming = false;
         t.text = e.answer || t.text;
+        // Record the version just written: the thorough one if this was "Go deeper".
+        const v = t.working === "extended" ? "extended" : "regular";
+        if (!e.error || t.text) t.versions = { ...(t.versions ?? {}), [v]: t.text };
+        t.view = v;
+        t.working = null;
         t.read = e.read;
         t.error = e.error;
         t.cost = e.cost_usd;
@@ -121,6 +131,68 @@ export default function App() {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
     } finally {
       finish(gen);
+    }
+    if (settings.length === "terse" && gen === generation.current) showTerse(gen);
+  };
+
+  const updateTurn = (gen: number, i: number, f: (t: Turn) => Turn) => {
+    if (gen === generation.current) setTurns((ts) => ts.map((t, j) => (j === i ? f(t) : t)));
+  };
+
+  /** Show the terse version of turn i (default: the last), summarizing the regular one if needed. */
+  const showTerse = async (gen: number, i?: number) => {
+    await new Promise((r) => setTimeout(r, 0)); // let the finished answer render first
+    const idx = i ?? turnsRef.current.length - 1;
+    const target = turnsRef.current[idx];
+    const regular = target?.versions?.regular;
+    if (!target || !regular) return;
+    if (target.versions?.terse) return updateTurn(gen, idx, (t) => ({ ...t, view: "terse", text: t.versions!.terse! }));
+    updateTurn(gen, idx, (t) => ({ ...t, working: "terse" }));
+    try {
+      const parts = splitAnswer(regular);
+      const r = await summarize(parts.main);
+      const terse = r.text + (parts.sources ? `\n\n**Sources**\n${parts.sources}` : "");
+      updateTurn(gen, idx, (t) => ({
+        ...t,
+        versions: { ...(t.versions ?? {}), terse },
+        view: "terse",
+        text: terse,
+        working: null,
+        note: r.unverified.length
+          ? `Note: the summary cites ${r.unverified.join(", ")}, which the full answer doesn't. Check the Regular version.`
+          : null,
+      }));
+    } catch (err) {
+      updateTurn(gen, idx, (t) => ({ ...t, working: null, note: `Couldn't shorten this answer: ${(err as Error).message}` }));
+    }
+  };
+
+  /** Switch turn i to another length, making it first if needed. */
+  const changeLength = async (i: number, v: Version) => {
+    const t = turns[i];
+    if (!t || busy) return;
+    const gen = generation.current;
+    if (t.versions?.[v]) return updateTurn(gen, i, (x) => ({ ...x, view: v, text: x.versions![v]!, note: null }));
+    if (v === "terse") return showTerse(gen, i);
+    if (v === "regular") return;
+    // Go deeper: a thorough follow-up in the same chat, shown as this turn's extended version.
+    if (!session.current || i !== turns.length - 1) return;
+    const sid = session.current;
+    const apply = applier(gen);
+    setBusy(true);
+    setNotice(null);
+    updateTurn(gen, i, (x) => ({ ...x, text: "", streaming: true, working: "extended", view: "extended", note: null }));
+    try {
+      await goDeeper(sid, t.question, apply);
+      // The server counted it as another question in this chat (Refresh indexes).
+      answered.current[sid] = (answered.current[sid] ?? 0) + 1;
+    } catch (err) {
+      apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
+    } finally {
+      finish(gen);
+      updateTurn(gen, i, (x) =>
+        x.versions?.extended ? x : { ...x, view: "regular", text: x.versions?.regular ?? x.text, working: null },
+      );
     }
   };
 
@@ -237,6 +309,7 @@ export default function App() {
             // A continued conversation's earlier turns aren't in this chat's own history, so a
             // refresh couldn't replay them (see /api/sessions/{id}/refresh).
             onRefresh={view.kind === "saved" ? null : refresh}
+            onLength={changeLength}
             currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
             earlier={view.kind === "saved" ? view.markdown : undefined}
             canContinue={view.kind === "chat" || view.session !== null}

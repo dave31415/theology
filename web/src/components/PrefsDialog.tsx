@@ -3,9 +3,8 @@ import { listShelves, type Shelf } from "../api";
 import type { Length, Settings, SourcesMode } from "../settings";
 
 const LENGTHS: { id: Length; label: string; hint: string }[] = [
-  { id: "terse", label: "Terse", hint: "A short paragraph with the key citations" },
   { id: "regular", label: "Regular", hint: "One to three paragraphs (the default)" },
-  { id: "extended", label: "Extended", hint: "A thorough look across the library" },
+  { id: "terse", label: "Terse", hint: "A one-paragraph summary of the regular answer" },
 ];
 
 const SOURCES: { id: SourcesMode; label: string }[] = [
@@ -62,22 +61,24 @@ export function PrefsDialog({
     >
       <form method="dialog" className="prefs-body">
         <h2 id="prefs-title">Answer preferences</h2>
-        <p className="muted small">Length, shelves and notes apply to new chats.</p>
-
         <fieldset>
-          <legend>Length</legend>
+          <legend>Show answers as</legend>
           {LENGTHS.map((l) => (
             <label key={l.id} className="choice">
-              <input type="radio" name="length" checked={a.length === l.id} onChange={() => setAnswer({ length: l.id })} />
+              <input type="radio" name="length" checked={settings.length === l.id} onChange={() => onSettings({ length: l.id })} />
               <span>
                 {l.label} <span className="muted small">— {l.hint}</span>
               </span>
             </label>
           ))}
+          <p className="muted small">
+            Every answer has Terse and Regular tabs, and a Go deeper tab for a thorough look (slower and dearer).
+          </p>
         </fieldset>
 
         <fieldset>
           <legend>Give more attention to</legend>
+          <p className="muted small">This and the instructions below apply to new chats.</p>
           <div className="shelves">
             {shelves.map((s) => (
               <label key={s.id} className="choice">

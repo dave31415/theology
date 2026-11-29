@@ -213,6 +213,16 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .panel-body { overflow-y: auto; padding: 14px 20px 24px; font-size: var(--base); }
 .cite { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
 
+.length-tabs { display: flex; gap: 4px; margin: 2px 0 10px; flex-wrap: wrap; }
+.length-tab {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer;
+}
+.length-tab:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+.length-tab.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.length-tab.deeper { border-style: dashed; }
+.length-tab:disabled { opacity: .5; cursor: default; }
+.spinner.small { width: 10px; height: 10px; border-width: 2px; }
 .cache-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 13px; }
 .tag {
   font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
