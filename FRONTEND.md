@@ -138,14 +138,23 @@ Other?:
   - Phase C: the key must also include which works the user may see, so a shared cache never serves
     owner-only text to others.
 - **Answer preferences (done, stored per browser until accounts):**
-  - **Length:** terse, regular or extended. Terse replaces rule 8's 1–3 paragraphs with one
-    paragraph of about 80 words; extended uses the research-question skill.
-  - **Shelves to give more attention to.**
-  - **Other instructions** (free text, up to 600 characters).
-  - How these reach the agent: `src/theo/prefs.py` turns them into text appended to the study
-    prompt when a chat starts. They add to the study rules and never relax them. A different
-    preference changes the request, so the cache keeps those answers separate.
+  - **Favoured shelves** and **other instructions** go to the agent: `src/theo/prefs.py` appends
+    them to the study prompt when a chat starts. They add to the study rules and never relax them.
   - **Sources list:** collapsed, expanded or hidden. This is display only.
+- **Answer lengths (done):** the research is what costs, so the agent always writes the regular
+  answer.
+  - **Terse** is a one-paragraph summary of it by a small model (`src/theo/summarize.py`, Haiku):
+    about 7 seconds, and every citation is checked against the original.
+  - **Go deeper** asks for a thorough answer as a follow-up in the same chat. Measured: 155
+    seconds and $0.81, for 2,751 words, against about $0.39 for the regular answer.
+  - Each answer has Terse / Regular / Go deeper tabs, and every version is kept. The preference
+    only picks which one is shown first.
+- **Context-usage log (collecting data):**
+  - Each answer ends with a hidden `<theo-usage>` block naming the passages the agent relied
+    on. `src/theo/usage.py` logs it to `data/usage.db` with every chunk the `st` tools
+    delivered, plus free signals (cited, quoted) to check it against.
+  - This is the basis for learning what not to send. The first runs show about half of the
+    search-listing text unused, while read passages are almost all used.
 - **B. Accounts:**
   - login;
   - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and

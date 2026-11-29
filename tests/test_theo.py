@@ -126,19 +126,24 @@ def test_page_is_revalidated_and_hashed_assets_are_cached():
 def test_prefs_prompt():
     from theo.prefs import Prefs, prompt_addition
     assert prompt_addition(None) == "" and prompt_addition(Prefs()) == ""
-    p = Prefs(length="terse", shelves=["sermons", "nonsense", "sermons"], notes="  Use the\nESV  ")
-    assert p.shelves == ["sermons"]
+    p = Prefs(shelves=["sermons", "nonsense", "sermons"], notes="  Give the\nGreek  ", length="terse")
+    assert p.shelves == ["sermons"] and not hasattr(p, "length")   # length is no longer sent
     text = prompt_addition(p)
-    assert "terse" in text and "sermons (Spurgeon)" in text and "Use the ESV" in text
+    assert "sermons (Spurgeon)" in text and "Give the Greek" in text
     assert "weight of sources" in text                  # favouring adds to the rules, never replaces
-    assert "research-question" in prompt_addition(Prefs(length="extended"))
 
 
 def test_new_session_takes_prefs():
     from theo.api import sessions
     c = TestClient(app)
-    sid = c.post("/api/sessions", json={"prefs": {"length": "extended", "shelves": ["history"]}}).json()["id"]
-    assert sessions.get(sid).prefs.length == "extended"
-    assert c.post("/api/sessions", json={"prefs": {"length": "huge"}}).status_code == 422
+    sid = c.post("/api/sessions", json={"prefs": {"shelves": ["history"]}}).json()["id"]
+    assert sessions.get(sid).prefs.shelves == ["history"]
     assert c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).status_code == 422
     assert [s["id"] for s in c.get("/api/shelves").json()][0] == "standards"
+
+
+def test_summary_citations_are_checked():
+    from theo.summarize import unverified
+    original = "Justification is an act [WSC Q. 33]. Hodge agrees [Hodge, ST 3:118]."
+    assert unverified("An act of grace [WSC Q. 33] [Hodge,  ST 3:118].", original) == []
+    assert unverified("An act [WSC Q. 34].", original) == ["[WSC Q. 34]"]

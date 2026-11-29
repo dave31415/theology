@@ -4,6 +4,8 @@
   GET  /api/shelves                        the shelves a reader can favour (theo.prefs)
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
+  POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
+  POST /api/summarize                      {"text"} -> a terse version of an answer
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
   GET  /api/node/{node_id}                 a passage for the side panel
   GET  /api/conversations                  saved conversations, newest first
@@ -24,12 +26,12 @@ import re
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from st.books import ROOT
 from st.index import query as Q
 from st.render import node_markdown
-from theo import llmproxy
+from theo import llmproxy, summarize as summarizer
 from theo.prefs import SHELVES, Prefs
 from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
 
@@ -67,6 +69,14 @@ class Message(BaseModel):
 class NewSession(BaseModel):
     resume: str | None = None     # a saved conversation's session ID
     prefs: Prefs | None = None    # answer preferences, applied for the whole chat
+
+
+class Deeper(BaseModel):
+    question: str
+
+
+class Summarize(BaseModel):
+    text: str = Field(max_length=60_000)
 
 
 class Refresh(BaseModel):
@@ -123,6 +133,28 @@ def _ndjson(events, on_abort):
                 with anyio.CancelScope(shield=True), contextlib.suppress(Exception):
                     await on_abort()
     return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the library (use the "
+          "research-question skill), building on what you have already read, and write the full answer.")
+
+
+@app.post("/api/sessions/{sid}/deeper")
+async def deeper(sid: str, req: Deeper):
+    """The thorough answer to a question already answered, asked as a follow-up in the same chat
+    so it builds on what was read. Slower and dearer, so only on request."""
+    s = _session(sid)
+    if s.busy or s.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+    s.busy = True
+    return _ndjson(s.ask(DEEPER.format(q=req.question.strip()[:500])), s.interrupt)
+
+
+@app.post("/api/summarize")
+async def summarize(req: Summarize):
+    if not req.text.strip():
+        raise HTTPException(400, "Nothing to summarize")
+    return await summarizer.summarize(req.text)
 
 
 @app.post("/api/sessions/{sid}/refresh")
