@@ -37,8 +37,12 @@ async def _deny(tool_name, tool_input, context):
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options() -> ClaudeAgentOptions:
+def _options(sid: str) -> ClaudeAgentOptions:
+    port = os.environ.get("THEO_PORT", "8000")
     return ClaudeAgentOptions(
+        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{sid}",
+             # Study mode has no use for the repo's git status, and it changes the prompt.
+             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
         cwd=STUDY_DIR,
         setting_sources=["project", "local"],
         system_prompt={"type": "preset", "preset": "claude_code"},
@@ -70,7 +74,7 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 class Session:
     def __init__(self) -> None:
         self.id = uuid.uuid4().hex
-        self.client = ClaudeSDKClient(options=_options())
+        self.client = ClaudeSDKClient(options=_options(self.id))
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()

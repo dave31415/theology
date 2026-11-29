@@ -25,6 +25,7 @@ from pydantic import BaseModel
 from st.books import ROOT
 from st.index import query as Q
 from st.render import node_markdown
+from theo import llmproxy
 from theo.agent import Sessions, conversations_dir
 
 WEB_DIST = ROOT / "web" / "dist"
@@ -47,9 +48,11 @@ async def lifespan(app: FastAPI):
     finally:
         task.cancel()
         await sessions.close_all()
+        await llmproxy.close()
 
 
 app = FastAPI(title="Theo", lifespan=lifespan)
+app.include_router(llmproxy.router)
 
 
 class Message(BaseModel):
