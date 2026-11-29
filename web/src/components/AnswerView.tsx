@@ -42,7 +42,9 @@ export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: 
 
 /** A saved conversation file: the title, then each turn (separated by ---) as an AnswerView. */
 export function SavedConversation({ markdown, onPassage }: { markdown: string; onPassage: (id: string) => void }) {
-  const [title, ...turns] = markdown.split(/\n---\n/);
+  // conversation.render separates turns with "---", a blank line and a "## " heading; a rule
+  // inside an answer is not a turn break.
+  const [title, ...turns] = markdown.split(/\n---\n\n(?=## )/);
   return (
     <div className="md-saved">
       <Markdown text={title} onPassage={onPassage} />

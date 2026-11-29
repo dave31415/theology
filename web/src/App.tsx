@@ -34,11 +34,18 @@ export default function App() {
   }, []);
   useEffect(refreshHistory, [refreshHistory]);
 
+  // Each reset of the turn list (New chat, opening a conversation) starts a new generation;
+  // events from a request of an older generation are ignored.
+  const generation = useRef(0);
+  // How many questions each server chat has answered, so a turn knows its index there (Refresh).
+  const answered = useRef<Record<string, number>>({});
+
   // Apply one streamed event to the turn being answered.
-  const apply = (e: AgentEvent) =>
+  const applier = (gen: number) => (e: AgentEvent) => {
+    if (gen !== generation.current || e.type === "session") return;
     setTurns((ts) => {
+      if (!ts.length) return ts;
       const t = { ...ts[ts.length - 1] };
-      if (e.type === "session") return ts;
       if (e.type === "text") t.text += e.text;
       else if (e.type === "reset") {
         if (t.text.trim()) t.steps = [...t.steps, { kind: "note", text: t.text.trim() }];
@@ -56,8 +63,26 @@ export default function App() {
       }
       return [...ts.slice(0, -1), t];
     });
+  };
+
+  /** Record that the server chat answered the last turn, so Refresh can name it by index. */
+  const placeLastTurn = (gen: number, sid: string) => {
+    if (gen !== generation.current) return;
+    const idx = answered.current[sid] ?? 0;
+    answered.current[sid] = idx + 1;
+    setTurns((ts) => (ts.length ? [...ts.slice(0, -1), { ...ts[ts.length - 1], server: { sid, idx } }] : ts));
+  };
+
+  const finish = (gen: number) => {
+    if (gen === generation.current)
+      setTurns((ts) => ts.map((t) => (t.streaming ? { ...t, streaming: false } : t)));
+    setBusy(false);
+    refreshHistory();
+  };
 
   const ask = async (text: string) => {
+    const gen = generation.current;
+    const apply = applier(gen);
     setView({ kind: "chat" });
     setNotice(null);
     setBusy(true);
@@ -73,43 +98,49 @@ export default function App() {
         setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
         await sendMessage(session.current, text, apply);
       }
+      placeLastTurn(gen, session.current);
     } catch (err) {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
     } finally {
-      setTurns((ts) => ts.map((t) => (t.streaming ? { ...t, streaming: false } : t)));
-      setBusy(false);
-      refreshHistory();
+      finish(gen);
     }
   };
 
   // Answer turn i again without the cache. The server starts a new chat, replays the earlier
   // questions from the cache, and asks this one fresh; later turns are dropped.
   const refresh = async (i: number) => {
-    if (busy || !session.current) return;
+    const target = turns[i]?.server;
+    if (busy || !session.current || !target || target.sid !== session.current) return;
     const later = turns.length - 1 - i;
     if (later > 0 && !window.confirm(`Refreshing this answer removes the ${later} question${later > 1 ? "s" : ""} after it. Continue?`))
       return;
+    const gen = generation.current;
+    const apply = applier(gen);
     setNotice(null);
     setBusy(true);
     const before = turns;
     setTurns((ts) => [...ts.slice(0, i), { question: ts[i].question, text: "", steps: [], read: [], streaming: true }]);
     try {
-      await refreshTurn(session.current, i, turns[i].question, (e) => {
-        if (e.type === "session") session.current = e.id;
-        else apply(e);
+      await refreshTurn(session.current, target.idx, turns[i].question, (e) => {
+        if (e.type !== "session") return apply(e);
+        // The new server chat holds the earlier turns (replayed) and then this one.
+        session.current = e.id;
+        answered.current[e.id] = target.idx;
+        if (gen === generation.current)
+          setTurns((ts) => ts.map((t, j) => (j < i && t.server ? { ...t, server: { sid: e.id, idx: t.server.idx } } : t)));
       });
+      placeLastTurn(gen, session.current);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 404 || err.status === 409)) {
-        // Refused before anything ran: put the answers back and explain.
-        session.current = null;
-        setTurns(before);
+        // Refused before anything ran: put the answers back and explain. Only a 404 means the
+        // server chat is gone; after a 409 it still holds the conversation.
+        if (err.status === 404) session.current = null;
+        if (gen === generation.current) setTurns(before);
         setNotice(`${err.message.replace(/\.?$/, ".")} The answers above are still shown.`);
       } else
         apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
     } finally {
-      setTurns((ts) => ts.map((t) => (t.streaming ? { ...t, streaming: false } : t)));
-      setBusy(false);
-      refreshHistory();
+      finish(gen);
     }
   };
 
@@ -119,6 +150,7 @@ export default function App() {
 
   const newChat = () => {
     if (busy) stop();
+    generation.current++;
     session.current = null;
     setTurns([]);
     setNotice(null);
@@ -173,6 +205,7 @@ export default function App() {
             onStop={stop}
             onPassage={setPassage}
             onRefresh={refresh}
+            currentSession={busy ? null : session.current}
           />
         ) : (
           <section className="chat">

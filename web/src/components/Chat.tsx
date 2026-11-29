@@ -17,6 +17,7 @@ export type Turn = {
   error?: string | null;
   cost?: number | null;
   cached?: Cached;
+  server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
 };
 
 function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
@@ -57,7 +58,7 @@ function TurnView({
   details: boolean;
   busy: boolean;
   onPassage: (id: string) => void;
-  onRefresh: () => void;
+  onRefresh: (() => void) | null;
 }) {
   const last = [...turn.steps].reverse().find((s) => s.kind === "activity");
   return (
@@ -82,9 +83,11 @@ function TurnView({
             >
               {turn.cached === "all" ? "Cached" : "Partly cached"}
             </span>
-            <button className="link-btn" onClick={onRefresh} disabled={busy}>
-              Refresh
-            </button>
+            {onRefresh && (
+              <button className="link-btn" onClick={onRefresh} disabled={busy}>
+                Refresh
+              </button>
+            )}
           </div>
         )}
         {turn.text && <AnswerView text={turn.text} onPassage={onPassage} />}
@@ -117,6 +120,7 @@ export function Chat({
   onStop,
   onPassage,
   onRefresh,
+  currentSession,
 }: {
   turns: Turn[];
   busy: boolean;
@@ -126,6 +130,7 @@ export function Chat({
   onStop: () => void;
   onPassage: (id: string) => void;
   onRefresh: (turn: number) => void;
+  currentSession: string | null; // Refresh is offered only on turns this server chat answered
 }) {
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -173,7 +178,7 @@ export function Chat({
             details={details}
             busy={busy}
             onPassage={onPassage}
-            onRefresh={() => onRefresh(i)}
+            onRefresh={t.server?.sid === currentSession ? () => onRefresh(i) : null}
           />
         ))}
         {notice && <p className="notice">{notice}</p>}
