@@ -75,7 +75,7 @@ button, select, textarea, input { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 8px; font: 600 22px/1 var(--serif); color: var(--accent); padding: 4px 2px 8px; }
 .brand-mark {
-  width: 30px; height: 19px; background: var(--accent);
+  width: 39px; height: 25px; background: var(--accent);
   -webkit-mask: url("/book-mark.png") center / contain no-repeat; mask: url("/book-mark.png") center / contain no-repeat;
 }
 /* The welcome logo comes in a light and a dark version; show the one for the current theme. */
