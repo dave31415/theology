@@ -1,0 +1,144 @@
+"""Response cache for the agent's Anthropic API calls (POST /v1/messages), keyed on the request.
+
+The key is a hash of the whole request body plus the headers that change the response. Any
+change to what the model is sent, whether the study prompt, a skill, a passage `st` returned or
+the model, means a different key and a fresh call. Only these parts are left out of the key,
+because they change by themselves without changing what is being asked:
+  - `metadata` (it holds a per-run session ID);
+  - the line "Today's date is YYYY-MM-DD." in the Claude Code system prompt.
+
+Only complete, successful responses are stored (status 200, and a stream that reached
+message_stop). Entries live in data/llm_cache.db. Turn the cache off with `theo serve --no-cache`
+(or THEO_CACHE=0) and empty it with `theo cache clear`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+from datetime import datetime, timezone
+
+from st.books import ROOT
+
+DB_PATH = ROOT / "data" / "llm_cache.db"
+KEY_HEADERS = ("anthropic-version", "anthropic-beta")
+DATE_LINE = re.compile(r"Today's date is \d{4}-\d{2}-\d{2}\.?")
+
+
+def enabled() -> bool:
+    return os.environ.get("THEO_CACHE", "1") not in ("0", "false", "off", "no")
+
+
+def _strip_dates(x):
+    if isinstance(x, str):
+        return DATE_LINE.sub("Today's date is <date>.", x)
+    if isinstance(x, list):
+        return [_strip_dates(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _strip_dates(v) for k, v in x.items()}
+    return x
+
+
+def key(path: str, body: bytes, headers: dict[str, str]) -> str | None:
+    """The cache key for a request, or None if it isn't cacheable."""
+    if path.strip("/") != "v1/messages":
+        return None
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return None
+    data.pop("metadata", None)
+    material = {
+        "path": "v1/messages",
+        "headers": {h: headers.get(h, "") for h in KEY_HEADERS},
+        "body": _strip_dates(data),
+    }
+    canon = json.dumps(material, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
+def complete(content_type: str, payload: bytes) -> bool:
+    """Whether a response is whole: a stream must have reached message_stop."""
+    if "text/event-stream" in content_type:
+        return b"event: message_stop" in payload or b'"type":"message_stop"' in payload
+    return True
+
+
+def _db() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(DB_PATH)
+    db.execute("""CREATE TABLE IF NOT EXISTS responses (
+        key TEXT PRIMARY KEY, model TEXT, content_type TEXT, body BLOB,
+        created TEXT, hits INTEGER DEFAULT 0, last_hit TEXT)""")
+    return db
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def get(k: str) -> tuple[str, bytes] | None:
+    with _db() as db:
+        row = db.execute("SELECT content_type, body FROM responses WHERE key=?", (k,)).fetchone()
+        if row:
+            db.execute("UPDATE responses SET hits=hits+1, last_hit=? WHERE key=?", (_now(), k))
+    return (row[0], row[1]) if row else None
+
+
+def put(k: str, model: str, content_type: str, payload: bytes) -> None:
+    with _db() as db:
+        db.execute("INSERT OR REPLACE INTO responses (key, model, content_type, body, created) "
+                   "VALUES (?, ?, ?, ?, ?)", (k, model, content_type, payload, _now()))
+
+
+def info() -> dict:
+    if not DB_PATH.exists():
+        return {"entries": 0, "bytes": 0, "hits": 0, "oldest": None, "newest": None, "path": str(DB_PATH)}
+    with _db() as db:
+        n, size, hits, oldest, newest = db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(LENGTH(body)),0), COALESCE(SUM(hits),0), "
+            "MIN(created), MAX(created) FROM responses").fetchone()
+    return {"entries": n, "bytes": size, "hits": hits, "oldest": oldest, "newest": newest,
+            "path": str(DB_PATH)}
+
+
+def clear() -> int:
+    """Deletes every entry; returns how many there were."""
+    if not DB_PATH.exists():
+        return 0
+    n = info()["entries"]
+    DB_PATH.unlink()
+    return n
+
+
+class Stats:
+    """Per-chat hit/miss counts for the current turn, and a bypass flag for Refresh."""
+
+    def __init__(self) -> None:
+        self.hits: dict[str, int] = {}
+        self.misses: dict[str, int] = {}
+        self.bypass: set[str] = set()
+
+    def start_turn(self, sid: str, bypass: bool = False) -> None:
+        self.hits[sid] = self.misses[sid] = 0
+        (self.bypass.add if bypass else self.bypass.discard)(sid)
+
+    def record(self, sid: str, hit: bool) -> None:
+        d = self.hits if hit else self.misses
+        d[sid] = d.get(sid, 0) + 1
+
+    def summary(self, sid: str) -> str:
+        """'all' if every API call this turn came from the cache, 'some', or 'none'."""
+        h, m = self.hits.get(sid, 0), self.misses.get(sid, 0)
+        return "all" if h and not m else "some" if h else "none"
+
+    def forget(self, sid: str) -> None:
+        self.hits.pop(sid, None)
+        self.misses.pop(sid, None)
+        self.bypass.discard(sid)
+
+
+stats = Stats()

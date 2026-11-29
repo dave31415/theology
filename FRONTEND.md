@@ -122,6 +122,21 @@ Other?:
   - Sources and Passages read open the passage in a side panel (a bottom sheet on phones);
   - read-only history of saved conversations;
   - light/dark/system theme and text size.
+- **API response cache (done):**
+  - Each chat's Claude Code process sends its API calls to Theo (`/llm/<chat>`), which forwards them to
+    Anthropic. A response to an identical request is replayed from `data/llm_cache.db`.
+  - Any change to what the model is sent (the study prompt, skills, a passage, the model) means a
+    fresh call. The key leaves out only `metadata` and the date line, and git status is switched off
+    in study sessions.
+  - The local `st` tools still run on a replay. Follow-up questions are cached too, because each
+    request carries the conversation so far.
+  - The UI tags an answer **Cached** (or **Partly cached**). **Refresh** starts a new chat, replays
+    the earlier questions from the cache, and asks that one fresh; the new responses replace the
+    cached ones.
+  - Command line only: `theo serve --no-cache` (or `THEO_CACHE=0`), `theo cache info`,
+    `theo cache clear`.
+  - Phase C: the key must also include which works the user may see, so a shared cache never serves
+    owner-only text to others.
 - **B. Accounts:**
   - login;
   - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and

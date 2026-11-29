@@ -22,5 +22,7 @@ study/.claude/settings.local.json
 
 # Secrets (API keys); keep them in your shell profile or here, never in git
 .env
+# Theo's API response cache (theo cache clear)
+data/llm_cache.db
 # Derived vectors (st.index.vectors)
 data/vectors/

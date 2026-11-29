@@ -3,6 +3,7 @@
   POST /api/sessions                       new chat -> {"id"}
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
+  POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
   GET  /api/node/{node_id}                 a passage for the side panel
   GET  /api/conversations                  saved conversations, newest first
   GET  /api/conversations/{name}           one saved conversation (Markdown)
@@ -59,6 +60,11 @@ class Message(BaseModel):
     text: str
 
 
+class Refresh(BaseModel):
+    turn: int
+    question: str        # must match that turn, so a stale page can't refresh the wrong one
+
+
 def _session(sid: str):
     s = sessions.get(sid)
     if not s:
@@ -79,22 +85,54 @@ async def send(sid: str, msg: Message):
     if s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
 
+    return _ndjson(s.ask(msg.text), s.interrupt)
+
+
+def _ndjson(events, on_abort):
+    """Stream events as NDJSON; errors become a final 'done' event; on_abort if the browser leaves."""
     async def stream():
         finished = False
         try:
-            async for ev in s.ask(msg.text):
+            async for ev in events:
                 yield json.dumps(ev) + "\n"
             finished = True
         except Exception as e:                       # report it to the browser, keep the server up
-            yield json.dumps({"type": "done", "answer": "", "read": [], "cost_usd": None,
+            yield json.dumps({"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
                               "error": f"{type(e).__name__}: {e}"}) + "\n"
             finished = True
         finally:
             if not finished:                         # browser went away mid-reply
                 with contextlib.suppress(Exception):
-                    await s.interrupt()
-
+                    await on_abort()
     return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+@app.post("/api/sessions/{sid}/refresh")
+async def refresh(sid: str, req: Refresh):
+    """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
+    so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
+    old = _session(sid)
+    if old.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+    if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
+        raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
+                                 "Ask the question again in a new chat.")
+    questions = old.questions[:req.turn + 1]
+    new = sessions.new()
+    await sessions.drop(sid)
+
+    async def events():
+        yield {"type": "session", "id": new.id}
+        for i, q in enumerate(questions[:-1]):
+            yield {"type": "activity", "tool": "", "detail": q,
+                   "label": f"Restoring the conversation ({i + 1} of {len(questions) - 1})"}
+            async for ev in new.ask(q):
+                if ev["type"] == "done" and ev.get("error"):
+                    raise RuntimeError(f"while restoring the conversation: {ev['error']}")
+        async for ev in new.ask(questions[-1], refresh=True):
+            yield ev
+
+    return _ndjson(events(), new.interrupt)
 
 
 @app.post("/api/sessions/{sid}/interrupt")

@@ -9,7 +9,8 @@ ask() yields plain dict events for the browser:
   {"type": "reset"}                      the text so far was a progress note before a lookup
   {"type": "activity", "label", "tool", "detail"}   a tool call (label is for regular users)
   {"type": "result", "detail"}           the start of a tool's output (for the details view)
-  {"type": "done", "answer", "read", "cost_usd", "error"}   the final answer, Sources linked
+  {"type": "done", "answer", "read", "cost_usd", "error", "cached"}   the final answer, Sources
+      linked; cached is "all" if every API call came from the response cache, "some" or "none"
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 
 from st.books import ROOT
 from st.index import query as Q
+from theo import llmcache
 from theo.links import activity, cited_ids, link_sources, read_ids
 
 STUDY_DIR = ROOT / "study"
@@ -78,8 +80,10 @@ class Session:
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()
+        self.questions: list[str] = []
 
     async def close(self) -> None:
+        llmcache.stats.forget(self.id)
         if self.connected:
             try:
                 await self.client.disconnect()
@@ -90,9 +94,12 @@ class Session:
         if self.connected:
             await self.client.interrupt()
 
-    async def ask(self, text: str):
+    async def ask(self, text: str, refresh: bool = False):
+        """refresh: skip the response cache for this turn (fresh answers replace the cached ones)."""
         async with self.lock:
             self.last_used = time.monotonic()
+            self.questions.append(text)
+            llmcache.stats.start_turn(self.id, bypass=refresh)
             if not self.connected:
                 await self.client.connect()
                 self.connected = True
@@ -131,7 +138,10 @@ class Session:
                     if msg.is_error:
                         error = msg.result or msg.subtype
             self.last_used = time.monotonic()
-            yield {"type": "done", "cost_usd": cost, "error": error,
+            cached = llmcache.stats.summary(self.id)
+            if cached == "all":
+                cost = 0.0          # Claude Code prices replayed responses as if they were new
+            yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
                    **_finish("\n\n".join(answer), commands, db)}
 
 
@@ -162,6 +172,11 @@ class Sessions:
 
     def get(self, sid: str) -> Session | None:
         return self.by_id.get(sid)
+
+    async def drop(self, sid: str) -> None:
+        s = self.by_id.pop(sid, None)
+        if s:
+            await s.close()
 
     async def reap(self) -> None:
         now = time.monotonic()

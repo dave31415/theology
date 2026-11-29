@@ -1,7 +1,8 @@
-"""A local pass-through for the agent's Anthropic API calls.
+"""A local pass-through for the agent's Anthropic API calls, with a response cache.
 
 Each chat's Claude Code process is pointed here (ANTHROPIC_BASE_URL=http://127.0.0.1:PORT/llm/<sid>),
-and every request is forwarded unchanged to the real API. THEO_LLM_LOG=<dir> writes each request
+and every request is forwarded unchanged to the real API, unless theo.llmcache already holds the
+response to that exact request, in which case it is replayed. THEO_LLM_LOG=<dir> writes each request
 body to that directory (used to see which parts of a request vary between identical questions).
 """
 
@@ -15,6 +16,8 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import Response, StreamingResponse
+
+from theo import llmcache
 
 UPSTREAM = os.environ.get("THEO_UPSTREAM", "https://api.anthropic.com")
 HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "accept-encoding",
@@ -60,21 +63,47 @@ async def forward(sid: str, path: str, request: Request):
     if request.method == "POST":
         _log(sid, path, body)
     headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP}
+    k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
+        if request.method == "POST" and llmcache.enabled() else None
+    if k and sid not in llmcache.stats.bypass:
+        cached = llmcache.get(k)
+        if cached:
+            llmcache.stats.record(sid, hit=True)
+            ctype, payload = cached
+            return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
+    if k:
+        llmcache.stats.record(sid, hit=False)
+    model = ""
+    if k:
+        try:
+            model = json.loads(body).get("model", "")
+        except ValueError:
+            pass
+
     headers["accept-encoding"] = "identity"
     upstream = client().build_request(request.method, "/" + path, params=request.query_params,
                                       headers=headers, content=body)
     r = await client().send(upstream, stream=True)
-    out_headers = {k: v for k, v in r.headers.items() if k.lower() not in RESP_DROP}
+    out_headers = {k_: v for k_, v in r.headers.items() if k_.lower() not in RESP_DROP}
+    ctype = r.headers.get("content-type", "")
 
-    async def stream():
-        try:
-            async for chunk in r.aiter_raw():
-                yield chunk
-        finally:
-            await r.aclose()
+    def store(payload: bytes) -> None:
+        if k and r.status_code == 200 and llmcache.complete(ctype, payload):
+            llmcache.put(k, model, ctype, payload)
 
-    if "text/event-stream" in r.headers.get("content-type", ""):
+    if "text/event-stream" in ctype:
+        async def stream():
+            buf = bytearray()
+            try:
+                async for chunk in r.aiter_raw():
+                    buf.extend(chunk)
+                    yield chunk
+                store(bytes(buf))           # only a stream that ran to the end
+            finally:
+                await r.aclose()
+
         return StreamingResponse(stream(), status_code=r.status_code, headers=out_headers)
     content = await r.aread()
     await r.aclose()
+    store(content)
     return Response(content, status_code=r.status_code, headers=out_headers)

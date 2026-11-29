@@ -85,3 +85,15 @@ def test_conversation_names_are_checked():
     assert c.get("/api/conversations/..%2F..%2Fcatalog.yaml").status_code == 404
     assert c.get("/api/conversations/nope.md").status_code == 404
     assert c.post("/api/sessions/nope/messages", json={"text": "hi"}).status_code == 404
+
+
+def test_refresh_checks_the_turn():
+    from theo.api import sessions
+    c = TestClient(app)
+    s = sessions.new()
+    s.questions = ["What is justification?"]
+    r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "Something else"})
+    assert r.status_code == 409
+    r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 3, "question": "What is justification?"})
+    assert r.status_code == 409
+    assert c.post("/api/sessions/nope/refresh", json={"turn": 0, "question": "x"}).status_code == 404
