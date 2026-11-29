@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+
+import anyio
 import json
 import re
 
@@ -82,9 +84,9 @@ async def send(sid: str, msg: Message):
     s = _session(sid)
     if not msg.text.strip():
         raise HTTPException(400, "Empty message")
-    if s.lock.locked():
+    if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
-
+    s.busy = True                                # claimed now, so a double submit gets 409
     return _ndjson(s.ask(msg.text), s.interrupt)
 
 
@@ -102,7 +104,8 @@ def _ndjson(events, on_abort):
             finished = True
         finally:
             if not finished:                         # browser went away mid-reply
-                with contextlib.suppress(Exception):
+                # The stream is being cancelled; shield the interrupt so it still reaches the agent.
+                with anyio.CancelScope(shield=True), contextlib.suppress(Exception):
                     await on_abort()
     return StreamingResponse(stream(), media_type="application/x-ndjson")
 
@@ -112,13 +115,14 @@ async def refresh(sid: str, req: Refresh):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     old = _session(sid)
-    if old.lock.locked():
+    if old.busy or old.lock.locked():
         raise HTTPException(409, "Still answering the last question")
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
     questions = old.questions[:req.turn + 1]
     new = sessions.new()
+    new.busy = True
     await sessions.drop(sid)
 
     async def events():
@@ -129,6 +133,11 @@ async def refresh(sid: str, req: Refresh):
             async for ev in new.ask(q):
                 if ev["type"] == "done" and ev.get("error"):
                     raise RuntimeError(f"while restoring the conversation: {ev['error']}")
+            if new.interrupted:                  # Stop pressed: don't go on to a fresh, paid answer
+                yield {"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
+                       "error": "Stopped before the answer was refreshed."}
+                return
+            new.busy = True                      # ask() releases it after each turn
         async for ev in new.ask(questions[-1], refresh=True):
             yield ev
 

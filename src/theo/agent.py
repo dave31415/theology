@@ -16,6 +16,7 @@ ask() yields plain dict events for the browser:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import time
 import uuid
@@ -81,6 +82,9 @@ class Session:
         self.connected = False
         self.last_used = time.monotonic()
         self.questions: list[str] = []
+        self.busy = False          # claimed by the API before a reply starts streaming
+        self.interrupted = False   # Stop was pressed during the current turn
+        self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
 
     async def close(self) -> None:
         llmcache.stats.forget(self.id)
@@ -91,58 +95,80 @@ class Session:
                 self.connected = False
 
     async def interrupt(self) -> None:
+        self.interrupted = True
         if self.connected:
             await self.client.interrupt()
+
+    async def _drain(self) -> None:
+        """Finish off a turn that was abandoned (the browser left mid-reply), so its remaining
+        messages aren't read as the next turn's."""
+        with contextlib.suppress(Exception):
+            await self.client.interrupt()
+            async for _ in self.client.receive_response():
+                pass
+        self.dirty = False
 
     async def ask(self, text: str, refresh: bool = False):
         """refresh: skip the response cache for this turn (fresh answers replace the cached ones)."""
         async with self.lock:
-            self.last_used = time.monotonic()
-            self.questions.append(text)
-            llmcache.stats.start_turn(self.id, bypass=refresh)
-            if not self.connected:
-                await self.client.connect()
-                self.connected = True
-            db = _db()
-            commands: list[str] = []
-            answer: list[str] = []
-            cost, error = None, None
-            await self.client.query(text)
-            async for msg in self.client.receive_response():
-                if isinstance(msg, StreamEvent):
-                    ev = msg.event
-                    if (msg.parent_tool_use_id is None and ev.get("type") == "content_block_delta"
-                            and ev.get("delta", {}).get("type") == "text_delta"):
-                        yield {"type": "text", "text": ev["delta"]["text"]}
-                elif isinstance(msg, AssistantMessage):
-                    for b in msg.content:
-                        if isinstance(b, ToolUseBlock):
-                            if b.name == "Bash":
-                                commands.append(b.input.get("command", ""))
-                            if msg.parent_tool_use_id is None:
-                                answer = []            # text before a lookup is a progress note
-                                yield {"type": "reset"}
-                            yield {"type": "activity", "tool": b.name,
-                                   "label": activity(b.name, b.input, _cite(db)),
-                                   "detail": b.input.get("command") or b.input.get("file_path")
-                                   or b.input.get("skill") or str(b.input)}
-                        elif isinstance(b, TextBlock) and msg.parent_tool_use_id is None:
-                            if b.text.strip():
-                                answer.append(b.text.strip())
-                elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
-                    for b in msg.content:
-                        if isinstance(b, ToolResultBlock):
-                            yield {"type": "result", "detail": _tool_result_text(b)[:600]}
-                elif isinstance(msg, ResultMessage):
-                    cost = msg.total_cost_usd
-                    if msg.is_error:
-                        error = msg.result or msg.subtype
-            self.last_used = time.monotonic()
-            cached = llmcache.stats.summary(self.id)
-            if cached == "all":
-                cost = 0.0          # Claude Code prices replayed responses as if they were new
-            yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
-                   **_finish("\n\n".join(answer), commands, db)}
+            try:
+                async for ev in self._ask(text, refresh):
+                    yield ev
+            finally:
+                self.busy = False
+
+    async def _ask(self, text: str, refresh: bool):
+        self.last_used = time.monotonic()
+        self.interrupted = False
+        if self.dirty:
+            await self._drain()
+        self.questions.append(text)
+        llmcache.stats.start_turn(self.id, bypass=refresh)
+        if not self.connected:
+            await self.client.connect()
+            self.connected = True
+        db = _db()
+        commands: list[str] = []
+        answer: list[str] = []
+        cost, error = None, None
+        await self.client.query(text)
+        self.dirty = True          # until the whole response has been read
+        async for msg in self.client.receive_response():
+            if isinstance(msg, StreamEvent):
+                ev = msg.event
+                if (msg.parent_tool_use_id is None and ev.get("type") == "content_block_delta"
+                        and ev.get("delta", {}).get("type") == "text_delta"):
+                    yield {"type": "text", "text": ev["delta"]["text"]}
+            elif isinstance(msg, AssistantMessage):
+                for b in msg.content:
+                    if isinstance(b, ToolUseBlock):
+                        if b.name == "Bash":
+                            commands.append(b.input.get("command", ""))
+                        if msg.parent_tool_use_id is None:
+                            answer = []            # text before a lookup is a progress note
+                            yield {"type": "reset"}
+                        yield {"type": "activity", "tool": b.name,
+                               "label": activity(b.name, b.input, _cite(db)),
+                               "detail": b.input.get("command") or b.input.get("file_path")
+                               or b.input.get("skill") or str(b.input)}
+                    elif isinstance(b, TextBlock) and msg.parent_tool_use_id is None:
+                        if b.text.strip():
+                            answer.append(b.text.strip())
+            elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
+                for b in msg.content:
+                    if isinstance(b, ToolResultBlock):
+                        yield {"type": "result", "detail": _tool_result_text(b)[:600]}
+            elif isinstance(msg, ResultMessage):
+                cost = msg.total_cost_usd
+                if msg.is_error:
+                    error = msg.result or msg.subtype
+        self.dirty = False
+        self.last_used = time.monotonic()
+        cached = llmcache.stats.summary(self.id)
+        if cached == "all":
+            cost = 0.0          # Claude Code prices replayed responses as if they were new
+        yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
+               **_finish("\n\n".join(answer), commands, db)}
 
 
 def _finish(answer: str, commands: list[str], db) -> dict:

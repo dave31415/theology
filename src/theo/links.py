@@ -55,6 +55,11 @@ def link_sources(answer: str, lines: dict[str, str]) -> str:
     return re.sub(r"^(\s*[-*] )(.+)$", sub, answer, flags=re.M)
 
 
+# st options that take a value (from `st <command> --help`).
+_VALUED = {"-c", "--category", "-k", "--k", "-w", "--works", "--within", "-i", "-t", "--tag",
+           "-m", "--max-words", "-d", "--depth", "--pool", "--threshold", "-v", "--versions",
+           "--version", "--kind", "--what", "--suggestion", "--evidence"}
+
 _VERBS = {
     "search": "Searching",
     "read": "Reading",
@@ -98,7 +103,14 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:
     if "st" not in argv or argv.index("st") + 1 >= len(argv):
         return "Looking something up"
     rest = argv[argv.index("st") + 1:]
-    sub, args = rest[0], [a for a in rest[1:] if not a.startswith("-")]
+    sub, args, skip = rest[0], [], False
+    for a in rest[1:]:                 # positional arguments only: drop options and their values
+        if skip:
+            skip = False
+        elif a.startswith("-"):
+            skip = a in _VALUED and "=" not in a
+        else:
+            args.append(a)
     verb = _VERBS.get(sub, "Looking something up")
     if sub in ("sources", "works", "log-improvement", "cite") or not args:
         return verb

@@ -19,7 +19,11 @@ from fastapi.responses import Response, StreamingResponse
 
 from theo import llmcache
 
-UPSTREAM = os.environ.get("THEO_UPSTREAM", "https://api.anthropic.com")
+# Where calls really go: THEO_UPSTREAM, else a gateway the user already set for Claude Code
+# (ANTHROPIC_BASE_URL in theo's own environment; the agent's copy points back here), else the API.
+UPSTREAM = (os.environ.get("THEO_UPSTREAM")
+            or (os.environ.get("ANTHROPIC_BASE_URL") if "/llm/" not in os.environ.get("ANTHROPIC_BASE_URL", "") else None)
+            or "https://api.anthropic.com").rstrip("/")
 HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "accept-encoding",
        "proxy-authorization", "te", "upgrade"}
 RESP_DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "content-encoding"}

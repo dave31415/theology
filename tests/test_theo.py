@@ -53,6 +53,8 @@ def test_activity_labels():
     assert activity("Bash", {"command": "uv run st read wsc.q1; uv run st sources wsc.q1"},
                     cite=lambda n: n.upper()) == "Reading WSC.Q1"
     assert activity("Bash", {"command": "cd .. && uv run st search grace|head"}) == "Searching “grace”"
+    assert activity("Bash", {"command": 'uv run st search -c standards "justification"'}) == "Searching “justification”"
+    assert activity("Bash", {"command": "uv run st read --max-words 500 wsc.q33"}, cite=lambda n: n) == "Reading wsc.q33"
     assert activity("Bash", {"command": "ls -la"}) == "Looking something up"
     assert activity("Bash", {"command": 'uv run st search "unclosed'}) == "Looking something up"
 
@@ -97,3 +99,13 @@ def test_refresh_checks_the_turn():
     r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 3, "question": "What is justification?"})
     assert r.status_code == 409
     assert c.post("/api/sessions/nope/refresh", json={"turn": 0, "question": "x"}).status_code == 404
+
+
+def test_busy_chat_refuses_a_second_question():
+    from theo.api import sessions
+    c = TestClient(app)
+    s = sessions.new()
+    s.busy = True                       # as if a reply had just been claimed
+    assert c.post(f"/api/sessions/{s.id}/messages", json={"text": "again"}).status_code == 409
+    s.questions = ["q"]
+    assert c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "q"}).status_code == 409
