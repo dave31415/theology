@@ -123,6 +123,22 @@ button, select, textarea, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
 /* Rendered answers and passages */
+.section { border-top: 1px solid var(--border); padding: 4px 0; }
+.section:first-of-type { border-top: 0; }
+.section > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px;
+  font: 600 13px/1 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  padding: 10px 0;
+}
+.section > summary::-webkit-details-marker { display: none; }
+.section > summary::before { content: "▸"; display: inline-block; font-size: 16px; width: 12px; transition: transform .15s; }
+.section[open] > summary::before { transform: rotate(90deg); }
+.section > summary:hover { color: var(--text); }
+.section .count { font-weight: 400; }
+.section > .md { padding-bottom: 6px; }
+.saved-turn { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .section > summary::before { transition: none; } }
+
 .md { font-family: var(--serif); line-height: 1.65; overflow-wrap: anywhere; }
 .md h1, .md h2, .md h3, .md h4 { line-height: 1.25; margin: 1.2em 0 .5em; }
 .md h1 { font-size: 1.5em; } .md h2 { font-size: 1.3em; } .md h3 { font-size: 1.12em; }

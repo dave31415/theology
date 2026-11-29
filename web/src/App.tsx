@@ -10,7 +10,7 @@ import {
   type ConversationSummary,
 } from "./api";
 import { Chat, type Turn } from "./components/Chat";
-import { Markdown } from "./components/Markdown";
+import { SavedConversation } from "./components/AnswerView";
 import { PassagePanel } from "./components/PassagePanel";
 import { Sidebar } from "./components/Sidebar";
 import { useSettings } from "./settings";
@@ -142,7 +142,7 @@ export default function App() {
         ) : (
           <section className="chat">
             <div className="turns saved">
-              <Markdown text={view.markdown} onPassage={setPassage} />
+              <SavedConversation markdown={view.markdown} onPassage={setPassage} />
             </div>
           </section>
         )}

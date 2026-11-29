@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReadPassage } from "../api";
+import { AnswerView } from "./AnswerView";
 import { Markdown } from "./Markdown";
 
 export type Step =
@@ -64,7 +65,7 @@ function TurnView({
             {last && last.kind === "activity" ? last.label : "Thinking"}…
           </div>
         )}
-        {turn.text && <Markdown text={turn.text} onPassage={onPassage} />}
+        {turn.text && <AnswerView text={turn.text} onPassage={onPassage} />}
         {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
