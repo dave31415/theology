@@ -59,3 +59,10 @@ def cache_clear(yes: bool = typer.Option(False, "--yes", "-y", help="Don't ask f
         typer.confirm(f"Delete all {n:,} cached responses?", abort=True)
     llmcache.clear()
     typer.echo(f"Deleted {n:,} cached responses.")
+
+
+@app.command("usage")
+def usage_report():
+    """What context the agent was sent and what it used (data/usage.db)."""
+    from theo import usage
+    typer.echo(usage.report_text())

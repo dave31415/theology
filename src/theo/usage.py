@@ -1,15 +1,20 @@
 """Learning what context the agent actually uses ("learning from regret").
 
-At the end of each answer that used the library, the agent adds a hidden block naming the
-passages it relied on:
+Every answer is logged to data/usage.db: each command the agent ran, each chunk the `st` tools
+delivered, and behavioural signals of use, namely cited (`st sources`) and quoted word for word
+in the answer. Repeat searches and reads ("faults") are derived from the logged commands. These
+behavioural signals are the primary ones (see docs/Adaptive_Context_Management_Proposal_v2.pdf
+§5: what the agent does over what it says).
+
+Optional experiment (THEO_USAGE_REPORT=1): at the end of each answer the agent also adds a hidden
+block naming the passages it relied on:
 
     <theo-usage>{"used": [{"id": "wcf.7.2", "as": "cited"}, ...], "wish": "..."}</theo-usage>
 
-It has already read everything, so the report costs only a few output tokens. Theo strips the
-block from what the reader sees (and the save-conversation hook strips it from the .md file).
-It logs it to data/usage.db with every chunk the `st` tools delivered during that answer. A
-delivered chunk the report doesn't name was sent but not used. Free signals are logged alongside
-(cited via `st sources`, quoted word for word in the answer), so the self-report can be checked.
+It costs only a few output tokens, but self-reports can be unfaithful and the instruction might
+change the answers, so it's off by default and checked against the behavioural signals. Theo
+strips the block from what the reader sees (and the save-conversation hook strips it from the
+.md file).
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass, field
+import os
 from datetime import datetime, timezone
 
 from st.books import ROOT
@@ -25,6 +31,11 @@ from st.books import ROOT
 DB_PATH = ROOT / "data" / "usage.db"
 TAG = "theo-usage"
 ROLES = ("quoted", "cited", "informed", "navigated")
+
+def report_enabled() -> bool:
+    """The in-band self-report is an optional experiment (THEO_USAGE_REPORT=1)."""
+    return os.environ.get("THEO_USAGE_REPORT", "0").lower() in ("1", "true", "on", "yes")
+
 
 INSTRUCTION = f"""# Usage report (hidden from the reader)
 
@@ -185,10 +196,16 @@ def quoted_in(answer: str, text: str) -> int:
 def _db() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH)
+    cols = {r[1] for r in db.execute("PRAGMA table_info(answers)")}
+    if cols and "report_asked" not in cols:            # logs from before the column existed
+        db.execute("ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1")
     db.executescript("""
     CREATE TABLE IF NOT EXISTS answers (
         id INTEGER PRIMARY KEY, at TEXT, conversation TEXT, question TEXT, prefs TEXT,
-        cost_usd REAL, report TEXT, wish TEXT, report_ok INTEGER, answer_chars INTEGER);
+        cost_usd REAL, report TEXT, wish TEXT, report_ok INTEGER, answer_chars INTEGER,
+        report_asked INTEGER);
+    CREATE TABLE IF NOT EXISTS calls (
+        answer_id INTEGER, call INTEGER, command TEXT, output_chars INTEGER);
     CREATE TABLE IF NOT EXISTS chunks (
         answer_id INTEGER, node_id TEXT, work_id TEXT, kind TEXT, call INTEGER, rank INTEGER,
         chars INTEGER, reported_as TEXT, cited INTEGER, quotes INTEGER);
@@ -213,12 +230,14 @@ def record(*, conversation: str | None, question: str, prefs: dict | None, cost:
     ok = int(bool(report) and "malformed" not in report)
     with _db() as db:
         cur = db.execute(
-            "INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, answer_chars) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
+            "answer_chars, report_asked) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation, question,
              json.dumps(prefs) if prefs else None, cost, json.dumps(report) if report else None,
-             (report or {}).get("wish") if ok else None, ok, len(answer)))
+             (report or {}).get("wish") if ok else None, ok, len(answer), int(report_enabled())))
         aid = cur.lastrowid
+        db.executemany("INSERT INTO calls VALUES (?,?,?,?)",
+                       [(aid, i, cmd, len(out)) for i, (cmd, out) in enumerate(calls)])
         db.executemany(
             "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?)",
             [(aid, c.node_id, c.node_id.split(".")[0], c.kind, c.call, c.rank, c.chars,
@@ -227,3 +246,84 @@ def record(*, conversation: str | None, question: str, prefs: dict | None, cost:
               quoted_in(answer, c.text) if c.kind in ("read", "find") else 0)
              for c in chunks])
     return aid
+
+
+# ---------------------------------------------------------------- the report
+
+def report_text() -> str:
+    """`theo usage`: what was delivered and what behaviour shows was used, then faults, then
+    (if any answers asked for it) how far the self-report agrees with behaviour."""
+    if not DB_PATH.exists():
+        return "No usage logged yet (data/usage.db)."
+    db = _db()
+    n, cost = db.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM answers").fetchone()
+    if not n:
+        return "No usage logged yet."
+    out = [f"{n} answers logged, ${cost:.2f} in all.\n"]
+
+    # A listing entry counts as opened if the same answer later read that node (or a part of it).
+    db.create_function("related", 2, lambda a, b: int(related(a, b)))
+    db.execute("""CREATE TEMP VIEW IF NOT EXISTS c AS
+        SELECT ch.*, EXISTS(SELECT 1 FROM chunks r WHERE r.answer_id = ch.answer_id AND r.kind = 'read'
+                            AND r.call >= ch.call AND related(r.node_id, ch.node_id)) AS opened
+        FROM chunks ch""")
+    total = db.execute("SELECT SUM(chars) FROM chunks").fetchone()[0] or 1
+    out.append("Delivered by the st tools, and what behaviour shows was used")
+    out.append(f"  {'kind':8} {'chunks':>6} {'chars':>9} {'share':>6} {'cited':>6} {'quoted':>7} {'opened':>7}")
+    for kind, k, chars, cited_, quoted, opened in db.execute(
+            "SELECT kind, COUNT(*), SUM(chars), AVG(cited), AVG(quotes > 0), AVG(opened) FROM c "
+            "GROUP BY kind ORDER BY SUM(chars) DESC"):
+        out.append(f"  {kind:8} {k:>6} {chars:>9,} {chars / total:>6.0%} {cited_:>6.0%} "
+                   f"{(f'{quoted:.0%}' if kind in ('read', 'find') else '–'):>7} "
+                   f"{(f'{opened:.0%}' if kind != 'read' else '–'):>7}")
+    out.append("  (cited: named in st sources; quoted: the answer quotes it word for word;")
+    out.append("   opened: a listing entry the agent went on to read)\n")
+
+    out.append("Search hits opened, by rank")
+    rows = db.execute("SELECT rank, COUNT(*), AVG(opened OR cited) FROM c WHERE kind = 'search' "
+                      "GROUP BY rank ORDER BY rank LIMIT 8").fetchall()
+    out.append("  " + "  ".join(f"#{r}: {u:.0%} of {k}" for r, k, u in rows) if rows else "  (none)")
+    shelves = {}
+    try:
+        from st.index import query as Q
+        shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect())}
+    except SystemExit:
+        pass
+    by_shelf: dict[str, list[int]] = {}
+    for work, used in db.execute("SELECT work_id, (opened OR cited) FROM c WHERE kind = 'search'"):
+        by_shelf.setdefault(shelves.get(work, work), []).append(used)
+    if by_shelf:
+        out.append("  by shelf: " + "; ".join(f"{s} {sum(v) / len(v):.0%} of {len(v)}"
+                                               for s, v in sorted(by_shelf.items(), key=lambda kv: -len(kv[1]))))
+    out.append("")
+
+    out.append("Faults (signs that something needed had to be fetched again)")
+    rep_cmd = db.execute("SELECT COUNT(*) FROM (SELECT answer_id, command FROM calls "
+                         "GROUP BY answer_id, command HAVING COUNT(*) > 1)").fetchone()[0]
+    rep_read = db.execute("SELECT COUNT(*) FROM (SELECT answer_id, node_id FROM chunks WHERE kind = 'read' "
+                          "GROUP BY answer_id, node_id HAVING COUNT(*) > 1)").fetchone()[0]
+    across = db.execute("""SELECT COUNT(DISTINCT a2.id || ch2.node_id) FROM chunks ch2
+        JOIN answers a2 ON a2.id = ch2.answer_id
+        JOIN answers a1 ON a1.conversation = a2.conversation AND a1.id < a2.id
+        JOIN chunks ch1 ON ch1.answer_id = a1.id AND ch1.node_id = ch2.node_id AND ch1.kind = 'read'
+        WHERE ch2.kind = 'read'""").fetchone()[0]
+    out.append(f"  repeated commands within an answer: {rep_cmd}")
+    out.append(f"  passages read twice within an answer: {rep_read}")
+    out.append(f"  passages read again in a later answer of the same chat: {across}\n")
+
+    asked = db.execute("SELECT COUNT(*), SUM(report_ok) FROM answers WHERE report_asked = 1").fetchone()
+    out.append("Self-report (optional experiment, THEO_USAGE_REPORT=1)")
+    if not asked[0]:
+        out.append("  not asked in any logged answer")
+    else:
+        out.append(f"  asked in {asked[0]} answers, valid in {asked[1] or 0}")
+        agree = db.execute("""SELECT
+              AVG(CASE WHEN reported_as IS NOT NULL THEN (cited OR quotes > 0 OR opened) END),
+              AVG(CASE WHEN (cited OR quotes > 0) THEN reported_as IS NOT NULL END),
+              AVG(reported_as IS NOT NULL)
+            FROM c JOIN answers a ON a.id = c.answer_id WHERE a.report_asked = 1 AND a.report_ok = 1""").fetchone()
+        if agree[2] is not None:
+            out.append(f"  reported as used: {agree[2]:.0%} of delivered chunks")
+            out.append(f"  of those, backed by behaviour (cited, quoted or opened): {agree[0] or 0:.0%}")
+            out.append(f"  of chunks behaviour says were used, reported: {agree[1] or 0:.0%}")
+    return "\n".join(out)

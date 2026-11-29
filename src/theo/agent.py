@@ -87,7 +87,8 @@ class Session:
         self.conversation: str | None = resume
         self.prefs = prefs
         # Appended to the study prompt: the reader's preferences, and the hidden usage report.
-        append = "\n\n".join(x for x in (prompt_addition(prefs), usage.INSTRUCTION) if x)
+        append = "\n\n".join(x for x in (prompt_addition(prefs),
+                                          usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self.client = ClaudeSDKClient(options=_options(self.id, resume, append))
         self.lock = asyncio.Lock()
         self.connected = False
