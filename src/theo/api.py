@@ -212,8 +212,22 @@ def conversation(name: str):
     return {"name": name, "markdown": path.read_text(encoding="utf-8")}
 
 
+class _HashedAssets(StaticFiles):
+    """web/dist/assets: Vite puts a content hash in each name, so they never change."""
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        if r.status_code == 200:
+            r.headers["cache-control"] = "public, max-age=31536000, immutable"
+        return r
+
+
+# Everything else (index.html, icons, logos) keeps its name across builds, so the browser must
+# re-check it each time (a cheap 304 when unchanged); otherwise it can keep an old index.html
+# that points at the previous build's CSS and JS.
+REVALIDATE = {"cache-control": "no-cache"}
+
 if WEB_DIST.exists():
-    app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
+    app.mount("/assets", _HashedAssets(directory=WEB_DIST / "assets"), name="assets")
 
     @app.get("/{rest:path}", include_in_schema=False)
     def spa(rest: str):
@@ -221,5 +235,5 @@ if WEB_DIST.exists():
             raise HTTPException(404)
         f = WEB_DIST / rest
         if rest and f.is_file() and WEB_DIST in f.resolve().parents:
-            return FileResponse(f)
-        return FileResponse(WEB_DIST / "index.html")
+            return FileResponse(f, headers=REVALIDATE)
+        return FileResponse(WEB_DIST / "index.html", headers=REVALIDATE)

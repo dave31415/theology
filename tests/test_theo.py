@@ -109,3 +109,15 @@ def test_busy_chat_refuses_a_second_question():
     assert c.post(f"/api/sessions/{s.id}/messages", json={"text": "again"}).status_code == 409
     s.questions = ["q"]
     assert c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "q"}).status_code == 409
+
+
+def test_page_is_revalidated_and_hashed_assets_are_cached():
+    from theo.api import WEB_DIST
+    if not (WEB_DIST / "index.html").exists():
+        pytest.skip("web/dist not built")
+    c = TestClient(app)
+    r = c.get("/")
+    assert r.headers["cache-control"] == "no-cache"
+    asset = next((WEB_DIST / "assets").glob("*.css")).name
+    assert "immutable" in c.get(f"/assets/{asset}").headers["cache-control"]
+    assert c.get("/favicon-32.png").headers["cache-control"] == "no-cache"
