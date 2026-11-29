@@ -631,7 +631,20 @@ theology/                         # dev mode runs here
 1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse.
 2. **`st verify`** and its hook.
 3. **The `/dev` skill and the eval set**, to formalize the triage loop.
-4. **The topic map.**
+4. ~~**The topic map.**~~ Built as a query-time `st topic` (§8).
+
+*Backlog (added 2026-11-29)*
+- **Precompute the topic map** after `data/loci.yaml` has been reviewed: run all 82 topics once, with
+  a deeper pool (40–50 candidates per work, not 16), so every `st topic` is instant and passages in
+  unusual wording are more likely to be judged. About 40–50K Jev judgments at the current depth
+  (~$1), roughly three times that deeper. Today only candidates are judged, and only for topics
+  someone has asked for (31 so far); a change to a topic's definition makes its cached scores stale.
+- **Widen the eval's sermon expectations** to every fitting sermon in the full 63 volumes; they
+  were picked from vol. 17 alone, so the sermon numbers mean little now.
+- **Spurgeon header glitches:** Nos. 249 and 268. Consider adding "A Defense of Calvinism"
+  (`chs002.pdf`).
+- **`st topic` without Jev:** failed judgments drop their passages; it could fall back to the
+  search order instead, as `--rerank` does.
 
 *Known rough edges*
 - **Missing headings:** 6 in Strong and 4 in Grudem, which fall back to the page top.
