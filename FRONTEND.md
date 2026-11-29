@@ -137,6 +137,15 @@ Other?:
     `theo cache clear`.
   - Phase C: the key must also include which works the user may see, so a shared cache never serves
     owner-only text to others.
+- **Answer preferences (done, stored per browser until accounts):**
+  - **Length:** terse, regular or extended. Terse replaces rule 8's 1–3 paragraphs with one
+    paragraph of about 80 words; extended uses the research-question skill.
+  - **Shelves to give more attention to.**
+  - **Other instructions** (free text, up to 600 characters).
+  - How these reach the agent: `src/theo/prefs.py` turns them into text appended to the study
+    prompt when a chat starts. They add to the study rules and never relax them. A different
+    preference changes the request, so the cache keeps those answers separate.
+  - **Sources list:** collapsed, expanded or hidden. This is display only.
 - **B. Accounts:**
   - login;
   - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and

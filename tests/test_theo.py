@@ -121,3 +121,24 @@ def test_page_is_revalidated_and_hashed_assets_are_cached():
     asset = next((WEB_DIST / "assets").glob("*.css")).name
     assert "immutable" in c.get(f"/assets/{asset}").headers["cache-control"]
     assert c.get("/favicon-32.png").headers["cache-control"] == "no-cache"
+
+
+def test_prefs_prompt():
+    from theo.prefs import Prefs, prompt_addition
+    assert prompt_addition(None) == "" and prompt_addition(Prefs()) == ""
+    p = Prefs(length="terse", shelves=["sermons", "nonsense", "sermons"], notes="  Use the\nESV  ")
+    assert p.shelves == ["sermons"]
+    text = prompt_addition(p)
+    assert "terse" in text and "sermons (Spurgeon)" in text and "Use the ESV" in text
+    assert "weight of sources" in text                  # favouring adds to the rules, never replaces
+    assert "research-question" in prompt_addition(Prefs(length="extended"))
+
+
+def test_new_session_takes_prefs():
+    from theo.api import sessions
+    c = TestClient(app)
+    sid = c.post("/api/sessions", json={"prefs": {"length": "extended", "shelves": ["history"]}}).json()["id"]
+    assert sessions.get(sid).prefs.length == "extended"
+    assert c.post("/api/sessions", json={"prefs": {"length": "huge"}}).status_code == 422
+    assert c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).status_code == 422
+    assert [s["id"] for s in c.get("/api/shelves").json()][0] == "standards"

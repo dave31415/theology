@@ -31,6 +31,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 from st.books import ROOT
 from st.index import query as Q
 from theo import llmcache
+from theo.prefs import Prefs, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
 STUDY_DIR = ROOT / "study"
@@ -42,7 +43,7 @@ async def _deny(tool_name, tool_input, context):
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options(sid: str, resume: str | None = None) -> ClaudeAgentOptions:
+def _options(sid: str, resume: str | None = None, append: str = "") -> ClaudeAgentOptions:
     port = os.environ.get("THEO_PORT", "8000")
     return ClaudeAgentOptions(
         env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{sid}",
@@ -50,7 +51,8 @@ def _options(sid: str, resume: str | None = None) -> ClaudeAgentOptions:
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
         cwd=STUDY_DIR,
         setting_sources=["project", "local"],
-        system_prompt={"type": "preset", "preset": "claude_code"},
+        # The reader's answer preferences (theo.prefs) are appended to the study prompt.
+        system_prompt={"type": "preset", "preset": "claude_code", **({"append": append} if append else {})},
         tools=["Bash", "Read", "Skill"],
         can_use_tool=_deny,
         include_partial_messages=True,
@@ -78,12 +80,13 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self, resume: str | None = None) -> None:
+    def __init__(self, resume: str | None = None, prefs: Prefs | None = None) -> None:
         """resume: a Claude Code session ID to continue (its earlier turns are the context)."""
         self.id = uuid.uuid4().hex
         self.resumed = resume
         self.conversation: str | None = resume
-        self.client = ClaudeSDKClient(options=_options(self.id, resume))
+        self.prefs = prefs
+        self.client = ClaudeSDKClient(options=_options(self.id, resume, prompt_addition(prefs)))
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()
@@ -199,8 +202,8 @@ class Sessions:
     def __init__(self) -> None:
         self.by_id: dict[str, Session] = {}
 
-    def new(self, resume: str | None = None) -> Session:
-        s = Session(resume)
+    def new(self, resume: str | None = None, prefs: Prefs | None = None) -> Session:
+        s = Session(resume, prefs)
         self.by_id[s.id] = s
         return s
 

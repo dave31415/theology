@@ -1,6 +1,7 @@
 """Theo's HTTP API. The browser only renders; everything it does maps to one of these calls.
 
-  POST /api/sessions                       {"resume"?} new chat, or continue a saved one -> {"id"}
+  POST /api/sessions                       {"resume"?, "prefs"?} new chat, or continue a saved one
+  GET  /api/shelves                        the shelves a reader can favour (theo.prefs)
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
@@ -29,6 +30,7 @@ from st.books import ROOT
 from st.index import query as Q
 from st.render import node_markdown
 from theo import llmproxy
+from theo.prefs import SHELVES, Prefs
 from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
 
 WEB_DIST = ROOT / "web" / "dist"
@@ -64,6 +66,7 @@ class Message(BaseModel):
 
 class NewSession(BaseModel):
     resume: str | None = None     # a saved conversation's session ID
+    prefs: Prefs | None = None    # answer preferences, applied for the whole chat
 
 
 class Refresh(BaseModel):
@@ -83,7 +86,12 @@ async def new_session(req: NewSession | None = None):
     resume = req.resume if req else None
     if resume and not resumable(resume):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
-    return {"id": sessions.new(resume).id}
+    return {"id": sessions.new(resume, req.prefs if req else None).id}
+
+
+@app.get("/api/shelves")
+def shelves():
+    return [{"id": k, "name": v} for k, v in SHELVES.items()]
 
 
 @app.post("/api/sessions/{sid}/messages")
@@ -130,7 +138,7 @@ async def refresh(sid: str, req: Refresh):
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new()
+    new = sessions.new(prefs=old.prefs)        # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
