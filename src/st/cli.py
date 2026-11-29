@@ -10,14 +10,13 @@ from typing import Optional
 import typer
 
 from st.index import query as Q
-from st.model import strip_markers
+from st.render import node_markdown, size
 
 app = typer.Typer(add_completion=False, no_args_is_help=True,
                   help="Search, browse and read the systematic theology library.")
 
 
-def _size(words: int) -> str:
-    return f"{words:,}w"
+_size = size
 
 
 @app.command()
@@ -254,31 +253,7 @@ def read(node: str, max_words: int = typer.Option(3000, "--max-words", "-m"),
          pages: bool = typer.Option(False, "--pages", help="Keep <!-- p.N --> page markers")):
     """Read a node. Includes its children if the whole fits in --max-words;
     otherwise shows its own text plus the outline of its children."""
-    db = Q.connect()
-    n = Q.get(db, node)
-    clean = (lambda t: t) if pages else (lambda t: strip_markers(t).replace("\n\n\n\n", "\n\n"))
-    typer.echo(f"# {Q.path_str(db, node)}")
-    typer.echo(f"Cite as: {Q.cite(db, node)}  ·  file: data/books/{n['file']}\n")
-    if n["total_words"] <= max_words:
-        for r in Q.subtree(db, node):
-            if r["id"] != node:
-                depth = r["depth"] - n["depth"] + 1
-                typer.echo(f"\n{'#' * min(depth + 1, 6)} {r['heading']}  (`{r['id']}`)\n")
-            if r["text"]:
-                typer.echo(clean(r["text"]).strip())
-        return
-    own = n["text"] or ""
-    words = own.split()
-    if len(words) > max_words:
-        typer.echo(clean(" ".join(words[:max_words])) + " …")
-        typer.echo(f"\n[own text continues: {len(words):,} words in all; use --max-words to read more]")
-    elif own:
-        typer.echo(clean(own).strip())
-    kids = Q.children(db, node)
-    if kids:
-        typer.echo(f"\n[{n['total_words']:,} words in all — too long to show whole. Read a child:]")
-        for c in kids:
-            typer.echo(f"- `{c['id']}` {c['heading']} ({_size(c['total_words'])})")
+    typer.echo(node_markdown(Q.connect(), node, max_words, pages))
 
 
 @app.command()
