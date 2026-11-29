@@ -94,6 +94,7 @@ class Session:
         self.busy = False          # claimed by the API before a reply starts streaming
         self.interrupted = False   # Stop was pressed during the current turn
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
+        self.cost_total = 0.0      # Claude Code reports the chat's running cost; we report per turn
 
     async def close(self) -> None:
         llmcache.stats.forget(self.id)
@@ -169,7 +170,9 @@ class Session:
                         yield {"type": "result", "detail": _tool_result_text(b)[:600]}
             elif isinstance(msg, ResultMessage):
                 self.conversation = msg.session_id or self.conversation
-                cost = msg.total_cost_usd
+                if msg.total_cost_usd is not None:   # a running total for the whole chat
+                    cost = max(0.0, msg.total_cost_usd - self.cost_total)
+                    self.cost_total = msg.total_cost_usd
                 if msg.is_error:
                     error = msg.result or msg.subtype
         self.dirty = False
