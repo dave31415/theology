@@ -74,6 +74,8 @@ def cite(db, node_id: str, page: str | None = None) -> str:
     w = db.execute("SELECT * FROM works WHERE id=?", (wid,)).fetchone()
     if is_confessional(w):
         return _cite_confessional(w, anc)
+    if w["category"] == "sermons":
+        return _cite_sermon(w, anc, page)
     parts = []
     for r in anc:
         num = r["number"] or ""
@@ -260,7 +262,7 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
                         words=node["total_words"], page=r["page"],
                         snippet=" ".join(r["snip"].split()), score=r["score"],
                         cite=cite(db, r["node_id"], r["page"])))
-    if refs and not hits:
+    if refs and not hits and not text_hits:
         # no source writes the reference exactly so: fall back to the words
         hits = [h for h in search(q.replace(":", " "), works, within, k_per_work, include_apparatus,
                                   categories, tags) if h.node_id not in seen] if q != q.replace(":", " ") else []
@@ -311,6 +313,19 @@ def source_line(db, node_id: str) -> str:
     return f"{w['author']}, *{w['title']}* — {path}{pages}"
 
 
+def _cite_sermon(w, anc, page=None) -> str:
+    """'Spurgeon, MTP 17, No. 979 II, pdf p. 7'; volumes 1–6 are NPSP (New Park Street Pulpit)."""
+    vol = next((r for r in anc if r["level"] == "Volume"), None)
+    serm = next((r for r in anc if r["level"] == "Sermon"), None)
+    div = next((r for r in anc if r["level"] == "Division"), None)
+    vno = int(vol["number"].split()[-1]) if vol else 0
+    out = f"{_surname(w['author'])}, {'NPSP' if vno and vno <= 6 else 'MTP'} {vno}" if vol else w["title"]
+    if serm:
+        out += f", {serm['number']}" + (f" {div['number']}" if div else "")
+    pg = page or anc[-1]["page_start"]
+    return out + (f", pdf p. {pg}" if pg else "")
+
+
 def _sermon_source(w, anc) -> str:
     """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
     (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
@@ -325,10 +340,18 @@ def _sermon_source(w, anc) -> str:
         m = re.match(r"^(.*?)\s*(\([^()]*\d[^()]*\))?$", serm["title"])
         out += f", {serm['number']}, “{m.group(1).strip('“”')}”" + (f" {m.group(2)}" if m.group(2) else "")
     if div:
-        opening = strip_markers(div["text"] or "")[:600]      # the head's own sentence
-        caps = next((c.group(0) for src in (div["title"], opening) for c in CAPS_RUN.finditer(src)
-                     if len(c.group(0).replace(" ", "")) >= 4), None)
-        label = tidy_title(caps.strip(" ,;—")) if caps else div["title"]
+        def caps_in(src):
+            return next((c.group(0) for c in CAPS_RUN.finditer(src)
+                         if len(c.group(0).replace(" ", "")) >= 4), None)
+        title = div["title"] or ""
+        opening = re.sub(r"^\s*[IVXL]+\.\s*", "", strip_markers(div["text"] or "")[:600])  # skip "VIII."
+        if caps_in(title):                       # 'Our third point is, THE REASON FOR…'
+            label = tidy_title(caps_in(title).strip(" ,;—"))
+        elif title and not title.endswith("…"):  # already a clean heading
+            label = title
+        else:                                    # clipped title: the phrase from the head's own sentence
+            caps = caps_in(opening)
+            label = tidy_title(caps.strip(" ,;—")) if caps else title
         out += f", {div['number']}: {label}"
     n = anc[-1]
     if n["page_start"]:
@@ -364,14 +387,17 @@ def _norm(s: str) -> str:
     return " ".join(strip_markers(s).translate(_QUOTES).lower().split())
 
 
-def find(db, q: str, within: str, limit: int = 5, window: int = 120):
+def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words: bool = False):
     """Paragraphs inside `within` (a node or a whole work) that contain the query.
     "Quoted phrases" must appear exactly (case, spacing and curly quotes ignored);
-    other words must all appear in the paragraph. Returns (total, [(node_id, page, excerpt)])."""
+    other words must all appear in the paragraph. Words match as prefixes ('predestinat'),
+    unless whole_words ('Paris' without 'parish'). Returns (total, [(node_id, page, excerpt)])."""
     from st.model import PAGE_MARKER
     phrases = [_norm(p) for p in re.findall(r'"([^"]+)"', q)]
     words = [w for w in re.findall(r"[\w']+", re.sub(r'"[^"]*"', " ", q).translate(_QUOTES).lower()) if len(w) > 1]
-    pats = [re.compile(r"\b" + re.escape(w)) for w in words]
+    end = r"\b" if whole_words else ""
+    pats = [re.compile(r"\b" + re.escape(w) + end) for w in words]
+    pats += [re.compile(r"\b" + re.escape(p) + r"\b") for p in phrases] if whole_words else []
     if not phrases and not pats:
         return 0, []
     rows = (db.execute("SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq").fetchall()

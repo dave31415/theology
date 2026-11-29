@@ -19,6 +19,7 @@ CONV_DIR = ROOT / "conversations"
 SESSIONS = CONV_DIR / ".sessions.json"
 NODE_IN_READ = re.compile(r"\bst\s+read\s+([a-z]\w*(?:\.[\w-]+)*)")
 ST_FIND = re.compile(r"\bst\s+find\b")
+NODES_IN_SOURCES = re.compile(r"\bst\s+sources\s+((?:[a-z]\w*(?:\.[\w-]+)*\s*)+)")
 
 
 def _user_text(content) -> str | None:
@@ -48,9 +49,9 @@ def _result_text(block) -> str:
 def parse(transcript: Path) -> tuple[str | None, list[dict]]:
     """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids]}.
 
-    Passages read: the node of each `st read`, and the paragraphs each `st find` printed
-    (its output lists them as "- `node` — cite"), since a find across a whole work is a
-    search, not a reading of the work."""
+    Passages read: the node of each `st read`, and those paragraphs printed by `st find` that
+    the answer went on to cite (the IDs given to `st sources`). A find across a whole work is a
+    search; listing every hit would bury the passages actually used."""
     title, turns = None, []
     finds: dict[str, int] = {}          # tool_use id of a Bash call containing `st find` -> turn index
     for line in transcript.open(encoding="utf-8"):
@@ -71,12 +72,13 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
                 if b.get("type") == "tool_result" and b.get("tool_use_id") in finds:
                     turn = turns[finds.pop(b["tool_use_id"])]
                     for nid in FIND_HIT.findall(_result_text(b)):
-                        if nid not in turn["read"]:
-                            turn["read"].append(nid)
+                        if nid not in turn["found"]:
+                            turn["found"].append(nid)
         if t == "user":
             q = _user_text(content)
             if q:
-                turns.append({"q": q, "time": d.get("timestamp"), "answer": [], "read": []})
+                turns.append({"q": q, "time": d.get("timestamp"), "answer": [], "read": [], "found": [],
+                              "cited": set()})
         elif turns and isinstance(content, list):
             for b in content:
                 if b.get("type") == "text" and b.get("text", "").strip():
@@ -86,9 +88,16 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
                     cmd = b.get("input", {}).get("command", "")
                     if ST_FIND.search(cmd):
                         finds[b.get("id")] = len(turns) - 1
+                    for m in NODES_IN_SOURCES.finditer(cmd):
+                        turns[-1]["cited"].update(m.group(1).split())
                     for nid in NODE_IN_READ.findall(cmd):
                         if nid not in turns[-1]["read"]:
                             turns[-1]["read"].append(nid)
+    for t in turns:
+        for nid in t.pop("found"):
+            if nid in t["cited"] and nid not in t["read"]:
+                t["read"].append(nid)
+        t.pop("cited")
     return title, turns
 
 

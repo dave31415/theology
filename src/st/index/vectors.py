@@ -81,24 +81,44 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
     tmp = OUT.with_suffix(".tmp.npz")
     np.savez(tmp, ids=np.array([r[0] for r in rows]), nodes=np.array([r[1] for r in rows]),
              works=np.array([r[2] for r in rows]), hashes=np.array(hashes), vecs=vecs,
-             fingerprint=_fingerprint(rows), model=MODEL)
+             fingerprint=_fingerprint(rows), model=MODEL, build_id=_build_id(db_path))
     tmp.replace(OUT)
     _load.cache_clear()
+    available.cache_clear()
     return {"chunks": len(rows), "embedded": len(todo), "seconds": round(time.time() - t)}
 
 
+def _build_id(db_path=DB_PATH) -> str:
+    """The index build these vectors must match (written by st index)."""
+    try:
+        row = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True).execute(
+            "SELECT value FROM meta WHERE key='build_id'").fetchone()
+        return row[0] if row else ""
+    except sqlite3.Error:
+        return ""
+
+
+@lru_cache(maxsize=1)
 def available() -> bool:
-    return OUT.exists()
+    """Vectors exist and belong to the current index build. Checked cheaply, by build ID, so a
+    search never re-reads the chunks; when they don't match, search falls back to keywords."""
+    if not OUT.exists():
+        return False
+    with np.load(OUT) as z:
+        ok = "build_id" in z.files and str(z["build_id"]) == _build_id() != ""
+    if not ok:
+        print("(vectors are out of date with the index, so this is keyword search only: "
+              "run `uv run st index`)", file=sys.stderr)
+    return ok
 
 
 @lru_cache(maxsize=1)
 def _load():
     if not OUT.exists():
         raise SystemExit("No vectors yet. Run: uv run st index")
-    z = np.load(OUT)
-    db = sqlite3.connect(DB_PATH)
-    if str(z["fingerprint"]) != _fingerprint(_rows(db)):
+    if not available():
         raise SystemExit("The vectors are out of date with the index: run `uv run st index`")
+    z = np.load(OUT)
     return z["ids"], z["nodes"], z["works"], z["vecs"].astype(np.float32)
 
 

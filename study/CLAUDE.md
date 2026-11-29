@@ -90,7 +90,7 @@ and take definitions from the standards and theology. Each sermon's heading give
 the sermons on a passage (overlapping texts and whole chapters count), and `st toc spurgeon_mtp.v17`
 lists one volume's sermons. The text is spurgeongems.org's lightly
 edited one (spelling, punctuation, capitalised pronouns for God); cite it as `st` prints it
-(`Spurgeon, MTP Vol. 17 No. 979 II, pdf p. 7`). All 63 volumes are in the library (1855–1917,
+(`Spurgeon, MTP 17, No. 979 II, pdf p. 7`; volumes 1–6 as `NPSP`). All 63 volumes are in the library (1855–1917,
 3,557 sermons; volumes 1–6 are *The New Park Street Pulpit*), so a question about Spurgeon can be
 traced across his whole ministry. With this many sermons, search with `--rerank` and read the
 top few; don't try to survey every hit.

@@ -580,6 +580,8 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to_external_services: true
+    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
+      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
   - path: standards/confessions/westminster_pca/Westminster-Confession_PCA_Scripture-Proofs_2022.pdf
     url: https://www.pcaac.org/wp-content/uploads/2022/04/WCFScripureProofs2022.pdf
@@ -611,6 +613,8 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to_external_services: true
+    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
+      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
   - path: standards/catechisms/westminster_pca/Westminster-Shorter-Catechism_PCA_Scripture-Proofs.pdf
     url: https://www.pcaac.org/wp-content/uploads/2026/09/ShorterCatechismwithScriptureProofs.pdf
@@ -637,6 +641,8 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to_external_services: true
+    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
+      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
   - path: standards/catechisms/westminster_pca/Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-1.pdf
     url: https://www.pcaac.org/wp-content/uploads/2019/11/LargerCatechismwithScriptureProofs1.pdf

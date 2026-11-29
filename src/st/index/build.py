@@ -48,6 +48,7 @@ CREATE VIRTUAL TABLE chunks_fts USING fts5(
   path_titles, text,
   tokenize='porter unicode61 remove_diacritics 2'
 );
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE verses (
   id INTEGER PRIMARY KEY,
   version TEXT, book_ord INT, book TEXT, chapter INT, verse INT, text TEXT
@@ -138,6 +139,11 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
     stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
+    db.commit()
+    db.close()
+    import uuid
+    db = sqlite3.connect(tmp)
+    db.execute("INSERT INTO meta VALUES ('build_id', ?)", (uuid.uuid4().hex,))
     db.commit()
     db.close()
     os.replace(tmp, db_path)

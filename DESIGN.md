@@ -328,6 +328,16 @@ Keyword search comes first because technical theological vocabulary is precise: 
 > keyword 0.41, vector 0.66, hybrid 0.62, hybrid + rerank 0.77. In a library-wide sweep with `-k 3`,
 > the share of expected works found is 0.55 / 0.75 / 0.85. Run `uv run python eval/retrieval.py -m
 > {bm25,vector,hybrid,rerank} [--scope library -k 3]`.
+>
+> **Full-scale check (2026-11-28, all 63 Spurgeon volumes, ~101K chunks).** For the works other than
+> the sermons, nothing got worse: per-work hit@1 with rerank is 0.78 (0.78 before), and a
+> library-wide sweep (`-k 3 --rerank`) finds the expected work for 0.88 of pairs (0.86 before). The
+> sermon figures fell (rerank hit@1 0.89 → 0.28) because the eval's expected sermons are all from
+> vol. 17: with 3,557 sermons, others on the same subject now rank first, and hand checks show most
+> are good answers (e.g. *The Necessity of Regeneration*, *Pleading Prayer*, *Children Brought to
+> Christ, Not to the Font*), though some are not (the ascension question). **To do:** widen the sermon
+> expectations to every fitting sermon in the full set before using the sermon numbers. Typical
+> latency: search 1–1.5 s, library-wide `--rerank` about 4 s, `st find -W` across all of Spurgeon 7 s.
 
 ### Phase 2 (only if recall is weak): add embeddings
 
@@ -710,7 +720,7 @@ The public GitHub repository holds **code, docs, the study-mode setup, `catalog.
 
 - **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, `send_to_external_services`, which the Jev reranker obeys) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
 - **File names** follow `Author_Title[_Qualifier].ext`, with underscores between fields and hyphens within them (`Hodge_Systematic-Theology_Vol-1.pdf`, `King-James-Version_1769.json`); no author for Bibles and confessions. Third-party bundles keep their upstream names inside a readable folder. A file's previous name is kept as `was:`, and `st fetch` moves an existing copy to the new name when its checksum matches.
-- **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds.
+- **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds. Retested after the move to `catalog.yaml`: all 60 single files plus a sample of sermons, every checksum matched, 27 seconds.
 - **User-supplied books** (`user_supplied: true`) are Grudem, the Bavinck edition, and the Strong and Boyce PDFs, whose source wasn't recorded. `st ingest` skips any work whose source file is missing.
 - **Ignored by git:** `data/books/` and `data/theology.db` are derived. `conversations/` holds personal notes.
 - **Study mode** writes the improvement log only through `st log-improvement`. Its permissions allow just `uv run st`. Claude Code doesn't support `../` paths in Edit rules, and this keeps the permissions simple anyway.

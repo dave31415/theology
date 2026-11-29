@@ -154,6 +154,10 @@ def search(
         hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
     elif use_vectors:
         hits = V.hybrid_search(query, wl, within, k, all_, cats, tl)
+    elif rerank and not keyword and not Q._refs(query):
+        typer.echo("**Note: --rerank was not applied.** The vectors are out of date with the index, so this "
+                   "is keyword search only. Run `uv run st index` to fix it.\n")
+        hits = Q.search(query, wl, within, k, all_, cats, tl)
     else:
         hits = Q.search(query, wl, within, k, all_, cats, tl)
     if not hits:
@@ -225,11 +229,13 @@ def read(node: str, max_words: int = typer.Option(3000, "--max-words", "-m"),
 @app.command()
 def find(query: str = typer.Argument(..., help='Words (all must appear) and/or "an exact phrase"'),
          within: str = typer.Option(..., "--within", "-i", help="Node or work ID to look inside, or 'all' for the whole library"),
-         limit: int = typer.Option(5, "--limit", "-n")):
+         limit: int = typer.Option(5, "--limit", "-n"),
+         word: bool = typer.Option(False, "--word", "-W", help="Whole words only: 'Paris' without 'parish'")):
     """Find the paragraphs inside a section (or a whole work) that contain a phrase or words,
-    with their section ID, page and citation. Use it instead of grep for long sections."""
+    with their section ID, page and citation. Use it instead of grep for long sections.
+    Words match as prefixes ('predestinat') unless --word is given."""
     db = Q.connect()
-    total, hits = Q.find(db, query, within, limit)
+    total, hits = Q.find(db, query, within, limit, whole_words=word)
     if not hits:
         typer.echo(f"No paragraph in `{within}` contains that.")
         return
