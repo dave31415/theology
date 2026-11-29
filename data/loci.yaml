@@ -1,0 +1,391 @@
+# The topic map: the classic loci of systematic theology, plus the practical topics the sermons
+# and devotional books are written on. `uv run st topic <id>` finds each work's passages on a
+# topic at query time (hybrid search with the definition and synonyms, judged by Jev).
+#
+# For each topic:
+#   name:        as shown
+#   definition:  what counts, in a sentence or two. Jev judges passages against it.
+#   synonyms:    the books' own vocabulary, old and new, so old wording is found
+#                ("fall away from the state of grace" for "lose their salvation")
+#   excludes:    near neighbours that belong to another topic (optional)
+#
+# Drafted 2026-11-28 from the books' outlines and DESIGN.md §8; to be reviewed.
+
+loci:
+
+- id: prolegomena
+  name: Prolegomena and Scripture
+  topics:
+  - id: theological-method
+    name: The nature and method of theology
+    definition: What theology is, its sources and method, and how it is organised as a science.
+    synonyms: [theology defined, method of theology, sources of theology, prolegomena, theology as a science, inductive method]
+  - id: general-revelation
+    name: General revelation and natural theology
+    definition: God's revelation of himself in nature, conscience and history, and what reason can know of God without Scripture, with its insufficiency for salvation.
+    synonyms: [natural revelation, natural theology, light of nature, works of creation, conscience, innate knowledge of God, insufficiency of natural theology]
+  - id: special-revelation
+    name: Special revelation
+    definition: God's supernatural revelation of himself by word, deed and incarnation, culminating in Christ and recorded in Scripture.
+    synonyms: [supernatural revelation, revelation in Christ, word of God, prophecy and miracle as revelation]
+  - id: inspiration
+    name: The inspiration and inerrancy of Scripture
+    definition: Scripture as breathed out by God through human writers, and whether it is without error.
+    synonyms: [inspiration, plenary inspiration, verbal inspiration, inerrancy, infallibility, theopneustos, dictation, organic inspiration]
+  - id: canon
+    name: The canon of Scripture
+    definition: Which books belong to Scripture and why, including the status of the Apocrypha.
+    synonyms: [canon, canonical books, Apocrypha, apocryphal books, antilegomena, list of the books of Scripture]
+  - id: scripture-attributes
+    name: The authority, sufficiency and clarity of Scripture
+    definition: Scripture as the final authority, sufficient for faith and life and clear in what is necessary for salvation; the inward testimony of the Spirit to it.
+    synonyms: [authority of Scripture, sufficiency of Scripture, perspicuity, clarity of Scripture, sola scriptura, testimony of the Holy Spirit, self-authenticating, tradition]
+  - id: interpretation
+    name: The interpretation of Scripture
+    definition: How Scripture is to be read and interpreted, including the analogy of faith and the literal and spiritual senses.
+    synonyms: [interpretation, hermeneutics, analogy of faith, Scripture interprets Scripture, literal sense, allegory, private judgment]
+
+- id: god
+  name: The doctrine of God
+  topics:
+  - id: existence-of-god
+    name: The existence of God
+    definition: Arguments for and evidence of God's existence, and answers to atheism.
+    synonyms: [existence of God, theistic arguments, cosmological argument, teleological argument, design, ontological argument, moral argument, atheism, Deist]
+  - id: incommunicable-attributes
+    name: God's incommunicable attributes
+    definition: The attributes that belong to God alone, such as independence, simplicity, immutability, eternity, infinity and omnipresence.
+    synonyms: [immutability, eternity of God, omnipresence, infinity, simplicity, aseity, independence of God, unchangeable, repentance of God, impassibility]
+  - id: communicable-attributes
+    name: God's communicable attributes
+    definition: The attributes shared in measure with creatures, such as knowledge, wisdom, holiness, justice, goodness, love, mercy, truth and sovereignty of will.
+    synonyms: [holiness of God, justice of God, righteousness of God, love of God, goodness, mercy, grace of God, wisdom, omniscience, foreknowledge, omnipotence, sovereignty]
+  - id: trinity
+    name: The Trinity
+    definition: One God in three persons, the Father, the Son and the Holy Spirit; the deity and personality of each and their eternal relations.
+    synonyms: [Trinity, three persons, Godhead, eternal generation, procession of the Spirit, filioque, deity of Christ, personality of the Holy Spirit, homoousios, Arianism, Sabellianism]
+  - id: decrees
+    name: The decrees of God
+    definition: God's eternal purpose by which he foreordains whatever comes to pass, and its relation to human freedom and to sin.
+    synonyms: [decree of God, eternal decree, foreordination, counsel of God, purpose of God, God the author of sin]
+  - id: predestination
+    name: Predestination, election and reprobation
+    definition: God's choice before the foundation of the world of some to salvation in Christ, and his passing by of others, with the debates over its grounds and order.
+    synonyms: [predestination, election, unconditional election, reprobation, preterition, chosen in Christ, supralapsarian, infralapsarian, foreseen faith, conditional election]
+
+- id: creation-providence
+  name: Creation and providence
+  topics:
+  - id: creation
+    name: Creation
+    definition: God's making of all things out of nothing, the days of creation, and creation's purpose.
+    synonyms: [creation, creation out of nothing, ex nihilo, six days, Genesis 1, cosmogony, evolution]
+  - id: angels
+    name: Angels and demons
+    definition: The nature and work of good angels, the fall of angels, and Satan and demons.
+    synonyms: [angels, holy angels, guardian angels, devil, Satan, demons, fallen angels, evil spirits]
+  - id: providence
+    name: Providence
+    definition: God's continuing preservation and government of all creatures and all their actions.
+    synonyms: [providence, preservation, concurrence, government of God, sovereignty in providence, chance, fate, ordinary and extraordinary providence]
+  - id: miracles
+    name: Miracles
+    definition: What a miracle is, whether miracles happen and are credible, and whether they have ceased.
+    synonyms: [miracles, signs and wonders, supernatural, cessation of miracles, credibility of miracles, Hume]
+  - id: problem-of-evil
+    name: The problem of evil
+    definition: How the existence of evil and suffering is reconciled with God's goodness and power.
+    synonyms: [problem of evil, theodicy, origin of evil, permission of sin, why God allows suffering]
+
+- id: man
+  name: Man
+  topics:
+  - id: image-of-god
+    name: Man in the image of God
+    definition: Man created in God's image and likeness, what that image consists in, and man's original state.
+    synonyms: [image of God, likeness of God, original righteousness, state of innocence, man's original state]
+  - id: soul-and-body
+    name: The constitution of man and the origin of the soul
+    definition: Man as body and soul (or spirit), and whether each soul is created directly or propagated from the parents.
+    synonyms: [soul and body, dichotomy, trichotomy, creationism, traducianism, origin of the soul, spirit and soul]
+  - id: covenant-of-works
+    name: The covenant of works
+    definition: The covenant God made with Adam promising life on condition of perfect obedience, with the tree of life and the probation.
+    synonyms: [covenant of works, covenant of life, Adamic covenant, probation, tree of life]
+  - id: free-will
+    name: Free will and human ability
+    definition: The nature of human freedom and whether fallen man is able to choose good or turn to God.
+    synonyms: [free will, freedom of the will, liberty, moral ability, inability, bondage of the will, self-determination, Pelagianism]
+
+- id: sin
+  name: Sin
+  topics:
+  - id: the-fall
+    name: The fall
+    definition: The first sin of Adam and Eve and its effects on them and on creation.
+    synonyms: [the fall, first sin, Adam's sin, forbidden fruit, temptation of Eve, apostasy of man]
+  - id: original-sin
+    name: Original sin and the imputation of Adam's sin
+    definition: How Adam's sin affects all his posterity, by imputation of guilt and inherited corruption, and the debates over federal headship.
+    synonyms: [original sin, imputation of Adam's sin, federal headship, realism, mediate imputation, immediate imputation, inherited corruption, total depravity, Romans 5:12]
+  - id: nature-of-sin
+    name: The nature of sin and actual sin
+    definition: What sin is, its kinds and degrees, and particular questions such as the unpardonable sin.
+    synonyms: [nature of sin, actual sin, transgression, sins of omission, degrees of sin, mortal and venial sin, unpardonable sin, sin against the Holy Ghost]
+
+- id: christ
+  name: Christ
+  topics:
+  - id: covenant-of-grace
+    name: The covenant of grace
+    definition: God's covenant to save sinners through a mediator, its unity across the Old and New Testaments, and the covenant of redemption within the Trinity.
+    synonyms: [covenant of grace, covenant of redemption, pactum salutis, old covenant, new covenant, testament, Abrahamic covenant, administrations of the covenant]
+  - id: person-of-christ
+    name: The person of Christ
+    definition: Christ as one person in two natures, truly God and truly man, and the errors about his person.
+    synonyms: [person of Christ, two natures, hypostatic union, Chalcedon, deity of Christ, humanity of Christ, communicatio idiomatum, kenosis, Nestorianism, Eutychianism]
+  - id: incarnation
+    name: The incarnation and virgin birth
+    definition: The eternal Son taking human nature, conceived by the Holy Spirit and born of the virgin Mary.
+    synonyms: [incarnation, virgin birth, virgin conception, Word made flesh, nativity, Christmas, born of a woman]
+  - id: offices-of-christ
+    name: The offices of Christ
+    definition: Christ's work as prophet, priest and king.
+    synonyms: [offices of Christ, threefold office, munus triplex, prophet, priest, king, kingdom of Christ, mediator]
+  - id: humiliation-of-christ
+    name: The humiliation of Christ
+    definition: Christ's state of humiliation, including his sufferings, death, burial and descent into hell.
+    synonyms: [humiliation of Christ, states of Christ, sufferings of Christ, passion, death of Christ, cross, descended into hell]
+  - id: resurrection-of-christ
+    name: The resurrection of Christ
+    definition: Christ's bodily resurrection, its evidence and its meaning.
+    synonyms: [resurrection of Christ, empty tomb, risen Lord, Easter, he is risen, evidence of the resurrection]
+  - id: ascension-intercession
+    name: The ascension, session and intercession of Christ
+    definition: Christ's ascension to heaven, his sitting at God's right hand, his present intercession and the gifts he gives.
+    synonyms: [ascension, exaltation of Christ, session, right hand of God, intercession of Christ, advocate, high priest in heaven, gifts of the ascension]
+
+- id: atonement
+  name: The atonement
+  topics:
+  - id: nature-of-atonement
+    name: The nature of the atonement
+    definition: What Christ's death accomplished, as satisfaction, penal substitution, propitiation, reconciliation and redemption, and the rival theories.
+    synonyms: [atonement, satisfaction, penal substitution, substitution, propitiation, expiation, ransom, redemption, reconciliation, governmental theory, moral influence theory, blood of Christ]
+  - id: extent-of-atonement
+    name: The extent of the atonement
+    definition: For whom Christ died, particular or general redemption, and its relation to the free offer of the gospel.
+    synonyms: [extent of the atonement, particular redemption, limited atonement, definite atonement, universal atonement, hypothetical universalism, Amyraldianism, died for all]
+
+- id: salvation
+  name: Salvation
+  topics:
+  - id: calling
+    name: Effectual calling and the gospel call
+    definition: God's outward call through the gospel and his inward, effectual call by the Spirit, and whether grace is irresistible.
+    synonyms: [effectual calling, vocation, gospel call, external call, irresistible grace, efficacious grace, common grace, free offer of the gospel, invitation]
+  - id: regeneration
+    name: Regeneration
+    definition: The new birth by the Holy Spirit, its nature, and its relation to faith and to baptism.
+    synonyms: [regeneration, new birth, born again, born of God, quickening, new heart, baptismal regeneration, ye must be born again]
+  - id: faith
+    name: Saving faith
+    definition: What saving faith is (knowledge, assent and trust), its object, and how it differs from other kinds of faith.
+    synonyms: [saving faith, faith, believing, trust in Christ, assent, fiducia, historical faith, temporary faith, coming to Christ]
+  - id: repentance
+    name: Repentance
+    definition: Turning from sin to God, its nature and its relation to faith.
+    synonyms: [repentance, conversion, contrition, turning from sin, godly sorrow, penitence]
+  - id: union-with-christ
+    name: Union with Christ
+    definition: The believer's union with Christ by the Spirit and faith, the source of all the benefits of salvation.
+    synonyms: [union with Christ, in Christ, mystical union, vital union, vine and branches, abiding in Christ, communion with Christ]
+  - id: justification
+    name: Justification
+    definition: God's act of declaring the sinner righteous on account of Christ's righteousness imputed and received by faith alone.
+    synonyms: [justification, justified by faith, imputation of righteousness, righteousness of Christ, forensic, sola fide, forgiveness of sins, accounted righteous, works of the law]
+  - id: adoption
+    name: Adoption
+    definition: The believer received as a child of God, with the privileges of sonship.
+    synonyms: [adoption, sons of God, children of God, spirit of adoption, Abba Father, heirs of God]
+  - id: sanctification
+    name: Sanctification
+    definition: The Spirit's work of renewing the believer in holiness, its progress and means, and the claims of perfectionism.
+    synonyms: [sanctification, holiness, growth in grace, perfectionism, entire sanctification, higher life, progressive sanctification]
+  - id: perseverance
+    name: The perseverance of the saints
+    definition: Whether a true believer can lose salvation; God's keeping of his people so that they neither totally nor finally fall away.
+    synonyms: [perseverance of the saints, final perseverance, falling away, fall from grace, fall away from the state of grace, apostasy, eternal security, once saved always saved, kept by the power of God]
+    excludes: assurance (how a believer knows he is saved) is its own topic
+  - id: assurance
+    name: Assurance of salvation
+    definition: How a believer can know that he is saved, the grounds of assurance, and the doubts and struggles that accompany it.
+    synonyms: [assurance, assurance of grace and salvation, certainty of salvation, witness of the Spirit, marks of grace, doubting, full assurance, how can I know I am saved]
+  - id: unevangelized
+    name: Salvation of those without the gospel and of infants
+    definition: Whether people who never hear the gospel, Old Testament believers, or infants who die can be saved.
+    synonyms: [the heathen, the unevangelized, those who never heard, infant salvation, infants dying in infancy, elect infants, Old Testament saints, salvation before Christ]
+  - id: law-and-good-works
+    name: The law of God and good works
+    definition: The moral law and its uses, the Ten Commandments, and the place of good works and rewards in the Christian life.
+    synonyms: [law of God, moral law, Ten Commandments, decalogue, uses of the law, good works, merit, rewards, antinomianism, legalism]
+  - id: christian-liberty
+    name: Christian liberty and conscience
+    definition: The freedom of the believer from the law's curse and from human commandments in matters of conscience, and its limits.
+    synonyms: [Christian liberty, liberty of conscience, things indifferent, adiaphora, doctrines and commandments of men]
+  - id: lords-day
+    name: The Lord's Day and the Sabbath
+    definition: The Sabbath commandment and its observance on the Lord's Day.
+    synonyms: [Sabbath, Lord's Day, Sunday, fourth commandment, keeping the Sabbath, Sabbath breaking, Continental Sabbath]
+
+- id: church
+  name: The church and the means of grace
+  topics:
+  - id: nature-of-church
+    name: The nature of the church
+    definition: What the church is, visible and invisible, its unity and marks, and the church's relation to Israel and the kingdom.
+    synonyms: [church, visible church, invisible church, catholic church, marks of the church, body of Christ, bride of Christ, unity of the church]
+  - id: church-government
+    name: Church government and officers
+    definition: How the church is governed (presbyterian, congregational, episcopal) and its officers, elders and deacons.
+    synonyms: [church government, polity, presbytery, elders, deacons, bishops, ordination, ministers, congregationalism, episcopacy, synods]
+  - id: church-discipline
+    name: Church discipline
+    definition: The church's power of the keys, admonition, suspension and excommunication.
+    synonyms: [church discipline, power of the keys, excommunication, censures, admonition]
+  - id: worship
+    name: Worship
+    definition: How God is to be worshipped, the regulative principle, and the elements and forms of public worship.
+    synonyms: [worship, public worship, regulative principle, singing psalms, liturgy, forms of worship, idolatry, ritualism, true worship in spirit and truth]
+  - id: means-of-grace
+    name: The means of grace
+    definition: The ordinary means by which God gives grace, the word, the sacraments and prayer.
+    synonyms: [means of grace, ordinances, word and sacraments, outward means]
+  - id: sacraments
+    name: The sacraments in general
+    definition: What a sacrament is, how many there are, and how they are effective.
+    synonyms: [sacraments, signs and seals, sacramental union, ex opere operato, ordinances]
+  - id: baptism
+    name: Baptism
+    definition: The meaning and mode of baptism, and who should be baptized, believers only or also their children.
+    synonyms: [baptism, infant baptism, paedobaptism, believer's baptism, immersion, sprinkling, mode of baptism, household baptism, subjects of baptism]
+  - id: lords-supper
+    name: The Lord's Supper
+    definition: The meaning of the Lord's Supper, the presence of Christ in it, and who may come.
+    synonyms: [Lord's Supper, communion, eucharist, the Lord's table, real presence, transubstantiation, consubstantiation, memorial, the mass, fencing the table]
+  - id: prayer
+    name: Prayer
+    definition: The nature and duty of prayer, how to pray, pleading God's promises, and how prayer relates to God's sovereignty.
+    synonyms: [prayer, supplication, intercession, Lord's Prayer, answers to prayer, pleading the promises, why pray, prayer meeting]
+  - id: civil-magistrate
+    name: The civil magistrate
+    definition: The Christian's duty to civil government, the magistrate's duty, and the relation of church and state.
+    synonyms: [civil magistrate, government, rulers, church and state, obedience to rulers, oaths, war, toleration]
+  - id: marriage
+    name: Marriage and divorce
+    definition: Marriage, its purposes and limits, and the grounds for divorce and remarriage.
+    synonyms: [marriage, divorce, remarriage, husband and wife, adultery, desertion, marrying unbelievers]
+
+- id: last-things
+  name: The last things
+  topics:
+  - id: death-and-intermediate-state
+    name: Death and the intermediate state
+    definition: What happens at death and where the soul goes before the resurrection.
+    synonyms: [death, intermediate state, state of the soul after death, soul sleep, purgatory, paradise, Abraham's bosom, departing to be with Christ]
+  - id: second-coming
+    name: The return of Christ
+    definition: Christ's second coming, its manner and timing, and the signs before it.
+    synonyms: [second coming, return of Christ, second advent, parousia, day of the Lord, signs of the times, Antichrist]
+  - id: millennium
+    name: The millennium
+    definition: The thousand years of Revelation 20 and the premillennial, postmillennial and amillennial views.
+    synonyms: [millennium, thousand years, premillennialism, postmillennialism, amillennialism, chiliasm, latter-day glory, conversion of the Jews]
+  - id: resurrection-of-body
+    name: The resurrection of the body
+    definition: The bodily resurrection of the dead, just and unjust, and the nature of the resurrection body.
+    synonyms: [resurrection of the dead, resurrection of the body, spiritual body, first resurrection, raised incorruptible]
+  - id: last-judgment
+    name: The last judgment
+    definition: The final judgment of all people by Christ, its standard and outcome.
+    synonyms: [last judgment, day of judgment, final judgment, judgment seat of Christ, judged according to works, great white throne]
+  - id: heaven
+    name: Heaven
+    definition: The eternal state of the redeemed, where and what heaven is, and the new heavens and new earth.
+    synonyms: [heaven, glory, eternal life, new heavens and new earth, beatific vision, the saints in heaven, recognition in heaven, rest that remains]
+  - id: hell
+    name: Hell and eternal punishment
+    definition: The eternal punishment of the wicked, its nature and duration, and the alternatives of annihilation and universalism.
+    synonyms: [hell, eternal punishment, everlasting punishment, wrath to come, the lake of fire, annihilationism, conditional immortality, universalism, restoration]
+
+- id: christian-life
+  name: The Christian life (practical divinity)
+  topics:
+  - id: mortification
+    name: Mortification of sin and temptation
+    definition: How a believer fights indwelling sin and temptation and puts it to death by the Spirit.
+    synonyms: [mortification, indwelling sin, besetting sin, temptation, lust, killing sin, flesh and spirit, spiritual warfare]
+  - id: spiritual-darkness
+    name: Spiritual darkness and desertion
+    definition: Times when God seems absent, prayer feels empty, and the believer walks in darkness or depression.
+    synonyms: [spiritual desertion, darkness, hiding of God's face, absence of God, depression, despondency, low spirits, walking in darkness, dark night]
+  - id: affliction
+    name: Affliction and suffering
+    definition: The purpose of trials and suffering in the believer's life, chastening, and bearing the cross.
+    synonyms: [affliction, suffering, trials, chastening, chastisement, bearing the cross, the furnace, sickness, bereavement, sorrow, patience in trouble]
+  - id: backsliding
+    name: Backsliding and restoration
+    definition: A believer's decline in love and holiness, its signs and causes, and the way back to God.
+    synonyms: [backsliding, declension, first love, coldness, lukewarm, restoration, return unto me, revival of love]
+  - id: religious-affections
+    name: True and false religious experience
+    definition: How genuine grace and religious feeling are told apart from counterfeit, hypocrisy and mere emotion.
+    synonyms: [religious affections, signs of grace, hypocrisy, false profession, self-examination, sincerity, emotion in religion, temporary believers]
+  - id: revival
+    name: Revival
+    definition: Seasons of spiritual awakening, their marks, and praying and labouring for revival.
+    synonyms: [revival, awakening, outpouring of the Spirit, times of refreshing, great awakening]
+  - id: evangelism
+    name: Evangelism and missions
+    definition: The duty and manner of bringing the gospel to the unconverted, at home and abroad, and compassion for the lost.
+    synonyms: [evangelism, missions, soul-winning, compassion for souls, the Great Commission, foreign missions, preaching to sinners, invitation to sinners]
+  - id: preaching
+    name: Preaching and the ministry of the word
+    definition: The nature, manner and power of preaching and the calling of ministers to preach.
+    synonyms: [preaching, the pulpit, sermons, ministry of the word, gospel ministry, preachers, expository preaching]
+  - id: pastoral-ministry
+    name: Pastoral work
+    definition: The pastor's duties beyond the pulpit, including oversight, visiting, catechizing and personal instruction.
+    synonyms: [pastoral work, the pastor, oversight of the flock, catechizing, visiting, personal instruction, reformed pastor, shepherding]
+  - id: family-religion
+    name: Family religion and children
+    definition: The religious life of the household, family worship, and bringing up children in the faith.
+    synonyms: [family worship, household religion, children, parents, bringing up children, Sunday school, family prayer]
+  - id: church-attendance
+    name: Public worship and church attendance
+    definition: The duty and blessing of gathering with God's people for public worship, and excuses for staying away.
+    synonyms: [church attendance, assembling together, forsaking the assembling, public worship, the house of God, the sanctuary, hearing the word]
+  - id: joy-and-peace
+    name: Joy and peace in God
+    definition: The believer's joy, peace and contentment in God and how they are kept.
+    synonyms: [joy, peace, rejoicing in the Lord, contentment, cheerfulness, the joy of the Lord]
+  - id: dying-well
+    name: Preparing for death
+    definition: How a Christian prepares for and faces death in peace.
+    synonyms: [dying well, preparation for death, deathbed, fear of death, departing in peace, nunc dimittis, readiness to die]
+
+- id: apologetics
+  name: Apologetics and evidences
+  topics:
+  - id: evidences
+    name: The evidences of Christianity
+    definition: The historical and other evidence for the truth of Christianity, including the existence of Jesus, prophecy and the credibility of the Gospels.
+    synonyms: [evidences of Christianity, historical Jesus, credibility of the Gospels, fulfilled prophecy, testimony of the apostles, Josephus, Tacitus, genuineness of the New Testament]
+  - id: worldview
+    name: The Christian worldview and its rivals
+    definition: Christianity as a complete view of God and the world, compared with deism, pantheism, materialism and agnosticism.
+    synonyms: [Christian view of the world, worldview, deism, pantheism, materialism, agnosticism, naturalism, rationalism]
+  - id: science-and-faith
+    name: Science and faith
+    definition: The relation of Scripture and theology to natural science, including evolution and the age of the earth.
+    synonyms: [science and religion, science and Scripture, evolution, Darwin, geology, natural science, reason and revelation]

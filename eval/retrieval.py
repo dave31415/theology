@@ -78,7 +78,9 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=10)
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("--file", default=str(HERE / "retrieval.yaml"))
-    ap.add_argument("-m", "--method", default="bm25", choices=["bm25", "vector", "hybrid", "rerank"])
+    ap.add_argument("-m", "--method", default="bm25", choices=["bm25", "vector", "hybrid", "rerank", "topic"])
+    ap.add_argument("--topic-questions", action="store_true",
+                    help="Only the questions that have a topic (to compare other methods with -m topic)")
     ap.add_argument("--scope", default="work", choices=["work", "library"])
     ap.add_argument("--pool", type=int, default=400, help="rerank: most candidates judged (library scope)")
     a = ap.parse_args()
@@ -87,7 +89,17 @@ def main() -> None:
     qs = yaml.safe_load(Path(a.file).read_text())["questions"]
     groups: dict[str, list[int | None]] = defaultdict(list)
     misses = []
+    topic_results: dict[str, dict[str, list[str]]] = {}
     for item in qs:
+        if (a.method == "topic" or a.topic_questions) and not item.get("topic"):
+            continue
+        if a.method == "topic" and item["topic"] not in topic_results:
+            from st import topics as T
+            pairs, _ = T.find(T.lookup(item["topic"]), k=a.k, threshold=0.0)
+            by_work: dict[str, list[str]] = {}
+            for h, _p in pairs:
+                by_work.setdefault(h.work_id, []).append(h.node_id)
+            topic_results[item["topic"]] = by_work
         line = []
         lib = library_ranks(a.method, item["q"], a.k) if a.scope == "library" else None
         for work, exp in item["expect"].items():
@@ -95,6 +107,9 @@ def main() -> None:
                 r = next((i for i, (n, w) in enumerate(lib, 1) if w == work and matches(n, exp)), None)
             elif exp == [work]:
                 continue                      # whole-work expectation: only meaningful library-wide
+            elif a.method == "topic":
+                lst = topic_results[item["topic"]].get(work, [])
+                r = next((i for i, n in enumerate(lst, 1) if matches(n, exp)), None)
             else:
                 r = rank(item["q"], work, exp, a.k, a.method)
             shelf = "sermons" if work.startswith("spurgeon") else "other"

@@ -356,6 +356,18 @@ Extract Scripture references from all texts and index them. This enables questio
 
 ## 8. Topic map (loci)
 
+> **Update (2026-11-29): built, at query time.** `data/loci.yaml` holds 82 topics in 11 loci (the
+> ten below plus *the Christian life* and *apologetics*, for the practical books and the sermons),
+> each with a definition, synonyms in the books' own vocabulary and optional exclusions. `st topic
+> <id>` finds candidates with two searches (the synonyms as exact phrases with keywords and
+> vectors; the definition by vectors alone), then Jev judges each against the definition
+> (`src/st/topics.py`). Nothing is stored but Jev's answers, in the rerank cache; a topic takes
+> about 3 s uncached and 1 s cached. On the 31 eval questions that have a topic, it beats reranked
+> search for the works other than the sermons (hit@1 0.86 against 0.78; hit@10 1.00 against 0.95),
+> fixing the misses search could not (WCF 17 and Hodge on perseverance, Berkhof and Hodge on
+> assurance). Storing tags per node is left until the eval shows a need. The topics' first run
+> cost about 14K Jev judgments (~7M input tokens). The plan below was the original design.
+
 All six works follow, roughly, the classic order of topics. A hand-checked table maps each topic to the relevant node in each book, **at whatever depth that book treats it**.
 
 | Locus | Sub-loci (examples) |
@@ -610,7 +622,7 @@ theology/                         # dev mode runs here
 - **Public repo:** github.com/dave31415/theology.
 
 *Not built yet*
-- **M3:** the topic map (`data/loci.yaml`, `st topic`).
+- ~~**M3:** the topic map~~: built 2026-11-29 as a query-time `st topic` over `data/loci.yaml` (§8).
 - **M4:** `st verify` and its hook. Quotes aren't checked automatically yet.
 - **M5:** the metrics hook, the `/dev` skill, and the eval set (`eval/questions.yaml`, `eval/run.py`).
 - **M6:** the `author-reader` subagent and `compare-authors` skill.

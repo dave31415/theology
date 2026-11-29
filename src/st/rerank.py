@@ -61,8 +61,8 @@ def _load_cache() -> dict[str, float]:
     return _cache
 
 
-def _key(question: str, passage: str) -> str:
-    return hashlib.sha256(f"{INSTRUCTIONS}\x00{question}\x00{passage}".encode()).hexdigest()
+def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
+    return hashlib.sha256(f"{instructions}\x00{question}\x00{passage}".encode()).hexdigest()
 
 
 def _client():
@@ -72,14 +72,17 @@ def _client():
     return _local.c
 
 
-def judge(question: str, passage: str) -> float:
+def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteria: dict = CRITERIA,
+          subject_key: str = "question") -> float:
+    """Jev's probability that `passage` addresses `question` (or, with other instructions, a topic).
+    Cached by instructions + question + passage."""
     cache = _load_cache()
-    k = _key(question, passage)
+    k = _key(question, passage, instructions)
     if k in cache:
         return cache[k]
     from typesafe_sdk import Noul
-    r = _client().system_one(state={"question": question, "passage": passage},
-                             questions={"addresses": Noul(instructions=INSTRUCTIONS, criteria=CRITERIA)})
+    r = _client().system_one(state={subject_key: question, "passage": passage},
+                             questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
     p = float(r.nouls["addresses"].noul)
     with _lock:
         cache[k] = p
@@ -89,10 +92,23 @@ def judge(question: str, passage: str) -> float:
     return p
 
 
+from functools import lru_cache as _lru
+
+
+@_lru(maxsize=1)
+def _chunks_by_node() -> dict[str, np.ndarray]:
+    """node ID -> positions of its chunks in the vector arrays (built once per process)."""
+    _, nodes, _, _ = V._load()
+    order = np.argsort(nodes, kind="stable")
+    keys, starts = np.unique(nodes[order], return_index=True)
+    bounds = list(starts[1:]) + [len(order)]
+    return {str(k): order[a:b] for k, a, b in zip(keys, starts, bounds)}
+
+
 def best_passage(db, node_id: str, qv: np.ndarray) -> str:
     """The node's chunk nearest the query, with its heading path."""
     ids, nodes, _, vecs = V._load()
-    idx = np.nonzero(nodes == node_id)[0]
+    idx = _chunks_by_node().get(node_id, np.array([], dtype=int))
     j = idx[np.argmax(vecs[idx] @ qv)] if len(idx) else None
     if j is None:
         return ""

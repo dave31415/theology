@@ -89,6 +89,54 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
 
 
 @app.command()
+def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omit to list the topics)"),
+          works: Optional[str] = typer.Option(None, "--works", "-w", help="Comma-separated work IDs"),
+          category: str = typer.Option("all", "--category", "-c", help="Shelves, comma-separated, or 'all'"),
+          tag: Optional[str] = typer.Option(None, "--tag", "-t"),
+          k: int = typer.Option(3, "--k", "-k", help="Passages per work"),
+          threshold: float = typer.Option(0.5, "--threshold", help="Least Jev probability to list a passage")):
+    """Each work's passages on a topic from the topic map (data/loci.yaml), judged by Jev.
+
+    Finds candidates with the topic's definition and its synonyms (the books' own words, old and
+    new), then keeps those Jev judges to treat the subject itself. Without a name, lists the topics."""
+    from st import topics as T
+    loci, all_topics = T.load()
+    if not name:
+        for locus in loci:
+            typer.echo(f"\n## {locus['name']}")
+            for t in locus["topics"]:
+                typer.echo(f"- **{t['id']}**: {t['name']}")
+        return
+    t = T.lookup(name)
+    from st.index import vectors as V
+    if not V.available():
+        typer.echo("**`st topic` needs the vectors, which are out of date:** run `uv run st index`.")
+        raise typer.Exit(1)
+    cats = None if category == "all" else category.split(",")
+    pairs, failed = T.find(t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
+                           k=k, threshold=threshold)
+    typer.echo(f"# {t.name}\n\n{t.definition}\n")
+    if failed:
+        typer.echo(f"**Note: {failed} Jev judgments failed**; those candidates are left out.\n")
+    if not pairs:
+        typer.echo("No passage reaches the threshold. Try `st search` with other words.")
+        return
+    db = Q.connect()
+    cat_of = {w["id"]: w["category"] for w in Q.works(db)}
+    rank = {c: i for i, c in enumerate(Q.CATEGORY_ORDER)}
+    shelves: dict[str, list] = {}
+    for h, p in pairs:
+        shelves.setdefault(cat_of.get(h.work_id, "?"), []).append((h, p))
+    for cat in sorted(shelves, key=lambda c: rank.get(c, len(rank))):
+        typer.echo(f"## {cat}")
+        for h, p in shelves[cat]:
+            mark = f"jev {p:.2f}" if p is not None else "not judged (kept local)"
+            typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite} · {mark}")
+            typer.echo(f"  {h.path}")
+        typer.echo("")
+
+
+@app.command()
 def works():
     """List the works in the library."""
     db = Q.connect()

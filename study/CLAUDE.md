@@ -146,6 +146,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st search "terms" [-w hodge,grudem] [-k 3] [--within NODE]` | Search, top K sections per work. It combines keywords with meaning (local vectors), so a question in everyday words finds passages in the books' own vocabulary. Still try 2–3 phrasings, including the technical terms: old wording ("fall away from the state of grace") can be missed. By default it searches `theology` (systematic and monographs). `--keyword` gives keyword ranking alone. |
 | `uv run st search "the question in plain words" -c all -k 3 --rerank` | The same candidates judged by Jev (an external service) for whether each actually addresses the question; each hit shows `jev 0.93`. About 4 seconds. Best for the first sweep of a plain-English question. Grudem and the Bavinck rendering are copyrighted, so they are not sent: they come last, marked *not reranked*. |
 | `… -c commentaries` · `-c reference` · `-c apologetics,history` · `-c sermons` · `-c standards` · `-c all` | Other shelves (comma-separated; a parent folder includes its subfolders) |
+| `uv run st topic perseverance` · `uv run st topic` (lists all) | **Each work's passages on a doctrine or practical topic**, grouped by shelf, standards first, each with its `jev` score. It uses the topic's definition and synonyms, so old wording ("fall away from the state of grace") is found. Grudem and the Bavinck rendering are listed *not judged*. Add `-c sermons -k 5` for Spurgeon's sermons on it. |
 | `uv run st search "Rom 5:12" -c all -k 1` | A query that is just a Bible reference first lists sermons preached on that text, then the passages that cite it, however the book writes it (`Rom. 5:12`, `Romans v. 12`). |
 | `… -t puritan` · `-t westminster` · `-t reformed-baptist` | Only works with these tags, across all shelves. `st works` shows each work's tags. |
 | `uv run st toc WORK_OR_NODE [-d 2]` | Outline with word counts. `st toc hodge` lists the volumes, `st toc hodge.vol1 -d 2` the parts and chapters. |
@@ -156,7 +157,9 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 
 **The usual path:**
-1. **Sweep:** `uv run st search "the question" -c all -k 3 --rerank` (or `-k 1` without
+1. **Sweep.** If the question is about a doctrine or practical topic in `uv run st topic` (most
+   are), start with `uv run st topic <id>`: it finds the passages more reliably than search. Then,
+   or otherwise, `uv run st search "the question" -c all -k 3 --rerank` (or `-k 1` without
    `--rerank` for a quick look), across the whole library, to see which books touch the
    question at all. A low `jev` value (below about 0.3) means that book probably doesn't
    address it.

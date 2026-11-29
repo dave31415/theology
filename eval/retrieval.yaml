@@ -8,6 +8,7 @@
 # style:  plain  = in the books' own vocabulary ("perseverance of the saints")
 #         paraphrase = everyday wording that avoids it ("can a real Christian lose salvation")
 # expect: work -> nodes that treat the question (chapter/section level, checked against st toc)
+# topic:  the data/loci.yaml topic the question is about, if any (for -m topic)
 #
 # Drafted 2026-11-28; sermon expectations are vol. 17 only. Review and correct before relying on it.
 
@@ -18,6 +19,7 @@ questions:
 - id: faith-and-new-birth
   q: Does someone have to be born again before they can believe in Jesus?
   style: paraphrase
+  topic: regeneration
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s979]
     grudem: [grudem.ch34]
@@ -35,12 +37,14 @@ questions:
 - id: burden-for-the-lost
   q: Why should Christians weep and agonise over people who are not saved?
   style: paraphrase
+  topic: evangelism
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s974, spurgeon_mtp.v17.s1009]
 
 - id: arguing-with-god
   q: Is it right to argue with God in prayer and remind him of what he has promised?
   style: paraphrase
+  topic: prayer
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1018, spurgeon_mtp.v17.s994]
     grudem: [grudem.ch18]
@@ -50,6 +54,7 @@ questions:
 - id: household-baptism
   q: When a father became a Christian in the New Testament, were his children baptized too?
   style: paraphrase
+  topic: baptism
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1019]
     grudem: [grudem.ch49]
@@ -74,6 +79,7 @@ questions:
 - id: why-ascension
   q: Why did Jesus go back up to heaven, and what did his going there give the church?
   style: paraphrase
+  topic: ascension-intercession
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s982]
     grudem: [grudem.ch28]
@@ -84,6 +90,7 @@ questions:
 - id: ready-to-die
   q: How can a Christian be at peace about dying?
   style: paraphrase
+  topic: dying-well
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1014, spurgeon_mtp.v17.s989]
     grudem: [grudem.ch41]
@@ -92,18 +99,21 @@ questions:
 - id: spiritual-darkness
   q: What hope is there for someone who feels completely hopeless and in the dark about God?
   style: paraphrase
+  topic: spiritual-darkness
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1010]
 
 - id: better-days-past
   q: Is it wrong to look back and wish I were as close to God as I used to be?
   style: paraphrase
+  topic: backsliding
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1011]
 
 - id: complacent-christians
   q: How do Christians become spiritually lazy and drowsy, and how can they wake up?
   style: paraphrase
+  topic: backsliding
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1022, spurgeon_mtp.v17.s996]
 
@@ -122,6 +132,7 @@ questions:
 - id: bitter-trials
   q: Why does God let his people go through bitter disappointments right after a great blessing?
   style: paraphrase
+  topic: affliction
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s987]
     calvin_inst: [calvin_inst.b3.ch8]
@@ -129,6 +140,7 @@ questions:
 - id: fake-faith
   q: How can you tell whether someone's religion is real or just an act?
   style: paraphrase
+  topic: religious-affections
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s985]
 
@@ -141,6 +153,7 @@ questions:
 - id: joy-strength
   q: How does joy in God make a believer strong?
   style: plain
+  topic: joy-and-peace
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1027]
 
@@ -149,6 +162,7 @@ questions:
 - id: lose-salvation
   q: Can a real Christian lose their salvation?
   style: paraphrase
+  topic: perseverance
   expect:
     grudem: [grudem.ch40]
     berkhof: [berkhof.part4.ch11]
@@ -161,6 +175,7 @@ questions:
 - id: perseverance-plain
   q: perseverance of the saints
   style: plain
+  topic: perseverance
   expect:
     grudem: [grudem.ch40]
     berkhof: [berkhof.part4.ch11]
@@ -172,6 +187,7 @@ questions:
 - id: know-saved
   q: How can I know for sure that I am going to heaven?
   style: paraphrase
+  topic: assurance
   expect:
     grudem: [grudem.ch40.d]
     berkhof: [berkhof.part4.ch8.g]
@@ -181,6 +197,7 @@ questions:
 - id: after-death
   q: Where do people go right after they die, before the resurrection?
   style: paraphrase
+  topic: death-and-intermediate-state
   expect:
     grudem: [grudem.ch41]
     berkhof: [berkhof.part6.d2.ch3]
@@ -192,6 +209,7 @@ questions:
 - id: credited-righteousness
   q: How can God count me as good when I am not?
   style: paraphrase
+  topic: justification
   expect:
     grudem: [grudem.ch36]
     hodge: [hodge.vol3.part3.ch17]      # justification chapter (the § on imputation alone was too narrow)
@@ -200,6 +218,7 @@ questions:
 - id: why-pray
   q: If God already knows everything and has decided everything, why pray?
   style: paraphrase
+  topic: prayer
   expect:
     grudem: [grudem.ch18]
     hodge: [hodge.vol3.part3.ch20.s20]
@@ -211,42 +230,49 @@ questions:
 - id: besetting-sin
   q: How do I fight a sin that keeps beating me no matter how hard I try?
   style: paraphrase
+  topic: mortification
   expect:
     owen_mort: [owen_mort.ch9, owen_mort.ch10, owen_mort.ch11, owen_mort.ch12, owen_mort.ch13, owen_mort.ch14]
 
 - id: emotional-worship
   q: Does having very strong emotions in worship prove that someone is really converted?
   style: paraphrase
+  topic: religious-affections
   expect:
     edwards_affections: [edwards_affections.pt2]
 
 - id: miracles-credible
   q: Isn't it unreasonable to believe a revelation from God that comes with miracles?
   style: paraphrase
+  topic: miracles
   expect:
     butler_analogy: [butler_analogy.x4.pt2.ch2]
 
 - id: worldviews
   q: How does the Christian view of the world compare with the alternatives to it?
   style: plain
+  topic: worldview
   expect:
     orr_view: [orr_view.l2]
 
 - id: science-and-faith
   q: Does what we learn from studying nature conflict with what God has revealed?
   style: paraphrase
+  topic: science-and-faith
   expect:
     bavinck_revelation: [bavinck_revelation.l4]
 
 - id: pastor-catechizing
   q: Should a pastor meet with each family in the congregation to teach them personally?
   style: paraphrase
+  topic: pastoral-ministry
   expect:
     baxter_pastor: [baxter_pastor.ch3.s2]
 
 - id: sin-through-adam
   q: What does Paul mean when he says sin came into the world through one man?
   style: paraphrase
+  topic: original-sin
   expect:
     calvin_romans: [calvin_romans.ch5]
     hodge: [hodge.vol2.part2.ch8.s9]
@@ -254,6 +280,7 @@ questions:
 - id: hebrews-six
   q: Who are the people in Hebrews who once tasted the heavenly gift and then fell away?
   style: plain
+  topic: perseverance
   expect:
     henry_nt: [henry_nt.x17.ch6]
 
@@ -291,6 +318,7 @@ questions:
 - id: sunday-rest
   q: What should Christians do and not do on Sunday?
   style: paraphrase
+  topic: lords-day
   expect:
     wcf: [wcf.21.7, wcf.21.8]
     wsc: [wsc.q60, wsc.q61]
@@ -298,6 +326,7 @@ questions:
 - id: real-presence
   q: Is Christ's body physically present in the bread and wine of communion?
   style: paraphrase
+  topic: lords-supper
   expect:
     wcf: [wcf.29]
     hc: [hc.ld28, hc.ld29, hc.ld30]
@@ -307,6 +336,7 @@ questions:
 - id: chosen-beforehand
   q: Does God decide who will be saved before they have done anything good or bad?
   style: paraphrase
+  topic: predestination
   expect:
     dort: [dort.i]
     wcf: [wcf.3]
@@ -316,6 +346,7 @@ questions:
 - id: obey-government
   q: Do Christians have to obey the government, and may they serve in it?
   style: paraphrase
+  topic: civil-magistrate
   expect:
     wcf: [wcf.23]
     belgic: [belgic.36]
@@ -324,6 +355,7 @@ questions:
 - id: who-to-baptize
   q: Who should be baptized, believers only or their children too?
   style: paraphrase
+  topic: baptism
   expect:
     wcf: [wcf.28.4]
     lbcf: [lbcf.29]
