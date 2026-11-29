@@ -1,0 +1,96 @@
+// Thin client for the Theo API (src/theo/api.py). The UI only renders what comes back.
+
+export type ReadPassage = { id: string; line: string };
+
+export type AgentEvent =
+  | { type: "text"; text: string }
+  | { type: "reset" }
+  | { type: "activity"; tool: string; label: string; detail: string }
+  | { type: "result"; detail: string }
+  | {
+      type: "done";
+      answer: string;
+      read: ReadPassage[];
+      cost_usd: number | null;
+      error: string | null;
+    };
+
+export type Passage = {
+  id: string;
+  heading: string;
+  path: { id: string; heading: string }[];
+  cite: string;
+  source: string;
+  words: number;
+  markdown: string;
+  children: { id: string; heading: string; words: number }[];
+};
+
+export type ConversationSummary = { name: string; title: string; date: string };
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function json<T>(r: Response): Promise<T> {
+  if (!r.ok) {
+    let msg = r.statusText;
+    try {
+      msg = (await r.json()).detail ?? msg;
+    } catch {
+      /* not JSON */
+    }
+    throw new ApiError(r.status, msg);
+  }
+  return r.json() as Promise<T>;
+}
+
+export async function newSession(): Promise<string> {
+  return (await json<{ id: string }>(await fetch("/api/sessions", { method: "POST" }))).id;
+}
+
+/** Sends a message and calls onEvent for each streamed event until the reply is done. */
+export async function sendMessage(
+  sid: string,
+  text: string,
+  onEvent: (e: AgentEvent) => void,
+): Promise<void> {
+  const r = await fetch(`/api/sessions/${sid}/messages`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!r.ok || !r.body) await json(r); // throws ApiError
+  const reader = r.body!.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (line) onEvent(JSON.parse(line) as AgentEvent);
+    }
+  }
+}
+
+export async function interrupt(sid: string): Promise<void> {
+  await fetch(`/api/sessions/${sid}/interrupt`, { method: "POST" });
+}
+
+export async function getPassage(id: string): Promise<Passage> {
+  return json(await fetch(`/api/node/${encodeURIComponent(id)}`));
+}
+
+export async function listConversations(): Promise<ConversationSummary[]> {
+  return json(await fetch("/api/conversations"));
+}
+
+export async function getConversation(name: string): Promise<{ name: string; markdown: string }> {
+  return json(await fetch(`/api/conversations/${encodeURIComponent(name)}`));
+}

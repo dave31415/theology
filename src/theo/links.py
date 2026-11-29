@@ -81,9 +81,20 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:
         return "Working"
     cmd = tool_input.get("command", "")
     try:
-        argv = shlex.split(cmd)
+        lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
+        tokens = list(lex)
     except ValueError:
         return "Looking something up"
+    # The first `st` command in a chain like `uv run st read X && uv run st sources X`.
+    argv = []
+    for tok in tokens + [";"]:
+        if tok and all(c in "();<>|&" for c in tok):
+            if "st" in argv and argv.index("st") + 1 < len(argv):
+                break
+            argv = []
+        else:
+            argv.append(tok)
     if "st" not in argv or argv.index("st") + 1 >= len(argv):
         return "Looking something up"
     rest = argv[argv.index("st") + 1:]

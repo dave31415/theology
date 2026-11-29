@@ -50,6 +50,9 @@ def test_activity_labels():
     assert activity("Bash", {"command": "uv run st log-improvement -k tool-gap --what x"}) == \
         "Noting something for the developers"
     assert activity("Skill", {"skill": "research-question"}).startswith("Doing a thorough lookup")
+    assert activity("Bash", {"command": "uv run st read wsc.q1; uv run st sources wsc.q1"},
+                    cite=lambda n: n.upper()) == "Reading WSC.Q1"
+    assert activity("Bash", {"command": "cd .. && uv run st search grace|head"}) == "Searching “grace”"
     assert activity("Bash", {"command": "ls -la"}) == "Looking something up"
     assert activity("Bash", {"command": 'uv run st search "unclosed'}) == "Looking something up"
 

@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from "react";
+import type { ReadPassage } from "../api";
+import { Markdown } from "./Markdown";
+
+export type Step =
+  | { kind: "activity"; label: string; detail: string }
+  | { kind: "note"; text: string }
+  | { kind: "result"; detail: string };
+
+export type Turn = {
+  question: string;
+  text: string; // the answer: streamed, then replaced by the linked final version
+  steps: Step[];
+  read: ReadPassage[];
+  streaming: boolean;
+  error?: string | null;
+  cost?: number | null;
+};
+
+function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
+  const shown = details ? steps : steps.filter((s) => s.kind === "activity");
+  if (!shown.length) return null;
+  const n = steps.filter((s) => s.kind === "activity").length;
+  return (
+    <details className="steps">
+      <summary>
+        {n} lookup{n === 1 ? "" : "s"}
+      </summary>
+      <ol>
+        {shown.map((s, i) => (
+          <li key={i} className={`step step-${s.kind}`}>
+            {s.kind === "activity" && (
+              <>
+                {s.label}
+                {details && <code className="detail">{s.detail}</code>}
+              </>
+            )}
+            {s.kind === "note" && <em>{s.text}</em>}
+            {s.kind === "result" && <pre className="detail">{s.detail}</pre>}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function TurnView({
+  turn,
+  details,
+  onPassage,
+}: {
+  turn: Turn;
+  details: boolean;
+  onPassage: (id: string) => void;
+}) {
+  const last = [...turn.steps].reverse().find((s) => s.kind === "activity");
+  return (
+    <article className="turn">
+      <div className="question">{turn.question}</div>
+      <div className="answer">
+        {turn.streaming && (
+          <div className="status" role="status">
+            <span className="spinner" aria-hidden="true" />
+            {last && last.kind === "activity" ? last.label : "Thinking"}…
+          </div>
+        )}
+        {turn.text && <Markdown text={turn.text} onPassage={onPassage} />}
+        {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
+        {!turn.streaming && turn.read.length > 0 && (
+          <details className="read">
+            <summary>Passages read</summary>
+            <ul>
+              {turn.read.map((r) => (
+                <li key={r.id}>
+                  <Markdown text={`[${r.line.replace(/[[\]]/g, "\\$&")}](#node:${r.id})`} onPassage={onPassage} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <Steps steps={turn.steps} details={details} />
+        {details && turn.cost != null && <p className="muted small">Cost: ${turn.cost.toFixed(4)}</p>}
+      </div>
+    </article>
+  );
+}
+
+export function Chat({
+  turns,
+  busy,
+  details,
+  notice,
+  onSend,
+  onStop,
+  onPassage,
+}: {
+  turns: Turn[];
+  busy: boolean;
+  details: boolean;
+  notice: string | null;
+  onSend: (text: string) => void;
+  onStop: () => void;
+  onPassage: (id: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [turns]);
+
+  const send = () => {
+    const t = draft.trim();
+    if (!t || busy) return;
+    onSend(t);
+    setDraft("");
+  };
+
+  return (
+    <section className="chat">
+      <div className="turns">
+        {turns.length === 0 && (
+          <div className="welcome">
+            <h1>Theo</h1>
+            <p>
+              Ask a question in systematic theology. Answers come from the library: Scripture, the
+              Westminster Standards and other confessions, the systematic theologies, and the
+              specialist shelves. Every claim is cited.
+            </p>
+            <div className="examples">
+              {[
+                "What is justification?",
+                "Is regeneration prior to faith? Compare the authors.",
+                "How did Spurgeon preach on Romans 8:28?",
+              ].map((q) => (
+                <button key={q} className="example" onClick={() => onSend(q)} disabled={busy}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {turns.map((t, i) => (
+          <TurnView key={i} turn={t} details={details} onPassage={onPassage} />
+        ))}
+        {notice && <p className="notice">{notice}</p>}
+        <div ref={end} />
+      </div>
+      <form
+        className="composer"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <textarea
+          ref={input}
+          value={draft}
+          rows={1}
+          placeholder="Ask a question…"
+          aria-label="Your question"
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        {busy ? (
+          <button type="button" className="btn stop" onClick={onStop}>
+            Stop
+          </button>
+        ) : (
+          <button type="submit" className="btn primary" disabled={!draft.trim()}>
+            Ask
+          </button>
+        )}
+      </form>
+    </section>
+  );
+}
