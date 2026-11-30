@@ -28,3 +28,7 @@ data/llm_cache.db
 data/usage.db
 # Derived vectors (st.index.vectors)
 data/vectors/
+# Theo's accounts, logins and quotas (theo.accounts): password hashes, never in git
+data/app.db
+# Feedback sent from Theo (triaged in dev mode)
+improvements/feedback.md

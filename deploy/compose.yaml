@@ -1,0 +1,31 @@
+# Theo behind Caddy (HTTPS from Let's Encrypt). On the server, in this directory:
+#   docker compose up -d --build
+services:
+  theo:
+    build: ..
+    restart: unless-stopped
+    env_file: theo.env
+    environment:
+      FORWARDED_ALLOW_IPS: "*"          # only Caddy can reach it (no published port)
+    volumes:
+      - ./data:/data
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      THEO_DOMAIN: ${THEO_DOMAIN:?set THEO_DOMAIN in .env next to this file}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

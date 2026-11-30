@@ -1,0 +1,19 @@
+# Only code and small config go into the image; the library data is copied to the server's
+# data volume separately (deploy/push-data.sh).
+.git
+.venv
+**/__pycache__
+data/*
+!data/corrections.yaml
+!data/loci.yaml
+texts/
+conversations/
+web/node_modules
+web/dist
+logos/
+docs/
+eval/
+tests/
+*.pdf
+.env
+deploy/theo.env

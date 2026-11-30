@@ -1,0 +1,9 @@
+{$THEO_DOMAIN} {
+	encode gzip
+	# The agent's API pass-through is for the container itself, never the outside.
+	@llm path /llm/*
+	respond @llm 404
+	reverse_proxy theo:8000 {
+		flush_interval -1    # stream answers as they are written
+	}
+}
