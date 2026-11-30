@@ -671,6 +671,23 @@ theology/                         # dev mode runs here
   were picked from vol. 17 alone, so the sermon numbers mean little now.
 - **Spurgeon header glitches:** Nos. 249 and 268. Consider adding "A Defense of Calvinism"
   (`chs002.pdf`).
+- **Faster answers** (discussed 2026-11-30). An answer is mostly serial model turns: about 4-5
+  tool calls, so 5-6 turns of 5-15 s each, plus ~1.5 s of start-up per `st` command (Python and
+  the embedding model). Measure first: the Speed table in Usage (`theo costs`) splits each
+  answer into model, tools, start-up and other (`theo.costs.speed`). Then, by expected gain:
+  1. **Prefetch the first search.** Theo runs the question through hybrid search when it
+     arrives and gives the hits to the agent with the question, saving the first round trip
+     (5-15 s) for a few thousand input tokens (a cent or two) when they go unused.
+  2. **Ask for independent lookups together** (study/CLAUDE.md): all first-sweep searches in
+     one turn, all reads in the next, so fewer turns.
+  3. **Several targets in one `st` command** (`st read a b c`, `st search` with several
+     queries): start-up paid once, searches run in parallel inside.
+  4. **A resident `st`** (a small background service holding the index and the embedding model)
+     so commands start instantly. Most moving parts; only if 1-3 aren't enough.
+  5. **Effort.** Claude Opus 5.5 defaults to `medium`; a lower effort for simple questions is
+     faster and cheaper, but needs checking against answer quality first.
+  Done 2026-11-30: `st read` 2.2 s -> 0.2 s (an index-friendly subtree query) and `st search`
+  4.1 s -> 2.1 s (a covering index for search's joins).
 - **Answers that survive a dropped connection** (discussed 2026-11-30; matters most on phones,
   where locking the screen or switching apps drops the connection and stops the answer): let the
   server finish the turn when the browser goes away and keep its events, and have the page pick
