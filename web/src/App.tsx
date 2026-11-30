@@ -15,8 +15,7 @@ import {
 import { Chat, type Turn, type Version } from "./components/Chat";
 import { loadBooks } from "./scripture";
 import { splitAnswer } from "./sections";
-import { BiblePanel } from "./components/BiblePanel";
-import { PassagePanel } from "./components/PassagePanel";
+import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesContext, useSettings } from "./settings";
 import { PrefsDialog } from "./components/PrefsDialog";
@@ -32,7 +31,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: "chat" });
-  const [passage, setPassage] = useState<string | null>(null);
+  const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
+  const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -251,7 +251,7 @@ export default function App() {
     setTurns([]);
     setNotice(null);
     setView({ kind: "chat" });
-    setPassage(null);
+    setPanel(EMPTY_PANEL);
     setSidebarOpen(false);
   };
 
@@ -272,11 +272,10 @@ export default function App() {
     }
   };
 
-  const closePassage = useCallback(() => setPassage(null), []);
 
   return (
     <SourcesContext.Provider value={settings.sources}>
-      <div className={`app ${passage ? "with-panel" : ""}`}>
+      <div className={`app ${panel.passage || panel.bible ? "with-panel" : ""}`}>
         <Sidebar
           open={sidebarOpen}
           conversations={conversations}
@@ -310,7 +309,7 @@ export default function App() {
             notice={notice}
             onSend={ask}
             onStop={stop}
-            onPassage={setPassage}
+            onPassage={openItem}
             // A continued conversation's earlier turns aren't in this chat's own history, so a
             // refresh couldn't replay them (see /api/sessions/{id}/refresh).
             onRefresh={view.kind === "saved" ? null : refresh}
@@ -320,12 +319,7 @@ export default function App() {
             canContinue={view.kind === "chat" || view.session !== null}
           />
         </main>
-        {passage &&
-        (passage.startsWith("bible:") ? (
-          <BiblePanel reference={passage.slice("bible:".length)} onClose={closePassage} />
-        ) : (
-          <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />
-        ))}
+        {(panel.passage || panel.bible) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
       </div>
     </SourcesContext.Provider>
