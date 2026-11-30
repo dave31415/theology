@@ -671,6 +671,11 @@ theology/                         # dev mode runs here
   were picked from vol. 17 alone, so the sermon numbers mean little now.
 - **Spurgeon header glitches:** Nos. 249 and 268. Consider adding "A Defense of Calvinism"
   (`chs002.pdf`).
+- **Answers that survive a dropped connection** (discussed 2026-11-30; matters most on phones,
+  where locking the screen or switching apps drops the connection and stops the answer): let the
+  server finish the turn when the browser goes away and keep its events, and have the page pick
+  the stream up again (or show the finished answer) when it returns; keep the current chat across
+  a reload. About half a day.
 - **Stronger passwords** (discussed 2026-11-30, not needed for the friends trial): refuse the most
   common passwords (a built-in list, no outside service) and ones containing the username or name;
   for new accounts and password changes only.
