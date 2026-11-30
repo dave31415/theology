@@ -164,3 +164,22 @@ def test_bible_chapter():
     assert c.get("/api/bible", params={"ref": "Hezekiah 3:1"}).status_code == 400
     assert c.get("/api/bible", params={"ref": "Rom 8:1", "version": "nope"}).status_code == 400
     assert "1 cor" in c.get("/api/bible/books").json()["aliases"]
+
+
+@needs_db
+def test_passage_index():
+    from st.bible import parse
+    from st.index import passages
+    db = Q.connect()
+    try:
+        rows = passages.on(db, parse("Rom 8:28"))
+    except Exception:
+        pytest.skip("index built before the passages table (run st index)")
+    ids = [r["node_id"] for r in rows]
+    assert "calvin_romans.ch8.x9" in ids                   # section on 8:28-30
+    assert "calvin_romans.ch8" not in ids                  # its chapter is dropped for the section
+    assert "henry_nt.x4.ch8" in ids                        # Henry's chapter, book from the parent
+    assert not any(r["kind"] == "translation" for r in rows)
+    assert passages._roman("VIII") == 8 and passages._roman("xiv") == 14
+    assert passages._book("Commentary on Romans") == "Romans"
+    assert passages._book("First Peter") == "I Peter" and passages._book("Chapter 8") is None

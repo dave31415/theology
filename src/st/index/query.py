@@ -181,24 +181,23 @@ def _overlaps(a, b) -> bool:
 
 
 def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
-    """Nodes whose heading names a passage overlapping `refs`: a sermon's text, for now."""
-    from st.bible import parse
+    """Nodes *on* a passage overlapping `refs`: commentary sections and chapters, and sermons
+    preached on that text (the passages table, st.index.passages)."""
+    from st.index import passages
+    try:
+        rows = passages.on(db, refs)
+    except sqlite3.OperationalError:          # an index built before the passages table
+        return []
     out = []
-    rows = db.execute(f"SELECT n.* FROM nodes n WHERE n.title LIKE '%(%)' {filt} ORDER BY n.work_id, n.seq",
-                      fargs)
     for r in rows:
-        m = HEAD_REF.search(r["title"] or "")
-        if not m:
+        n = db.execute(f"SELECT n.* FROM nodes n WHERE n.id=? {filt}", (r["node_id"], *fargs)).fetchone()
+        if not n:
             continue
-        try:
-            theirs = parse(m.group(1))
-        except ValueError:
-            continue
-        if any(_overlaps(a, b) for a in refs for b in theirs):
-            out.append(Hit(node_id=r["id"], work_id=r["work_id"], heading=r["heading"],
-                           path=path_str(db, r["id"]), level=r["level"], words=r["total_words"],
-                           page=r["page_start"], snippet=f"on this text: {m.group(1)}", score=-1e9,
-                           cite=cite(db, r["id"])))
+        what = "on this text" if r["kind"] == "sermon" else "commentary on"
+        out.append(Hit(node_id=n["id"], work_id=n["work_id"], heading=n["heading"],
+                       path=path_str(db, n["id"]), level=n["level"], words=n["total_words"],
+                       page=n["page_start"], snippet=f"{what}: {r['span']}", score=-1e9,
+                       cite=cite(db, n["id"])))
     return out
 
 

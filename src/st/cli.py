@@ -354,6 +354,40 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
         typer.echo("")
 
 
+@app.command()
+def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8", "1 Pet 5:7"'),
+               sermons: bool = typer.Option(True, "--sermons/--no-sermons", help="Also list sermons on the text"),
+               k: int = typer.Option(3, "--k", "-k", help="Most entries per work")):
+    """Commentary on a passage: the commentary sections and chapters, and sermons preached on
+    that text, whose passage overlaps REF. An exact lookup by reference, not a text search."""
+    from st.bible import parse
+    from st.index import passages
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    db = Q.connect()
+    rows = passages.on(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
+    if not rows:
+        typer.echo(f"No commentary or sermon in the library is on {ref}. "
+                   f"Try `st search \"{ref}\" -c all` for passages that cite it.")
+        return
+    per: dict[str, int] = {}
+    kind = None
+    for r in rows:
+        if per.get(r["work_id"], 0) >= k:
+            continue
+        per[r["work_id"]] = per.get(r["work_id"], 0) + 1
+        if r["kind"] != kind:
+            kind = r["kind"]
+            typer.echo(f"\n## {'Commentaries' if kind == 'commentary' else 'Sermons on the text'}")
+        n = Q.get(db, r["node_id"])
+        typer.echo(f"- `{r['node_id']}` ({_size(n['total_words'])}) — {Q.cite(db, r['node_id'])} · on {r['span']}")
+    hidden = len(rows) - sum(per.values())
+    if hidden:
+        typer.echo(f"\n[{hidden} more; use -k to show more per work]")
+
+
 @app.command("bible-search")
 def bible_search(query: str,
                  version: Optional[str] = typer.Option("kjv", "--version", "-v",

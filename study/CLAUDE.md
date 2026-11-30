@@ -66,7 +66,7 @@ and well indexed.
 |---|---|---|
 | Doctrine ("What is justification?") | standards (Westminster first), theology | commentaries on the key texts; other confessions for comparison |
 | "Is it true? How do we know?" (God's existence, the historical Jesus, miracles, the problem of evil) | **apologetics** | theology (prolegomena), standards (WCF 1) |
-| "What does this passage mean?" | commentaries, then Scripture itself (`st verse`) | theology on the doctrine; reference for words, names and places |
+| "What does this passage mean?" | `st commentary "<ref>"` (the commentaries and sermons *on* that passage), then Scripture itself (`st verse`) | theology on the doctrine; reference for words, names and places |
 | A biblical word, name, place or custom | reference | commentaries |
 | The Christian life: sin, assurance, prayer, affections | **practical** | standards, theology |
 | Pastoral work, preaching, worship practice | **ministry**, `standards/church_order` | theology on the church |
@@ -153,6 +153,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st read NODE [-m 3000]` | The section's text. If it is too long, you get its own text plus its children to choose from. |
 | `uv run st find "phrase" -i NODE_OR_WORK_OR_all [-n 5]` | The paragraphs inside a section, or a whole work, that contain a phrase or words, each with its page and citation. Use it to search within long lectures and chapters, to check a quote, or to get the page of a sentence. |
 | `uv run st near NODE` | Parent and neighbouring sections |
+| `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 

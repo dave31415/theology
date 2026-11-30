@@ -1,0 +1,137 @@
+"""The passage index: which Bible passage each commentary section or sermon is *on*.
+
+A commentary section headed "Romans 8:28-30" (Calvin), a chapter "Romans › Chapter VIII"
+(Henry), and a sermon titled "… (Matthew 22:30)" (Spurgeon) each get a row with the verses
+they cover. That makes "commentary on Rom 8:28" an exact lookup (st commentary, the Bible
+reader), not a text search that also finds every passing mention of the verse.
+
+Headings are read in context: a "Chapter VIII" takes its book from an ancestor heading
+("Romans", "First Peter") or from the work's title ("Commentary on Romans").
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS passages (
+  node_id TEXT, work_id TEXT, kind TEXT,          -- kind: commentary | sermon | translation
+  book_ord INT, start INT, stop INT,              -- chapter*1000 + verse; whole chapter = 0..999
+  span TEXT
+);
+CREATE INDEX IF NOT EXISTS passages_book ON passages(book_ord, start, stop);
+"""
+
+KINDS = {"commentaries": "commentary", "sermons": "sermon"}
+HEAD_REF = re.compile(r"\(([^()]*\d[^()]*)\)\s*$")          # 'Faith and Regeneration (1 John 5:1)'
+CHAPTER = re.compile(r"^(?:chapter|chap\.?|psalm)\s+([ivxlc]+|\d+)\b\.?$", re.I)
+ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+
+def _roman(s: str) -> int | None:
+    if s.isdigit():
+        return int(s)
+    total, prev = 0, 0
+    for ch in reversed(s.lower()):
+        v = ROMAN.get(ch)
+        if v is None:
+            return None
+        total += -v if v < prev else v
+        prev = max(prev, v)
+    return total or None
+
+
+def _book(text: str) -> str | None:
+    """The Bible book a heading or title names on its own: 'Romans', 'First Peter',
+    'Commentary on Romans', 'Romans 8' (but not 'Chapter 8')."""
+    from st.bible import book_name
+    t = re.sub(r"^.*?\bon\s+(?:the\s+)?(?:(?:book|epistle|gospel)\s+of\s+)?", "", text.strip(), flags=re.I)
+    t = re.sub(r"\s+\d.*$", "", t).strip(" .:")
+    if not t or len(t) > 30:
+        return None
+    try:
+        return book_name(t)
+    except Exception:
+        return None
+
+
+def _refs(heading: str, title: str | None, book: str | None, sermon: bool):
+    """The passages a node is on, from its own heading or title."""
+    from st.bible import Ref, parse
+    if sermon:
+        m = HEAD_REF.search(title or "")
+        if not m:
+            return []
+        try:
+            return parse(m.group(1))
+        except ValueError:
+            return []
+    h = (heading or "").strip()
+    if re.search(r"\d", h) and _book(h):              # 'Romans 8:28-30', 'Psalm 23'
+        try:
+            return parse(h)
+        except ValueError:
+            pass
+    m = CHAPTER.match(h)
+    if m and book:                                     # 'Chapter VIII' under 'Romans'
+        n = _roman(m.group(1))
+        if n:
+            return [Ref(book, n, None, n, None)]
+    return []
+
+
+def build(db: sqlite3.Connection) -> int:
+    """(Re)build the passages table from the nodes and works tables. Returns the row count."""
+    from st.bible import BOOKS
+    order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
+    db.executescript(SCHEMA)
+    db.execute("DELETE FROM passages")
+    rows = []
+    for w in db.execute("SELECT id, title, category FROM works").fetchall():
+        kind = KINDS.get((w[2] or "").split("/")[0])
+        if not kind:
+            continue
+        work_book = _book(w[1] or "")
+        books: dict[str, str | None] = {}            # node id -> book in force there
+        translation: set[str] = set()                # nodes inside the author's own translation
+        for nid, parent, heading, title in db.execute(
+                "SELECT id, parent_id, heading, title FROM nodes WHERE work_id=? ORDER BY seq", (w[0],)):
+            own = _book(heading or "") if not re.search(r"\d", heading or "") else None
+            book = own or books.get(parent) or work_book
+            books[nid] = book
+            if parent in translation or re.match(r"(new\s+)?translation\b", heading or "", re.I):
+                translation.add(nid)
+            node_kind = "translation" if nid in translation else kind
+            for r in _refs(heading, title, book, kind == "sermon"):
+                if r.book not in order:
+                    continue
+                start = r.ch1 * 1000 + (r.v1 or 0)
+                stop = r.ch2 * 1000 + (r.v2 if r.v2 is not None else 999)
+                rows.append((nid, w[0], node_kind, order[r.book], start, stop, str(r)))
+    db.executemany("INSERT INTO passages VALUES (?,?,?,?,?,?,?)", rows)
+    db.commit()
+    return len(rows)
+
+
+def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[sqlite3.Row]:
+    """Nodes on a passage overlapping any of `refs`, most specific first within each work.
+    A node is dropped when one of its descendants also matches (Calvin's section on 8:28-30
+    beats his whole chapter 8)."""
+    from st.bible import BOOKS
+    order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
+    found: dict[str, sqlite3.Row] = {}
+    for r in refs:
+        lo = r.ch1 * 1000 + (r.v1 or 0)
+        hi = r.ch2 * 1000 + (r.v2 if r.v2 is not None else 999)
+        q = ("SELECT p.*, (p.stop - p.start) AS width, w.author, w.title AS work_title, w.year, w.tradition "
+             "FROM passages p JOIN works w ON w.id = p.work_id "
+             f"WHERE p.book_ord=? AND p.start<=? AND p.stop>=? AND p.kind IN ({','.join('?' * len(kinds))})")
+        for row in db.execute(q, (order[r.book], hi, lo, *kinds)):
+            found.setdefault(row["node_id"], row)
+    ids = set(found)
+    def has_matching_descendant(nid: str) -> bool:
+        return any(o != nid and o.startswith(nid + ".") for o in ids)
+    keep = [row for nid, row in found.items() if not has_matching_descendant(nid)]
+    keep.sort(key=lambda x: (x["kind"] != "commentary", x["year"] or 0, x["work_id"], x["start"], x["width"]))
+    return keep
