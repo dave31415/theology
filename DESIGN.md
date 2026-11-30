@@ -671,6 +671,16 @@ theology/                         # dev mode runs here
   were picked from vol. 17 alone, so the sermon numbers mean little now.
 - **Spurgeon header glitches:** Nos. 249 and 268. Consider adding "A Defense of Calvinism"
   (`chs002.pdf`).
+- **Stronger passwords** (discussed 2026-11-30, not needed for the friends trial): refuse the most
+  common passwords (a built-in list, no outside service) and ones containing the username or name;
+  for new accounts and password changes only.
+- **Email on accounts** (discussed 2026-11-30, wait until someone forgets a password): an email
+  field and self-service password reset by emailed link, through a sending service (Resend,
+  Postmark) whose key goes in `theo.env`. Today the owner resets passwords with
+  `theo user password NAME`.
+- **Tell friends what is private** when inviting them: private between friends, not confidential.
+  The owner can read stored conversations and the cost log; Anthropic sees every question. The
+  privacy page and encrypted history are Phases C and D (FRONTEND.md).
 - **Reference search fallback floods results.** When no source writes a reference exactly
   (`st search "Romans 7:1"`), `search()` falls back to the words, OR'd: "Romans", "7" and "1"
   match nearly everything. The fallback should need all the words, or drop the numbers.
