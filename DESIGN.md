@@ -671,6 +671,9 @@ theology/                         # dev mode runs here
   were picked from vol. 17 alone, so the sermon numbers mean little now.
 - **Spurgeon header glitches:** Nos. 249 and 268. Consider adding "A Defense of Calvinism"
   (`chs002.pdf`).
+- **Reference search fallback floods results.** When no source writes a reference exactly
+  (`st search "Romans 7:1"`), `search()` falls back to the words, OR'd: "Romans", "7" and "1"
+  match nearly everything. The fallback should need all the words, or drop the numbers.
 - **`st topic` without Jev:** failed judgments drop their passages; it could fall back to the
   search order instead, as `--rerank` does.
 
@@ -871,7 +874,7 @@ theology out; where separating would add complexity or cognitive load, leave it 
 Each step below is a few small commits and leaves everything working. Tests come first so the
 refactors after them are checked.
 
-**Step 1. Tests that don't need the real library**
+**Step 1. Tests that don't need the real library** *(done 2026-11-30: 74 Python tests, 10 web tests, CI)*
 - One paths module (`st.paths`: project root, data dir, index path, books dir) with an
   environment override, replacing the `ROOT`/`DB_PATH` constants imported in many places.
 - A fixture library in `tests/fixtures/`: two or three short public-domain works in

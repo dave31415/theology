@@ -64,7 +64,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   backend that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
   client. Build it with `cd web && npm install && npm run build`, then run `uv run theo serve`
   (127.0.0.1:8000). For development, run `uv run theo serve --reload` and `npm run dev` in `web/`.
-  Tests: `uv run pytest tests`. The agent's API calls go through a local pass-through with a
+  Tests: `uv run pytest tests` (they build their own small library from `tests/fixtures/`;
+  regenerate it with `uv run python tests/fixtures/make.py`), `uv run ruff check src tests eval`,
+  and `npm test` in `web/`. CI runs all three (`.github/workflows/ci.yml`). The agent's API calls go through a local pass-through with a
   response cache keyed on the exact request (`src/theo/llmcache.py`, `data/llm_cache.db`). Turn it
   off with `theo serve --no-cache`, and inspect or empty it with `theo cache info` and
   `theo cache clear`.
