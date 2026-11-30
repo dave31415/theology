@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { content } from "../content";
 import { listShelves, type Shelf } from "../api";
 import type { Length, Settings, SourcesMode } from "../settings";
 
@@ -87,9 +88,7 @@ export function PrefsDialog({
               </label>
             ))}
           </div>
-          <p className="muted small">
-            Scripture and the Westminster Standards still come first; these shelves are searched as well.
-          </p>
+          <p className="muted small">{content.shelvesNote}</p>
         </fieldset>
 
         <fieldset>

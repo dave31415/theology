@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { content } from "../content";
 import type { Cached, ReadPassage } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { Markdown } from "./Markdown";
@@ -220,20 +221,12 @@ export function Chat({
         {turns.length === 0 && !earlier && (
           <div className="welcome">
             <h1 className="welcome-logo">
-              <img className="logo-for-light" src="/logo-light.png" alt="Theo — Explore theology" width="200" height="200" />
-              <img className="logo-for-dark" src="/logo-dark.png" alt="Theo — Explore theology" width="200" height="200" />
+              <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="200" height="200" />
+              <img className="logo-for-dark" src="/logo-dark.png" alt={content.logoAlt} width="200" height="200" />
             </h1>
-            <p>
-              Ask a question in systematic theology. Answers come from the library: Scripture, the
-              Westminster Standards and other confessions, the systematic theologies, and the
-              specialist shelves. Every claim is cited.
-            </p>
+            <p>{content.welcome}</p>
             <div className="examples">
-              {[
-                "What is justification?",
-                "Is regeneration prior to faith? Compare the authors.",
-                "How did Spurgeon preach on Romans 8:28?",
-              ].map((q) => (
+              {content.examples.map((q) => (
                 <button key={q} className="example" onClick={() => onSend(q)} disabled={busy}>
                   {q}
                 </button>
