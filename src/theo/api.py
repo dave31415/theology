@@ -34,6 +34,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
 from st.render import node_markdown
@@ -244,7 +245,7 @@ def bible(ref: str, version: str = "kjv"):
         raise HTTPException(400, str(e))
     try:
         db = Q.connect()
-    except SystemExit as e:
+    except NotReady as e:
         raise HTTPException(503, str(e))
     first = refs[0]
     book, ch = first.book, first.ch1
@@ -280,7 +281,7 @@ def commentary(ref: str):
     try:
         db = Q.connect()
         rows = passages.on(db, refs)
-    except SystemExit as e:
+    except NotReady as e:
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the passages table
@@ -320,7 +321,7 @@ def library():
     from st.bible import VERSIONS
     try:
         db = Q.connect()
-    except SystemExit as e:
+    except NotReady as e:
         raise HTTPException(503, str(e))
     words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
                             "(SELECT id FROM works) GROUP BY parent_id"))
@@ -386,11 +387,11 @@ def feedback(req: Feedback):
 def node(node_id: str):
     try:
         db = Q.connect()
-    except SystemExit as e:
+    except NotReady as e:
         raise HTTPException(503, str(e))
     try:
         n = Q.get(db, node_id)
-    except SystemExit:
+    except NotFound:
         n = None
     if not n:
         w = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()

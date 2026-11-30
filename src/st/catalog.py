@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+from st.errors import CatalogError, NotFound
 from st.paths import ROOT, TEXTS
 
 CATALOG = ROOT / "catalog.yaml"
@@ -71,7 +72,7 @@ def _load() -> tuple[dict[str, Entry], dict[str, Entry], list[File]]:
         e = Entry(**w, files=files)
         ns = bibles_ if e.kind == "bible" else works
         if e.id in ns:
-            raise SystemExit(f"catalog.yaml: duplicate {e.kind} id {e.id!r}")
+            raise CatalogError(f"catalog.yaml: duplicate {e.kind} id {e.id!r}")
         ns[e.id] = e
     support = [File(**f) for f in d.get("support_files", [])]
     return works, bibles_, support
@@ -86,21 +87,21 @@ def work(wid: str) -> Entry:
     try:
         return entries()[wid]
     except KeyError:
-        raise SystemExit(f"{wid!r} is not in catalog.yaml") from None
+        raise NotFound(f"{wid!r} is not in catalog.yaml") from None
 
 
 def bible(vid: str) -> Entry:
     try:
         return _load()[1][vid]
     except KeyError:
-        raise SystemExit(f"Bible {vid!r} is not in catalog.yaml") from None
+        raise NotFound(f"Bible {vid!r} is not in catalog.yaml") from None
 
 
 def _file(e: Entry, role: str | None) -> Path:
     for f in e.files:
         if f.role == role:
             return f.abspath
-    raise SystemExit(f"catalog.yaml: {e.kind} {e.id} has no file with role {role!r}")
+    raise CatalogError(f"catalog.yaml: {e.kind} {e.id} has no file with role {role!r}")
 
 
 def path(wid: str, role: str | None = None) -> Path:

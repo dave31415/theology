@@ -6,6 +6,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
+from st.errors import NotFound, NotReady
 from st.index.build import DB_PATH
 from st.model import strip_markers
 
@@ -21,7 +22,7 @@ UNPAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "none"}
 
 def connect() -> sqlite3.Connection:
     if not DB_PATH.exists():
-        raise SystemExit("No index yet. Run: st index")
+        raise NotReady("No index yet. Run: st index")
     db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db
@@ -292,7 +293,7 @@ def get(db, node_id: str):
     if row is None:
         work = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
         if work is None:
-            raise SystemExit(f"No such node: {node_id}")
+            raise NotFound(f"No such node: {node_id}")
     return row
 
 
@@ -315,7 +316,7 @@ def source_line(db, node_id: str) -> str:
     """One readable bullet for a Sources list: author, book, the path of headings, pages."""
     anc = ancestors(db, node_id)
     if not anc:
-        raise SystemExit(f"No such node: {node_id}")
+        raise NotFound(f"No such node: {node_id}")
     w = db.execute("SELECT * FROM works WHERE id=?", (anc[0]["work_id"],)).fetchone()
     path = " › ".join(r["heading"] for r in anc)
     if is_confessional(w):

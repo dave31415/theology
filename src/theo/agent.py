@@ -28,6 +28,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
                               PermissionResultDeny, ResultMessage, StreamEvent, TextBlock,
                               ToolResultBlock, ToolUseBlock, UserMessage)
 
+from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
 from theo import llmcache, usage
@@ -64,7 +65,7 @@ def _options(sid: str, resume: str | None = None, append: str = "") -> ClaudeAge
 def _db():
     try:
         return Q.connect()
-    except SystemExit:
+    except NotReady:
         return None
 
 
@@ -218,7 +219,7 @@ def _finish(answer: str, commands: list[str], db) -> dict:
     for nid in cited_ids(commands) + read_ids(commands):
         try:
             lines[nid] = Q.source_line(db, nid)
-        except BaseException:          # unknown node ID: nothing to link
+        except NotFound:               # unknown node ID: nothing to link
             pass
     read = [{"id": nid, "line": lines[nid]} for nid in read_ids(commands) if nid in lines]
     return {"answer": link_sources(answer, lines), "read": read}

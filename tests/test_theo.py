@@ -227,3 +227,11 @@ def test_feedback(tmp_path, monkeypatch):
     c.post("/api/feedback", json={"kind": "feature", "text": "A reading plan."})
     assert "· feature · open" in (tmp_path / "feedback.md").read_text()
     assert c.post("/api/feedback", json={"text": ""}).status_code == 422
+
+
+def test_no_index_is_503_and_unknown_node_is_404(tmp_path, monkeypatch):
+    c = TestClient(app)
+    assert c.get("/api/node/no.such.node").status_code == 404
+    monkeypatch.setattr(Q, "DB_PATH", tmp_path / "missing.db")
+    r = c.get("/api/library")
+    assert r.status_code == 503 and "st index" in r.json()["detail"]

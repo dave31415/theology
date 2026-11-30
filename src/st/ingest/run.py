@@ -7,6 +7,7 @@ import subprocess
 from functools import partial
 
 from st.books import write_work
+from st.errors import NotFound
 from st.paths import BOOKS_DIR, ROOT, TEXTS
 BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck", "boyce"]
 
@@ -180,7 +181,7 @@ def ingest(work_ids: list[str] | None = None) -> list[str]:
     done = []
     for wid in work_ids or list(reg):
         if wid not in reg:
-            raise SystemExit(f"Unknown work {wid!r}; known: {', '.join(reg)}")
+            raise NotFound(f"Unknown work {wid!r}; known: {', '.join(reg)}")
         try:
             work = reg[wid]()
         except (FileNotFoundError, OSError, subprocess.CalledProcessError) as e:

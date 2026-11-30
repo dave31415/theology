@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from st.errors import NotReady
+
 DEFAULT_KEY_FILE = Path.home() / ".config" / "jev" / "api_key.txt"
 
 
@@ -22,9 +24,9 @@ def api_key() -> str:
     try:
         key = path.read_text().strip()
     except FileNotFoundError:
-        raise SystemExit(f"No TypeSafe API key: set TYPESAFE_API_KEY or put the key in {path}") from None
+        raise NotReady(f"No TypeSafe API key: set TYPESAFE_API_KEY or put the key in {path}") from None
     if not key:
-        raise SystemExit(f"TypeSafe API key file is empty: {path}")
+        raise NotReady(f"TypeSafe API key file is empty: {path}")
     return key
 
 
@@ -32,5 +34,5 @@ def client(**kw):
     try:
         from typesafe_sdk import TypeSafeClient
     except ImportError:
-        raise SystemExit("TypeSafe SDK not installed: run `uv sync`") from None
+        raise NotReady("TypeSafe SDK not installed: run `uv sync`") from None
     return TypeSafeClient(api_key=api_key(), **kw)

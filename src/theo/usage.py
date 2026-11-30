@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 import os
 from datetime import datetime, timezone
 
+from st.errors import NotReady
 from st.paths import DATA
 
 DB_PATH = DATA / "usage.db"
@@ -287,7 +288,7 @@ def report_text() -> str:
     try:
         from st.index import query as Q
         shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect())}
-    except SystemExit:
+    except NotReady:
         pass
     by_shelf: dict[str, list[int]] = {}
     for work, used in db.execute("SELECT work_id, (opened OR cited) FROM c WHERE kind = 'search'"):

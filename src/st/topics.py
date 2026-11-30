@@ -18,6 +18,7 @@ from functools import lru_cache
 
 import yaml
 
+from st.errors import NotFound
 from st.paths import ROOT
 
 LOCI = ROOT / "data" / "loci.yaml"
@@ -74,8 +75,8 @@ def lookup(name: str) -> Topic:
     if len(hits) == 1:
         return hits[0]
     if hits:
-        raise SystemExit(f"{name!r} matches several topics: " + ", ".join(t.id for t in hits))
-    raise SystemExit(f"No topic {name!r}. `uv run st topic` lists them.")
+        raise NotFound(f"{name!r} matches several topics: " + ", ".join(t.id for t in hits))
+    raise NotFound(f"No topic {name!r}. `uv run st topic` lists them.")
 
 
 def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: int = 8,

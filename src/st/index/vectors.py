@@ -20,6 +20,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from st.errors import NotReady
 from st.index.build import DB_PATH
 from st.index import query as Q
 
@@ -112,9 +113,9 @@ def available() -> bool:
 @lru_cache(maxsize=1)
 def _load():
     if not OUT.exists():
-        raise SystemExit("No vectors yet. Run: uv run st index")
+        raise NotReady("No vectors yet. Run: uv run st index")
     if not available():
-        raise SystemExit("The vectors are out of date with the index: run `uv run st index`")
+        raise NotReady("The vectors are out of date with the index: run `uv run st index`")
     z = np.load(OUT)
     return z["ids"], z["nodes"], z["works"], z["vecs"].astype(np.float32)
 
