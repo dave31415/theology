@@ -272,7 +272,10 @@ export default function App() {
   };
 
   const newChat = () => {
-    if (busy) stop();
+    if (busy) {
+      if (!window.confirm("Theo is still answering. Stop the answer and start a new chat?")) return;
+      stop();
+    }
     generation.current++;
     session.current = null;
     conversation.current = null;
