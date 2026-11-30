@@ -693,6 +693,11 @@ Commentaries (goal: at least two or three commentaries on every passage)
   it at its verse headings instead.
 - **Henry page numbers** look wrong in places (every Romans chapter shows p. 363). Check the CCEL
   page breaks.
+- **Search balance across multi-volume authors.** `st search` balances results per *work*, and
+  Calvin is 45 works against Henry's 6, so Calvin fills most commentary slots. Balance per
+  author (or per commentary set) instead.
+- **Keep near-empty headings out of search.** Calvin's lecture headings ("Lecture seventy
+  first", 2 words) match words like "seventy". Skip nodes with almost no own text.
 - **A coverage report**, e.g. `st commentary --coverage`: which books and chapters have how many
   commentaries, to steer the next batches.
 
