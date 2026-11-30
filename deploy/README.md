@@ -18,9 +18,11 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
 1. **DNS.** Add an `A` record for the subdomain (`theo`) pointing at the server's IP address.
    Wait until `dig +short theo.example.com` prints that address.
-2. **The server.** Log in as root and run:
+2. **The server.** Log in (`ssh ubuntu@SERVER_IP` on Lightsail, `root@` elsewhere), become root
+   with `sudo -i`, and run:
 
    ```sh
+   apt-get update && apt-get install -y unattended-upgrades    # automatic security updates
    curl -fsSL https://get.docker.com | sh
    fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
    echo '/swapfile none swap sw 0 0' >> /etc/fstab        # a backstop if memory runs short
@@ -32,10 +34,12 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
    echo "THEO_DOMAIN=theo.example.com" > .env
    ```
 
+   On Lightsail, also open ports 80 and 443 in the instance's Networking tab, and attach a static IP.
+
 3. **The library.** On your own machine, from the repository:
 
    ```sh
-   deploy/push-data.sh root@SERVER_IP         # about 1.6 GB the first time
+   deploy/push-data.sh ubuntu@SERVER_IP       # about 1.6 GB the first time (root@ elsewhere)
    ```
 
 4. **Start it**, on the server:
