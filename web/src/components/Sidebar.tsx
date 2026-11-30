@@ -1,4 +1,5 @@
 import type { ConversationSummary } from "../api";
+import { signOut, useMe } from "./Auth";
 
 export function Sidebar({
   open,
@@ -8,6 +9,7 @@ export function Sidebar({
   onOpenDisplay,
   onOpenSources,
   onOpenFeedback,
+  onOpenInvite,
   onNewChat,
   onOpenConversation,
   onClose,
@@ -19,10 +21,12 @@ export function Sidebar({
   onOpenDisplay: () => void;
   onOpenSources: () => void;
   onOpenFeedback: () => void;
+  onOpenInvite: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
   onClose: () => void;
 }) {
+  const me = useMe();
   return (
     <>
       {open && <div className="scrim" onClick={onClose} aria-hidden="true" />}
@@ -60,9 +64,22 @@ export function Sidebar({
           <button className="btn wide" onClick={onOpenFeedback}>
             Feedback…
           </button>
+          {me.auth && me.role === "owner" && (
+            <button className="btn wide" onClick={onOpenInvite}>
+              Invite a friend…
+            </button>
+          )}
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
           </button>
+          {me.auth && (
+            <div className="side-user">
+              <span title={me.username}>{me.name}</span>
+              <button className="link-btn" onClick={signOut}>
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       </nav>
     </>

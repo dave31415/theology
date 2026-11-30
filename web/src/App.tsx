@@ -22,6 +22,7 @@ import { DisplayDialog } from "./components/DisplayDialog";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { PrefsDialog } from "./components/PrefsDialog";
+import { InviteDialog } from "./components/InviteDialog";
 
 // A saved conversation is shown with its own composer, so it can be continued.
 type View =
@@ -43,6 +44,7 @@ export default function App() {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const session = useRef<string | null>(null);
   // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
@@ -296,6 +298,10 @@ export default function App() {
             setSidebarOpen(false);
             setDisplayOpen(true);
           }}
+          onOpenInvite={() => {
+            setSidebarOpen(false);
+            setInviteOpen(true);
+          }}
           onOpenFeedback={() => {
             setSidebarOpen(false);
             setFeedbackOpen(true);
@@ -350,6 +356,7 @@ export default function App() {
         {(panel.passage || panel.bible || panel.commentary) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
         <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
+        <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
         <FeedbackDialog
           open={feedbackOpen}
           onClose={() => setFeedbackOpen(false)}

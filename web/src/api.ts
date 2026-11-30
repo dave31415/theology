@@ -49,9 +49,51 @@ async function json<T>(r: Response): Promise<T> {
     } catch {
       /* not JSON */
     }
+    // Signed out (the login expired, or the account was disabled): the app shows the sign-in page.
+    if (r.status === 401) window.dispatchEvent(new Event(SIGNED_OUT));
     throw new ApiError(r.status, msg);
   }
   return r.json() as Promise<T>;
+}
+
+/** Dispatched on window whenever the server says nobody is signed in. */
+export const SIGNED_OUT = "theo:signed-out";
+
+const post = (url: string, body: unknown) =>
+  fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+/** The signed-in user. auth is false when Theo runs without sign-in (`theo serve --no-auth`). */
+export type Me = {
+  username: string;
+  name: string;
+  role: "owner" | "friend";
+  quota: { used: number; limit: number | null };
+  auth: boolean;
+};
+
+export async function getMe(): Promise<Me> {
+  return json(await fetch("/api/me"));
+}
+
+export async function login(username: string, password: string): Promise<Me> {
+  return json(await post("/api/login", { username, password }));
+}
+
+export async function logout(): Promise<void> {
+  await post("/api/logout", {});
+}
+
+export async function checkInvitation(token: string): Promise<void> {
+  await json(await fetch(`/api/invitations/${encodeURIComponent(token)}`));
+}
+
+export async function acceptInvitation(token: string, username: string, name: string, password: string): Promise<Me> {
+  return json(await post(`/api/invitations/${encodeURIComponent(token)}`, { username, name, password }));
+}
+
+/** Owner only: a one-time invitation link. */
+export async function createInvitation(note: string): Promise<{ link: string; days: number }> {
+  return json(await post("/api/invitations", { note }));
 }
 
 /** A new chat; with resume (a saved conversation's session ID) it continues that conversation. */
