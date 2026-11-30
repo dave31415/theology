@@ -643,6 +643,10 @@ theology/                         # dev mode runs here
   - Theo's pass-through proxy sees every call, so it can log them, with real billing figures
     rather than Claude Code's running totals.
   - This feeds the per-user quotas and admin usage view planned for Phases B–C (FRONTEND.md).
+- **Dark theme: a charcoal background instead of near-black.** Light text on `#17161a`
+  "blooms" and is tiring to read. Try a charcoal background (around `#1e1f22`–`#26272b`) with
+  slightly softened text, and check the contrast stays at least 7:1 for body text. The tokens are
+  in `web/src/styles.css` (`--bg`, `--surface`, `--surface-2`, `--text`).
 - **A separate API key for the app** (to discuss).
   - Today Theo runs on the owner's Claude Code login, so testing and use draw on the owner's
     plan, and its limits block the owner's own work.
