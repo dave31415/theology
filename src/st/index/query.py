@@ -1,4 +1,5 @@
-"""Read-side queries over data/theology.db: search, outline, read, neighbours, citations."""
+"""Read-side queries over data/theology.db: search, outline, read, neighbours. Citations are in
+st.cite (re-exported here as cite and source_line)."""
 
 from __future__ import annotations
 
@@ -11,13 +12,7 @@ from st.index.build import DB_PATH
 from st.model import strip_markers
 
 from st import catalog as _catalog
-
-# citation style per work, from catalog.yaml
-_CAT = _catalog.entries()
-SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
-BOOK_ABBR = {w: e.cite["abbr"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
-PDF_PAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "pdf"}
-UNPAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "none"}
+from st.cite import cite, source_line  # noqa: F401  (re-exported: Q.cite, Q.source_line)
 
 
 def connect() -> sqlite3.Connection:
@@ -65,91 +60,7 @@ def path_str(db, node_id: str) -> str:
     return " › ".join(r["heading"] for r in ancestors(db, node_id))
 
 
-def cite(db, node_id: str, page: str | None = None) -> str:
-    """Citation in the author's own divisions, e.g. 'Hodge, ST III, Ch. XVII § 2, p. 118'."""
-    anc = ancestors(db, node_id)
-    if not anc:
-        return node_id
-    wid = anc[0]["work_id"]
-    w = db.execute("SELECT * FROM works WHERE id=?", (wid,)).fetchone()
-    if is_confessional(w):
-        return _cite_confessional(w, anc)
-    if w["category"] == "sermons":
-        return _cite_sermon(w, anc, page)
-    passage = next((r["title"] for r in reversed(anc) if r["level"] == "Passage"), None)
-    if passage is None and w["category"] == "commentaries":
-        try:          # a section headed by its passage, without CCEL markers ('Daniel 9:24')
-            row = db.execute("SELECT span FROM passages WHERE node_id=? AND kind='commentary'",
-                             (node_id,)).fetchone()
-            passage = row[0] if row and ":" in row[0] else None
-        except sqlite3.OperationalError:
-            pass
-    if passage is not None:
-        # a commentary's section on a passage: 'Calvin on Romans 8:28', 'Henry on Acts 1:6–11, p. 1'
-        pg = page or anc[-1]["page_start"]
-        pgs = f", p. {pg}" if wid not in UNPAGED and pg else ""
-        name = SHORT.get(wid) or _surname(w["author"]) or wid
-        return f"{name} on {passage}{pgs}"
-    parts = []
-    for r in anc:
-        num = r["number"] or ""
-        lvl = r["level"]
-        if lvl == "Volume":
-            parts.append(num.replace("Volume ", ""))
-        elif lvl in ("Chapter", "Part", "Section") and num:
-            parts.append(num.replace("Chapter ", "ch. ").replace("Section ", "sec. ").replace("Part ", "Pt "))
-        elif lvl == "Part":
-            parts.append(f'"{r["title"]}"')
-        elif lvl == "§":
-            parts.append(num)
-        elif num:
-            parts.append(num.rstrip("."))
-        elif lvl in ("Division", "Study aids", "Glossary", "Appendix"):
-            parts.append(f'"{r["title"]}"')
-    pg = page or anc[-1]["page_start"]
-    pgs = ""
-    if wid not in UNPAGED and pg:
-        pgs = f", {'pdf ' if wid in PDF_PAGED else ''}p. {pg}"
-    name = SHORT.get(wid) or _surname(w["author"]) or wid
-    abbr = BOOK_ABBR.get(wid) or w["short"] or ""
-    if wid not in SHORT:
-        # works added later: every division counts, numbered ones by number, the rest by title
-        # ('Henry, Commentary "Romans" ch. V'; 'Calvin, Romans ch. 5 "Romans 5:12-14"')
-        parts = []
-        for r in anc:
-            num = (r["number"] or "").replace("Chapter ", "ch. ").replace("Section ", "sec. ") \
-                .replace("Part ", "Pt ").replace("Book ", "Bk ").replace("Lecture ", "Lect. ")
-            if num:
-                parts.append(num)
-            elif r["title"] and r["level"] not in ("Letter",):
-                parts.append(f'"{r["title"]}"')
-    return f"{name}, {abbr} {' '.join(parts)}{pgs}".replace("  ", " ").replace(" ,", ",")
-
-
 CATEGORY_ORDER = _catalog.category_order()
-
-
-def is_confessional(w) -> bool:
-    return (w["category"] or "").startswith("standards")
-
-
-def _surname(author: str) -> str:
-    return author.split(" and ")[0].split(",")[0].split()[-1] if author else ""
-
-
-def _cite_confessional(w, anc) -> str:
-    """'WCF 11.1', 'WSC Q. 33', 'HC Q. 1 (LD 1)', 'Dort I, Rej. 3', 'BC Art. 22', 'The Nicene Creed (381)'."""
-    n = anc[-1]
-    label = (n["number"] or "").replace("Chapter ", "ch. ").replace("Article ", "Art. ")
-    if not label:
-        label = f'"{n["title"]}"' if w["short"] else n["title"]
-    lds = [r for r in anc if r["level"] == "Lord’s Day"]
-    if lds and n["level"] != "Lord’s Day":
-        label += f" ({lds[0]['number'].replace('Lord’s Day', 'LD')})"
-    return f"{w['short']} {label}".strip()
-
-
-HEAD_REF = re.compile(r"\(([^()]*\d[^()]*)\)\s*$")     # 'Faith and Regeneration (1 John 5:1)'
 
 
 def _refs(q: str):
@@ -184,12 +95,6 @@ def _ref_query(refs) -> str:
                 nums = [ch] + ([str(r.v1)] if r.v1 is not None else [])
                 phrases.add(" ".join(toks + nums))
     return "text : (" + " OR ".join(f'"{p}"' for p in sorted(phrases)) + ")"
-
-
-def _overlaps(a, b) -> bool:
-    lo = lambda r: (r.ch1, r.v1 or 0)
-    hi = lambda r: (r.ch2, r.v2 or 999)
-    return a.book == b.book and lo(a) <= hi(b) and lo(b) <= hi(a)
 
 
 def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
@@ -308,73 +213,6 @@ def works(db):
     rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
     rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
     return sorted(rows, key=lambda r: rank.get(r["category"], len(rank)))
-
-
-def source_line(db, node_id: str) -> str:
-    """One readable bullet for a Sources list: author, book, the path of headings, pages."""
-    anc = ancestors(db, node_id)
-    if not anc:
-        raise NotFound(f"No such node: {node_id}")
-    w = db.execute("SELECT * FROM works WHERE id=?", (anc[0]["work_id"],)).fetchone()
-    path = " › ".join(r["heading"] for r in anc)
-    if is_confessional(w):
-        return f"*{w['title']}* — {path} ({cite(db, node_id)})"
-    n = anc[-1]
-    if w["category"] == "sermons":
-        return _sermon_source(w, anc)
-    pages = ""
-    if w["id"] not in UNPAGED and n["page_start"]:
-        a, b = n["page_start"], n["page_end"]
-        pdf = "pdf " if w["id"] in PDF_PAGED else ""
-        pages = f" ({pdf}pp. {a}–{b})" if b and b != a else f" ({pdf}p. {a})"
-    return f"{w['author']}, *{w['title']}* — {path}{pages}"
-
-
-def _cite_sermon(w, anc, page=None) -> str:
-    """'Spurgeon, MTP 17, No. 979 II, pdf p. 7'; volumes 1–6 are NPSP (New Park Street Pulpit)."""
-    vol = next((r for r in anc if r["level"] == "Volume"), None)
-    serm = next((r for r in anc if r["level"] == "Sermon"), None)
-    div = next((r for r in anc if r["level"] == "Division"), None)
-    vno = int(vol["number"].split()[-1]) if vol else 0
-    out = f"{_surname(w['author'])}, {'NPSP' if vno and vno <= 6 else 'MTP'} {vno}" if vol else w["title"]
-    if serm:
-        out += f", {serm['number']}" + (f" {div['number']}" if div else "")
-    pg = page or anc[-1]["page_start"]
-    return out + (f", pdf p. {pg}" if pg else "")
-
-
-def _sermon_source(w, anc) -> str:
-    """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
-    (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
-    from st.text import CAPS_RUN, tidy_title
-    vol = next((r for r in anc if r["level"] == "Volume"), None)
-    serm = next((r for r in anc if r["level"] == "Sermon"), None)
-    div = next((r for r in anc if r["level"] == "Division"), None)
-    vno = int(vol["number"].split()[-1]) if vol else 0
-    book = "New Park Street Pulpit" if vno and vno <= 6 else "Metropolitan Tabernacle Pulpit"
-    out = f"{w['author']}, *{book}* {vno}" if vol else f"{w['author']}, *{w['title']}*"
-    if serm:
-        m = re.match(r"^(.*?)\s*(\([^()]*\d[^()]*\))?$", serm["title"])
-        out += f", {serm['number']}, “{m.group(1).strip('“”')}”" + (f" {m.group(2)}" if m.group(2) else "")
-    if div:
-        def caps_in(src):
-            return next((c.group(0) for c in CAPS_RUN.finditer(src)
-                         if len(c.group(0).replace(" ", "")) >= 4), None)
-        title = div["title"] or ""
-        opening = re.sub(r"^\s*[IVXL]+\.\s*", "", strip_markers(div["text"] or "")[:600])  # skip "VIII."
-        if caps_in(title):                       # 'Our third point is, THE REASON FOR…'
-            label = tidy_title(caps_in(title).strip(" ,;—"))
-        elif title and not title.endswith("…"):  # already a clean heading
-            label = title
-        else:                                    # clipped title: the phrase from the head's own sentence
-            caps = caps_in(opening)
-            label = tidy_title(caps.strip(" ,;—")) if caps else title
-        out += f", {div['number']}: {label}"
-    n = anc[-1]
-    if n["page_start"]:
-        a, b = n["page_start"], n["page_end"]
-        out += f" (pdf pp. {a}–{b})" if b and b != a else f" (pdf p. {a})"
-    return out
 
 
 def verses(db, ref, version: str) -> list[sqlite3.Row]:

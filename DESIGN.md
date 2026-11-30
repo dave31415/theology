@@ -920,10 +920,12 @@ refactors after them are checked.
   is in `web/src/content.ts`. Kept in the client rather than served by an `/api/app` endpoint,
   which would add a fetch and a loading state for no gain.
 
-**Step 5. Citation styles by name**
-- `st.cite`: one function per style (classic, confessional, sermon, commentary passage, generic),
-  chosen by the work's `cite.style` in the catalog instead of by category tests inside one long
-  `cite()`. The tests from step 1 hold the output fixed.
+**Step 5. Citation styles by name** *(done 2026-11-30)*
+- `st.cite` holds the citation and Sources-line code (out of `query.py`, which re-exports
+  `cite` and `source_line`). A work's style is its catalog `cite.style`, else its shelf's
+  `cite` (standards: confessional; sermons: sermon), else "divisions"; a commentary section on
+  a passage is cited by the passage in any style.
+- Checked: citations and Sources lines are unchanged for 47,738 nodes across the real library.
 
 **Step 6. Scripture as a module**
 - `st.scripture` holds `bible.py` and `index/passages.py`, so the Bible code sits together.

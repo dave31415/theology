@@ -8,16 +8,18 @@
 # Large file lists live in their own manifest under sources/ (see `collection:`).
 #
 #   kind:     work (ingested into data/books/) | bible (loaded straight into the index)
-#   cite:     name/abbr used in citations; style 'classic' = the six systematics' format
+#   cite:     name/abbr used in citations; style 'classic' = the six systematics' format (st.cite)
 #   pages:    printed | pdf (PDF page numbers) | none
 #   licence:  status public-domain | permissive | free-use-terms | copyrighted;
 #             send_to: where the text may be sent (st.licence): answering_model (the model that
 #             writes answers) and judges (other models that score passages, e.g. Jev)
 # The shelves, in display order: each groups one or more categories (folders under texts/).
-# `prompt` is how the agent is told a reader wants more of the shelf (Answer preferences).
+# `prompt` is how the agent is told a reader wants more of the shelf (Answer preferences);
+# `cite` is the citation style of its works (st.cite), unless a work's own cite.style says otherwise.
 shelves:
 - id: standards
   prompt: the standards (confessions, catechisms, church order)
+  cite: confessional
   categories:
   - {id: standards/confessions, name: Confessions}
   - {id: standards/catechisms, name: Catechisms}
@@ -47,6 +49,7 @@ shelves:
   categories: [{id: ministry, name: Ministry}]
 - id: sermons
   prompt: the sermons (Spurgeon)
+  cite: sermon
   categories: [{id: sermons, name: Sermons}]
 
 works:

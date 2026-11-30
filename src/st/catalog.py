@@ -65,6 +65,7 @@ class Shelf:
     id: str                         # top-level folder under texts/: 'standards'
     prompt: str                     # how the agent is told a reader favours it
     categories: list[dict]          # [{id: 'standards/confessions', name: 'Confessions'}, ...] in order
+    cite: str | None = None         # citation style of its works, unless a work sets its own (st.cite)
 
 
 @lru_cache(maxsize=1)

@@ -161,3 +161,10 @@ def test_cli(args, expect):
 def test_cli_unknown_node():
     r = runner.invoke(st_app, ["read", "no.such.node"])
     assert r.exit_code != 0 and "No such node" in r.output
+
+
+def test_citation_style_comes_from_the_work_then_its_shelf(db):
+    from st.cite import style
+    work = lambda wid: db.execute("SELECT * FROM works WHERE id=?", (wid,)).fetchone()
+    assert [style(work(w)) for w in ("hodge", "hc", "creeds", "spurgeon_mtp", "henry_nt")] == \
+        ["classic", "confessional", "confessional", "sermon", "divisions"]
