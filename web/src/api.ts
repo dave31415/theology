@@ -191,3 +191,17 @@ export type CostReport = {
 export async function getCosts(days: number): Promise<CostReport> {
   return json(await fetch(`/api/admin/costs?days=${days}`));
 }
+
+export type MyUsage = {
+  days: number;
+  cost: number;
+  questions: number;
+  kinds: { label: string; cost: number }[];
+  daily: { day: string; cost: number }[];
+  quota: { used: number; limit: number | null };
+};
+
+/** The signed-in reader's own usage (the owner pays for it). */
+export async function getMyUsage(days: number): Promise<MyUsage> {
+  return json(await fetch(`/api/costs?days=${days}`));
+}

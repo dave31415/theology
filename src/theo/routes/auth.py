@@ -136,3 +136,15 @@ def admin_costs(days: int = 7, _: User = Depends(owner_only)):
     """The owner's Usage dialog: API cost by user, purpose, model and day (theo.costs)."""
     from theo import costs
     return costs.report(max(1, min(days, 365)))
+
+
+@router.get("/api/costs")
+def my_costs(days: int = 30, user: User = Depends(current_user)):
+    """A reader's own usage: what their questions cost (the owner pays), and today's quota."""
+    from theo import costs
+    r = costs.report(max(1, min(days, 365)), user_id=user.id)
+    mine = r["users"][0] if r["users"] else {"cost": 0.0, "calls": 0}
+    return {"days": r["days"], "cost": mine["cost"], "questions": accounts.questions_in(user, r["days"]),
+            "kinds": [{"label": k["label"], "cost": k["cost"]} for k in r["kinds"]],
+            "daily": [{"day": d["day"], "cost": d["cost"]} for d in r["daily"]],
+            "quota": {"used": accounts.questions_today(user), "limit": accounts.daily_limit(user)}}

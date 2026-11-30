@@ -108,22 +108,24 @@ def record(meta: dict, model: str, usage: dict, cached: bool = False) -> None:
 
 # ---------------------------------------------------------------------- reports
 
-def report(days: int = 7) -> dict:
-    """Totals for the last `days` days: overall, by user, by purpose, by day and by model."""
+def report(days: int = 7, user_id: int | None = None) -> dict:
+    """Totals for the last `days` days: overall, by user, by purpose, by day and by model.
+    With user_id, only that user's calls (what a reader sees of their own usage)."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    only, args = ("AND user_id = ?", (since, user_id)) if user_id is not None else ("", (since,))
     sums = ("count(*) AS calls, coalesce(sum(cost), 0) AS cost, sum(input) AS input, "
             "sum(cache_write) AS cache_write, sum(cache_read) AS cache_read, sum(output) AS output, "
             "sum(cached) AS cached, sum(cost IS NULL) AS unpriced")
     with connect() as db:
         users = {r["id"]: r for r in db.execute("SELECT id, username, name FROM users")} \
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='users'").fetchone() else {}
-        asked = dict(db.execute("SELECT user_id, count(*) FROM questions WHERE at > ? GROUP BY user_id",
-                                (since,)).fetchall()) \
+        asked = dict(db.execute(f"SELECT user_id, count(*) FROM questions WHERE at > ? {only} GROUP BY user_id",
+                                args).fetchall()) \
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='questions'").fetchone() else {}
-        total = dict(db.execute(f"SELECT {sums} FROM api_calls WHERE at > ?", (since,)).fetchone())
+        total = dict(db.execute(f"SELECT {sums} FROM api_calls WHERE at > ? {only}", args).fetchone())
         by_user = []
-        for r in db.execute(f"SELECT user_id, {sums} FROM api_calls WHERE at > ? GROUP BY user_id "
-                            "ORDER BY cost DESC", (since,)):
+        for r in db.execute(f"SELECT user_id, {sums} FROM api_calls WHERE at > ? {only} GROUP BY user_id "
+                            "ORDER BY cost DESC", args):
             u = users.get(r["user_id"])
             d = dict(r)
             d["name"] = u["name"] if u else ("Local (no sign-in)" if r["user_id"] == 0 else "Unknown")
@@ -132,12 +134,12 @@ def report(days: int = 7) -> dict:
             d["per_question"] = d["cost"] / d["questions"] if d["questions"] else None
             by_user.append(d)
         by_kind = [dict(r) | {"label": KINDS.get(r["kind"], r["kind"])} for r in db.execute(
-            f"SELECT kind, {sums} FROM api_calls WHERE at > ? GROUP BY kind ORDER BY cost DESC", (since,))]
+            f"SELECT kind, {sums} FROM api_calls WHERE at > ? {only} GROUP BY kind ORDER BY cost DESC", args)]
         by_day = [dict(r) for r in db.execute(
-            f"SELECT substr(at, 1, 10) AS day, {sums} FROM api_calls WHERE at > ? GROUP BY day ORDER BY day DESC",
-            (since,))]
+            f"SELECT substr(at, 1, 10) AS day, {sums} FROM api_calls WHERE at > ? {only} GROUP BY day ORDER BY day DESC",
+            args)]
         by_model = [dict(r) for r in db.execute(
-            f"SELECT model, {sums} FROM api_calls WHERE at > ? GROUP BY model ORDER BY cost DESC", (since,))]
+            f"SELECT model, {sums} FROM api_calls WHERE at > ? {only} GROUP BY model ORDER BY cost DESC", args)]
     return {"days": days, "total": total, "users": by_user, "kinds": by_kind, "daily": by_day,
             "models": by_model}
 

@@ -239,7 +239,12 @@ def daily_limit(user: User) -> int | None:
 
 
 def questions_today(user: User) -> int:
-    since = _now() - timedelta(days=1)
+    return questions_in(user, 1)
+
+
+def questions_in(user: User, days: int) -> int:
+    """Questions (answers, Go deepers, refreshes) the user asked in the last `days` days."""
+    since = _now() - timedelta(days=days)
     with connect() as db:
         return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
                           (user.id, since.isoformat())).fetchone()[0]

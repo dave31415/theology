@@ -71,11 +71,9 @@ export function Sidebar({
               Invite a friend…
             </button>
           )}
-          {me.role === "owner" && (
-            <button className="btn wide" onClick={onOpenUsage}>
-              Usage…
-            </button>
-          )}
+          <button className="btn wide" onClick={onOpenUsage}>
+            {me.role === "owner" ? "Usage…" : "Your usage…"}
+          </button>
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
           </button>

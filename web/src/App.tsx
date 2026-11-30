@@ -24,6 +24,7 @@ import { SourcesView } from "./components/SourcesView";
 import { PrefsDialog } from "./components/PrefsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
+import { MyUsageDialog } from "./components/MyUsageDialog";
 import { useMe } from "./components/Auth";
 
 // A saved conversation is shown with its own composer, so it can be continued.
@@ -365,7 +366,11 @@ export default function App() {
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
         <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
         <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
-        <UsageDialog open={usageOpen} onClose={() => setUsageOpen(false)} />
+        {me.role === "owner" ? (
+          <UsageDialog open={usageOpen} onClose={() => setUsageOpen(false)} />
+        ) : (
+          <MyUsageDialog open={usageOpen} onClose={() => setUsageOpen(false)} />
+        )}
         <FeedbackDialog
           open={feedbackOpen}
           onClose={() => setFeedbackOpen(false)}
