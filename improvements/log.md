@@ -32,3 +32,48 @@ Appended by study mode; triaged in dev mode.
 **What happened:** Asked "How do we know Jesus even lived?" The library has nothing written on the Christ-myth question (whether Jesus existed at all) or on the non-Christian sources that mention him (Josephus, Tacitus on Christ, Suetonius). Strong answers Strauss, Baur and Renan on the genuineness and credibility of the NT, but all of them took it for granted that Jesus existed. In Strong, Tacitus turns up only for the Neronian persecution (strong.part3.ch2.t4).
 **Suggestion:** Add a public-domain work on the historical evidence for Christ, e.g. Paley, *Evidences of Christianity*, which Strong quotes at length, or Lardner, *Jewish and Heathen Testimonies*.
 **Evidence:** search "historical Jesus existence testimony gospels genuineness credibility" -c all; st find Tacitus/Josephus in strong, butler_analogy, orr_view.
+
+### 2026-11-28 · data-problem · open
+**What happened:** Calvin's Institutes chapters (e.g. calvin_inst.b3.ch21-24) are not split into their numbered sections, so citations stop at chapter level and section numbers have to be read from paragraph text; page numbers jump into the 2000s in Bk 3 ch. 7 onward (e.g. 2202).
+**Suggestion:** Split Institutes chapters into section nodes (calvin_inst.b3.ch21.s5) during ingest and check the CCEL page-break mapping after Bk 3 ch. 6.
+**Evidence:** Question on Calvin and predestination; st find in calvin_inst.b3.ch21/ch23 returned paragraphs starting '5.' and '4.' with no section node; toc shows b3.ch6 p.582 then b3.ch7 p.2005
+
+### 2026-11-28 · slow-lookup · open
+**What happened:** Comparing the systematics on predestination took about 19 st calls; Berkhof's verdict paragraph inside a 4,253-word section took four st find guesses to reach.
+**Suggestion:** Have st find accept several terms with OR, or add a 'last paragraph' / --tail option to st read, so an author's conclusion is quick to reach.
+**Evidence:** Follow-up to Calvin on predestination; berkhof.part1.d2.ch2.e; queries 'deserves preference', 'Infralapsarianism deserves', 'neither', 'element of truth'
+
+### 2026-11-28 · author-missed · open
+**What happened:** Hodge's main statement that 'all who die in infancy are saved' sits under ST I Introduction ch. II § 3 'Insufficiency of Natural Theology', not under soteriology; topic search didn't surface it, only st find across the whole work did.
+**Suggestion:** Add a topic alias or index note mapping 'infant salvation' to hodge.vol1.intro.ch2.s3.
+**Evidence:** Question on babies who die; st search 'infants dying in infancy salvation' -c theology returned hodge.vol3.part3.ch20.s12 (baptism) instead; found via st find 'all who die in infancy' -i hodge
+
+### 2026-11-28 · tool-gap · open
+**What happened:** Vectors out of date: --rerank silently fell back to keyword search with no jev scores. Also the Bible-reference query 'Matt 22:30' -c sermons returned unrelated sermons (Ps 22:8, Gen 22:14, Gal 5:22) after the one correct hit, so '22' seems to match loosely.
+**Suggestion:** Rebuild vectors (st index); make reference-only queries return only sermons/passages actually on that verse; warn clearly when --rerank is skipped.
+**Evidence:** Study question: Spurgeon on marriage in the afterlife; queries 'Matt 22:30' and 'Luke 20:35' -c sermons; spurgeon_mtp.v14.s842
+
+### 2026-11-28 · tool-gap · open
+**What happened:** st find matches substrings, so 'Paris' returned hundreds of 'parish' hits and couldn't be narrowed; filtering st output with grep was (rightly) blocked.
+**Suggestion:** Add a whole-word option to st find (e.g. -W / --word) and perhaps an AND filter with a second term.
+**Evidence:** Study question: Spurgeon on novels / pastimes in Paris; st find 'Paris' -i spurgeon_mtp (328 hits, mostly 'parish')
+
+### 2026-11-29 · slow-lookup · open
+**What happened:** Regeneration-before-faith comparison needed ~20 st calls; Boyce ch32 and Calvin Inst 3.3 are single long nodes with no subsections, so the key paragraphs (Boyce pdf p. 309 numbered arguments; Calvin 3.3.1) needed several find guesses
+**Suggestion:** Split Boyce chapters and Calvin Institutes chapters into numbered sections; consider an ordo-salutis topic covering regeneration/faith order
+**Evidence:** Q: is regeneration prior to faith; nodes boyce.ch32, calvin_inst.b3.ch3; finds 'precede','logical','follows faith'
+
+### 2026-11-29 · data-problem · open
+**What happened:** st topic lists hodge.vol3.part3.ch17.s2 at p. 132, but st read/st cite give p. 118 (sources: pp. 118–134)
+**Suggestion:** Make st topic use the same start page as st cite for a node
+**Evidence:** Question 'What is justification?'; st topic justification vs st read hodge.vol3.part3.ch17.s2
+
+### 2026-11-29 · data-problem · open
+**What happened:** Berkhof heading typo: 'The Present Sttatus of the Covenant of Works'
+**Suggestion:** Add a corrections.yaml entry: Sttatus -> Status
+**Evidence:** covenant of works question; node berkhof.part2.d1.ch4.d
+
+### 2026-11-29 · slow-lookup · open
+**What happened:** Full research on the covenant of works took ~16 st calls. st topic covenant-of-works was excellent, but it missed WLC Q31/Q92/Q93/Q97 and LBCF 20.1 (which use the term or are directly relevant), and the 1689's deliberate omission of WCF 7.2 only showed up through manual find across lbcf.
+**Suggestion:** Let st topic include all standards nodes containing the topic's exact phrase (st find), and maybe add a 'compare parallel sections' command (wcf.7.2 vs savoy.7.2 vs lbcf.7.2) to show confessional variants side by side.
+**Evidence:** covenant of works deep-dive; nodes wlc.q97, lbcf.20.1, lbcf.7.2, lbcf.19.1; queries: st topic covenant-of-works, st find 'covenant of works' -i lbcf/wcf/wlc
