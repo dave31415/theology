@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 const KINDS = [
   { id: "suggestion", label: "Suggestion" },
+  { id: "feature", label: "New feature request" },
   { id: "problem", label: "Something went wrong" },
   { id: "content", label: "Wrong or missing content" },
   { id: "other", label: "Other" },

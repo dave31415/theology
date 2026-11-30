@@ -242,4 +242,6 @@ def test_feedback(tmp_path, monkeypatch):
     text = (tmp_path / "feedback.md").read_text()
     assert "· content · open" in text and "Gill is missing. Please add him." in text
     assert "**Question:** Who wrote on Song of Songs?" in text and "**Conversation:** abc" in text
+    c.post("/api/feedback", json={"kind": "feature", "text": "A reading plan."})
+    assert "· feature · open" in (tmp_path / "feedback.md").read_text()
     assert c.post("/api/feedback", json={"text": ""}).status_code == 422

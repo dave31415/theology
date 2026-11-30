@@ -77,7 +77,7 @@ class NewSession(BaseModel):
     prefs: Prefs | None = None    # answer preferences, applied for the whole chat
 
 
-FEEDBACK_KINDS = {"suggestion": "suggestion", "problem": "something went wrong",
+FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "problem": "something went wrong",
                   "content": "wrong or missing content", "other": "other"}
 FEEDBACK_FILE = ROOT / "improvements" / "feedback.md"
 
