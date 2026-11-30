@@ -280,14 +280,11 @@ def commentary(ref: str):
         raise HTTPException(400, str(e))
     try:
         db = Q.connect()
-        rows = passages.on(db, refs)
+        return passages.listing(db, refs)
     except NotReady as e:
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the passages table
-    return [{"id": r["node_id"], "kind": r["kind"], "author": r["author"], "work": r["work_title"],
-             "span": r["span"], "cite": Q.cite(db, r["node_id"]), "words": Q.get(db, r["node_id"])["total_words"]}
-            for r in rows]
 
 
 SHELF_NAMES = {

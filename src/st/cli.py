@@ -385,7 +385,7 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
     except ValueError as e:
         raise SystemExit(str(e))
     db = Q.connect()
-    rows = passages.on(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
+    rows = passages.listing(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
     if not rows:
         typer.echo(f"No commentary or sermon in the library is on {ref}. "
                    f"Try `st search \"{ref}\" -c all` for passages that cite it.")
@@ -399,8 +399,7 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
         if r["kind"] != kind:
             kind = r["kind"]
             typer.echo(f"\n## {'Commentaries' if kind == 'commentary' else 'Sermons on the text'}")
-        n = Q.get(db, r["node_id"])
-        typer.echo(f"- `{r['node_id']}` ({_size(n['total_words'])}) — {Q.cite(db, r['node_id'])} · on {r['span']}")
+        typer.echo(f"- `{r['id']}` ({_size(r['words'])}) — {r['cite']} · on {r['span']}")
     hidden = len(rows) - sum(per.values())
     if hidden:
         typer.echo(f"\n[{hidden} more; use -k to show more per work]")

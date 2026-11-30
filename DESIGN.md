@@ -902,16 +902,15 @@ refactors after them are checked.
   Phase C) goes in the same module. Sending to the answering model is enforced once the typed
   tools of Phase C replace Bash.
 
-**Step 3. Errors and a service layer under the CLI**
-- Library errors (`st.errors`: `NotFound`, `NoIndex`, `BadReference`) instead of `SystemExit`
-  (19 raises, 7 catches in `theo`). The CLI turns them into messages and exit codes, the API
-  into HTTP statuses.
-- `st` commands split into a function that returns data (`st.service`: search, read, toc,
-  commentary, verses, sources) and a formatter in `cli.py`. Theo's endpoints call the same
-  functions. This is also the base for the typed tools of Phase C, which replace parsing the
-  agent's command text in `theo.links` and `theo.usage`.
-- Sermon formatting (`CAPS_RUN`, `tidy_title`) moves out of `ingest/spurgeon.py`, so the read
-  side no longer imports an importer.
+**Step 3. Errors, and shared code where the CLI and Theo duplicate it** *(done 2026-11-30)*
+- `st.errors` (`NotFound`, `NotReady`, `CatalogError`) instead of `SystemExit`. The CLI prints
+  them as "Error: …" (exit status 1); Theo maps them to 404 and 503.
+- No separate `st.service` layer for now: the CLI was already thin over `query.py`,
+  `passages.py` and `render.py`, so a layer would only add indirection. The one duplicate, the
+  commentary listing, is `passages.listing()`. The typed tools of Phase C are the time to add
+  data-returning functions for the rest (and to stop parsing the agent's command text in
+  `theo.links` and `theo.usage`).
+- `st.text` holds the heading helpers the read side used to import from the Spurgeon importer.
 
 **Step 4. One list of shelves, and app text as configuration**
 - Shelves (ID, display name, order, the wording used in the agent's prompt) defined once, in

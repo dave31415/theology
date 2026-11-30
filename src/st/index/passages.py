@@ -158,3 +158,15 @@ def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "se
         keep.append(row)
     keep.sort(key=lambda x: (x["kind"] != "commentary", x["year"] or 0, x["work_id"], x["start"], x["width"]))
     return keep
+
+
+def listing(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[dict]:
+    """on(), as plain records with each node's citation and size: what `st commentary` and the
+    Bible reader's "On this passage" show."""
+    from st.index import query as Q
+    out = []
+    for r in on(db, refs, kinds):
+        out.append({"id": r["node_id"], "work_id": r["work_id"], "kind": r["kind"], "author": r["author"],
+                    "work": r["work_title"], "span": r["span"], "cite": Q.cite(db, r["node_id"]),
+                    "words": Q.get(db, r["node_id"])["total_words"]})
+    return out
