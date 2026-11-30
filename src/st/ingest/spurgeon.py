@@ -21,6 +21,7 @@ from pathlib import Path
 from st.bible import parse as parse_ref
 from st.ingest.pdf import finish, normalize, page_texts
 from st.model import Node, Work, roman_to_int
+from st.text import CAPS_RUN, tidy_title
 
 def _folder(texts_dir: Path) -> Path:
     """The sermon folder, from the collection manifest (catalog.yaml → sources/spurgeon_mtp.yaml)."""
@@ -50,27 +51,6 @@ EDITORIAL = re.compile(r"^Taken from The (?:Metropolitan Tabernacle|New Park Str
 END_MATTER = re.compile(r"^(PORTION[S]? OF SCRIPTURE READ|HYMNS? FROM|EXPOSITION BY)", re.I)
 HEAD = re.compile(r"^([IVXL]+)\.\s+(.*)", re.S)
 HEAD_LINE = re.compile(r"^[IVXL]+\.\s+\S")
-CAPS_RUN = re.compile(r"[A-Z][A-Z’'\-]+(?:[\s,;—]+[A-Z][A-Z’'\-]*)*[?!]?(?![a-z])")
-SMALL = {"of", "the", "and", "in", "to", "a", "an", "or", "for", "on", "with", "by", "as", "at",
-         "from", "into", "unto", "upon", "nor", "but"}
-
-
-def tidy_title(s: str) -> str:
-    """'“BREAD ENOUGH AND TO SPARE”' -> '“Bread Enough and to Spare”'. Mixed case is left alone."""
-    s = " ".join(s.split()).strip().rstrip(".")
-    if not s.isupper():
-        return s
-    first = True
-
-    def word(m: re.Match) -> str:
-        nonlocal first
-        w = m.group(0).lower()
-        out = w if (not first and w in SMALL) else w[:1].upper() + w[1:]
-        first = False
-        return out
-    return re.sub(r"[A-Za-z][A-Za-z’']*", word, s.lower())
-
-
 def _is_marker(line: str) -> bool:
     s = line.strip()
     return s.isdigit() or bool(SERMON_TAG.match(s)) or bool(VOLUME.match(s)) \

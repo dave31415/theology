@@ -348,7 +348,7 @@ def _cite_sermon(w, anc, page=None) -> str:
 def _sermon_source(w, anc) -> str:
     """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
     (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
-    from st.ingest.spurgeon import CAPS_RUN, tidy_title
+    from st.text import CAPS_RUN, tidy_title
     vol = next((r for r in anc if r["level"] == "Volume"), None)
     serm = next((r for r in anc if r["level"] == "Sermon"), None)
     div = next((r for r in anc if r["level"] == "Division"), None)
