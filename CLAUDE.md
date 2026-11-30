@@ -69,6 +69,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   and `npm test` in `web/`. CI runs all three (`.github/workflows/ci.yml`). The agent's API calls go through a local pass-through with a
   response cache keyed on the exact request (`src/theo/llmcache.py`, `data/llm_cache.db`). Turn it
   off with `theo serve --no-cache`, and inspect or empty it with `theo cache info` and
-  `theo cache clear`.
+  `theo cache clear`. Accounts: `theo user add NAME --owner`, `theo invite`; `theo serve --no-auth`
+  skips sign-in on this machine. Deploying to a server: `deploy/README.md`.
 
 Development work on this project uses the `/dev` skill.

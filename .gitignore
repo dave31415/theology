@@ -32,3 +32,6 @@ data/vectors/
 data/app.db
 # Feedback sent from Theo (triaged in dev mode)
 improvements/feedback.md
+# Deployment secrets and the server's data volume
+deploy/theo.env
+deploy/data/

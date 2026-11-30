@@ -181,25 +181,26 @@ Other?:
   - **Dialogs:** Display (theme, text size, technical details) and **Feedback**. Feedback is saved
     to `improvements/feedback.md`, triaged in dev mode.
   - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.
-- **B. Accounts (not started; continuing conversations and answer preferences are done):**
-  - login;
-  - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and
-    the feedback/log queue. Changing code stays in the CLI `/dev` workflow;
-  - conversations stored per user;
-  - preferences: theme and text size, plus answer length, favoured shelves and showing sources,
-    passed to the agent as an addition to the study prompt;
-  - feedback box (done, per app; per user once there are accounts);
-  - usage tracking (partly: the context-usage log and per-answer cost; token and cost tracking
-    per user is in DESIGN.md's backlog).
-- **C. Acquaintances (church members):**
-  - **licence filtering:** a `serve_to_others` field in each work's `licence` in `catalog.yaml`.
-    Copyrighted works (e.g. Grudem) are visible only to the owner, and user-added texts only to
-    whoever added them;
-  - per-user quotas, since the owner pays for the API;
-  - replacing the agent's Bash access with typed in-process `st` tools, so no user session has a
-    shell;
-  - a plain privacy page;
-  - deployment.
+- **B + C, for a friends trial (done 2026-11-30):**
+  - **Accounts** (`src/theo/accounts.py`, `data/app.db`): the owner invites friends with one-time
+    links (14 days); friends choose a username and password (Argon2). Logins last 30 days and
+    renew with use. Roles: owner and friend. Chats, saved conversations and feedback belong to
+    their user; conversations from before accounts belong to the owner.
+  - **Quotas:** `THEO_DAILY_QUESTIONS` (default 15) answers, Go deepers and refreshes a day for
+    friends; none for the owner.
+  - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
+    Westminster text to the owner; friends get the 1647 Westminster text instead
+    (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
+    `query.connect`), so the agent and the library pages follow the same rule.
+  - **Friends' chats:** plain-language answers with no internals, no Read tool (everything comes
+    through `st`), and no technical-details view.
+  - **Hardening:** the agent's API pass-through answers only secret per-chat keys; study mode
+    can't run `st index`, `ingest` or `fetch`.
+  - **Deployment:** Docker image plus Caddy on one 8 GB server; `deploy/README.md`.
+  - Local use: `uv run theo serve --no-auth` skips sign-in on this machine.
+  - **Still to do from the original B and C:** a dev role, typed in-process tools instead of
+    Bash, per-user preferences on the server (they stay per browser), a privacy page, and token
+    and cost tracking per user.
 - **D. Later:**
   - Personal Mode (nothing stored);
   - encrypted history: each user gets a data key, wrapped by an Argon2 key derived from their
