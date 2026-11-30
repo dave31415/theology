@@ -30,10 +30,10 @@ const DEFAULTS: Settings = {
 /** How answers show their Sources section. */
 export const SourcesContext = createContext<SourcesMode>("collapsed");
 
-function load(): Settings {
+/** Settings as stored by any earlier version, with defaults for anything missing. */
+export function fromStored(raw: string | null): Settings {
+  if (!raw) return DEFAULTS;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULTS;
     const saved = JSON.parse(raw);
     const { length: oldLength, ...answer } = saved.answer ?? {}; // length used to live in answer
     return {
@@ -42,6 +42,14 @@ function load(): Settings {
       answer: { ...DEFAULTS.answer, ...answer },
       length: saved.length ?? (oldLength === "terse" ? "terse" : "regular"),
     };
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+function load(): Settings {
+  try {
+    return fromStored(localStorage.getItem(KEY));
   } catch {
     return DEFAULTS;
   }

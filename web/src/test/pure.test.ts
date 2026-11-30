@@ -1,0 +1,72 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { linkScripture, setBooks } from "../scripture";
+import { countItems, splitAnswer } from "../sections";
+import { readable } from "../passage";
+import { fromStored } from "../settings";
+
+describe("linkScripture", () => {
+  beforeAll(() =>
+    setBooks({
+      aliases: ["rom", "romans", "1 cor", "1 corinthians", "john", "heb", "hebrews", "is", "isa", "isaiah",
+        "ps", "psalm", "psalms", "1 pet", "1 peter"],
+      full: ["romans", "1 corinthians", "john", "hebrews", "isaiah", "psalm", "psalms", "1 peter"],
+    }),
+  );
+  const target = (s: string) => `#bible:${encodeURIComponent(s)}`;
+
+  it("links a reference", () => {
+    expect(linkScripture("See Rom. 8:28.")).toBe(`See [Rom. 8:28](${target("Rom. 8:28")}).`);
+  });
+  it("links full names with a chapter alone, abbreviations only with a verse", () => {
+    expect(linkScripture("Romans 8")).toContain("](#bible:");
+    expect(linkScripture("Rom 8")).toBe("Rom 8");
+    expect(linkScripture("Is. 53:5")).toContain("](#bible:");
+  });
+  it("needs a capital letter", () => {
+    expect(linkScripture("it is 5:30 now")).toBe("it is 5:30 now");
+  });
+  it("links follow-on references with the same book", () => {
+    const out = linkScripture("Heb. 2:17–18; 4:15–16 and John 3:16, 18");
+    expect(out).toContain(`[4:15–16](${target("Heb 4:15–16")})`);
+    expect(out).toContain(`[18](${target("John 3:18")})`);
+  });
+  it("handles numbered books in any form", () => {
+    expect(linkScripture("I Peter 1:3")).toContain("](#bible:");
+    expect(linkScripture("1 Cor 13:4–7")).toContain("](#bible:");
+  });
+  it("leaves code, links and tags alone", () => {
+    for (const s of ["`Rom 8:28`", "[Rom 8:28](#node:x)", "<a title='Rom 8:28'>"]) expect(linkScripture(s)).toBe(s);
+  });
+});
+
+describe("splitAnswer", () => {
+  it("separates the answer, Beyond your library and Sources", () => {
+    const s = splitAnswer("Main text.\n\n**Sources**\n- a\n- b\n\n**Beyond your library.** Other views.");
+    expect(s.main).toBe("Main text.");
+    expect(s.sources).toBe("- a\n- b");
+    expect(s.beyond).toBe("Other views.");
+    expect(countItems(s.sources)).toBe(2);
+  });
+  it("keeps a saved turn's heading and details", () => {
+    const s = splitAnswer("## Question\n\n> What?\n\nAnswer.\n\n<details>read</details>");
+    expect(s.head).toBe("## Question\n\n> What?\n");
+    expect(s.main).toBe("Answer.");
+    expect(s.tail).toBe("<details>read</details>");
+  });
+});
+
+describe("readable", () => {
+  it("turns outline lines into links and hides heading IDs", () => {
+    expect(readable("- `hc.ld1` Lord’s Day 1 (228w)")).toBe("- [Lord’s Day 1](#node:hc.ld1) (228 words)");
+    expect(readable("## Q. 1 (`hc.ld1.q1`)")).toBe("## Q. 1");
+  });
+});
+
+describe("fromStored", () => {
+  it("fills defaults and migrates the old length setting", () => {
+    expect(fromStored(null).theme).toBe("system");
+    const s = fromStored(JSON.stringify({ theme: "dark", answer: { length: "terse", notes: "short" } }));
+    expect([s.theme, s.length, s.answer.notes, s.answer.shelves]).toEqual(["dark", "terse", "short", []]);
+    expect(fromStored("not json").theme).toBe("system");
+  });
+});
