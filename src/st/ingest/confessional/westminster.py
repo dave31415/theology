@@ -58,7 +58,6 @@ def parse(pdfs: list[Path], prof: Profile) -> tuple[str, dict[str, str]]:
     marks: list[tuple[str, int]] = []          # (label, index into body of placeholder)
     notes: list[tuple[str, list[str]]] = []    # (label, references) in order
     for pdf in pdfs:
-        cur_ref: list[str] = []
         prev_was_ref = False
         last_y = None
         for _, y, h, w in _words(pdf):

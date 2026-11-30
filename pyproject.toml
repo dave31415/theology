@@ -33,4 +33,14 @@ packages = ["src/st", "src/theo"]
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+# Light: real errors only (undefined names, unused imports and variables, syntax),
+# plus mutable default arguments.
+select = ["F", "E9", "B006"]

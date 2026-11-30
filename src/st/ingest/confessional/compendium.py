@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 from st.ingest.confessional.common import format_refs, with_footnotes
-from st.model import Node, Work, roman_to_int
+from st.model import Node, Work
 
 
 def _load(src: Path, name: str) -> dict:

@@ -138,7 +138,7 @@ def main() -> None:
         if groups[g]:
             print(f"{g:<18} {fmt(groups[g])}")
     if misses:
-        print(f"\nMissed: " + ", ".join(misses))
+        print("\nMissed: " + ", ".join(misses))
 
 
 if __name__ == "__main__":

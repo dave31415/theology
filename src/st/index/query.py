@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 import sqlite3
 from dataclasses import dataclass
-from functools import lru_cache
 
 from st.index.build import DB_PATH
 from st.model import strip_markers

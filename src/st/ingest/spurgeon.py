@@ -204,7 +204,6 @@ def sermon(path: Path) -> tuple[int | None, Node]:
     pages = [normalize(t) for t in page_texts(path)]
     if not pages or not pages[0].strip():
         raise ValueError("no extractable text (damaged or empty PDF?)")
-    first = pages[0].split("\n")
     vol = next((int(VOLUME.match(l.strip()).group(1)) for p in pages for l in p.split("\n")
                 if VOLUME.match(l.strip())), None)
     meta, body0 = _header(_strip_page(pages[0]))
