@@ -863,6 +863,11 @@ agent, the proxy and cache, the UI shell) should not need to know about Bibles, 
 sermons. Those belong to the domain: `catalog.yaml`, the importers, study mode's prompt, and a
 `scripture` module.
 
+This is not a rule to follow strictly. Remove *incidental* leaks: domain details sitting in
+generic code for no reason, which make that code harder to read. Don't add abstraction
+(plugin registries, extension points, configuration for things that never vary) just to keep
+theology out; where separating would add complexity or cognitive load, leave it as it is.
+
 Each step below is a few small commits and leaves everything working. Tests come first so the
 refactors after them are checked.
 
@@ -919,11 +924,9 @@ refactors after them are checked.
   `cite()`. The tests from step 1 hold the output fixed.
 
 **Step 6. Scripture as a module**
-- `st.scripture` holds `bible.py` and `index/passages.py`. Index building calls a short list of
-  index extensions (verses, passages) instead of building them inline; search asks it whether a
-  query is a reference.
-- `theo` gets a `bible` router; the client gets `BibleView.tsx` (out of `SidePanel.tsx`), and
-  Markdown takes its link rewriters as a list, Scripture linking being one.
+- `st.scripture` holds `bible.py` and `index/passages.py`, so the Bible code sits together.
+  Index building and search keep calling it directly; no extension mechanism.
+- `theo` gets a `bible` router, and the client gets `BibleView.tsx` (out of `SidePanel.tsx`).
 
 **Step 7. Theo's API in routers**
 - Split `api.py` into sessions, library, bible, feedback and static routers.
