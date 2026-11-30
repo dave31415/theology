@@ -683,6 +683,60 @@ theology/                         # dev mode runs here
 - **`st topic` without Jev:** failed judgments drop their passages; it could fall back to the
   search order instead, as `--rerank` does.
 
+*Backlog: ideas from the Theo work (2026-11-29/30)*
+
+Commentaries (goal: at least two or three commentaries on every passage)
+- **Batch B:**
+  - Spurgeon, *Treasury of David* (6 vols, Psalms; CCEL `treasury1`–`6`);
+  - Jamieson-Fausset-Brown (whole Bible; CCEL `jamieson/jfb`);
+  - Charles Hodge on Ephesians (CCEL `hodge/ephesians`).
+- **Batch C, other voices:**
+  - Barnes (NT notes, Psalms; CCEL `barnes/ntnotes`, `psalms1`–`3`);
+  - Wesley's Notes (CCEL `wesley/notes`; scope to confirm);
+  - the Church Fathers in Schaff's NPNF: Augustine on John and the Psalms, Chrysostom on
+    Matthew, John, Acts, Paul and Hebrews (volume numbers to confirm when importing).
+- **Batch D, not on CCEL:** Gill's *Exposition*, Poole, Keil & Delitzsch, Adam Clarke, perhaps
+  from CrossWire SWORD modules. Check each licence and that the texts are complete. These fill
+  the thinnest areas (Judges–Esther, Proverbs–Song of Songs), which today have only Henry.
+- **Calvin, Isaiah vol. 1** has no CCEL passage markers, so it is indexed by chapter only. Split
+  it at its verse headings instead.
+- **Henry page numbers** look wrong in places (every Romans chapter shows p. 363). Check the CCEL
+  page breaks.
+- **A coverage report**, e.g. `st commentary --coverage`: which books and chapters have how many
+  commentaries, to steer the next batches.
+
+Theo UI
+- **Bible translation picker** in the Bible section (the API already takes `version`).
+- **Refresh for continued (resumed) conversations**; today it is hidden for them.
+- **Link the Sources bullets in saved conversations:** save the node IDs with the bullets, so
+  history can open them as live answers do.
+- **Preference changes mid-chat:** send them with each question through the SDK's
+  `UserPromptSubmit` hook (`additionalContext`), so they apply without a new chat and don't
+  alter the saved question.
+
+Cost and context (see `theo usage`, FRONTEND.md, and
+`docs/Adaptive_Context_Management_Proposal_v2.pdf`)
+- **First rules from the usage log**, once a few dozen questions are logged:
+  - fewer or shorter search hits (about half of search-listing text goes unused);
+  - shorter default reads;
+  - stubs for used-up navigation output at question boundaries, in the proxy.
+
+  Watch faults (repeat lookups) and the eval for quality.
+- **Go deeper with subagents** (per-author readers on a cheaper model, with `max_budget_usd`).
+  Baseline to beat: $0.81 and 155 s for one thorough answer.
+- **Cache extras:**
+  - match reworded questions (embeddings, with care not to serve a wrong answer);
+  - precompute the example questions;
+  - in Phase C, include the works a user may see in the cache key.
+- **Terse summaries** make an extra session-title request; turn it off.
+- **Study mode on Sonnet** (`THEO_MODEL`): compare a few answers side by side before switching.
+
+Small bugs and chores
+- **`st read <work-id>` crashes** (e.g. `st read berkhof`). It should show the outline, as
+  `/api/node/<work-id>` now does.
+- **Test conversations:** remove the duplicates left in `conversations/` by test runs
+  (covenant of works, adoption, chief end of man, the Sabbath), with the owner's OK.
+
 *Known rough edges*
 - **Missing headings:** 6 in Strong and 4 in Grudem, which fall back to the page top.
 - **Hodge:** footnotes sit mid-paragraph at page breaks. Other `vii.`/`viii.` slips besides Rom. 8:1 haven't been checked.
