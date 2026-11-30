@@ -214,9 +214,12 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .bible-nav .btn:disabled { opacity: .4; cursor: default; }
 
 /* Side panel: a Passage section and a Bible section, each shown only when it has content */
-.panel { gap: 0; }
-.psection { display: flex; flex-direction: column; min-height: 0; }
-.psection + .psection { border-top: 2px solid var(--accent); }   /* a clear line between the sections */
+/* The sections are cards on the page background, with a small gap between them. */
+.panel { gap: 8px; padding: 8px; background: var(--bg); }
+.psection {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  background: var(--surface); border: 1.5px solid var(--accent); border-radius: 10px;
+}
 /* An open section is as tall as its content, shrinking (and scrolling) only when space runs out,
    so a closed section's header sits right below a short passage. */
 .psection.open { flex: 0 1 auto; }
@@ -226,8 +229,8 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .psection-head {
   display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 10px;
   background: var(--surface);
-  border-left: 4px solid var(--accent); border-bottom: 1px solid var(--border);
 }
+.psection.open .psection-head { border-bottom: 1px solid var(--border); }
 .psection-toggle {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0;
   padding: 4px 2px; cursor: pointer; text-align: left; color: var(--text);
