@@ -27,6 +27,10 @@ from st.index import query as Q
 MODEL = "BAAI/bge-small-en-v1.5"
 DIM = 384
 OUT = DB_PATH.parent / "vectors" / (MODEL.split("/")[-1] + ".npz")
+# The vectors themselves, apart from OUT, as a plain float16 array that every process memory-maps:
+# the operating system keeps one copy in memory however many `st` commands run at once.
+VECS = OUT.with_suffix(".vecs.npy")
+BLOCK = 16_384
 RRF_K = 60
 
 
@@ -62,8 +66,10 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
     cached: dict[str, np.ndarray] = {}
     if OUT.exists():
         z = np.load(OUT)
-        if "hashes" in z.files:      # reuse a vector only for identical text (hash of model + text)
-            cached = dict(zip(z["hashes"].tolist(), z["vecs"]))
+        old = np.load(VECS, mmap_mode="r") if VECS.exists() else z["vecs"] if "vecs" in z.files else None
+        if "hashes" in z.files and old is not None and len(old) == len(z["hashes"]):
+            # reuse a vector only for identical text (hash of model + text)
+            cached = dict(zip(z["hashes"].tolist(), np.asarray(old)))
     todo = [i for i, h in enumerate(hashes) if h not in cached]
     vecs = np.zeros((len(rows), DIM), dtype=np.float16)
     for i, h in enumerate(hashes):
@@ -76,10 +82,13 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
             if not quiet and n and n % 2000 == 0:
                 print(f"  embedded {n:,}/{len(todo):,} ({n / (time.time() - t):.0f} chunks/s)", file=sys.stderr)
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    tmp_vecs = VECS.with_suffix(".tmp.npy")
+    np.save(tmp_vecs, vecs)
     tmp = OUT.with_suffix(".tmp.npz")
     np.savez(tmp, ids=np.array([r[0] for r in rows]), nodes=np.array([r[1] for r in rows]),
-             works=np.array([r[2] for r in rows]), hashes=np.array(hashes), vecs=vecs,
+             works=np.array([r[2] for r in rows]), hashes=np.array(hashes),
              fingerprint=_fingerprint(rows), model=MODEL, build_id=_build_id(db_path))
+    tmp_vecs.replace(VECS)               # vectors first: OUT's build ID is what says they're current
     tmp.replace(OUT)
     _load.cache_clear()
     available.cache_clear()
@@ -100,7 +109,7 @@ def _build_id(db_path=DB_PATH) -> str:
 def available() -> bool:
     """Vectors exist and belong to the current index build. Checked cheaply, by build ID, so a
     search never re-reads the chunks; when they don't match, search falls back to keywords."""
-    if not OUT.exists():
+    if not OUT.exists() or not VECS.exists():
         return False
     with np.load(OUT) as z:
         ok = "build_id" in z.files and str(z["build_id"]) == _build_id() != ""
@@ -117,7 +126,18 @@ def _load():
     if not available():
         raise NotReady("The vectors are out of date with the index: run `uv run st index`")
     z = np.load(OUT)
-    return z["ids"], z["nodes"], z["works"], z["vecs"].astype(np.float32)
+    if not VECS.exists():
+        raise NotReady("The vectors are out of date with the index: run `uv run st index`")
+    return z["ids"], z["nodes"], z["works"], np.load(VECS, mmap_mode="r")
+
+
+def _similarities(vecs, qv: np.ndarray) -> np.ndarray:
+    """Cosine of every chunk with the query, a block at a time, so no full-size copy of the
+    (memory-mapped, float16) vectors is ever made."""
+    out = np.empty(len(vecs), dtype=np.float32)
+    for a in range(0, len(vecs), BLOCK):
+        out[a:a + BLOCK] = vecs[a:a + BLOCK].astype(np.float32) @ qv
+    return out
 
 
 def embed_query(q: str) -> np.ndarray:
@@ -135,7 +155,7 @@ def search(q: str, works: list[str] | None = None, k_per_work: int = 10,
     if allowed is not None:
         mask &= np.isin(nodes, list(allowed))
     idx = np.nonzero(mask)[0]
-    sims = vecs[idx] @ qv
+    sims = _similarities(vecs, qv.astype(np.float32))[idx]
     out, seen, per = [], set(), {}
     for pos in np.argsort(-sims):
         j = idx[pos]

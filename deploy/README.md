@@ -6,8 +6,11 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
 ## What you need
 
-- A server: Ubuntu 24.04, **8 GB of memory** (each chat runs its own Claude Code process), 40 GB
-  of disk. Turn on the provider's backups.
+- A server: Ubuntu 24.04 with **4 GB of memory or more**, 40 GB of disk. Turn on the provider's
+  backups. Memory has a fixed ceiling: about 0.5 GB per answer being written (its Claude Code
+  process and `st` commands; the vectors are shared) plus about 0.5 GB, and `THEO_MAX_ACTIVE`
+  caps the answers at once (4 suits 4 GB, 8 suits 8 GB). Idle chats' processes are shut down
+  after 10 minutes and resume from their transcript.
 - A domain name you control, for an address like `theo.example.com`.
 - An Anthropic API key, ideally in its own Console workspace with a monthly spending limit.
 
@@ -19,6 +22,8 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
    ```sh
    curl -fsSL https://get.docker.com | sh
+   fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+   echo '/swapfile none swap sw 0 0' >> /etc/fstab        # a backstop if memory runs short
    ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
    git clone https://github.com/dave31415/theology.git /opt/theo
    cd /opt/theo/deploy

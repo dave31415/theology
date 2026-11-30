@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 
 import anyio
@@ -53,6 +54,14 @@ def _session(sid: str, user: User):
     return s
 
 
+def _room() -> None:
+    """Refuse a new answer while THEO_MAX_ACTIVE (default 5) are running, so the server's memory
+    is never overcommitted."""
+    limit = int(os.environ.get("THEO_MAX_ACTIVE", "5"))
+    if sessions.active() >= limit:
+        raise HTTPException(503, "Theo is busy answering other questions. Please try again in a minute.")
+
+
 def _spend(user: User, kind: str) -> None:
     """Count a question against the user's daily quota, or refuse it."""
     limit = accounts.daily_limit(user)
@@ -93,6 +102,7 @@ async def send(sid: str, msg: Message, user: User = Depends(current_user)):
         raise HTTPException(400, "Empty message")
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    _room()
     _spend(user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
     return _ndjson(_owned(s.ask(msg.text), user), s.interrupt)
@@ -129,6 +139,7 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     s = _session(sid, user)
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    _room()
     _spend(user, "deeper")
     s.busy = True
     return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500])), user), s.interrupt)
@@ -153,6 +164,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
+    _room()
     _spend(user, "refresh")
     questions = old.questions[:req.turn + 1]
     new = sessions.new(prefs=old.prefs, user=user)   # the same preferences as the chat it replaces

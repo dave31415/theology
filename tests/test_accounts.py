@@ -128,3 +128,16 @@ def test_feedback_says_who_sent_it(monkeypatch, tmp_path):
     monkeypatch.setattr(feedback, "FEEDBACK_FILE", tmp_path / "f.md")
     client_for("anna").post("/api/feedback", json={"text": "Lovely."})
     assert "**From:** Anna (anna)" in (tmp_path / "f.md").read_text()
+
+
+def test_too_many_answers_at_once(monkeypatch):
+    from theo.routes import chat
+    monkeypatch.setenv("THEO_MAX_ACTIVE", "1")
+    anna = client_for("anna")
+    busy = anna.post("/api/sessions", json={}).json()["id"]
+    chat.sessions.get(busy).busy = True                       # one answer already running
+    sid = anna.post("/api/sessions", json={}).json()["id"]
+    r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
+    assert r.status_code == 503 and "busy" in r.json()["detail"]
+    assert anna.get("/api/me").json()["quota"]["used"] == 0   # not counted against the quota
+    chat.sessions.get(busy).busy = False

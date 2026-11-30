@@ -39,7 +39,7 @@ WEB_DIST = ROOT / "web" / "dist"
 
 async def _reaper():
     while True:
-        await asyncio.sleep(300)
+        await asyncio.sleep(60)
         await chat.sessions.reap()
 
 

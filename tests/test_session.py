@@ -151,3 +151,20 @@ def test_a_readers_chat_hides_works_and_has_no_read_tool():
     owner = agent.Sessions().new(user=User(1, "me", "Me", "owner"))
     assert "Read" in owner.client.options.tools and "not a developer" not in owner.client.options.system_prompt.get("append", "")
     assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
+
+
+def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch):
+    FakeClient.turns = [turn("One.", 0.12), turn("Two.", 0.05)]
+    sessions = agent.Sessions()
+    s = sessions.new()
+    collect(s, "First?")
+    first = s.client
+    s.last_used -= agent.SUSPEND_SECONDS + 1
+    asyncio.run(sessions.reap())
+    assert s.suspended and not s.connected and s.id in sessions.by_id      # process gone, chat kept
+    done = collect(s, "Second?")[-1]
+    assert s.client is not first and s.client.options.resume == "conv-1"  # same conversation
+    assert done["answer"] == "Two." and done["cost_usd"] == pytest.approx(0.05)
+    s.last_used -= agent.IDLE_SECONDS + 1
+    asyncio.run(sessions.reap())
+    assert s.id not in sessions.by_id

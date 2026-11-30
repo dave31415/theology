@@ -37,7 +37,10 @@ from theo.prefs import Prefs, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
 STUDY_DIR = ROOT / "study"
-IDLE_SECONDS = 60 * 60
+# An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
+# transcript, when the reader next asks; the chat itself is forgotten after IDLE_SECONDS.
+SUSPEND_SECONDS = int(os.environ.get("THEO_SUSPEND_MINUTES", "10")) * 60
+IDLE_SECONDS = 12 * 60 * 60
 
 
 READER = """# Who you are answering
@@ -125,9 +128,11 @@ class Session:
         append = "\n\n".join(x for x in (READER if reader else "", alternatives_note(self.hidden),
                                           prompt_addition(prefs),
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
+        self._append, self._reader = append, reader
         self.client = ClaudeSDKClient(options=_options(self.key, resume, append, self.hidden, reader))
         self.lock = asyncio.Lock()
         self.connected = False
+        self.suspended = False     # its process was shut down while idle; restart it from the transcript
         self.last_used = time.monotonic()
         self.questions: list[str] = []
         self.busy = False          # claimed by the API before a reply starts streaming
@@ -144,6 +149,18 @@ class Session:
                 await self.client.disconnect()
             finally:
                 self.connected = False
+
+    async def suspend(self) -> None:
+        """Shut down the idle Claude Code process to free its memory. The chat goes on: the next
+        question starts a new process that resumes the conversation from its transcript."""
+        if not self.connected or self.lock.locked():
+            return
+        try:
+            await self.client.disconnect()
+        finally:
+            self.connected = False
+            self.suspended = True
+            self.dirty = False
 
     async def interrupt(self) -> None:
         self.interrupted = True
@@ -176,6 +193,11 @@ class Session:
         self.questions.append(text)
         llmcache.stats.start_turn(self.key, bypass=refresh)
         if not self.connected:
+            if self.suspended:              # resume the conversation in a new process
+                self.client = ClaudeSDKClient(options=_options(self.key, self.conversation, self._append,
+                                                               self.hidden, self._reader))
+                self.suspended = False
+                self.cost_total = 0.0       # the new process counts its cost from zero
             await self.client.connect()
             self.connected = True
         db = _db(self.hidden)
@@ -287,9 +309,17 @@ class Sessions:
     async def reap(self) -> None:
         now = time.monotonic()
         for sid, s in list(self.by_id.items()):
-            if now - s.last_used > IDLE_SECONDS and not s.lock.locked():
+            if s.lock.locked() or s.busy:
+                continue
+            if now - s.last_used > IDLE_SECONDS:
                 del self.by_id[sid]
                 await s.close()
+            elif now - s.last_used > SUSPEND_SECONDS:
+                await s.suspend()
+
+    def active(self) -> int:
+        """How many chats are answering right now (each runs a Claude Code process and its tools)."""
+        return sum(1 for s in self.by_id.values() if s.busy or s.lock.locked())
 
     async def close_all(self) -> None:
         for s in list(self.by_id.values()):
