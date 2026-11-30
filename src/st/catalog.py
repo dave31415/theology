@@ -60,6 +60,30 @@ class Entry:
     files: list[File] = field(default_factory=list)
 
 
+@dataclass
+class Shelf:
+    id: str                         # top-level folder under texts/: 'standards'
+    prompt: str                     # how the agent is told a reader favours it
+    categories: list[dict]          # [{id: 'standards/confessions', name: 'Confessions'}, ...] in order
+
+
+@lru_cache(maxsize=1)
+def shelves() -> list[Shelf]:
+    """The shelves in display order (catalog.yaml `shelves:`)."""
+    d = yaml.safe_load(CATALOG.read_text())
+    return [Shelf(**s) for s in d.get("shelves", [])]
+
+
+def category_order() -> list[str]:
+    """Every category (folder under texts/), in display order."""
+    return [c["id"] for s in shelves() for c in s.categories]
+
+
+def category_name(category: str) -> str:
+    """Display name of a category: 'standards/church_order' -> 'Church order (historical)'."""
+    return next((c["name"] for s in shelves() for c in s.categories if c["id"] == category), category.title())
+
+
 @lru_cache(maxsize=1)
 def _load() -> tuple[dict[str, Entry], dict[str, Entry], list[File]]:
     """(works, bibles, support files). Work IDs and Bible version IDs are separate namespaces:

@@ -126,9 +126,7 @@ def cite(db, node_id: str, page: str | None = None) -> str:
     return f"{name}, {abbr} {' '.join(parts)}{pgs}".replace("  ", " ").replace(" ,", ",")
 
 
-CATEGORY_ORDER = ["standards/confessions", "standards/catechisms", "standards/church_order",
-                  "theology/systematic", "theology/monographs", "commentaries", "reference", "apologetics",
-                  "history", "practical", "ministry", "sermons"]
+CATEGORY_ORDER = _catalog.category_order()
 
 
 def is_confessional(w) -> bool:

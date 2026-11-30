@@ -12,17 +12,11 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
-SHELVES = {
-    "standards": "the standards (confessions, catechisms, church order)",
-    "theology": "the systematic theologies and monographs",
-    "commentaries": "the commentaries",
-    "reference": "the reference works",
-    "apologetics": "apologetics",
-    "history": "church history",
-    "practical": "practical divinity",
-    "ministry": "ministry",
-    "sermons": "the sermons (Spurgeon)",
-}
+from st import catalog
+
+# shelf ID -> how the agent is told the reader favours it (catalog.yaml `shelves:`)
+SHELVES = {s.id: s.prompt for s in catalog.shelves()}
+
 
 class Prefs(BaseModel):
     shelves: list[str] = Field(default_factory=list)

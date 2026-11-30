@@ -34,6 +34,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from st import catalog
 from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
@@ -287,15 +288,6 @@ def commentary(ref: str):
         return []                                  # an index built before the passages table
 
 
-SHELF_NAMES = {
-    "standards/confessions": "Confessions", "standards/catechisms": "Catechisms",
-    "standards/church_order": "Church order (historical)", "theology/systematic": "Systematic theology",
-    "theology/monographs": "Monographs", "commentaries": "Commentaries", "reference": "Reference",
-    "apologetics": "Apologetics", "history": "Church history", "practical": "Practical divinity",
-    "ministry": "Ministry", "sermons": "Sermons",
-}
-
-
 def _coverage(book_ords: list[int]) -> str:
     """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
     from st.bible import BOOKS, DISPLAY
@@ -332,7 +324,7 @@ def library():
     shelves: dict[str, dict] = {}
     for w in Q.works(db):
         cat = w["category"] or "other"
-        shelf = shelves.setdefault(cat, {"id": cat, "name": SHELF_NAMES.get(cat, cat.title()), "works": []})
+        shelf = shelves.setdefault(cat, {"id": cat, "name": catalog.category_name(cat), "works": []})
         shelf["works"].append({
             "id": w["id"], "author": w["author"], "title": w["title"], "year": w["year"],
             "tradition": w["tradition"], "words": words.get(w["id"], 0),

@@ -1,4 +1,4 @@
-"""st.licence: where a work's text may be sent, read from catalog.yaml."""
+"""The catalog: licences (st.licence: where a work's text may be sent) and the shelves."""
 
 from __future__ import annotations
 
@@ -32,3 +32,10 @@ def test_every_catalog_licence_is_complete():
 def test_problems():
     e = catalog.Entry(id="x", kind="work", display="X", licence={"send_to": ["judges", "everyone"]})
     assert licence.problems(e) == ["no licence status", "unknown send_to destination 'everyone'"]
+
+
+def test_shelves_cover_every_category_in_the_catalog():
+    cats = set(catalog.category_order())
+    assert {e.category for e in catalog.entries().values()} <= cats
+    assert catalog.category_name("standards/church_order") == "Church order (historical)"
+    assert [s.id for s in catalog.shelves()][:2] == ["standards", "theology"]

@@ -13,6 +13,42 @@
 #   licence:  status public-domain | permissive | free-use-terms | copyrighted;
 #             send_to: where the text may be sent (st.licence): answering_model (the model that
 #             writes answers) and judges (other models that score passages, e.g. Jev)
+# The shelves, in display order: each groups one or more categories (folders under texts/).
+# `prompt` is how the agent is told a reader wants more of the shelf (Answer preferences).
+shelves:
+- id: standards
+  prompt: the standards (confessions, catechisms, church order)
+  categories:
+  - {id: standards/confessions, name: Confessions}
+  - {id: standards/catechisms, name: Catechisms}
+  - {id: standards/church_order, name: Church order (historical)}
+- id: theology
+  prompt: the systematic theologies and monographs
+  categories:
+  - {id: theology/systematic, name: Systematic theology}
+  - {id: theology/monographs, name: Monographs}
+- id: commentaries
+  prompt: the commentaries
+  categories: [{id: commentaries, name: Commentaries}]
+- id: reference
+  prompt: the reference works
+  categories: [{id: reference, name: Reference}]
+- id: apologetics
+  prompt: apologetics
+  categories: [{id: apologetics, name: Apologetics}]
+- id: history
+  prompt: church history
+  categories: [{id: history, name: Church history}]
+- id: practical
+  prompt: practical divinity
+  categories: [{id: practical, name: Practical divinity}]
+- id: ministry
+  prompt: ministry
+  categories: [{id: ministry, name: Ministry}]
+- id: sermons
+  prompt: the sermons (Spurgeon)
+  categories: [{id: sermons, name: Sermons}]
+
 works:
 - id: hodge
   kind: work

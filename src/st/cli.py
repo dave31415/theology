@@ -88,6 +88,8 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
             problems.append(f"{wid}: in catalog.yaml but no importer")
         if not e.display:
             problems.append(f"{wid}: missing display name")
+        if e.category and e.category not in catalog.category_order():
+            problems.append(f"{wid}: category {e.category!r} is on no shelf (catalog.yaml shelves:)")
     for e in [*catalog.entries().values(), *catalog.bibles()]:
         problems += [f"{e.id}: {p}" for p in licence.problems(e)]
     for f in catalog.all_files():
