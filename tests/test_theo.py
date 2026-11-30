@@ -147,3 +147,20 @@ def test_summary_citations_are_checked():
     original = "Justification is an act [WSC Q. 33]. Hodge agrees [Hodge, ST 3:118]."
     assert unverified("An act of grace [WSC Q. 33] [Hodge,  ST 3:118].", original) == []
     assert unverified("An act [WSC Q. 34].", original) == ["[WSC Q. 34]"]
+
+
+@needs_db
+def test_bible_chapter():
+    c = TestClient(app)
+    d = c.get("/api/bible", params={"ref": "Rom. 8:28–30"}).json()
+    assert (d["book"], d["chapter"], d["highlight"]) == ("Romans", 8, [28, 29, 30])
+    assert d["verses"][27]["n"] == 28 and "work together for good" in d["verses"][27]["text"]
+    assert (d["prev"], d["next"]) == ("Romans 7", "Romans 9")
+    assert c.get("/api/bible", params={"ref": "John 3:16, 18"}).json()["highlight"] == [16, 18]
+    assert c.get("/api/bible", params={"ref": "Matt 1"}).json()["prev"] == "Malachi 4"   # across books
+    assert c.get("/api/bible", params={"ref": "Gen 1"}).json()["prev"] is None
+    assert c.get("/api/bible", params={"ref": "Rev 22"}).json()["next"] is None
+    assert c.get("/api/bible", params={"ref": "Psalm 23"}).json()["highlight"] == []
+    assert c.get("/api/bible", params={"ref": "Hezekiah 3:1"}).status_code == 400
+    assert c.get("/api/bible", params={"ref": "Rom 8:1", "version": "nope"}).status_code == 400
+    assert "1 cor" in c.get("/api/bible/books").json()["aliases"]

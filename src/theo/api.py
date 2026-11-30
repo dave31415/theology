@@ -2,6 +2,8 @@
 
   POST /api/sessions                       {"resume"?, "prefs"?} new chat, or continue a saved one
   GET  /api/shelves                        the shelves a reader can favour (theo.prefs)
+  GET  /api/bible?ref=&version=            the chapter a reference falls in, for the Bible reader
+  GET  /api/bible/books                    book names and abbreviations, for linking references
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
@@ -197,6 +199,51 @@ async def refresh(sid: str, req: Refresh):
 async def interrupt(sid: str):
     await _session(sid).interrupt()
     return {"ok": True}
+
+
+@app.get("/api/bible/books")
+def bible_books():
+    """Every name and abbreviation st.bible accepts, normalized ("1 cor", "romans"). The client
+    links references written with any of them; the server parses on click."""
+    from st.bible import _ALIASES, BOOKS, DISPLAY
+    full = {k for name, _ in BOOKS for k in (name.lower(), DISPLAY[name].lower())}
+    return {"aliases": sorted(_ALIASES), "full": sorted(full)}
+
+
+@app.get("/api/bible")
+def bible(ref: str, version: str = "kjv"):
+    """The chapter `ref` starts in, with the verses it names highlighted, and the chapters
+    before and after it (across book boundaries) for paging."""
+    from st.bible import BOOKS, DISPLAY, VERSIONS, Ref, parse
+    if version not in {v for v, *_ in VERSIONS}:
+        raise HTTPException(400, f"Unknown version: {version}")
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = Q.connect()
+    except SystemExit as e:
+        raise HTTPException(503, str(e))
+    first = refs[0]
+    book, ch = first.book, first.ch1
+    rows = Q.verses(db, Ref(book, ch, None, ch, None), version)
+    if not rows:
+        raise HTTPException(404, f"{DISPLAY[book]} {ch} isn't in this Bible")
+    highlight = sorted({r["verse"] for x in refs for r in Q.verses(db, x, version)
+                        if x.v1 is not None and r["chapter"] == ch})
+    names = [n for n, _ in BOOKS]
+    last = {o: m for o, m in db.execute("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
+                                        "GROUP BY book_ord", (version,))}
+    i = names.index(book)
+
+    def chapter_ref(bi: int, c: int) -> str | None:
+        return f"{DISPLAY[names[bi]]} {c}" if 0 <= bi < len(names) and (bi + 1) in last else None
+    prev = chapter_ref(i, ch - 1) if ch > 1 else (chapter_ref(i - 1, last.get(i, 0)) if i > 0 else None)
+    nxt = chapter_ref(i, ch + 1) if ch < last.get(i + 1, 0) else (chapter_ref(i + 1, 1) if i + 1 < len(names) else None)
+    return {"ref": str(refs[0]) if len(refs) == 1 else ref, "book": DISPLAY[book], "chapter": ch,
+            "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
+            "highlight": highlight, "prev": prev, "next": nxt}
 
 
 @app.get("/api/node/{node_id}")

@@ -259,6 +259,9 @@ Public-domain Bibles are available as an extra source, listed by `uv run st bibl
   number. Jeremiah's chapter order is *not* converted.
 - Cite verses as `John 4:24 (KJV)`. Scripture quoted from these Bibles belongs in the cited
   answer. It is a primary source, not general knowledge.
+- Whenever you quote, paraphrase or allude to a verse, put its reference right beside it, with
+  book, chapter and verse ("Rom. 8:28", not "Romans 8" or "Paul says"). Readers can open
+  references in a Bible reader.
 
 ## Saving the conversation
 
