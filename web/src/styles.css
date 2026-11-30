@@ -215,16 +215,22 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 
 /* Side panel: a Passage section and a Bible section, each shown only when it has content */
 .panel { gap: 0; }
-.psection { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--border); }
+.psection { display: flex; flex-direction: column; min-height: 0; }
+.psection + .psection { border-top: 2px solid var(--accent); }   /* a clear line between the sections */
 .psection.open { flex: 1 1 0; }
-.psection-head { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 10px; background: var(--surface-2); }
+.psection-head {
+  display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 10px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+  border-left: 4px solid var(--accent); border-bottom: 1px solid var(--border);
+}
+.psection.open .psection-head { background: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); }
 .psection-toggle {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0;
   padding: 4px 2px; cursor: pointer; text-align: left; color: var(--text);
 }
-.psection-toggle .chev { display: inline-block; font-size: 0.8125rem; color: var(--muted); transition: transform .15s; }
+.psection-toggle .chev { display: inline-block; font-size: 1.05rem; width: 0.8em; color: var(--accent); transition: transform .15s; }
 .psection.open .chev { transform: rotate(90deg); }
-.psection-label { font: 600 0.6875rem/1 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.psection-label { font: 600 0.6875rem/1 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
 .psection-title { font: 600 0.875rem var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .psection-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .psection-body[hidden] { display: none; }
