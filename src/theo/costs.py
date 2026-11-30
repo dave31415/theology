@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS api_calls (
   cost REAL, cached INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS api_calls_at ON api_calls(at);
+CREATE TABLE IF NOT EXISTS answer_times (
+  at TEXT NOT NULL, user_id INTEGER, chat TEXT, kind TEXT NOT NULL,
+  total REAL, start REAL, model REAL, tools REAL, turns INTEGER, tool_calls INTEGER,
+  cost REAL, cached TEXT
+);
+CREATE INDEX IF NOT EXISTS answer_times_at ON answer_times(at);
 """
 
 
@@ -106,6 +112,36 @@ def record(meta: dict, model: str, usage: dict, cached: bool = False) -> None:
             usage.get("output_tokens") or 0, 0.0 if cached else cost(model, usage), int(cached)))
 
 
+def record_answer(meta: dict, timing: dict, cost_usd: float | None, cached: str) -> None:
+    """Store where one answer's time went (theo.agent): seconds in total, starting the process, in
+    the model (waiting on the API), in tools (st commands), and the turns and tool calls."""
+    with connect() as db:
+        db.execute("INSERT INTO answer_times VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (
+            datetime.now(timezone.utc).isoformat(), meta.get("user_id"), meta.get("chat"),
+            meta.get("kind") or "answer", timing.get("total"), timing.get("start"), timing.get("model"),
+            timing.get("tools"), timing.get("turns"), timing.get("tool_calls"), cost_usd, cached))
+
+
+def speed(days: int = 7, user_id: int | None = None) -> list[dict]:
+    """Average timing by purpose over the last `days` days. Answers replayed wholly from Theo's
+    cache are left out: they take seconds and would flatter the averages."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    only, args = ("AND user_id = ?", (since, user_id)) if user_id is not None else ("", (since,))
+    with connect() as db:
+        rows = db.execute(f"""
+            SELECT kind, count(*) AS answers, avg(total) AS total, max(total) AS slowest, avg(start) AS start,
+                   avg(model) AS model, avg(tools) AS tools, avg(turns) AS turns, avg(tool_calls) AS tool_calls
+            FROM answer_times WHERE at > ? {only} AND coalesce(cached, 'none') != 'all'
+            GROUP BY kind ORDER BY answers DESC""", args).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r) | {"label": KINDS.get(r["kind"], r["kind"])}
+        known = sum(x or 0 for x in (d["start"], d["model"], d["tools"]))
+        d["other"] = max(0.0, (d["total"] or 0) - known)        # Claude Code's own work, hooks, network
+        out.append(d)
+    return out
+
+
 # ---------------------------------------------------------------------- reports
 
 def report(days: int = 7, user_id: int | None = None) -> dict:
@@ -141,7 +177,7 @@ def report(days: int = 7, user_id: int | None = None) -> dict:
         by_model = [dict(r) for r in db.execute(
             f"SELECT model, {sums} FROM api_calls WHERE at > ? {only} GROUP BY model ORDER BY cost DESC", args)]
     return {"days": days, "total": total, "users": by_user, "kinds": by_kind, "daily": by_day,
-            "models": by_model}
+            "models": by_model, "speed": speed(days, user_id)}
 
 
 def _tokens(n) -> str:
@@ -168,4 +204,11 @@ def report_text(days: int = 7) -> str:
             for m in r["models"]]
     out += ["", "By day:"]
     out += [f"  {d['day']}  ${d['cost']:>7.2f}  {d['calls']:>5} calls" for d in r["daily"]]
+    if r["speed"]:
+        out += ["", "Speed (average seconds per answer; answers wholly from Theo's cache left out):"]
+        for s in r["speed"]:
+            out.append(f"  {s['label']:<28} {s['answers']:>4} answers  total {s['total'] or 0:5.1f}s "
+                       f"(slowest {s['slowest'] or 0:.0f}s) = model {s['model'] or 0:.1f} + tools {s['tools'] or 0:.1f} "
+                       f"+ start {s['start'] or 0:.1f} + other {s['other']:.1f};  "
+                       f"{s['turns'] or 0:.1f} turns, {s['tool_calls'] or 0:.1f} tool calls")
     return "\n".join(out)

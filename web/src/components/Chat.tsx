@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { content } from "../content";
-import type { Cached, ReadPassage } from "../api";
+import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { Markdown } from "./Markdown";
 
@@ -17,6 +17,7 @@ export type Turn = {
   streaming: boolean;
   error?: string | null;
   cost?: number | null;
+  timing?: Timing | null;
   cached?: Cached;
   server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
   // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
@@ -167,6 +168,12 @@ function TurnView({
         )}
         <Steps steps={turn.steps} details={details} />
         {details && turn.cost != null && <p className="muted small">Cost: ${turn.cost.toFixed(4)}</p>}
+        {details && turn.timing && (
+          <p className="muted small">
+            Time: {turn.timing.total}s = model {turn.timing.model ?? "?"}s + tools {turn.timing.tools}s + start{" "}
+            {turn.timing.start}s + other · {turn.timing.turns ?? "?"} turns, {turn.timing.tool_calls} tool calls
+          </p>
+        )}
       </div>
     </article>
   );

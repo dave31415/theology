@@ -115,6 +115,7 @@ export default function App() {
         t.read = e.read;
         t.error = e.error;
         t.cost = e.cost_usd;
+        t.timing = e.timing ?? null;
         t.cached = e.cached;
       }
       return [...ts.slice(0, -1), t];

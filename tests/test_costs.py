@@ -107,3 +107,14 @@ def test_a_reader_sees_only_their_own_usage(monkeypatch):
     assert mine["quota"] == {"used": 1, "limit": 15}
     assert [k["label"] for k in mine["kinds"]] == ["Answers"] and len(mine["daily"]) == 1
     assert "users" not in mine                                    # nobody else's figures
+
+
+def test_speed_report():
+    for total, cached in ((40, "none"), (60, "none"), (3, "all")):
+        costs.record_answer({"user_id": 1, "kind": "answer"},
+                            {"total": total, "start": 2, "model": total - 12, "tools": 8, "turns": 5, "tool_calls": 4},
+                            0.3, cached)
+    (s,) = costs.speed(7)
+    assert s["answers"] == 2 and s["total"] == pytest.approx(50)          # the cached replay is left out
+    assert (s["model"], s["tools"], s["start"], s["other"]) == pytest.approx((38, 8, 2, 2))
+    assert s["slowest"] == 60 and "Speed" in costs.report_text(7)

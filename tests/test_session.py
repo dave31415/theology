@@ -168,3 +168,16 @@ def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch):
     s.last_used -= agent.IDLE_SECONDS + 1
     asyncio.run(sessions.reap())
     assert s.id not in sessions.by_id
+
+
+def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):
+    from theo import accounts, costs
+    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
+    FakeClient.turns = [turn("Done.", 0.1)]
+    s = agent.Sessions().new()
+    done = collect(s, "Q?")[-1]
+    t = done["timing"]
+    assert set(t) == {"total", "start", "model", "tools", "turns", "tool_calls"}
+    assert t["tool_calls"] == 1 and t["turns"] == 1 and t["model"] == 0.0 and t["total"] >= t["tools"] >= 0
+    row = costs.connect().execute("SELECT kind, tool_calls, cached FROM answer_times").fetchone()
+    assert tuple(row) == ("answer", 1, "none")

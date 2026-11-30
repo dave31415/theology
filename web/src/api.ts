@@ -19,7 +19,11 @@ export type AgentEvent =
       error: string | null;
       cached?: Cached;
       conversation?: string | null;
+      timing?: Timing;
     };
+
+/** Seconds an answer took: in total, starting the agent, in the model, in tools; and its turns. */
+export type Timing = { total: number; start: number; model: number | null; tools: number; turns: number | null; tool_calls: number };
 
 export type Passage = {
   id: string;
@@ -177,6 +181,8 @@ export async function listShelves(): Promise<Shelf[]> {
   return json(await fetch("/api/shelves"));
 }
 
+export type SpeedRow = { kind: string; label: string; answers: number; total: number; slowest: number; start: number; model: number; tools: number; other: number; turns: number; tool_calls: number };
+
 type CostSums = { calls: number; cost: number; input: number; cache_write: number; cache_read: number; output: number; cached: number; unpriced: number };
 export type CostReport = {
   days: number;
@@ -185,6 +191,7 @@ export type CostReport = {
   kinds: (CostSums & { kind: string; label: string })[];
   daily: (CostSums & { day: string })[];
   models: (CostSums & { model: string })[];
+  speed: SpeedRow[];
 };
 
 /** Owner only: API cost by user, purpose, model and day (theo.costs). */

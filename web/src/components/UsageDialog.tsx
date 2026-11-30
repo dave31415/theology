@@ -96,6 +96,30 @@ export function UsageDialog({ open, onClose }: { open: boolean; onClose: () => v
                 </tbody>
               </table>
             </fieldset>
+            {data.speed.length > 0 && (
+              <fieldset>
+                <legend>Speed (average seconds per answer)</legend>
+                <table className="usage-table">
+                  <thead>
+                    <tr><th>Kind</th><th>Total</th><th>Model</th><th>Tools</th><th>Start</th><th>Other</th><th>Turns</th></tr>
+                  </thead>
+                  <tbody>
+                    {data.speed.map((s) => (
+                      <tr key={s.kind} title={`${s.answers} answers; slowest ${Math.round(s.slowest)}s; ${s.tool_calls.toFixed(1)} tool calls`}>
+                        <td>{s.label} <span className="muted small">({s.answers})</span></td>
+                        <td>{s.total.toFixed(0)}s</td>
+                        <td>{(s.model ?? 0).toFixed(0)}s</td>
+                        <td>{s.tools.toFixed(0)}s</td>
+                        <td>{s.start.toFixed(1)}s</td>
+                        <td>{s.other.toFixed(0)}s</td>
+                        <td>{(s.turns ?? 0).toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="muted small">Model: waiting on the API. Tools: library lookups. Start: starting the agent. Other: Claude Code's own work and the network. Answers replayed from Theo's cache are left out.</p>
+              </fieldset>
+            )}
             <fieldset>
               <legend>By day</legend>
               <table className="usage-table">

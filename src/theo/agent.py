@@ -189,7 +189,8 @@ class Session:
                 self.busy = False
 
     async def _ask(self, text: str, refresh: bool):
-        self.last_used = time.monotonic()
+        t0 = time.monotonic()
+        self.last_used = t0
         self.interrupted = False
         if self.dirty:
             await self._drain()
@@ -203,10 +204,14 @@ class Session:
                 self.cost_total = 0.0       # the new process counts its cost from zero
             await self.client.connect()
             self.connected = True
+        started = time.monotonic() - t0       # starting (or resuming) the Claude Code process
         db = _db(self.hidden)
         commands: list[str] = []
         answer: list[str] = []
         calls: dict[str, str] = {}             # tool_use id -> Bash command
+        tool_start: dict[str, float] = {}      # tool_use id -> when the tool was asked for
+        tool_seconds, tool_calls = 0.0, 0
+        api_seconds, turns = None, None
         outputs: list[tuple[str, str]] = []    # (command, output) for the usage log
         hide = usage.StreamFilter()            # keeps the usage block out of the stream
         cost, error = None, None
@@ -223,6 +228,8 @@ class Session:
             elif isinstance(msg, AssistantMessage):
                 for b in msg.content:
                     if isinstance(b, ToolUseBlock):
+                        tool_start[b.id] = time.monotonic()
+                        tool_calls += 1
                         if b.name == "Bash":
                             commands.append(b.input.get("command", ""))
                             calls[b.id] = b.input.get("command", "")
@@ -240,12 +247,16 @@ class Session:
             elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
                 for b in msg.content:
                     if isinstance(b, ToolResultBlock):
+                        if b.tool_use_id in tool_start:
+                            tool_seconds += time.monotonic() - tool_start.pop(b.tool_use_id)
                         output = _tool_result_text(b)
                         if b.tool_use_id in calls:
                             outputs.append((calls[b.tool_use_id], output))
                         yield {"type": "result", "detail": output[:600]}
             elif isinstance(msg, ResultMessage):
                 self.conversation = msg.session_id or self.conversation
+                api_seconds = msg.duration_api_ms / 1000 if msg.duration_api_ms is not None else None
+                turns = msg.num_turns
                 if msg.total_cost_usd is not None:   # a running total for the whole chat
                     cost = max(0.0, msg.total_cost_usd - self.cost_total)
                     self.cost_total = msg.total_cost_usd
@@ -268,7 +279,18 @@ class Session:
                 print(f"usage log failed: {e!r}")
         if cached == "all":
             cost = 0.0          # Claude Code prices replayed responses as if they were new
-        yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached,
+        # Where the time went: starting the process, the model (Claude Code's time waiting on the API),
+        # the tools (st commands), and the rest (Claude Code's own work, hooks, the network).
+        total = time.monotonic() - t0
+        timing = {"total": round(total, 1), "start": round(started, 1), "model": round(api_seconds, 1)
+                  if api_seconds is not None else None, "tools": round(tool_seconds, 1), "turns": turns,
+                  "tool_calls": tool_calls}
+        try:
+            from theo import costs
+            costs.record_answer(llmproxy.keys.get(self.key) or {}, timing, cost, cached)
+        except Exception as e:                       # timing must never break an answer
+            print(f"timing record failed: {e!r}")
+        yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached, "timing": timing,
                "conversation": self.conversation,
                **_finish(shown_answer, commands, db)}
 
