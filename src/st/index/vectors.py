@@ -205,8 +205,8 @@ def _allowed_nodes(db, works, within, include_apparatus, categories, tags) -> tu
                                      wargs)] if wsql or getattr(db, "hidden", None) else None
     nsql, nargs = [], []
     if within:
-        nsql.append("(id = ? OR id LIKE ?)")
-        nargs += [within, within + ".%"]
+        nsql.append(Q.within_sql())
+        nargs += Q.within_args(within)
     if not include_apparatus:
         nsql.append("kind = 'body'")
     allowed = None

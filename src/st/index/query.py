@@ -170,8 +170,8 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
         where.append(f"n.work_id IN ({','.join('?' * len(works))})")
         args += works
     if within:
-        where.append("(n.id = ? OR n.id LIKE ?)")
-        args += [within, within + ".%"]
+        where.append(within_sql("n.id"))
+        args += within_args(within)
     if not include_apparatus:
         where.append("n.kind = 'body'")
     text_hits = []
@@ -231,9 +231,19 @@ def children(db, node_id: str):
     return db.execute("SELECT * FROM nodes WHERE parent_id=? ORDER BY ord", (node_id,)).fetchall()
 
 
+def within_sql(col: str = "id") -> str:
+    """SQL for "the node or anything under it", which can use the ID index (a prefix LIKE can't,
+    and scans the whole table). Arguments: within_args(node_id)."""
+    return f"({col} = ? OR ({col} > ? AND {col} < ?))"
+
+
+def within_args(node_id: str) -> list[str]:
+    # every ID under 'a.b' starts 'a.b.' and so sorts between 'a.b.' and 'a.b/' ('/' follows '.')
+    return [node_id, node_id + ".", node_id + "/"]
+
+
 def subtree(db, node_id: str):
-    return db.execute("SELECT * FROM nodes WHERE id=? OR id LIKE ? ORDER BY seq",
-                      (node_id, node_id + ".%")).fetchall()
+    return db.execute(f"SELECT * FROM nodes WHERE {within_sql()} ORDER BY seq", within_args(node_id)).fetchall()
 
 
 def works(db):

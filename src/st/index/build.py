@@ -38,6 +38,9 @@ CREATE TABLE nodes (
 );
 CREATE INDEX nodes_parent ON nodes(parent_id, ord);
 CREATE INDEX nodes_work_seq ON nodes(work_id, seq);
+-- search joins every matching chunk to its node for work_id and kind; with this index it doesn't
+-- read the node row, whose kind column comes after the (long) text
+CREATE INDEX nodes_meta ON nodes(id, work_id, kind);
 CREATE TABLE chunks (
   id INTEGER PRIMARY KEY,
   node_id TEXT REFERENCES nodes,
@@ -141,6 +144,7 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
+    db.execute("ANALYZE")                 # statistics, so the query planner picks the indexes
     db.commit()
     db.close()
     import uuid
