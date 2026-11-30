@@ -630,12 +630,26 @@ theology/                         # dev mode runs here
 - **M6:** the `author-reader` subagent and `compare-authors` skill.
 
 *Next, in suggested order*
-1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse.
+1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse. *Started 2026-11-29:* the `passages` table (`st.index.passages`, `st commentary`) records which passage each commentary section and sermon is *on*; next, split CCEL commentaries at their `<scripCom>` markers and add the commentaries listed in FRONTEND.md.
 2. **`st verify`** and its hook.
 3. **The `/dev` skill and the eval set**, to formalize the triage loop.
 4. ~~**The topic map.**~~ Built as a query-time `st topic` (§8).
 
 *Backlog (added 2026-11-29)*
+- **Token and cost tracking for Theo.**
+  - Record every API call's tokens (input, cached input, cache writes, output) and cost.
+  - Tag each record with the user, the chat and answer, the feature (answer, Terse summary, Go
+    deeper, refresh, title) and the model.
+  - Theo's pass-through proxy sees every call, so it can log them, with real billing figures
+    rather than Claude Code's running totals.
+  - This feeds the per-user quotas and admin usage view planned for Phases B–C (FRONTEND.md).
+- **A separate API key for the app** (to discuss).
+  - Today Theo runs on the owner's Claude Code login, so testing and use draw on the owner's
+    plan, and its limits block the owner's own work.
+  - A dedicated Anthropic API key, perhaps in its own workspace with a spending limit, would
+    separate Theo's billing and rate limits and make the cost tracking exact.
+  - Open questions: one key for development and one for deployment; where the key lives (`.env`
+    now, a secret store when deployed); and whether terminal study mode keeps using the login.
 - **Precompute the topic map** after `data/loci.yaml` has been reviewed: run all 82 topics once, with
   a deeper pool (40–50 candidates per work, not 16), so every `st topic` is instant and passages in
   unusual wording are more likely to be judged. About 40–50K Jev judgments at the current depth
