@@ -26,3 +26,10 @@ def library():
     stats = build(INDEX_DB, BOOKS_DIR)
     yield stats
     shutil.rmtree(_DATA, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def no_sign_in(monkeypatch):
+    """API tests run as the local owner (`theo serve --no-auth`); tests/test_accounts.py turns
+    sign-in back on."""
+    monkeypatch.setenv("THEO_AUTH", "off")

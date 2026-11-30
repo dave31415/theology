@@ -1,0 +1,125 @@
+"""Signing in: login and logout, accepting an invitation, who is signed in, and (for the owner)
+making invitations. Every other endpoint requires a signed-in user (current_user)."""
+
+from __future__ import annotations
+
+import os
+import time
+from collections import defaultdict
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field
+
+from theo import accounts
+from theo.accounts import AccountError, User
+
+router = APIRouter()
+COOKIE = "theo_login"
+LOCAL_OWNER = User(0, "local", "Local", "owner")
+_failures: dict[str, list[float]] = defaultdict(list)     # client address -> recent failed logins
+MAX_FAILURES, WINDOW = 10, 15 * 60
+
+
+def auth_off() -> bool:
+    """`theo serve --no-auth` (THEO_AUTH=off): one local user, the owner, no sign-in."""
+    return os.environ.get("THEO_AUTH", "on") == "off"
+
+
+def current_user(request: Request) -> User:
+    if auth_off():
+        return LOCAL_OWNER
+    user = accounts.user_for(request.cookies.get(COOKIE))
+    if not user:
+        raise HTTPException(401, "Please sign in.")
+    return user
+
+
+def owner_only(user: User = Depends(current_user)) -> User:
+    if not user.is_owner:
+        raise HTTPException(403, "Only the owner can do that.")
+    return user
+
+
+def _me(user: User) -> dict:
+    used, limit = accounts.questions_today(user), accounts.daily_limit(user)
+    return {"username": user.username, "name": user.name, "role": user.role,
+            "quota": {"used": used, "limit": limit}, "auth": not auth_off()}
+
+
+def _sign_in(response: Response, request: Request, user: User) -> dict:
+    response.set_cookie(COOKIE, accounts.login(user), max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
+                        samesite="lax", secure=request.url.scheme == "https", path="/")
+    return _me(user)
+
+
+class Login(BaseModel):
+    username: str = Field(max_length=200)
+    password: str = Field(max_length=500)
+
+
+class Accept(BaseModel):
+    username: str = Field(max_length=200)
+    name: str = Field(max_length=200)
+    password: str = Field(max_length=500)
+
+
+class NewInvite(BaseModel):
+    note: str = Field(default="", max_length=200)      # who it's for, to recognise it later
+    role: str = "friend"
+
+
+@router.get("/api/me")
+def me(request: Request, response: Response, user: User = Depends(current_user)):
+    token = request.cookies.get(COOKIE)
+    if token:                          # renew the cookie too, as user_for renewed the login
+        response.set_cookie(COOKIE, token, max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
+                            samesite="lax", secure=request.url.scheme == "https", path="/")
+    return _me(user)
+
+
+@router.post("/api/login")
+def login(req: Login, request: Request, response: Response):
+    who = request.client.host if request.client else "?"
+    recent = [t for t in _failures[who] if t > time.time() - WINDOW]
+    _failures[who] = recent
+    if len(recent) >= MAX_FAILURES:
+        raise HTTPException(429, "Too many failed sign-ins. Try again in a few minutes.")
+    user = accounts.authenticate(req.username, req.password)
+    if not user:
+        _failures[who].append(time.time())
+        raise HTTPException(401, "That username and password don't match.")
+    _failures.pop(who, None)
+    return _sign_in(response, request, user)
+
+
+@router.post("/api/logout")
+def logout(request: Request, response: Response):
+    accounts.logout(request.cookies.get(COOKIE))
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True}
+
+
+@router.get("/api/invitations/{token}")
+def invitation(token: str):
+    if not accounts.invitation(token):
+        raise HTTPException(404, "This invitation has expired or has already been used.")
+    return {"ok": True}
+
+
+@router.post("/api/invitations/{token}")
+def accept(token: str, req: Accept, request: Request, response: Response):
+    try:
+        user = accounts.accept(token, req.username, req.name, req.password)
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    return _sign_in(response, request, user)
+
+
+@router.post("/api/invitations")
+def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_only)):
+    try:
+        token = accounts.invite(req.role, req.note)
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    base = os.environ.get("THEO_PUBLIC_URL") or str(request.base_url).rstrip("/")
+    return {"link": f"{base}/invite/{token}", "days": accounts.INVITE_DAYS}

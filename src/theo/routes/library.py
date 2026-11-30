@@ -5,15 +5,16 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from st import catalog
 from st.errors import NotFound, NotReady
 from st.index import query as Q
 from st.render import node_markdown
 from theo.prefs import SHELVES
+from theo.routes.auth import current_user
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user)])
 
 
 @router.get("/api/shelves")

@@ -14,22 +14,34 @@ def main():
 
 @app.command()
 def serve(port: int = typer.Option(8000, "--port", "-p"),
+          host: str = typer.Option("127.0.0.1", "--host", help="0.0.0.0 to listen beyond this machine (a server)"),
           reload: bool = typer.Option(False, "--reload", help="Restart on code changes (development)"),
           no_cache: bool = typer.Option(False, "--no-cache",
-                                        help="Don't use or fill the API response cache (same as THEO_CACHE=0)")):
-    """Serve Theo on http://127.0.0.1:PORT (this machine only)."""
+                                        help="Don't use or fill the API response cache (same as THEO_CACHE=0)"),
+          no_auth: bool = typer.Option(False, "--no-auth",
+                                       help="No sign-in: you are the owner (this machine only)")):
+    """Serve Theo on http://127.0.0.1:PORT (this machine only, unless --host)."""
     import os
     import uvicorn
     os.environ["THEO_PORT"] = str(port)    # the agent's API calls come back through this server
     if no_cache:
         os.environ["THEO_CACHE"] = "0"
+    if no_auth:
+        if host not in ("127.0.0.1", "localhost"):
+            raise typer.BadParameter("--no-auth only works with --host 127.0.0.1", param_hint="--no-auth")
+        os.environ["THEO_AUTH"] = "off"
+    elif os.environ.get("THEO_AUTH", "on") != "off":
+        from theo import accounts
+        if accounts.owner() is None:
+            typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
+                       "(or use --no-auth on this machine).")
     from theo import llmcache
     typer.echo(f"API response cache: {'on' if llmcache.enabled() else 'off'} ({llmcache.DB_PATH})")
     from st.paths import ROOT
     if not (ROOT / "web" / "dist" / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")
-    uvicorn.run("theo.api:app", host="127.0.0.1", port=port, reload=reload,
+    uvicorn.run("theo.api:app", host=host, port=port, reload=reload,
                 reload_dirs=[str(ROOT / "src")] if reload else None)
 
 
@@ -66,3 +78,65 @@ def usage_report():
     """What context the agent was sent and what it used (data/usage.db)."""
     from theo import usage
     typer.echo(usage.report_text())
+
+
+user_app = typer.Typer(no_args_is_help=True, help="Accounts (data/app.db).")
+app.add_typer(user_app, name="user")
+
+
+def _new_password() -> str:
+    return typer.prompt("Password (10+ characters)", hide_input=True, confirmation_prompt=True)
+
+
+@user_app.command("add")
+def user_add(username: str, name: str = typer.Option(None, "--name", help="Display name (default: the username)"),
+             owner: bool = typer.Option(False, "--owner", help="The owner: every work, no quota, can invite")):
+    """Create an account directly (the owner's, usually; friends join by invitation)."""
+    from theo import accounts
+    try:
+        u = accounts.create_user(username, name or username, _new_password(), "owner" if owner else "friend")
+    except accounts.AccountError as e:
+        raise typer.BadParameter(str(e))
+    typer.echo(f"Created {u.role} {u.username}.")
+
+
+@user_app.command("list")
+def user_list():
+    """Every account, with its role and whether it is disabled."""
+    from theo import accounts
+    for u in accounts.users():
+        typer.echo(f"- {u['username']} ({u['name']}) · {u['role']} · since {u['created'][:10]}"
+                   + (" · disabled" if u["disabled"] else ""))
+
+
+@user_app.command("password")
+def user_password(username: str):
+    """Set a new password for an account."""
+    from theo import accounts
+    try:
+        accounts.set_password(username, _new_password())
+    except accounts.AccountError as e:
+        raise typer.BadParameter(str(e))
+    typer.echo("Password changed.")
+
+
+@user_app.command("disable")
+def user_disable(username: str, enable: bool = typer.Option(False, "--enable", help="Enable it again")):
+    """Stop an account signing in (and sign it out everywhere), or --enable it again."""
+    from theo import accounts
+    try:
+        accounts.set_disabled(username, not enable)
+    except accounts.AccountError as e:
+        raise typer.BadParameter(str(e))
+    typer.echo(f"{username} {'enabled' if enable else 'disabled'}.")
+
+
+@app.command("invite")
+def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
+           url: str = typer.Option(None, "--url", help="Theo's address (default: THEO_PUBLIC_URL, else localhost)")):
+    """Make an invitation link for a friend (valid for 14 days, usable once)."""
+    import os
+    from theo import accounts
+    token = accounts.invite("friend", note)
+    base = (url or os.environ.get("THEO_PUBLIC_URL") or "http://127.0.0.1:8000").rstrip("/")
+    typer.echo(f"{base}/invite/{token}")

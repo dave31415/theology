@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+import os
+from pathlib import Path
+
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from st.paths import ROOT
+from theo.accounts import User
+from theo.routes.auth import current_user
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user)])
 
 FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "problem": "something went wrong",
                   "content": "wrong or missing content", "other": "other"}
-FEEDBACK_FILE = ROOT / "improvements" / "feedback.md"
+FEEDBACK_FILE = Path(os.environ["THEO_FEEDBACK_FILE"]) if os.environ.get("THEO_FEEDBACK_FILE") \
+    else ROOT / "improvements" / "feedback.md"     # on a server: THEO_FEEDBACK_FILE on the data volume
 
 
 class FeedbackContext(BaseModel):
@@ -27,13 +33,14 @@ class Feedback(BaseModel):
 
 
 @router.post("/api/feedback")
-def feedback(req: Feedback):
+def feedback(req: Feedback, user: User = Depends(current_user)):
     """Append the reader's feedback to improvements/feedback.md, in the improvement log's entry
     style, for triage in dev mode."""
     from datetime import date
     kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
     one = lambda t: " ".join(t.split())
-    entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**Feedback:** {one(req.text)}"]
+    entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**From:** {user.name} ({user.username})",
+             f"**Feedback:** {one(req.text)}"]
     c = req.context
     if c and (c.question or c.answer):
         entry.append(f"**Question:** {one(c.question)}")

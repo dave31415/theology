@@ -1,0 +1,130 @@
+"""Accounts: invitations, sign-in, sessions belonging to their user, conversations, quotas."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from theo import accounts
+from theo.accounts import AccountError
+from theo.api import app
+
+
+@pytest.fixture(autouse=True)
+def sign_in_on(monkeypatch, tmp_path):
+    monkeypatch.setenv("THEO_AUTH", "on")
+    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)         # a fresh app.db per test
+
+
+def client_for(username, role="friend", password="correct horse battery"):
+    accounts.create_user(username, username.title(), password, role)
+    c = TestClient(app)
+    assert c.post("/api/login", json={"username": username, "password": password}).status_code == 200
+    return c
+
+
+def test_everything_needs_sign_in():
+    c = TestClient(app)
+    for path in ("/api/library", "/api/conversations", "/api/shelves", "/api/node/hc.ld1"):
+        assert c.get(path).status_code == 401
+    assert c.post("/api/sessions", json={}).status_code == 401
+    assert c.post("/api/feedback", json={"text": "hi"}).status_code == 401
+
+
+def test_login_logout_and_me():
+    c = client_for("anna")
+    me = c.get("/api/me").json()
+    assert (me["username"], me["role"], me["quota"]) == ("anna", "friend", {"used": 0, "limit": 15})
+    assert c.get("/api/library").status_code == 200
+    c.post("/api/logout")
+    assert c.get("/api/me").status_code == 401
+    bad = TestClient(app).post("/api/login", json={"username": "anna", "password": "wrong password!"})
+    assert bad.status_code == 401
+    assert TestClient(app).post("/api/login", json={"username": "nobody", "password": "x" * 12}).status_code == 401
+
+
+def test_too_many_failed_logins():
+    from theo.routes import auth
+    auth._failures.clear()
+    c = TestClient(app)
+    for _ in range(auth.MAX_FAILURES):
+        c.post("/api/login", json={"username": "x", "password": "y" * 12})
+    assert c.post("/api/login", json={"username": "x", "password": "y" * 12}).status_code == 429
+    auth._failures.clear()
+
+
+def test_invitations():
+    owner = client_for("owner", "owner")
+    link = owner.post("/api/invitations", json={"note": "for Ben"}).json()["link"]
+    token = link.rsplit("/", 1)[1]
+    c = TestClient(app)
+    assert c.get(f"/api/invitations/{token}").status_code == 200
+    r = c.post(f"/api/invitations/{token}", json={"username": "ben", "name": "Ben", "password": "short"})
+    assert r.status_code == 400 and "10 characters" in r.json()["detail"]
+    r = c.post(f"/api/invitations/{token}", json={"username": "ben", "name": "Ben", "password": "a long password"})
+    assert r.status_code == 200 and r.json()["role"] == "friend"
+    assert c.get("/api/me").json()["username"] == "ben"               # signed in by accepting
+    assert TestClient(app).get(f"/api/invitations/{token}").status_code == 404     # used up
+    assert c.post("/api/invitations", json={}).status_code == 403     # friends can't invite
+
+
+def test_usernames_and_passwords():
+    accounts.create_user("Carol", "Carol", "a long password")
+    with pytest.raises(AccountError, match="taken"):
+        accounts.create_user("carol", "Carol 2", "a long password")   # case-insensitive
+    with pytest.raises(AccountError):
+        accounts.create_user("has space", "X", "a long password")
+    assert accounts.authenticate("CAROL", "a long password").username == "Carol"
+    accounts.set_disabled("Carol", True)
+    assert accounts.authenticate("carol", "a long password") is None
+
+
+def test_chats_belong_to_their_user(monkeypatch):
+    import theo.agent as agent
+    from tests.test_session import FakeClient, turn
+    monkeypatch.setattr(agent, "ClaudeSDKClient", FakeClient)
+    FakeClient.turns = [turn("An answer.", 0.1)]
+    anna, ben = client_for("anna"), client_for("ben")
+    sid = anna.post("/api/sessions", json={}).json()["id"]
+    assert ben.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"}).status_code == 404
+    assert ben.post(f"/api/sessions/{sid}/interrupt").status_code == 404
+    r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
+    assert r.status_code == 200 and '"conversation": "conv-1"' in r.text
+    assert accounts.chat_users() == {"conv-1": accounts.authenticate("anna", "correct horse battery").id}
+    assert anna.get("/api/me").json()["quota"]["used"] == 1
+
+
+def test_saved_conversations_are_private(monkeypatch, tmp_path):
+    from theo.routes import chat
+    conv = tmp_path / "conversations"
+    conv.mkdir()
+    for name in ("2026-11-30-annas.md", "2026-11-30-old.md"):
+        (conv / name).write_text(f"# {name}\n")
+    monkeypatch.setattr(chat, "conversations_dir", lambda: conv)
+    monkeypatch.setattr(chat, "saved_sessions", lambda: {"s-anna": "2026-11-30-annas.md", "s-old": "2026-11-30-old.md"})
+    monkeypatch.setattr(chat, "resumable", lambda sid: True)
+    anna, owner = client_for("anna"), client_for("owner", "owner")
+    accounts.record_chat("s-anna", accounts.authenticate("anna", "correct horse battery"))
+    assert [c["name"] for c in anna.get("/api/conversations").json()] == ["2026-11-30-annas.md"]
+    assert {c["name"] for c in owner.get("/api/conversations").json()} == {"2026-11-30-old.md"}   # pre-accounts ones
+    assert anna.get("/api/conversations/2026-11-30-old.md").status_code == 404
+    assert anna.post("/api/sessions", json={"resume": "s-old"}).status_code == 404
+
+
+def test_daily_quota(monkeypatch):
+    monkeypatch.setenv("THEO_DAILY_QUESTIONS", "1")
+    anna = client_for("anna")
+    user = accounts.authenticate("anna", "correct horse battery")
+    accounts.use_question(user, "answer")
+    sid = anna.post("/api/sessions", json={}).json()["id"]
+    r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
+    assert r.status_code == 429 and "limit of 1" in r.json()["detail"]
+    owner = accounts.create_user("boss", "Boss", "a long password", "owner")
+    assert accounts.daily_limit(owner) is None
+
+
+def test_feedback_says_who_sent_it(monkeypatch, tmp_path):
+    from theo.routes import feedback
+    monkeypatch.setattr(feedback, "FEEDBACK_FILE", tmp_path / "f.md")
+    client_for("anna").post("/api/feedback", json={"text": "Lovely."})
+    assert "**From:** Anna (anna)" in (tmp_path / "f.md").read_text()

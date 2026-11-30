@@ -99,6 +99,7 @@ class Session:
         self.interrupted = False   # Stop was pressed during the current turn
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
         self.cost_total = 0.0      # Claude Code reports the chat's running cost; we report per turn
+        self.user = None           # set by Sessions.new
 
     async def close(self) -> None:
         llmcache.stats.forget(self.id)
@@ -231,8 +232,9 @@ class Sessions:
     def __init__(self) -> None:
         self.by_id: dict[str, Session] = {}
 
-    def new(self, resume: str | None = None, prefs: Prefs | None = None) -> Session:
+    def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
         s = Session(resume, prefs)
+        s.user = user              # a theo.accounts.User; only they can use this chat
         self.by_id[s.id] = s
         return s
 

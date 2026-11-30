@@ -8,15 +8,18 @@ import json
 import re
 
 import anyio
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from theo import accounts
 from theo import summarize as summarizer
+from theo.accounts import User
 from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
 from theo.prefs import Prefs
+from theo.routes.auth import current_user
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user)])
 sessions = Sessions()
 CONV_NAME = re.compile(r"^[\w.-]+\.md$")
 
@@ -43,30 +46,56 @@ class Refresh(BaseModel):
     question: str        # must match that turn, so a stale page can't refresh the wrong one
 
 
-def _session(sid: str):
+def _session(sid: str, user: User):
     s = sessions.get(sid)
-    if not s:
+    if not s or (s.user is not None and s.user.id != user.id):
         raise HTTPException(404, "No such chat session (it may have expired). Start a new chat.")
     return s
 
 
+def _spend(user: User, kind: str) -> None:
+    """Count a question against the user's daily quota, or refuse it."""
+    limit = accounts.daily_limit(user)
+    if limit is not None and accounts.questions_today(user) >= limit:
+        raise HTTPException(429, f"You've reached today's limit of {limit} questions. "
+                                 "It resets 24 hours after your earlier questions.")
+    if user.id:                                   # not the local owner of `theo serve --no-auth`
+        accounts.use_question(user, kind)
+
+
+async def _owned(events, user: User):
+    """Pass the events through, recording which user a chat's conversation belongs to."""
+    async for ev in events:
+        if ev.get("type") == "done" and ev.get("conversation") and user.id:
+            accounts.record_chat(ev["conversation"], user)
+        yield ev
+
+
+def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
+    """Is this saved conversation the user's? Conversations from before accounts (or from study
+    mode in the terminal) belong to the owner."""
+    who = owners.get(session_id or "")
+    return who == user.id if who is not None else user.is_owner
+
+
 @router.post("/api/sessions")
-async def new_session(req: NewSession | None = None):
+async def new_session(req: NewSession | None = None, user: User = Depends(current_user)):
     resume = req.resume if req else None
-    if resume and not resumable(resume):
+    if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users())):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
-    return {"id": sessions.new(resume, req.prefs if req else None).id}
+    return {"id": sessions.new(resume, req.prefs if req else None, user=user).id}
 
 
 @router.post("/api/sessions/{sid}/messages")
-async def send(sid: str, msg: Message):
-    s = _session(sid)
+async def send(sid: str, msg: Message, user: User = Depends(current_user)):
+    s = _session(sid, user)
     if not msg.text.strip():
         raise HTTPException(400, "Empty message")
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    _spend(user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
-    return _ndjson(s.ask(msg.text), s.interrupt)
+    return _ndjson(_owned(s.ask(msg.text), user), s.interrupt)
 
 
 def _ndjson(events, on_abort):
@@ -94,14 +123,15 @@ DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the
 
 
 @router.post("/api/sessions/{sid}/deeper")
-async def deeper(sid: str, req: Deeper):
+async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     """The thorough answer to a question already answered, asked as a follow-up in the same chat
     so it builds on what was read. Slower and dearer, so only on request."""
-    s = _session(sid)
+    s = _session(sid, user)
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    _spend(user, "deeper")
     s.busy = True
-    return _ndjson(s.ask(DEEPER.format(q=req.question.strip()[:500])), s.interrupt)
+    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500])), user), s.interrupt)
 
 
 @router.post("/api/summarize")
@@ -112,10 +142,10 @@ async def summarize(req: Summarize):
 
 
 @router.post("/api/sessions/{sid}/refresh")
-async def refresh(sid: str, req: Refresh):
+async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
-    old = _session(sid)
+    old = _session(sid, user)
     if old.resumed:
         raise HTTPException(409, "Answers in a continued conversation can't be refreshed yet.")
     if old.busy or old.lock.locked():
@@ -123,8 +153,9 @@ async def refresh(sid: str, req: Refresh):
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
+    _spend(user, "refresh")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new(prefs=old.prefs)        # the same preferences as the chat it replaces
+    new = sessions.new(prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
@@ -144,12 +175,12 @@ async def refresh(sid: str, req: Refresh):
         async for ev in new.ask(questions[-1], refresh=True):
             yield ev
 
-    return _ndjson(events(), new.interrupt)
+    return _ndjson(_owned(events(), user), new.interrupt)
 
 
 @router.post("/api/sessions/{sid}/interrupt")
-async def interrupt(sid: str):
-    await _session(sid).interrupt()
+async def interrupt(sid: str, user: User = Depends(current_user)):
+    await _session(sid, user).interrupt()
     return {"ok": True}
 
 
@@ -160,20 +191,23 @@ def _title(path) -> str:
 
 
 @router.get("/api/conversations")
-def conversations():
+def conversations(user: User = Depends(current_user)):
     d = conversations_dir()
     if not d.exists():
         return []
-    files = sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
+    owners = accounts.chat_users()
     by_name = {name: sid for sid, name in saved_sessions().items()}
+    files = [p for p in sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
+             if _mine(by_name.get(p.name), user, owners)]
     return [{"name": p.name, "title": _title(p), "date": p.name[:10],
              "session": by_name.get(p.name) if by_name.get(p.name) and resumable(by_name[p.name]) else None}
             for p in files]
 
 
 @router.get("/api/conversations/{name}")
-def conversation(name: str):
+def conversation(name: str, user: User = Depends(current_user)):
     path = conversations_dir() / name
-    if not CONV_NAME.match(name) or not path.is_file():
+    by_name = {n: sid for sid, n in saved_sessions().items()}
+    if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation")
     return {"name": name, "markdown": path.read_text(encoding="utf-8")}
