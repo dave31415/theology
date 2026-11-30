@@ -81,7 +81,7 @@ button, select, textarea, input { font: inherit; color: inherit; }
 }
 /* The welcome logo comes in a light and a dark version; show the one for the current theme. */
 .welcome-logo { margin: 0 0 16px; line-height: 0; }
-.welcome-logo img { width: 168px; height: 168px; }
+.welcome-logo img { width: 218px; height: 218px; }   /* 168px + 30% */
 .logo-for-dark { display: none; }
 :root[data-theme="dark"] .logo-for-light { display: none; }
 :root[data-theme="dark"] .logo-for-dark { display: inline; }
@@ -338,7 +338,7 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
     border-left: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
   }
   .welcome { margin-top: 6vh; }
-  .welcome-logo img { width: 132px; height: 132px; }
+  .welcome-logo img { width: 172px; height: 172px; }
   .question { max-width: 92%; }
 }
 @media (min-width: 821px) and (max-width: 1100px) {
