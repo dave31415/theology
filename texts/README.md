@@ -11,7 +11,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `standards/` | `confessions/`, `catechisms/`, `church_order/`: the Westminster Standards (PCA text) and other Reformed standards | see each README |
 | `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes*** | |
 | `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will*** | starter |
-| `commentaries/` | **Calvin on Romans**, **Matthew Henry vol. 6 (Acts–Revelation)** | starter |
+| `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), from CCEL | growing |
 | `reference/` | **Easton's *Illustrated Bible Dictionary***, **Hitchcock's *Bible Names*** | starter |
 | `apologetics/` | **Bavinck, *The Philosophy of Revelation*** (1909, a genuine translation), **Orr, *The Christian View of God and the World***, **Butler, *The Analogy of Religion*** | starter |
 | `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vol. 1 (the history of the creeds)** | starter |

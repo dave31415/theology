@@ -164,15 +164,33 @@ Other?:
       is turned on.
   - First data: about half of the search-listing text goes unused, while read passages are
     almost all used.
-- **B. Accounts:**
+- **Also done (2026-11-29/30):**
+  - **Continue saved conversations;** after a server restart, the chat is picked up again with
+    its context.
+  - **Bible:**
+    - Scripture references are links everywhere;
+    - a KJV reader pages by chapter across books;
+    - "On this passage" lists the commentaries and sermons on the verses.
+  - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
+  - **Commentaries:**
+    - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the
+      `passages` table);
+    - more batches are in DESIGN.md's backlog.
+  - **Sources page:** "Sources in the library", at the bottom of the sidebar, lists every work by
+    shelf with coverage. Opening one shows its outline.
+  - **Dialogs:** Display (theme, text size, technical details) and **Feedback**. Feedback is saved
+    to `improvements/feedback.md`, triaged in dev mode.
+  - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.
+- **B. Accounts (not started; continuing conversations and answer preferences are done):**
   - login;
   - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and
     the feedback/log queue. Changing code stays in the CLI `/dev` workflow;
   - conversations stored per user;
   - preferences: theme and text size, plus answer length, favoured shelves and showing sources,
     passed to the agent as an addition to the study prompt;
-  - feedback box;
-  - usage tracking.
+  - feedback box (done, per app; per user once there are accounts);
+  - usage tracking (partly: the context-usage log and per-answer cost; token and cost tracking
+    per user is in DESIGN.md's backlog).
 - **C. Acquaintances (church members):**
   - **licence filtering:** a `serve_to_others` field in each work's `licence` in `catalog.yaml`.
     Copyrighted works (e.g. Grudem) are visible only to the owner, and user-added texts only to

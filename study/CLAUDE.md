@@ -36,7 +36,12 @@ The library holds:
   - the Catechism for Young Children.
 - **Church order (historical):** the Westminster Assembly's *Form of Presbyterial
   Church-Government* and *Directory for the Publick Worship of God* (1645).
-- **Commentaries:** Calvin on Romans; Matthew Henry on Acts–Revelation.
+- **Commentaries:**
+  - Calvin's commentaries (all 45 volumes: Genesis–Joshua, Psalms, the Prophets, the Harmony of
+    the Gospels, John, Acts and the Epistles);
+  - Matthew Henry on the whole Bible (6 volumes).
+  Each is split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
+  them by reference.
 - **Reference:** Easton's *Bible Dictionary*; Hitchcock's *Bible Names*.
 - **Apologetics:**
   - Bavinck, *The Philosophy of Revelation* (a genuine 1909 translation);

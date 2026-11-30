@@ -40,7 +40,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
     - `monographs/`: Edwards, *Freedom of the Will*.
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
-  - `commentaries/`, `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
+  - `commentaries/`: Calvin's commentaries (45 vols) and Matthew Henry on the whole Bible, from
+    CCEL, split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
+    are added through `catalog.yaml` (`ingest: {importer: ccel, commentary: true}`).
+  - `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
     CCEL classics each (ThML).
 - `catalog.yaml` has one entry per work and per Bible: display name, citation style, tags, licence
   (including whether its text may be sent to an external service) and every source file, with URL
