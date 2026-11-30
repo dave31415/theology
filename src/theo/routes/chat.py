@@ -1,0 +1,179 @@
+"""Chats: sessions, questions and their streamed answers, Stop, Go deeper, Terse summaries,
+refreshing a cached turn, and the saved conversations."""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import re
+
+import anyio
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from theo import summarize as summarizer
+from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
+from theo.prefs import Prefs
+
+router = APIRouter()
+sessions = Sessions()
+CONV_NAME = re.compile(r"^[\w.-]+\.md$")
+
+
+class Message(BaseModel):
+    text: str
+
+
+class NewSession(BaseModel):
+    resume: str | None = None     # a saved conversation's session ID
+    prefs: Prefs | None = None    # answer preferences, applied for the whole chat
+
+
+class Deeper(BaseModel):
+    question: str
+
+
+class Summarize(BaseModel):
+    text: str = Field(max_length=60_000)
+
+
+class Refresh(BaseModel):
+    turn: int
+    question: str        # must match that turn, so a stale page can't refresh the wrong one
+
+
+def _session(sid: str):
+    s = sessions.get(sid)
+    if not s:
+        raise HTTPException(404, "No such chat session (it may have expired). Start a new chat.")
+    return s
+
+
+@router.post("/api/sessions")
+async def new_session(req: NewSession | None = None):
+    resume = req.resume if req else None
+    if resume and not resumable(resume):
+        raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
+    return {"id": sessions.new(resume, req.prefs if req else None).id}
+
+
+@router.post("/api/sessions/{sid}/messages")
+async def send(sid: str, msg: Message):
+    s = _session(sid)
+    if not msg.text.strip():
+        raise HTTPException(400, "Empty message")
+    if s.busy or s.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+    s.busy = True                                # claimed now, so a double submit gets 409
+    return _ndjson(s.ask(msg.text), s.interrupt)
+
+
+def _ndjson(events, on_abort):
+    """Stream events as NDJSON; errors become a final 'done' event; on_abort if the browser leaves."""
+    async def stream():
+        finished = False
+        try:
+            async for ev in events:
+                yield json.dumps(ev) + "\n"
+            finished = True
+        except Exception as e:                       # report it to the browser, keep the server up
+            yield json.dumps({"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
+                              "error": f"{type(e).__name__}: {e}"}) + "\n"
+            finished = True
+        finally:
+            if not finished:                         # browser went away mid-reply
+                # The stream is being cancelled; shield the interrupt so it still reaches the agent.
+                with anyio.CancelScope(shield=True), contextlib.suppress(Exception):
+                    await on_abort()
+    return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the library (use the "
+          "research-question skill), building on what you have already read, and write the full answer.")
+
+
+@router.post("/api/sessions/{sid}/deeper")
+async def deeper(sid: str, req: Deeper):
+    """The thorough answer to a question already answered, asked as a follow-up in the same chat
+    so it builds on what was read. Slower and dearer, so only on request."""
+    s = _session(sid)
+    if s.busy or s.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+    s.busy = True
+    return _ndjson(s.ask(DEEPER.format(q=req.question.strip()[:500])), s.interrupt)
+
+
+@router.post("/api/summarize")
+async def summarize(req: Summarize):
+    if not req.text.strip():
+        raise HTTPException(400, "Nothing to summarize")
+    return await summarizer.summarize(req.text)
+
+
+@router.post("/api/sessions/{sid}/refresh")
+async def refresh(sid: str, req: Refresh):
+    """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
+    so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
+    old = _session(sid)
+    if old.resumed:
+        raise HTTPException(409, "Answers in a continued conversation can't be refreshed yet.")
+    if old.busy or old.lock.locked():
+        raise HTTPException(409, "Still answering the last question")
+    if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
+        raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
+                                 "Ask the question again in a new chat.")
+    questions = old.questions[:req.turn + 1]
+    new = sessions.new(prefs=old.prefs)        # the same preferences as the chat it replaces
+    new.busy = True
+    await sessions.drop(sid)
+
+    async def events():
+        yield {"type": "session", "id": new.id}
+        for i, q in enumerate(questions[:-1]):
+            yield {"type": "activity", "tool": "", "detail": q,
+                   "label": f"Restoring the conversation ({i + 1} of {len(questions) - 1})"}
+            async for ev in new.ask(q):
+                if ev["type"] == "done" and ev.get("error"):
+                    raise RuntimeError(f"while restoring the conversation: {ev['error']}")
+            if new.interrupted:                  # Stop pressed: don't go on to a fresh, paid answer
+                yield {"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
+                       "error": "Stopped before the answer was refreshed."}
+                return
+            new.busy = True                      # ask() releases it after each turn
+        async for ev in new.ask(questions[-1], refresh=True):
+            yield ev
+
+    return _ndjson(events(), new.interrupt)
+
+
+@router.post("/api/sessions/{sid}/interrupt")
+async def interrupt(sid: str):
+    await _session(sid).interrupt()
+    return {"ok": True}
+
+
+def _title(path) -> str:
+    with path.open(encoding="utf-8") as f:
+        first = f.readline().strip()
+    return first[2:] if first.startswith("# ") else path.stem
+
+
+@router.get("/api/conversations")
+def conversations():
+    d = conversations_dir()
+    if not d.exists():
+        return []
+    files = sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
+    by_name = {name: sid for sid, name in saved_sessions().items()}
+    return [{"name": p.name, "title": _title(p), "date": p.name[:10],
+             "session": by_name.get(p.name) if by_name.get(p.name) and resumable(by_name[p.name]) else None}
+            for p in files]
+
+
+@router.get("/api/conversations/{name}")
+def conversation(name: str):
+    path = conversations_dir() / name
+    if not CONV_NAME.match(name) or not path.is_file():
+        raise HTTPException(404, "No such conversation")
+    return {"name": name, "markdown": path.read_text(encoding="utf-8")}

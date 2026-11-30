@@ -935,10 +935,11 @@ refactors after them are checked.
 - Not done: moving `bible.py` and `index/passages.py` into an `st.scripture` package. It would
   rename imports in about fifteen places for grouping alone.
 
-**Step 7. Theo's API in routers**
-- Split `api.py` into sessions, library, bible, feedback and static routers.
-- A `current_user()` dependency that returns the owner for now, so Phase B adds login without
-  touching every endpoint.
+**Step 7. Theo's API in routers** *(done 2026-11-30)*
+- `theo/api.py` keeps the app, its start-up and shutdown, and serving the built front end;
+  the endpoints are in `theo/routes/` (`chat`, `library`, `feedback`).
+- Not done yet: a `current_user()` dependency. With no users it would do nothing; it comes with
+  login in Phase B.
 
 **Step 8. The ingest registry into the catalog**
 - The ~30 works whose metadata is still written in `ingest/run.py` get `ingest:` blocks in

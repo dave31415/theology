@@ -209,12 +209,12 @@ def test_library_endpoint():
     assert any(b["label"] == "KJV" for b in d["bibles"])
     o = c.get("/api/node/hc").json()                        # a whole work: its outline
     assert "Heidelberg" in o["cite"] and "`hc.ld1`" in o["markdown"]
-    from theo.api import _coverage
+    from theo.routes.library import _coverage
     assert _coverage([1, 2, 3, 4, 5, 6, 19]) == "Genesis–Joshua, Psalms"
 
 
 def test_feedback(tmp_path, monkeypatch):
-    import theo.api as api
+    import theo.routes.feedback as api
     monkeypatch.setattr(api, "FEEDBACK_FILE", tmp_path / "feedback.md")
     c = TestClient(app)
     r = c.post("/api/feedback", json={"kind": "content", "text": "Gill is missing.\nPlease add him.",
