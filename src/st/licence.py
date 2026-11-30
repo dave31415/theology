@@ -9,9 +9,10 @@ works are about. A licence lists the destinations its text may go to (`send_to`)
 A destination that isn't listed is refused, and so is a work with no licence. Copyrighted works
 the owner supplied (Grudem, the 2024 Bavinck rendering) go to the answering model only.
 
-Not enforced yet for the answering model: study mode can read any work, and the typed tools of
-Phase C will check it. Who may *see* a work (the owner only, or everyone; `serve_to_others` in
-Phase C) belongs here too, when there are users.
+Who may *see* a work: everyone, unless its licence says `serve_to_others: false` (the owner's
+own copies of copyrighted works). A work with `alternative_to: <work>` (a public-domain text of
+the same document) is shown only to those who may not see that work. hidden() gives the works to
+hide from someone; `st` hides them wherever it reads the index (st.index.query.connect).
 """
 
 from __future__ import annotations
@@ -40,4 +41,25 @@ def problems(entry: catalog.Entry) -> list[str]:
         out.append("no licence send_to list")
     else:
         out += [f"unknown send_to destination {d!r}" for d in send_to if d not in DESTINATIONS]
+    if lic.get("status") == "copyrighted" and "serve_to_others" not in lic and entry.kind == "work":
+        out.append("copyrighted, so licence serve_to_others must be stated")
+    if entry.alternative_to and entry.alternative_to not in catalog.entries():
+        out.append(f"alternative_to names an unknown work {entry.alternative_to!r}")
+    return out
+
+
+def may_serve(work_id: str) -> bool:
+    """May people other than the owner see this work?"""
+    e = catalog.entries().get(work_id)
+    return bool(e) and e.licence.get("serve_to_others", True) is not False
+
+
+def hidden(owner: bool) -> set[str]:
+    """The works to hide from the owner (alternatives to works they can see) or from anyone else
+    (works not served to others)."""
+    out = set()
+    for wid, e in catalog.entries().items():
+        visible = (lambda w: True) if owner else may_serve
+        if not visible(wid) or (e.alternative_to and visible(e.alternative_to)):
+            out.add(wid)
     return out

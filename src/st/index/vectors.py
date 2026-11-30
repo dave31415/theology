@@ -179,8 +179,10 @@ def _allowed_nodes(db, works, within, include_apparatus, categories, tags) -> tu
         if tags:
             wsql.append("(" + " OR ".join("(',' || tags || ',') LIKE ?" for _ in tags) + ")")
             wargs += [f"%,{t},%" for t in tags]
+    # the works table is a filtered view when the connection hides works (query.connect), and the
+    # vectors cover every work, so then the visible works are always listed
     wids = [r[0] for r in db.execute("SELECT id FROM works" + (" WHERE " + " AND ".join(wsql) if wsql else ""),
-                                     wargs)] if wsql else None
+                                     wargs)] if wsql or getattr(db, "hidden", None) else None
     nsql, nargs = [], []
     if within:
         nsql.append("(id = ? OR id LIKE ?)")

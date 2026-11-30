@@ -55,6 +55,7 @@ class Entry:
     provenance: str | None = None
     licence: dict = field(default_factory=dict)
     collection: str | None = None   # manifest under sources/ listing many files
+    alternative_to: str | None = None   # shown in place of that work to whoever may not see it
     ingest: dict = field(default_factory=dict)   # how st ingest builds it, when not in its registry:
                                                  # {importer: ccel, levels: [...], commentary: true}
     files: list[File] = field(default_factory=list)

@@ -168,3 +168,19 @@ def test_citation_style_comes_from_the_work_then_its_shelf(db):
     work = lambda wid: db.execute("SELECT * FROM works WHERE id=?", (wid,)).fetchone()
     assert [style(work(w)) for w in ("hodge", "hc", "creeds", "spurgeon_mtp", "henry_nt")] == \
         ["classic", "confessional", "confessional", "sermon", "divisions"]
+
+
+def test_hidden_works_disappear_everywhere(monkeypatch):
+    db = Q.connect({"hc"})
+    assert db.execute("SELECT count(*) FROM nodes WHERE work_id='hc'").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM main.nodes WHERE work_id='hc'").fetchone()[0] > 0
+    assert "hc" not in [w["id"] for w in Q.works(db)]
+    with pytest.raises(Exception, match="No such node"):
+        Q.get(db, "hc.ld1.q1")
+    monkeypatch.setenv("ST_HIDE", "hc,calvin_romans")              # what Theo sets for a chat
+    assert not {h.work_id for h in Q.search("comfort")} & {"hc"}
+    assert [h.node_id for h in Q.search("Rom 8:28")][:2] == ["henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
+    r = runner.invoke(st_app, ["read", "hc.ld1.q1"])
+    assert r.exit_code == 1 and "No such node" in r.output
+    with pytest.raises(ValueError):
+        Q.connect({"x'; DROP TABLE nodes; --"})

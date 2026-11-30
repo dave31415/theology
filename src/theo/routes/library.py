@@ -12,7 +12,8 @@ from st.errors import NotFound, NotReady
 from st.index import query as Q
 from st.render import node_markdown
 from theo.prefs import SHELVES
-from theo.routes.auth import current_user
+from theo.accounts import User
+from theo.routes.auth import current_user, hidden_for
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -46,7 +47,7 @@ def bible(ref: str, version: str = "kjv"):
 
 
 @router.get("/api/commentary")
-def commentary(ref: str):
+def commentary(ref: str, user: User = Depends(current_user)):
     """The commentary sections and chapters, and sermons, on a passage overlapping `ref`
     (st.index.passages), most specific first within each work."""
     from st.bible import parse
@@ -56,7 +57,7 @@ def commentary(ref: str):
     except ValueError as e:
         raise HTTPException(400, str(e))
     try:
-        db = Q.connect()
+        db = Q.connect(hidden_for(user))
         return passages.listing(db, refs)
     except NotReady as e:
         raise HTTPException(503, str(e))
@@ -80,12 +81,12 @@ def _coverage(book_ords: list[int]) -> str:
 
 
 @router.get("/api/library")
-def library():
+def library(user: User = Depends(current_user)):
     """Every work by shelf (in st's shelf order), with what a commentary covers and how many
     sermons a collection holds; and the Bibles."""
     from st.bible import VERSIONS
     try:
-        db = Q.connect()
+        db = Q.connect(hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
     words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
@@ -124,9 +125,9 @@ def library():
 
 
 @router.get("/api/node/{node_id}")
-def node(node_id: str):
+def node(node_id: str, user: User = Depends(current_user)):
     try:
-        db = Q.connect()
+        db = Q.connect(hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
     try:

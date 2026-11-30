@@ -39,3 +39,11 @@ def test_shelves_cover_every_category_in_the_catalog():
     assert {e.category for e in catalog.entries().values()} <= cats
     assert catalog.category_name("standards/church_order") == "Church order (historical)"
     assert [s.id for s in catalog.shelves()][:2] == ["standards", "theology"]
+
+
+def test_who_sees_what():
+    friend, owner = licence.hidden(owner=False), licence.hidden(owner=True)
+    assert {"grudem", "bavinck", "wcf", "wsc", "wlc"} <= friend
+    assert not {"wcf1647", "wsc1647", "wlc1647", "hodge"} & friend         # the 1647 texts stand in
+    assert owner == {"wcf1647", "wsc1647", "wlc1647"}                       # the owner sees the PCA text
+    assert not licence.may_serve("grudem") and licence.may_serve("hodge")

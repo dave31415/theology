@@ -29,6 +29,14 @@ HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding"
 RESP_DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "content-encoding"}
 
 router = APIRouter()
+# The paths in use: each chat's secret key (theo.agent.Session.key) and the summarizer's. Anything
+# else is refused, so the pass-through can't be used from outside, even for cached responses.
+keys: set[str] = set()
+
+
+def register(key: str) -> str:
+    keys.add(key)
+    return key
 _client: httpx.AsyncClient | None = None
 _seq = itertools.count(1)
 
@@ -63,6 +71,8 @@ def _log(sid: str, path: str, body: bytes) -> None:
 @router.api_route("/llm/{sid}/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH"],
                   include_in_schema=False)
 async def forward(sid: str, path: str, request: Request):
+    if sid not in keys:
+        return Response(status_code=404)
     body = await request.body()
     if request.method == "POST":
         _log(sid, path, body)

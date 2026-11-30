@@ -11,7 +11,6 @@ their best search candidates are listed as not judged.
 from __future__ import annotations
 
 import json
-import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -86,7 +85,6 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
     from st import licence
     from st.index import query as Q
     from st.index import vectors as V
-    from st.index.build import DB_PATH
     from st.rerank import _load_cache, best_passage, judge
     definition = f"{t.name}. {t.definition}"
     # the synonyms as exact phrases: precise for keywords, and fast on 100K chunks
@@ -108,7 +106,7 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
     cands = [h for _, h in sorted(rank.values(), key=lambda x: (x[0], x[1].work_id))][:pool]
     local = [h for h in cands if not licence.may_send(h.work_id, "judges")]
     send = [h for h in cands if licence.may_send(h.work_id, "judges")]
-    db = sqlite3.connect(DB_PATH)
+    db = Q.connect()
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]
     _load_cache()

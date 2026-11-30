@@ -12,7 +12,9 @@
 #   pages:    printed | pdf (PDF page numbers) | none
 #   licence:  status public-domain | permissive | free-use-terms | copyrighted;
 #             send_to: where the text may be sent (st.licence): answering_model (the model that
-#             writes answers) and judges (other models that score passages, e.g. Jev)
+#             writes answers) and judges (other models that score passages, e.g. Jev);
+#             serve_to_others: false keeps the work to the owner (st.licence)
+#   alternative_to: shown, in place of that work, to those who may not see it
 # The shelves, in display order: each groups one or more categories (folders under texts/).
 # `prompt` is how the agent is told a reader wants more of the shelf (Answer preferences);
 # `cite` is the citation style of its works (st.cite), unless a work's own cite.style says otherwise.
@@ -141,6 +143,7 @@ works:
     status: copyrighted
     terms: © Wayne Grudem / Zondervan / IVP — bring your own copy
     send_to: [answering_model]
+    serve_to_others: false
   files:
   - path: theology/systematic/Grudem_Systematic-Theology.pdf
     user_supplied: true
@@ -197,6 +200,7 @@ works:
     status: copyrighted
     terms: © 2024 Monergism edition (AI-assisted rendering) — bring your own copy
     send_to: [answering_model]
+    serve_to_others: false
   files:
   - path: theology/systematic/Bavinck_The-Wonderful-Works-of-God_2024-Rendering.pdf
     user_supplied: true
@@ -1946,6 +1950,7 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to: [answering_model, judges]
+    serve_to_others: false
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
@@ -1958,6 +1963,93 @@ works:
     url: https://www.pcaac.org/wp-content/uploads/2019/11/WCFPreface.pdf
     sha256: c40baa2f624a50671632812a2ff6b12ce1af219d7fc0d544881e5dc959444f46
     was: standards/confessions/westminster_pca/WCFPreface.pdf
+- id: wcf1647
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Confession of Faith
+  cite:
+    abbr: WCF
+  display: Westminster Assembly, The Westminster Confession of Faith (1646; the 1647 text)
+  year: 1646
+  tradition: Reformed (Presbyterian) — 1647 text
+  category: standards/confessions
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  pages: none
+  page_note: Cited by chapter and section. The text as the Assembly sent it to Parliament in 1647, before the American
+    revisions of 1788 and the PCA's amendments.
+  alternative_to: wcf
+  provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
+  licence:
+    status: public-domain
+    terms: public domain (1647); this structured copy is under the Unlicense
+    send_to: [answering_model, judges]
+  ingest:
+    importer: creeds_json
+  files:
+  - path: standards/confessions/creeds_json/westminster_confession_of_faith.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_confession_of_faith.json
+    sha256: 90f793e3444f9a6a834c29fc7b6ba21250b33e92979525b5d5158bed16c24f06
+- id: wsc1647
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Shorter Catechism
+  cite:
+    abbr: WSC
+  display: Westminster Assembly, The Westminster Shorter Catechism (1647; the 1647 text)
+  year: 1647
+  tradition: Reformed (Presbyterian) — 1647 text
+  category: standards/catechisms
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  pages: none
+  page_note: Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American
+    revisions of 1788 and the PCA's amendments.
+  alternative_to: wsc
+  provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
+  licence:
+    status: public-domain
+    terms: public domain (1647); this structured copy is under the Unlicense
+    send_to: [answering_model, judges]
+  ingest:
+    importer: creeds_json
+  files:
+  - path: standards/catechisms/creeds_json/westminster_shorter_catechism.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_shorter_catechism.json
+    sha256: c73c894d4896c63b44dedd4a91ebc7261682850b088ccf0d33f21d9073ce880c
+- id: wlc1647
+  kind: work
+  author: Westminster Assembly
+  title: The Westminster Larger Catechism
+  cite:
+    abbr: WLC
+  display: Westminster Assembly, The Westminster Larger Catechism (1647; the 1647 text)
+  year: 1647
+  tradition: Reformed (Presbyterian) — 1647 text
+  category: standards/catechisms
+  tags:
+  - reformed
+  - presbyterian
+  - westminster
+  pages: none
+  page_note: Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American
+    revisions of 1788 and the PCA's amendments.
+  alternative_to: wlc
+  provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
+  licence:
+    status: public-domain
+    terms: public domain (1647); this structured copy is under the Unlicense
+    send_to: [answering_model, judges]
+  ingest:
+    importer: creeds_json
+  files:
+  - path: standards/catechisms/creeds_json/westminster_larger_catechism.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_larger_catechism.json
+    sha256: 755274a3ba67aa840021dcefde55e357851a95f87daab52bcd2407d131d7cab5
 - id: wsc
   kind: work
   author: Westminster Assembly
@@ -1979,6 +2071,7 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to: [answering_model, judges]
+    serve_to_others: false
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
@@ -2007,6 +2100,7 @@ works:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
     send_to: [answering_model, judges]
+    serve_to_others: false
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:

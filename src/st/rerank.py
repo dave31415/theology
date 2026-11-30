@@ -13,13 +13,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from st.index.build import DB_PATH
+from st.index import query as Q
 from st.index import vectors as V
 
 from st import licence
@@ -119,7 +118,7 @@ def best_passage(db, node_id: str, qv: np.ndarray) -> str:
 
 def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: int = 10,
            include_copyrighted: bool = False, threads: int = 8) -> list[tuple[str, str, float]]:
-    db = sqlite3.connect(DB_PATH)
+    db = Q.connect()
     qv = next(iter(V._model().query_embed([question])))
     qv = qv / np.linalg.norm(qv)
     out = []
@@ -146,7 +145,7 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
     best probability. Works not sent to the service (copyrighted) keep their search order and
     come last, with probability None."""
     global LAST_ERRORS
-    db = sqlite3.connect(DB_PATH)
+    db = Q.connect()
     qv = V.embed_query(question)
     send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]

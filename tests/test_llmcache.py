@@ -56,6 +56,7 @@ def proxy(tmp_path, monkeypatch):
         return httpx.Response(calls["status"], stream=httpx.ByteStream(calls["reply"]),
                               headers={"content-type": "text/event-stream"})
 
+    monkeypatch.setattr(llmproxy, "keys", {"s1", "s2"})
     monkeypatch.setattr(llmproxy, "_client",
                         httpx.AsyncClient(transport=httpx.MockTransport(handler), base_url="https://up"))
     with TestClient(app) as c:
@@ -64,6 +65,11 @@ def proxy(tmp_path, monkeypatch):
 
 def post(c, sid="s1", **kw):
     return c.post(f"/llm/{sid}/v1/messages?beta=true", content=body(**kw), headers=H)
+
+
+def test_unknown_paths_are_refused(proxy):
+    c, calls = proxy
+    assert post(c, sid="guess").status_code == 404 and calls["n"] == 0
 
 
 def test_second_identical_request_is_replayed(proxy):

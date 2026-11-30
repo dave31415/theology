@@ -20,6 +20,7 @@ import asyncio
 import contextlib
 import json
 import os
+import secrets
 import time
 import uuid
 from pathlib import Path
@@ -31,7 +32,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
-from theo import llmcache, usage
+from theo import llmcache, llmproxy, usage
 from theo.prefs import Prefs, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
@@ -39,22 +40,51 @@ STUDY_DIR = ROOT / "study"
 IDLE_SECONDS = 60 * 60
 
 
+READER = """# Who you are answering
+
+The reader is a member of the church using Theo, not a developer. Answer in the terms of the
+library and its books only: never mention commands, tools, node IDs, files, the index, Claude Code,
+or how Theo works inside. If something can't be found, say so plainly ("the library has nothing on
+this") rather than describing the search. Cite as usual."""
+
+
+def alternatives_note(hidden: frozenset[str]) -> str:
+    """For a chat that can't see some works: which public-domain texts stand in for them, so the
+    study instructions' examples (`st read wcf.11.1`) still lead somewhere."""
+    from st import catalog
+    pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
+             if e.alternative_to in hidden and wid not in hidden]
+    if not pairs:
+        return ""
+    lines = [f"- `{a}` → `{b}` ({catalog.work(b).display})" for a, b in pairs]
+    return ("# Texts in this library\n\nSome works named in these instructions aren't available here; use "
+            "the text listed in their place, with the same numbering (`" + pairs[0][0] + ".11.1` → `"
+            + pairs[0][1] + ".11.1`):\n" + "\n".join(lines))
+
+
 async def _deny(tool_name, tool_input, context):
     """Anything the study settings don't already allow is refused; there is nobody to ask."""
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options(sid: str, resume: str | None = None, append: str = "") -> ClaudeAgentOptions:
+def _options(key: str, resume: str | None = None, append: str = "",
+             hidden: frozenset[str] = frozenset(), reader: bool = False) -> ClaudeAgentOptions:
+    """key: the chat's secret path on the local API pass-through (never sent to the browser).
+    hidden: works this chat's `st` commands don't show (ST_HIDE). reader: someone other than the
+    owner, whose chat has no Read tool, so every text comes through `st` and its hiding."""
     port = os.environ.get("THEO_PORT", "8000")
+    env = {"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",
+           # Study mode has no use for the repo's git status, and it changes the prompt.
+           "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"}
+    if hidden:
+        env["ST_HIDE"] = ",".join(sorted(hidden))
     return ClaudeAgentOptions(
-        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{sid}",
-             # Study mode has no use for the repo's git status, and it changes the prompt.
-             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
+        env=env,
         cwd=STUDY_DIR,
         setting_sources=["project", "local"],
         # The reader's answer preferences (theo.prefs) are appended to the study prompt.
         system_prompt={"type": "preset", "preset": "claude_code", **({"append": append} if append else {})},
-        tools=["Bash", "Read", "Skill"],
+        tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
         can_use_tool=_deny,
         include_partial_messages=True,
         model=os.environ.get("THEO_MODEL") or None,
@@ -62,9 +92,9 @@ def _options(sid: str, resume: str | None = None, append: str = "") -> ClaudeAge
     )
 
 
-def _db():
+def _db(hidden: frozenset[str] = frozenset()):
     try:
-        return Q.connect()
+        return Q.connect(hidden)
     except NotReady:
         return None
 
@@ -81,16 +111,21 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self, resume: str | None = None, prefs: Prefs | None = None) -> None:
-        """resume: a Claude Code session ID to continue (its earlier turns are the context)."""
+    def __init__(self, resume: str | None = None, prefs: Prefs | None = None,
+                 hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
+        """resume: a Claude Code session ID to continue (its earlier turns are the context).
+        hidden, reader: see _options; a reader also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
+        self.key = llmproxy.register(secrets.token_hex(16))   # API pass-through path; never leaves the server
         self.resumed = resume
         self.conversation: str | None = resume
         self.prefs = prefs
-        # Appended to the study prompt: the reader's preferences, and the hidden usage report.
-        append = "\n\n".join(x for x in (prompt_addition(prefs),
+        self.hidden = frozenset(hidden)
+        # Appended to the study prompt: who the reader is, their preferences, the hidden usage report.
+        append = "\n\n".join(x for x in (READER if reader else "", alternatives_note(self.hidden),
+                                          prompt_addition(prefs),
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
-        self.client = ClaudeSDKClient(options=_options(self.id, resume, append))
+        self.client = ClaudeSDKClient(options=_options(self.key, resume, append, self.hidden, reader))
         self.lock = asyncio.Lock()
         self.connected = False
         self.last_used = time.monotonic()
@@ -102,7 +137,8 @@ class Session:
         self.user = None           # set by Sessions.new
 
     async def close(self) -> None:
-        llmcache.stats.forget(self.id)
+        llmcache.stats.forget(self.key)
+        llmproxy.keys.discard(self.key)
         if self.connected:
             try:
                 await self.client.disconnect()
@@ -138,11 +174,11 @@ class Session:
         if self.dirty:
             await self._drain()
         self.questions.append(text)
-        llmcache.stats.start_turn(self.id, bypass=refresh)
+        llmcache.stats.start_turn(self.key, bypass=refresh)
         if not self.connected:
             await self.client.connect()
             self.connected = True
-        db = _db()
+        db = _db(self.hidden)
         commands: list[str] = []
         answer: list[str] = []
         calls: dict[str, str] = {}             # tool_use id -> Bash command
@@ -192,7 +228,7 @@ class Session:
                     error = msg.result or msg.subtype
         self.dirty = False
         self.last_used = time.monotonic()
-        cached = llmcache.stats.summary(self.id)
+        cached = llmcache.stats.summary(self.key)
         tail = hide.flush()
         if tail:
             yield {"type": "text", "text": tail}
@@ -233,7 +269,9 @@ class Sessions:
         self.by_id: dict[str, Session] = {}
 
     def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
-        s = Session(resume, prefs)
+        from st import licence
+        owner = user is None or user.is_owner
+        s = Session(resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
         self.by_id[s.id] = s
         return s

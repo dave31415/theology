@@ -29,6 +29,13 @@ def _ccel(wid, author, title, year, tradition, category, short="", **kw):
                               short=short, **kw))
 
 
+def _creeds_json(wid: str):
+    from st import catalog
+    from st.ingest.confessional import creeds_json
+    e = catalog.work(wid)
+    return creeds_json.build(catalog.path(wid), wid, e.title, e.year, e.category, e.cite.get("abbr", ""))
+
+
 def _from_catalog() -> dict:
     """Works whose catalog entry says how to import them (ingest: {importer: ccel, ...}), so a
     CCEL book needs only its catalog entry."""
@@ -36,6 +43,9 @@ def _from_catalog() -> dict:
     out = {}
     for wid, e in catalog.entries().items():
         how = e.ingest or {}
+        if how.get("importer") == "creeds_json":
+            out[wid] = partial(_creeds_json, wid)
+            continue
         if how.get("importer") != "ccel":
             continue
         out[wid] = _ccel(wid, e.author, e.title, e.year, e.tradition, e.category,

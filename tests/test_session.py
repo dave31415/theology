@@ -137,3 +137,17 @@ def test_stop_marks_the_turn_interrupted():
     assert s.interrupted and s.client.interrupts == 0
     collect(s, "Q?")
     assert not s.interrupted                  # a new turn clears it
+
+
+def test_a_readers_chat_hides_works_and_has_no_read_tool():
+    from theo.accounts import User
+    s = agent.Sessions().new(user=User(7, "ben", "Ben", "friend"))
+    opts = s.client.options
+    assert "wcf" in opts.env["ST_HIDE"].split(",") and "grudem" in opts.env["ST_HIDE"].split(",")
+    assert "Read" not in opts.tools
+    prompt = opts.system_prompt["append"]
+    assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt
+    assert opts.env["ANTHROPIC_BASE_URL"].endswith(s.key) and s.key != s.id
+    owner = agent.Sessions().new(user=User(1, "me", "Me", "owner"))
+    assert "Read" in owner.client.options.tools and "not a developer" not in owner.client.options.system_prompt.get("append", "")
+    assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}

@@ -3,6 +3,7 @@ st.cite (re-exported here as cite and source_line)."""
 
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -15,11 +16,37 @@ from st import catalog as _catalog
 from st.cite import cite, source_line  # noqa: F401  (re-exported: Q.cite, Q.source_line)
 
 
-def connect() -> sqlite3.Connection:
+class Connection(sqlite3.Connection):
+    hidden: frozenset[str] = frozenset()     # works this connection doesn't show
+
+
+def hidden_from_env() -> frozenset[str]:
+    """ST_HIDE: comma-separated work IDs to hide (Theo sets it for a chat's `st` commands)."""
+    return frozenset(w for w in os.environ.get("ST_HIDE", "").split(",") if w)
+
+
+def connect(hidden: frozenset[str] | set[str] | None = None) -> Connection:
+    """The index, read-only. `hidden` works (default: ST_HIDE) disappear from every query: temporary
+    views named works, nodes, chunks and passages, which SQLite resolves before the tables, show
+    only the other works (st.licence decides who sees what)."""
     if not DB_PATH.exists():
         raise NotReady("No index yet. Run: st index")
-    db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, factory=Connection)
     db.row_factory = sqlite3.Row
+    hidden = frozenset(hidden_from_env() if hidden is None else hidden)
+    if hidden:
+        if not all(re.fullmatch(r"[\w-]+", w) for w in hidden):
+            raise ValueError(f"bad work ID in {sorted(hidden)}")
+        ids = ",".join(f"'{w}'" for w in sorted(hidden))
+        work_of = "substr(node_id, 1, instr(node_id || '.', '.') - 1)"
+        db.executescript(f"""
+            CREATE TEMP VIEW works AS SELECT * FROM main.works WHERE id NOT IN ({ids});
+            CREATE TEMP VIEW nodes AS SELECT * FROM main.nodes WHERE work_id NOT IN ({ids});
+            CREATE TEMP VIEW chunks AS SELECT * FROM main.chunks WHERE {work_of} NOT IN ({ids});
+        """)
+        if db.execute("SELECT 1 FROM main.sqlite_master WHERE name='passages'").fetchone():
+            db.execute(f"CREATE TEMP VIEW passages AS SELECT * FROM main.passages WHERE work_id NOT IN ({ids})")
+        db.hidden = hidden
     return db
 
 

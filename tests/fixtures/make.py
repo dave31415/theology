@@ -26,6 +26,7 @@ KEEP = {
     "hodge": ["hodge.vol3.part3.ch17.s2"],                      # classic citation, printed pages
     "hc": ["hc.ld1", "hc.ld2"],                                 # confessional (Lord's Days)
     "creeds": ["creeds.apostles", "creeds.nicene"],             # confession shelf, unnumbered
+    "wsc1647": ["wsc1647.q1", "wsc1647.q33"],                   # a public-domain alternative (to wsc)
     "calvin_romans": ["calvin_romans.ch8.x9"],                  # commentary sections on verses
     "henry_nt": ["henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
     "spurgeon_mtp": ["spurgeon_mtp.v3.s159"],                   # a sermon on Romans 8:28

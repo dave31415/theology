@@ -4,6 +4,9 @@
       "Bash(uv run st:*)"
     ],
     "deny": [
+      "Bash(uv run st index:*)",
+      "Bash(uv run st ingest:*)",
+      "Bash(uv run st fetch:*)",
       "Edit(../src/**)",
       "Edit(../data/**)",
       "Edit(../texts/**)",

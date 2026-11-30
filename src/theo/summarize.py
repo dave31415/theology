@@ -10,9 +10,14 @@ from __future__ import annotations
 
 import os
 import re
+import secrets
 import tempfile
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
+
+from theo import llmproxy
+
+_KEY = llmproxy.register(secrets.token_hex(16))      # this module's path on the API pass-through
 
 MODEL = os.environ.get("THEO_SUMMARY_MODEL", "claude-haiku-5-5")
 CITATION = re.compile(r"\[[^\[\]]{2,120}\]")
@@ -39,7 +44,7 @@ def _options() -> ClaudeAgentOptions:
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/summary",   # through the cache
+        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{_KEY}",   # through the cache
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
     )
 

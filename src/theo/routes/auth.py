@@ -34,6 +34,12 @@ def current_user(request: Request) -> User:
     return user
 
 
+def hidden_for(user: User) -> frozenset[str]:
+    """The works this user doesn't see (st.licence)."""
+    from st import licence
+    return frozenset(licence.hidden(user.is_owner))
+
+
 def owner_only(user: User = Depends(current_user)) -> User:
     if not user.is_owner:
         raise HTTPException(403, "Only the owner can do that.")
