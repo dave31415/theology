@@ -10,12 +10,6 @@ from theo.agent import _finish
 from theo.api import app
 from theo.links import NODE_LINK, activity, cited_ids, link_sources, read_ids
 
-try:
-    Q.connect()
-    HAVE_DB = True
-except SystemExit:
-    HAVE_DB = False
-needs_db = pytest.mark.skipif(not HAVE_DB, reason="no data/theology.db (run st index)")
 
 
 def test_ids_from_commands():
@@ -59,25 +53,23 @@ def test_activity_labels():
     assert activity("Bash", {"command": 'uv run st search "unclosed'}) == "Looking something up"
 
 
-@needs_db
 def test_finish_links_real_source_lines():
     db = Q.connect()
-    line = Q.source_line(db, "wsc.q33")
-    answer = f"Justification is …\n\n**Sources**\n- {line}"
-    out = _finish(answer, ["uv run st read wsc.q33", "uv run st sources wsc.q33 no.such.node"], db)
-    assert f"({NODE_LINK}wsc.q33)" in out["answer"]
-    assert out["read"] == [{"id": "wsc.q33", "line": line}]
+    line = Q.source_line(db, "hc.ld1.q1")
+    answer = f"Our only comfort is …\n\n**Sources**\n- {line}"
+    out = _finish(answer, ["uv run st read hc.ld1.q1", "uv run st sources hc.ld1.q1 no.such.node"], db)
+    assert f"({NODE_LINK}hc.ld1.q1)" in out["answer"]
+    assert out["read"] == [{"id": "hc.ld1.q1", "line": line}]
 
 
-@needs_db
 def test_node_endpoint():
     c = TestClient(app)
-    r = c.get("/api/node/wsc.q33")
+    r = c.get("/api/node/hc.ld1.q1")
     assert r.status_code == 200
     d = r.json()
-    assert d["cite"] == "WSC Q. 33"
-    assert "justification" in d["markdown"].lower()
-    assert d["path"][-1]["id"] == "wsc.q33"
+    assert d["cite"] == "HC Q. 1 (LD 1)"
+    assert "faithful saviour" in d["markdown"].lower()
+    assert d["path"][-1]["id"] == "hc.ld1.q1"
     assert c.get("/api/node/no.such.node").status_code == 404
 
 
@@ -149,7 +141,6 @@ def test_summary_citations_are_checked():
     assert unverified("An act [WSC Q. 34].", original) == ["[WSC Q. 34]"]
 
 
-@needs_db
 def test_bible_chapter():
     c = TestClient(app)
     d = c.get("/api/bible", params={"ref": "Rom. 8:28–30"}).json()
@@ -166,15 +157,11 @@ def test_bible_chapter():
     assert "1 cor" in c.get("/api/bible/books").json()["aliases"]
 
 
-@needs_db
 def test_passage_index():
     from st.bible import parse
     from st.index import passages
     db = Q.connect()
-    try:
-        rows = passages.on(db, parse("Rom 8:28"))
-    except Exception:
-        pytest.skip("index built before the passages table (run st index)")
+    rows = passages.on(db, parse("Rom 8:28"))
     ids = [r["node_id"] for r in rows]
     assert "calvin_romans.ch8.x9.v28" in ids               # his comment on 8:28 (CCEL Commentary div)
     assert "calvin_romans.ch8.x9" not in ids and "calvin_romans.ch8" not in ids   # wider ones dropped
@@ -190,12 +177,9 @@ def test_passage_index():
     assert passages._book("First Peter") == "I Peter" and passages._book("Chapter 8") is None
 
 
-@needs_db
 def test_commentary_endpoint():
     c = TestClient(app)
     rows = c.get("/api/commentary", params={"ref": "Rom 8:28"}).json()
-    if not rows:
-        pytest.skip("index built before the passages table")
     assert rows[0]["id"] == "calvin_romans.ch8.x9.v28" and rows[0]["kind"] == "commentary"
     assert rows[0]["cite"] == "Calvin on Romans 8:28"
     assert any(r["kind"] == "sermon" for r in rows)
@@ -212,21 +196,19 @@ def test_osis_refs():
     assert osis_refs("ix.ii-p10.2") == []
 
 
-@needs_db
 def test_library_endpoint():
     c = TestClient(app)
     d = c.get("/api/library").json()
     shelves = {s["id"]: s for s in d["shelves"]}
     assert "commentaries" in shelves and "standards/confessions" in shelves
-    groups = {g["author"]: g for g in shelves["commentaries"]["groups"]}
-    if "John Calvin" in groups:                             # once the CCEL volumes are indexed
-        calvin = next(w for w in groups["John Calvin"]["works"] if w["id"] == "calvin_romans")
-    else:
-        calvin = next(w for w in shelves["commentaries"]["works"] if w["id"] == "calvin_romans")
-    assert calvin["covers"] == "Romans" and calvin["words"] > 100_000
+    calvin = next(w for w in shelves["commentaries"]["works"] if w["id"] == "calvin_romans")
+    assert calvin["covers"] == "Romans" and calvin["words"] > 100
+    henry = next(w for w in shelves["commentaries"]["works"] if w["id"] == "henry_nt")
+    assert henry["covers"] == "Romans" and shelves["commentaries"]["groups"] == []   # one work each
+    assert shelves["sermons"]["works"][0]["sermons"] == 1
     assert any(b["label"] == "KJV" for b in d["bibles"])
-    o = c.get("/api/node/wsc").json()                       # a whole work: its outline
-    assert o["cite"].startswith("Westminster") and "`wsc.q1`" in o["markdown"]
+    o = c.get("/api/node/hc").json()                        # a whole work: its outline
+    assert "Heidelberg" in o["cite"] and "`hc.ld1`" in o["markdown"]
     from theo.api import _coverage
     assert _coverage([1, 2, 3, 4, 5, 6, 19]) == "Genesis–Joshua, Psalms"
 
