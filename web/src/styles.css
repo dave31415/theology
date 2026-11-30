@@ -225,10 +225,9 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .psection.open:has(~ .psection.open), .psection.open ~ .psection.open { min-height: min(14rem, 45%); }
 .psection-head {
   display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 10px;
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+  background: var(--surface);
   border-left: 4px solid var(--accent); border-bottom: 1px solid var(--border);
 }
-.psection.open .psection-head { background: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); }
 .psection-toggle {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0;
   padding: 4px 2px; cursor: pointer; text-align: left; color: var(--text);
