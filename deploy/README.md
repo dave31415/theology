@@ -52,18 +52,43 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
    Open `https://theo.example.com` and sign in. **Invite a friend…** in the sidebar makes an
    invitation link to send them (one use, valid for 14 days).
 
-## Afterwards
+   **If DNS isn't working yet**, start Theo alone (`docker compose up -d --build theo`), so Caddy
+   doesn't ask Let's Encrypt for a certificate it can't get yet, and try it through an SSH tunnel:
+   on the server, `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' deploy-theo-1`
+   prints its address (e.g. `172.18.0.2`); on your machine, `ssh -N -L 8001:172.18.0.2:8000 ubuntu@SERVER_IP`,
+   then open http://localhost:8001. Once the name resolves, `docker compose up -d` starts Caddy.
 
-- **New code:** `cd /opt/theo && git pull && cd deploy && docker compose up -d --build`
-- **New or changed books:** run `st ingest`/`st index` here, then `deploy/push-data.sh` and
-  `docker compose restart theo` there.
-- **Accounts:** `docker compose exec -it theo uv run theo user list` (also `password NAME`,
-  `disable NAME`, `disable NAME --enable`).
-- **Logs:** `docker compose logs -f theo`
-- **Feedback** from friends: `deploy/data/feedback.md` on the server.
-- **What to back up:** `deploy/data/` except `theology.db` and `vectors/` (which you can push
-  again): `app.db` (accounts), `conversations/`, `claude/` (to continue conversations),
-  `usage.db`, `llm_cache.db`, `feedback.md`.
+## Day to day: the scripts
+
+Run these on your own machine, from the repository. Each takes the server as its first argument,
+or set it once in your shell profile (`~/.zshrc`):
+
+```sh
+export THEO_SERVER=ubuntu@SERVER_IP
+```
+
+| To… | Run | What it does |
+|---|---|---|
+| **Deploy code changes** | `deploy/update.sh` | Pulls `main` from GitHub on the server, rebuilds and restarts Theo, and waits until it's up. Push your commits first; it warns about anything not on GitHub. |
+| **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
+| **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
+| **Manage accounts** | `deploy/theo.sh user list` | Any `theo` command, run inside the server's app: `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `usage`. |
+
+A change that adds a book touches both: deploy the code, then push the library.
+
+Deploying restarts Theo: an answer being written at that moment is cut off (the reader asks
+again), and everything else (accounts, conversations, the cache) is kept on the data volume.
+
+## Other tasks (on the server)
+
+Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
+
+- **Start or stop everything:** `docker compose up -d` / `docker compose down`
+- **Change a setting or the API key:** edit `theo.env`, then `docker compose up -d --force-recreate theo`
+- **Feedback** from friends: `data/feedback.md`
+- **What to back up:** `data/` except `theology.db` and `vectors/` (which you can push again):
+  `app.db` (accounts), `conversations/`, `claude/` (to continue conversations), `usage.db`,
+  `llm_cache.db`, `feedback.md`. Lightsail's automatic snapshots cover all of it.
 
 ## Who sees what
 
