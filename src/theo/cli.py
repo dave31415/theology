@@ -25,7 +25,7 @@ def serve(port: int = typer.Option(8000, "--port", "-p"),
         os.environ["THEO_CACHE"] = "0"
     from theo import llmcache
     typer.echo(f"API response cache: {'on' if llmcache.enabled() else 'off'} ({llmcache.DB_PATH})")
-    from st.books import ROOT
+    from st.paths import ROOT
     if not (ROOT / "web" / "dist" / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")

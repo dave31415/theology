@@ -11,9 +11,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from st.books import ROOT
+from st.paths import TEXTS
 
-BIBLES_DIR = ROOT / "texts" / "bibles"
+BIBLES_DIR = TEXTS / "bibles"
 
 # id, file (under texts/bibles/), label, note — files, labels and notes come from catalog.yaml
 _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgnt", "lxx", "lxx_en"]

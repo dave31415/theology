@@ -423,7 +423,7 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
                     evidence: str = typer.Option("", "--evidence", help="Conversation, node IDs, queries tried")):
     """Append an entry to improvements/log.md (study mode's only way to write there)."""
     from datetime import date
-    from st.books import ROOT
+    from st.paths import ROOT
     if kind not in LOG_KINDS:
         raise SystemExit(f"--kind must be one of: {', '.join(LOG_KINDS)}")
     entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**What happened:** {what.strip()}"]
@@ -449,7 +449,7 @@ def save_conversation():
         hook = json.load(sys.stdin)
         save(hook["session_id"], Path(hook["transcript_path"]))
     except Exception as e:                      # a hook must never break the chat
-        from st.books import ROOT
+        from st.paths import ROOT
         (ROOT / "improvements").mkdir(exist_ok=True)
         with open(ROOT / "improvements" / "hook-errors.log", "a") as f:
             f.write(f"save-conversation: {e!r}\n")

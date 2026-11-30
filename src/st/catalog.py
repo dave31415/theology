@@ -15,10 +15,9 @@ from pathlib import Path
 
 import yaml
 
-from st.books import ROOT
+from st.paths import ROOT, TEXTS
 
 CATALOG = ROOT / "catalog.yaml"
-TEXTS = ROOT / "texts"
 
 
 @dataclass

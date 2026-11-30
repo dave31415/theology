@@ -12,7 +12,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from st.books import ROOT
+from st.paths import ROOT
 from st.model import slugify
 
 CONV_DIR = ROOT / "conversations"

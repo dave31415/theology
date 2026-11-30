@@ -34,7 +34,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from st.books import ROOT
+from st.paths import ROOT
 from st.index import query as Q
 from st.render import node_markdown
 from theo import llmproxy, summarize as summarizer

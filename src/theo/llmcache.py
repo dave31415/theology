@@ -21,9 +21,9 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 
-from st.books import ROOT
+from st.paths import DATA
 
-DB_PATH = ROOT / "data" / "llm_cache.db"
+DB_PATH = DATA / "llm_cache.db"
 KEY_HEADERS = ("anthropic-version", "anthropic-beta")
 DATE_LINE = re.compile(r"Today's date is \d{4}-\d{2}-\d{2}\.?")
 

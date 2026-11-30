@@ -12,10 +12,10 @@ import re
 import sqlite3
 from pathlib import Path
 
-from st.books import BOOKS_DIR, ROOT, read_work, work_ids
+from st.books import read_work, work_ids
 from st.model import Node, PAGE_MARKER, strip_markers
 
-DB_PATH = ROOT / "data" / "theology.db"
+from st.paths import BOOKS_DIR, INDEX_DB as DB_PATH
 CHUNK_WORDS = 500
 
 SCHEMA = """

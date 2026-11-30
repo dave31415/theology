@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 from st import catalog
-from st.books import ROOT
+from st.paths import ROOT
 
 UA = {"User-Agent": "Mozilla/5.0 (st fetch; personal study library)"}
 

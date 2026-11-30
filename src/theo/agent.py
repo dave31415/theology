@@ -28,7 +28,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
                               PermissionResultDeny, ResultMessage, StreamEvent, TextBlock,
                               ToolResultBlock, ToolUseBlock, UserMessage)
 
-from st.books import ROOT
+from st.paths import ROOT
 from st.index import query as Q
 from theo import llmcache, usage
 from theo.prefs import Prefs, prompt_addition

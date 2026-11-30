@@ -18,7 +18,7 @@ from functools import lru_cache
 
 import yaml
 
-from st.books import ROOT
+from st.paths import ROOT
 
 LOCI = ROOT / "data" / "loci.yaml"
 

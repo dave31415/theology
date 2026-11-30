@@ -26,9 +26,8 @@ from pathlib import Path
 import yaml
 
 from st.model import Node, Work, slugify
+from st.paths import BOOKS_DIR, ROOT  # noqa: F401  (ROOT re-exported for older imports)
 
-ROOT = Path(__file__).resolve().parents[2]
-BOOKS_DIR = ROOT / "data" / "books"
 
 HEADING = re.compile(r"^(#{1,6}) (.*?) \{#([\w.-]+)\}\s*$")
 META = re.compile(r"^<!-- node (\{.*\}) -->\s*$")

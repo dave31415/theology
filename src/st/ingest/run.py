@@ -6,9 +6,8 @@ import importlib
 import subprocess
 from functools import partial
 
-from st.books import BOOKS_DIR, ROOT, write_work
-
-TEXTS = ROOT / "texts"
+from st.books import write_work
+from st.paths import BOOKS_DIR, ROOT, TEXTS
 BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck", "boyce"]
 
 

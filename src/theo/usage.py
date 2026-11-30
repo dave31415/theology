@@ -26,9 +26,9 @@ from dataclasses import dataclass, field
 import os
 from datetime import datetime, timezone
 
-from st.books import ROOT
+from st.paths import DATA
 
-DB_PATH = ROOT / "data" / "usage.db"
+DB_PATH = DATA / "usage.db"
 TAG = "theo-usage"
 ROLES = ("quoted", "cited", "informed", "navigated")
 
