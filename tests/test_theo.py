@@ -210,3 +210,36 @@ def test_osis_refs():
     assert [str(r) for r in osis_refs("Bible:Rom.8.38-Rom.9.2")] == ["Romans 8:38–9:2"]
     assert [str(r) for r in osis_refs("Bible:Phlm.1.1")] == ["Philemon 1:1"]
     assert osis_refs("ix.ii-p10.2") == []
+
+
+@needs_db
+def test_library_endpoint():
+    c = TestClient(app)
+    d = c.get("/api/library").json()
+    shelves = {s["id"]: s for s in d["shelves"]}
+    assert "commentaries" in shelves and "standards/confessions" in shelves
+    groups = {g["author"]: g for g in shelves["commentaries"]["groups"]}
+    if "John Calvin" in groups:                             # once the CCEL volumes are indexed
+        calvin = next(w for w in groups["John Calvin"]["works"] if w["id"] == "calvin_romans")
+    else:
+        calvin = next(w for w in shelves["commentaries"]["works"] if w["id"] == "calvin_romans")
+    assert calvin["covers"] == "Romans" and calvin["words"] > 100_000
+    assert any(b["label"] == "KJV" for b in d["bibles"])
+    o = c.get("/api/node/wsc").json()                       # a whole work: its outline
+    assert o["cite"].startswith("Westminster") and "`wsc.q1`" in o["markdown"]
+    from theo.api import _coverage
+    assert _coverage([1, 2, 3, 4, 5, 6, 19]) == "Genesis–Joshua, Psalms"
+
+
+def test_feedback(tmp_path, monkeypatch):
+    import theo.api as api
+    monkeypatch.setattr(api, "FEEDBACK_FILE", tmp_path / "feedback.md")
+    c = TestClient(app)
+    r = c.post("/api/feedback", json={"kind": "content", "text": "Gill is missing.\nPlease add him.",
+                                     "context": {"question": "Who wrote on Song of Songs?", "answer": "Henry…",
+                                                 "conversation": "abc"}})
+    assert r.status_code == 200
+    text = (tmp_path / "feedback.md").read_text()
+    assert "· content · open" in text and "Gill is missing. Please add him." in text
+    assert "**Question:** Who wrote on Song of Songs?" in text and "**Conversation:** abc" in text
+    assert c.post("/api/feedback", json={"text": ""}).status_code == 422

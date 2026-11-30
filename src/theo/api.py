@@ -5,6 +5,8 @@
   GET  /api/bible?ref=&version=            the chapter a reference falls in, for the Bible reader
   GET  /api/bible/books                    book names and abbreviations, for linking references
   GET  /api/commentary?ref=                commentary sections and sermons on a passage
+  GET  /api/library                        every work by shelf, with coverage, and the Bibles
+  POST /api/feedback                       {"kind", "text", "context"?} -> improvements/feedback.md
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
@@ -73,6 +75,23 @@ class Message(BaseModel):
 class NewSession(BaseModel):
     resume: str | None = None     # a saved conversation's session ID
     prefs: Prefs | None = None    # answer preferences, applied for the whole chat
+
+
+FEEDBACK_KINDS = {"suggestion": "suggestion", "problem": "something went wrong",
+                  "content": "wrong or missing content", "other": "other"}
+FEEDBACK_FILE = ROOT / "improvements" / "feedback.md"
+
+
+class FeedbackContext(BaseModel):
+    question: str = Field(default="", max_length=2000)
+    answer: str = Field(default="", max_length=4000)
+    conversation: str | None = None
+
+
+class Feedback(BaseModel):
+    kind: str = "suggestion"
+    text: str = Field(min_length=1, max_length=4000)
+    context: FeedbackContext | None = None
 
 
 class Deeper(BaseModel):
@@ -270,6 +289,99 @@ def commentary(ref: str):
             for r in rows]
 
 
+SHELF_NAMES = {
+    "standards/confessions": "Confessions", "standards/catechisms": "Catechisms",
+    "standards/church_order": "Church order (historical)", "theology/systematic": "Systematic theology",
+    "theology/monographs": "Monographs", "commentaries": "Commentaries", "reference": "Reference",
+    "apologetics": "Apologetics", "history": "Church history", "practical": "Practical divinity",
+    "ministry": "Ministry", "sermons": "Sermons",
+}
+
+
+def _coverage(book_ords: list[int]) -> str:
+    """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
+    from st.bible import BOOKS, DISPLAY
+    names = [DISPLAY[n] for n, _ in BOOKS]
+    runs, out = [], []
+    for o in sorted(set(book_ords)):
+        if runs and o == runs[-1][1] + 1:
+            runs[-1][1] = o
+        else:
+            runs.append([o, o])
+    for a, b in runs:
+        out.append(names[a - 1] if a == b else f"{names[a - 1]}–{names[b - 1]}")
+    return ", ".join(out).replace("Psalm", "Psalms")
+
+
+@app.get("/api/library")
+def library():
+    """Every work by shelf (in st's shelf order), with what a commentary covers and how many
+    sermons a collection holds; and the Bibles."""
+    from st.bible import VERSIONS
+    try:
+        db = Q.connect()
+    except SystemExit as e:
+        raise HTTPException(503, str(e))
+    words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
+                            "(SELECT id FROM works) GROUP BY parent_id"))
+    covers: dict[str, list[int]] = {}
+    try:
+        for wid, o in db.execute("SELECT DISTINCT work_id, book_ord FROM passages WHERE kind='commentary'"):
+            covers.setdefault(wid, []).append(o)
+    except sqlite3.OperationalError:
+        pass
+    sermons = dict(db.execute("SELECT work_id, COUNT(*) FROM nodes WHERE level='Sermon' GROUP BY work_id"))
+    shelves: dict[str, dict] = {}
+    for w in Q.works(db):
+        cat = w["category"] or "other"
+        shelf = shelves.setdefault(cat, {"id": cat, "name": SHELF_NAMES.get(cat, cat.title()), "works": []})
+        shelf["works"].append({
+            "id": w["id"], "author": w["author"], "title": w["title"], "year": w["year"],
+            "tradition": w["tradition"], "words": words.get(w["id"], 0),
+            "covers": _coverage(covers[w["id"]]) if w["id"] in covers else None,
+            "books": sorted(set(covers.get(w["id"], []))),
+            "sermons": sermons.get(w["id"]),
+        })
+    # an author with several works on a shelf (Calvin's 45 volumes) is one expandable entry
+    for shelf in shelves.values():
+        by_author: dict[str, list[dict]] = {}
+        for w in shelf["works"]:
+            by_author.setdefault(w["author"], []).append(w)
+        shelf["groups"] = [
+            {"author": a, "works": ws, "words": sum(w["words"] for w in ws),
+             "covers": _coverage([b for w in ws for b in w["books"]]) if any(w["books"] for w in ws) else None}
+            for a, ws in by_author.items() if a and len(ws) >= 3]       # not authorless works (creeds)
+        grouped = {a for g in shelf["groups"] for a in [g["author"]]}
+        shelf["works"] = [w for w in shelf["works"] if w["author"] not in grouped]
+    bibles = [{"id": v, "label": label, "note": note} for v, _, label, note in VERSIONS]
+    return {"shelves": list(shelves.values()), "bibles": bibles}
+
+
+@app.post("/api/feedback")
+def feedback(req: Feedback):
+    """Append the reader's feedback to improvements/feedback.md, in the improvement log's entry
+    style, for triage in dev mode."""
+    from datetime import date
+    kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
+    one = lambda t: " ".join(t.split())
+    entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**Feedback:** {one(req.text)}"]
+    c = req.context
+    if c and (c.question or c.answer):
+        entry.append(f"**Question:** {one(c.question)}")
+        if c.answer:
+            snippet = one(c.answer)
+            entry.append(f"**Answer (start):** {snippet[:600]}{'…' if len(snippet) > 600 else ''}")
+        if c.conversation:
+            entry.append(f"**Conversation:** {c.conversation}")
+    FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if not FEEDBACK_FILE.exists():
+        FEEDBACK_FILE.write_text("# Feedback from Theo\n\nSent from the app's Feedback dialog; triaged in dev mode "
+                                 "alongside improvements/log.md.\n", encoding="utf-8")
+    with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
+        f.write("\n".join(entry) + "\n")
+    return {"ok": True}
+
+
 @app.get("/api/node/{node_id}")
 def node(node_id: str):
     try:
@@ -281,6 +393,15 @@ def node(node_id: str):
     except SystemExit:
         n = None
     if not n:
+        w = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
+        if w:                                   # a whole work: its outline, as st toc shows it
+            kids = Q.children(db, node_id)
+            lines = [f"- `{c['id']}` {c['heading']} ({c['total_words']:,}w)" for c in kids]
+            return {"id": node_id, "heading": w["title"], "path": [{"id": node_id, "heading": w["title"]}],
+                    "cite": f"{w['author']}, {w['title']} ({w['year']})", "source": w["title"],
+                    "words": sum(c["total_words"] for c in kids),
+                    "markdown": f"*{w['tradition']}*\n\n" + "\n".join(lines),
+                    "children": [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]} for c in kids]}
         raise HTTPException(404, f"No such passage: {node_id}")
     path = [{"id": r["id"], "heading": r["heading"]} for r in Q.ancestors(db, node_id)]
     children = [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]}
