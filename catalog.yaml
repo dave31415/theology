@@ -289,6 +289,1285 @@ works:
     url: https://ccel.org/ccel/h/henry/mhc6.xml
     sha256: 296195d09d4fbb1e7516ea77c100dbc87ce37542c3109f9f570c3cf155b594c1
     was: commentaries/henry_acts_revelation.xml
+- id: calvin_genesis1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Genesis, vol. 1'
+  cite:
+    abbr: 'Genesis'
+  display: 'John Calvin, Commentary on Genesis, vol. 1 (1554)'
+  year: 1554
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Genesis_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom01.xml
+    sha256: 4b700a5aa4f799f9363cc232cde85409a4f2ff58ebba6c82d9c4830ba83c7b33
+- id: calvin_genesis2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Genesis, vol. 2'
+  cite:
+    abbr: 'Genesis'
+  display: 'John Calvin, Commentary on Genesis, vol. 2 (1554)'
+  year: 1554
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Genesis_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom02.xml
+    sha256: fa675fccdbe4d1ad0e555069e0c00c46d732974cc1989b1ca3df87bb073f0663
+- id: calvin_harmony_law1
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Law (Exodus–Deuteronomy), vol. 1'
+  cite:
+    abbr: 'Harmony of the Law'
+  display: 'John Calvin, Harmony of the Law (Exodus–Deuteronomy), vol. 1 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Law_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom03.xml
+    sha256: 5f153f44091059eff0d75451785cee7e3d0d9e63edecee645fe7b1b7c1dcaf53
+- id: calvin_harmony_law2
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Law (Exodus–Deuteronomy), vol. 2'
+  cite:
+    abbr: 'Harmony of the Law'
+  display: 'John Calvin, Harmony of the Law (Exodus–Deuteronomy), vol. 2 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Law_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom04.xml
+    sha256: d0af9b325ea95e6fec6cd69e7cb67e660379868cfed63006424e147e086db721
+- id: calvin_harmony_law3
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Law (Exodus–Deuteronomy), vol. 3'
+  cite:
+    abbr: 'Harmony of the Law'
+  display: 'John Calvin, Harmony of the Law (Exodus–Deuteronomy), vol. 3 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Law_Vol-3.xml
+    url: https://ccel.org/ccel/c/calvin/calcom05.xml
+    sha256: 228608eda64658283ba7672b84267f0a62615eec37abe72c2128ede9fce9ee7c
+- id: calvin_harmony_law4
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Law (Exodus–Deuteronomy), vol. 4'
+  cite:
+    abbr: 'Harmony of the Law'
+  display: 'John Calvin, Harmony of the Law (Exodus–Deuteronomy), vol. 4 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Law_Vol-4.xml
+    url: https://ccel.org/ccel/c/calvin/calcom06.xml
+    sha256: de96d1361801c31a76db343b05fe227664184aeefeb365b895d1ecf3e7592ad6
+- id: calvin_joshua
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Joshua'
+  cite:
+    abbr: 'Joshua'
+  display: 'John Calvin, Commentary on Joshua (1564)'
+  year: 1564
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Joshua.xml
+    url: https://ccel.org/ccel/c/calvin/calcom07.xml
+    sha256: 98657e5ee3b1564e7d16729a8fd4fc73b1f46439f02e750fdbe700488fc33879
+- id: calvin_psalms1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on the Psalms, vol. 1'
+  cite:
+    abbr: 'Psalms'
+  display: 'John Calvin, Commentary on the Psalms, vol. 1 (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Psalms_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom08.xml
+    sha256: d536c3aef54fbece4f8411ee9e76279333c97cd321ce1fc99241da17ea917586
+- id: calvin_psalms2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on the Psalms, vol. 2'
+  cite:
+    abbr: 'Psalms'
+  display: 'John Calvin, Commentary on the Psalms, vol. 2 (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Psalms_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom09.xml
+    sha256: ed4df1781f8f4fcc5c192adae0702a198f19176e2ae5e4790b34b5780971a591
+- id: calvin_psalms3
+  kind: work
+  author: John Calvin
+  title: 'Commentary on the Psalms, vol. 3'
+  cite:
+    abbr: 'Psalms'
+  display: 'John Calvin, Commentary on the Psalms, vol. 3 (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Psalms_Vol-3.xml
+    url: https://ccel.org/ccel/c/calvin/calcom10.xml
+    sha256: 7663f8e936be7b2f896a01e146ac30e03884f6edc04f3fc65d2b97bb51f99070
+- id: calvin_psalms4
+  kind: work
+  author: John Calvin
+  title: 'Commentary on the Psalms, vol. 4'
+  cite:
+    abbr: 'Psalms'
+  display: 'John Calvin, Commentary on the Psalms, vol. 4 (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Psalms_Vol-4.xml
+    url: https://ccel.org/ccel/c/calvin/calcom11.xml
+    sha256: ba8b446e8df7599db0e8088704f5c108fab17a873f34df75f7449eb79b13d6ea
+- id: calvin_psalms5
+  kind: work
+  author: John Calvin
+  title: 'Commentary on the Psalms, vol. 5'
+  cite:
+    abbr: 'Psalms'
+  display: 'John Calvin, Commentary on the Psalms, vol. 5 (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Psalms_Vol-5.xml
+    url: https://ccel.org/ccel/c/calvin/calcom12.xml
+    sha256: 53e9f7cb53092c67c71ed3f6b0bf6f625f0fcdc4b4f4272327c8939fb9e4b3de
+- id: calvin_isaiah1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Isaiah, vol. 1'
+  cite:
+    abbr: 'Isaiah'
+  display: 'John Calvin, Commentary on Isaiah, vol. 1 (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Isaiah_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom13.xml
+    sha256: f87ca5809cf9d52d8a4dd90bca1453254f8d6518a1668f7af1418865cfd80043
+- id: calvin_isaiah2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Isaiah, vol. 2'
+  cite:
+    abbr: 'Isaiah'
+  display: 'John Calvin, Commentary on Isaiah, vol. 2 (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Isaiah_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom14.xml
+    sha256: d4875806cb10179dd4ec51d38260c8d85150ac3272c38916858b06c25905c00d
+- id: calvin_isaiah3
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Isaiah, vol. 3'
+  cite:
+    abbr: 'Isaiah'
+  display: 'John Calvin, Commentary on Isaiah, vol. 3 (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Isaiah_Vol-3.xml
+    url: https://ccel.org/ccel/c/calvin/calcom15.xml
+    sha256: 5470801c8e4f73adb79bc425d586298c79ec45ddb1f4ee69bebff0b2163a76dc
+- id: calvin_isaiah4
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Isaiah, vol. 4'
+  cite:
+    abbr: 'Isaiah'
+  display: 'John Calvin, Commentary on Isaiah, vol. 4 (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Isaiah_Vol-4.xml
+    url: https://ccel.org/ccel/c/calvin/calcom16.xml
+    sha256: 14f5e0b5fb890e04a18d0907e3d9303d3bc7a5f91bc6958d13ee7fbe5dcb683c
+- id: calvin_jeremiah1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jeremiah and Lamentations, vol. 1'
+  cite:
+    abbr: 'Jeremiah'
+  display: 'John Calvin, Commentary on Jeremiah and Lamentations, vol. 1 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jeremiah-and-Lamentations_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom17.xml
+    sha256: 798e2868501737dbad1257ada4cc88415384bd0513dc89f5c3bd662108435b78
+- id: calvin_jeremiah2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jeremiah and Lamentations, vol. 2'
+  cite:
+    abbr: 'Jeremiah'
+  display: 'John Calvin, Commentary on Jeremiah and Lamentations, vol. 2 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jeremiah-and-Lamentations_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom18.xml
+    sha256: 2c7989b0bef3b1d9b5a8d5c977eb409d1ba7f515643f4f01a52a7bc0bb3dd5f9
+- id: calvin_jeremiah3
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jeremiah and Lamentations, vol. 3'
+  cite:
+    abbr: 'Jeremiah'
+  display: 'John Calvin, Commentary on Jeremiah and Lamentations, vol. 3 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jeremiah-and-Lamentations_Vol-3.xml
+    url: https://ccel.org/ccel/c/calvin/calcom19.xml
+    sha256: bdde519e98338ce70f1ebf26efc3040e57b716ef15ecb88af529095df0ae6249
+- id: calvin_jeremiah4
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jeremiah and Lamentations, vol. 4'
+  cite:
+    abbr: 'Jeremiah'
+  display: 'John Calvin, Commentary on Jeremiah and Lamentations, vol. 4 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jeremiah-and-Lamentations_Vol-4.xml
+    url: https://ccel.org/ccel/c/calvin/calcom20.xml
+    sha256: 1fb1279732e1ec3820a9458094b74074c4146c8bb0f72ad4b775fd9cad1a3b00
+- id: calvin_jeremiah5
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jeremiah and Lamentations, vol. 5'
+  cite:
+    abbr: 'Jeremiah'
+  display: 'John Calvin, Commentary on Jeremiah and Lamentations, vol. 5 (1563)'
+  year: 1563
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jeremiah-and-Lamentations_Vol-5.xml
+    url: https://ccel.org/ccel/c/calvin/calcom21.xml
+    sha256: 2cf559a316f8dd267805ea332e66c62300a45baf5c579bb105cd1ecc6fa8727b
+- id: calvin_ezekiel1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Ezekiel, vol. 1'
+  cite:
+    abbr: 'Ezekiel'
+  display: 'John Calvin, Commentary on Ezekiel, vol. 1 (1565)'
+  year: 1565
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Ezekiel_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom22.xml
+    sha256: e1f87bee30d0c44206811f55508b83e30df6b4738c665c3e3e473646bcd4a8a0
+- id: calvin_ezekiel2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Ezekiel, vol. 2'
+  cite:
+    abbr: 'Ezekiel'
+  display: 'John Calvin, Commentary on Ezekiel, vol. 2 (1565)'
+  year: 1565
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Ezekiel_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom23.xml
+    sha256: 545b547bdaea2b48492da3530a4e369806c20dc734d13691014cac24e44970e9
+- id: calvin_daniel1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Daniel, vol. 1'
+  cite:
+    abbr: 'Daniel'
+  display: 'John Calvin, Commentary on Daniel, vol. 1 (1561)'
+  year: 1561
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Daniel_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom24.xml
+    sha256: 852e065780ef1969630ce55d7310c8df1029ab4e303d3b7efbf05626b84a2496
+- id: calvin_daniel2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Daniel, vol. 2'
+  cite:
+    abbr: 'Daniel'
+  display: 'John Calvin, Commentary on Daniel, vol. 2 (1561)'
+  year: 1561
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Daniel_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom25.xml
+    sha256: a0d0e8a8afc1027bbd960a5ee6a6dfbefee08a5cb60fbcc74b1a1780bb0041e0
+- id: calvin_hosea
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Hosea'
+  cite:
+    abbr: 'Hosea'
+  display: 'John Calvin, Commentary on Hosea (1557)'
+  year: 1557
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Hosea.xml
+    url: https://ccel.org/ccel/c/calvin/calcom26.xml
+    sha256: fa11e0f55eb5228fb048abc3a79c93c03d877604274bf7a137ed68149dcb4ee5
+- id: calvin_joel_obadiah
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Joel, Amos, Obadiah'
+  cite:
+    abbr: 'Joel–Obadiah'
+  display: 'John Calvin, Commentary on Joel, Amos, Obadiah (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Joel-Amos-Obadiah.xml
+    url: https://ccel.org/ccel/c/calvin/calcom27.xml
+    sha256: 706711217a3b7e0bf3698bf855f5675371e41faf82bd6369874ff5051c94c171
+- id: calvin_jonah_nahum
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Jonah, Micah, Nahum'
+  cite:
+    abbr: 'Jonah–Nahum'
+  display: 'John Calvin, Commentary on Jonah, Micah, Nahum (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Jonah-Micah-Nahum.xml
+    url: https://ccel.org/ccel/c/calvin/calcom28.xml
+    sha256: b88752f77e187112a3f920aa82e9aaa125f32765a9843daf3c94290f3dd44a67
+- id: calvin_habakkuk_haggai
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Habakkuk, Zephaniah, Haggai'
+  cite:
+    abbr: 'Habakkuk–Haggai'
+  display: 'John Calvin, Commentary on Habakkuk, Zephaniah, Haggai (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Habakkuk-Zephaniah-Haggai.xml
+    url: https://ccel.org/ccel/c/calvin/calcom29.xml
+    sha256: 11295fba3e70f79968a46a1a499e7daef96d51e20552a517f1ae919d630d2054
+- id: calvin_zechariah_malachi
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Zechariah, Malachi'
+  cite:
+    abbr: 'Zechariah–Malachi'
+  display: 'John Calvin, Commentary on Zechariah, Malachi (1559)'
+  year: 1559
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Zechariah-Malachi.xml
+    url: https://ccel.org/ccel/c/calvin/calcom30.xml
+    sha256: 90e826641081bd15d455a799da7f60574d4394d884de75d6f351ade0d1763ab8
+- id: calvin_harmony_gospels1
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Evangelists (Matthew, Mark, Luke), vol. 1'
+  cite:
+    abbr: 'Harmony'
+  display: 'John Calvin, Harmony of the Evangelists (Matthew, Mark, Luke), vol. 1 (1555)'
+  year: 1555
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Evangelists_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom31.xml
+    sha256: 4989da59aa4b29fd076d95bae451def22de137db54bd7c52eb070f544913b428
+- id: calvin_harmony_gospels2
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Evangelists (Matthew, Mark, Luke), vol. 2'
+  cite:
+    abbr: 'Harmony'
+  display: 'John Calvin, Harmony of the Evangelists (Matthew, Mark, Luke), vol. 2 (1555)'
+  year: 1555
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Evangelists_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom32.xml
+    sha256: a6a0045ee9a75603a35142bdcfa2fdeac79a9d867ea32b1e16cbc47a8c0d6681
+- id: calvin_harmony_gospels3
+  kind: work
+  author: John Calvin
+  title: 'Harmony of the Evangelists (Matthew, Mark, Luke), vol. 3'
+  cite:
+    abbr: 'Harmony'
+  display: 'John Calvin, Harmony of the Evangelists (Matthew, Mark, Luke), vol. 3 (1555)'
+  year: 1555
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Harmony-of-the-Evangelists_Vol-3.xml
+    url: https://ccel.org/ccel/c/calvin/calcom33.xml
+    sha256: 28cecf1fe7cdf9837f6760f8febb9bea5cee08ead5950596fa4dac1dfb4a98af
+- id: calvin_john1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on John, vol. 1'
+  cite:
+    abbr: 'John'
+  display: 'John Calvin, Commentary on John, vol. 1 (1553)'
+  year: 1553
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-John_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom34.xml
+    sha256: 69f6362ccb18d6e09c8c4aae165179b8dc4838ae19b268b3a3787fb6ed37c39a
+- id: calvin_john2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on John, vol. 2'
+  cite:
+    abbr: 'John'
+  display: 'John Calvin, Commentary on John, vol. 2 (1553)'
+  year: 1553
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-John_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom35.xml
+    sha256: d4681c28a63055fa04fcd4883f8f9acf0e2614086bdfe40c0fd303bf26ddd035
+- id: calvin_acts1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Acts, vol. 1'
+  cite:
+    abbr: 'Acts'
+  display: 'John Calvin, Commentary on Acts, vol. 1 (1552)'
+  year: 1552
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Acts_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom36.xml
+    sha256: b48725d5eb77240b1bc4e5918d7141387811e9e2916e19f210a3cc75e6886af1
+- id: calvin_acts2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Acts, vol. 2'
+  cite:
+    abbr: 'Acts'
+  display: 'John Calvin, Commentary on Acts, vol. 2 (1554)'
+  year: 1554
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Acts_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom37.xml
+    sha256: a1ca28543d1700c301dfb9e72e9fa8646febd1575e76ae0bc91ddb95a871bf34
+- id: calvin_corinthians1
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Corinthians, vol. 1'
+  cite:
+    abbr: 'Corinthians'
+  display: 'John Calvin, Commentary on Corinthians, vol. 1 (1546)'
+  year: 1546
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Corinthians_Vol-1.xml
+    url: https://ccel.org/ccel/c/calvin/calcom39.xml
+    sha256: 176ef9aa57b3973664dcf65d4ca12c1b7b319e51e8df7c270d237d6ad1aed012
+- id: calvin_corinthians2
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Corinthians, vol. 2'
+  cite:
+    abbr: 'Corinthians'
+  display: 'John Calvin, Commentary on Corinthians, vol. 2 (1547)'
+  year: 1547
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Corinthians_Vol-2.xml
+    url: https://ccel.org/ccel/c/calvin/calcom40.xml
+    sha256: 62b7b8c27c058d259cc4dc63564970ead43d516beeb9225b83a01c6d02fa1db2
+- id: calvin_gal_eph
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Galatians and Ephesians'
+  cite:
+    abbr: 'Galatians–Ephesians'
+  display: 'John Calvin, Commentary on Galatians and Ephesians (1548)'
+  year: 1548
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Galatians-and-Ephesians.xml
+    url: https://ccel.org/ccel/c/calvin/calcom41.xml
+    sha256: fac8c754eb4291391a28e94f9e285c40f9a5dfc43326f63a3438f65f9aa9aefd
+- id: calvin_phil_col_thess
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Philippians, Colossians and Thessalonians'
+  cite:
+    abbr: 'Philippians–Thessalonians'
+  display: 'John Calvin, Commentary on Philippians, Colossians and Thessalonians (1548)'
+  year: 1548
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Philippians-Colossians-Thessalonians.xml
+    url: https://ccel.org/ccel/c/calvin/calcom42.xml
+    sha256: 51096062bcf518040d5384f2597331b6e96dece4d0aaf2e5dda64c262dd921d2
+- id: calvin_tim_titus_phlm
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Timothy, Titus and Philemon'
+  cite:
+    abbr: 'Timothy–Philemon'
+  display: 'John Calvin, Commentary on Timothy, Titus and Philemon (1549)'
+  year: 1549
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Timothy-Titus-Philemon.xml
+    url: https://ccel.org/ccel/c/calvin/calcom43.xml
+    sha256: b5cdb241085c0eea44aa29388d88a53d2940ee0910cd43c39182f4a0c581528b
+- id: calvin_hebrews
+  kind: work
+  author: John Calvin
+  title: 'Commentary on Hebrews'
+  cite:
+    abbr: 'Hebrews'
+  display: 'John Calvin, Commentary on Hebrews (1549)'
+  year: 1549
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Hebrews.xml
+    url: https://ccel.org/ccel/c/calvin/calcom44.xml
+    sha256: b3bc9df38e418bc26ec525e01e9a4f59a41ca0b8f9c52ede49d880f0eac59827
+- id: calvin_catholic_epistles
+  kind: work
+  author: John Calvin
+  title: 'Commentaries on the Catholic Epistles'
+  cite:
+    abbr: 'Catholic Epistles'
+  display: 'John Calvin, Commentaries on the Catholic Epistles (1551)'
+  year: 1551
+  tradition: Reformed
+  category: commentaries
+  tags:
+  - reformed
+  - reformation
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Calvin_Commentary-on-Catholic-Epistles.xml
+    url: https://ccel.org/ccel/c/calvin/calcom45.xml
+    sha256: 61ee8f73bf8a3f274bdf599c20631874a1070d489edf9fd659d572bfb20b1d1f
+- id: henry_v1
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 1: Genesis to Deuteronomy'
+  cite:
+    abbr: 'Commentary'
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 1: Genesis to Deuteronomy (1706)'
+  year: 1706
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-1_Genesis-to-Deuteronomy.xml
+    url: https://ccel.org/ccel/h/henry/mhc1.xml
+    sha256: 6eb946647f806f46129001f83013d65c51e40ac59b939ac1c51404aa50375971
+- id: henry_v2
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 2: Joshua to Esther'
+  cite:
+    abbr: 'Commentary'
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 2: Joshua to Esther (1708)'
+  year: 1708
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-2_Joshua-to-Esther.xml
+    url: https://ccel.org/ccel/h/henry/mhc2.xml
+    sha256: 673fcb4168ad946ab1e6923c0e331cc61e4adca4498fc0ee34cf1507285aa2f7
+- id: henry_v3
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 3: Job to Song of Solomon'
+  cite:
+    abbr: 'Commentary'
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 3: Job to Song of Solomon (1710)'
+  year: 1710
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-3_Job-to-Song-of-Solomon.xml
+    url: https://ccel.org/ccel/h/henry/mhc3.xml
+    sha256: 8ba9779eba5d326acbfc9acaccf2ea1fa2d6b5c48b03ab86fc5e80b0bfa5b17e
+- id: henry_v4
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 4: Isaiah to Malachi'
+  cite:
+    abbr: 'Commentary'
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 4: Isaiah to Malachi (1712)'
+  year: 1712
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-4_Isaiah-to-Malachi.xml
+    url: https://ccel.org/ccel/h/henry/mhc4.xml
+    sha256: 7b6ea0800caa1daab6b0c807f5b95c7567fb5d880290bbe91d848048a80486b2
+- id: henry_v5
+  kind: work
+  author: Matthew Henry
+  title: 'Commentary on the Whole Bible, vol. 5: Matthew to John'
+  cite:
+    abbr: 'Commentary'
+  display: 'Matthew Henry, Commentary on the Whole Bible, vol. 5: Matthew to John (1710)'
+  year: 1710
+  tradition: English Presbyterian (Nonconformist)
+  category: commentaries
+  tags:
+  - reformed
+  - puritan
+  - presbyterian
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to_external_services: true
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
+  files:
+  - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-5_Matthew-to-John.xml
+    url: https://ccel.org/ccel/h/henry/mhc5.xml
+    sha256: 8b0853b116e9a68215a594bafe29f45502d4c766e1f128cbf5fb050f45cf2518
 - id: easton
   kind: work
   author: M. G. Easton

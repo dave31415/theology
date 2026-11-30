@@ -29,6 +29,21 @@ def _ccel(wid, author, title, year, tradition, category, short="", **kw):
                               short=short, **kw))
 
 
+def _from_catalog() -> dict:
+    """Works whose catalog entry says how to import them (ingest: {importer: ccel, ...}), so a
+    CCEL book needs only its catalog entry."""
+    from st import catalog
+    out = {}
+    for wid, e in catalog.entries().items():
+        how = e.ingest or {}
+        if how.get("importer") != "ccel":
+            continue
+        out[wid] = _ccel(wid, e.author, e.title, e.year, e.tradition, e.category,
+                         (e.cite or {}).get("abbr", ""), levels=how.get("levels", ["Book", "Chapter", "Section"]),
+                         commentary=bool(how.get("commentary")))
+    return out
+
+
 def registry() -> dict:
     """Work ID → zero-argument builder, in the order `st ingest` runs them."""
     from st.ingest.confessional import compendium as C
@@ -122,6 +137,7 @@ def registry() -> dict:
         "dpw": partial(C.sections, order, "directory-for-publick-worship", "dpw", "Directory",
                        "The Directory for the Publick Worship of God", 1645),
     }
+    reg |= {k: v for k, v in _from_catalog().items() if k not in reg}
     return reg
 
 

@@ -174,10 +174,20 @@ class Builder:
         paras: list[str] = []
         kids_used: set[str] = set()
         k = 0
-        for c in self._flat(el):
+        marker = ""                     # osisRef of the last <scripCom type="Commentary"> seen
+        items = list(self._flat(el))
+        while items:
+            c = items.pop(0)
             tag = c.tag if isinstance(c.tag, str) else ""
+            if self.spec.commentary and tag:
+                for m in ([c] if tag == "scripCom" else c.iter("scripCom")):
+                    if m.get("type") == "Commentary" and m.get("osisRef"):
+                        marker = m.get("osisRef")
             if self._is_commentary(c):
-                child = self.commentary(c, node, depth + 1, kids_used)
+                if not self._refs_for(c, marker):          # no passage to file it under:
+                    items[:0] = list(self._flat_inside(c))  # its content stays with this division
+                    continue
+                child = self.commentary(c, node, depth + 1, kids_used, marker)
                 if child is not None:
                     node.children.append(child)
             elif tag in DIVS:
@@ -206,11 +216,24 @@ class Builder:
 
     def _is_commentary(self, c) -> bool:
         return (self.spec.commentary and isinstance(c.tag, str) and c.tag == "div"
-                and "Commentary" in (c.get("class") or "") and (c.get("id") or "").startswith("Bible:"))
+                and "Commentary" in (c.get("class") or ""))
 
-    def commentary(self, el, parent: Node, depth: int, used: set[str]) -> Node | None:
-        """A <div class="Commentary" id="Bible:Acts.1.1-Acts.1.5"> as a section titled by its passage."""
-        refs = osis_refs(el.get("id") or "")
+    def _refs_for(self, el, marker: str) -> list:
+        own = el.get("id") or ""
+        return osis_refs(own if own.startswith("Bible:") else marker)
+
+    def _flat_inside(self, el):
+        """A Commentary div's own content, looked through like any plain wrapper."""
+        saved, self.spec.commentary = self.spec.commentary, False
+        try:
+            return list(self._flat(el))
+        finally:
+            self.spec.commentary = saved
+
+    def commentary(self, el, parent: Node, depth: int, used: set[str], marker: str = "") -> Node | None:
+        """A <div class="Commentary"> as a section titled by its passage: from its own id
+        ("Bible:Acts.1.1-Acts.1.5") or else from the <scripCom> marker just before it."""
+        refs = self._refs_for(el, marker)
         if not refs:
             return None
         title = "; ".join(str(r) for r in refs)

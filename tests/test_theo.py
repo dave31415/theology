@@ -200,3 +200,13 @@ def test_commentary_endpoint():
     assert rows[0]["cite"] == "Calvin on Romans 8:28"
     assert any(r["kind"] == "sermon" for r in rows)
     assert c.get("/api/commentary", params={"ref": "Nowhere 1:1"}).status_code == 400
+
+
+def test_osis_refs():
+    from st.ingest.thml import osis_refs
+    assert [str(r) for r in osis_refs("Bible:Acts.1.1-Acts.1.5")] == ["Acts 1:1–5"]
+    assert [str(r) for r in osis_refs("Bible:Matt.5.1-Matt.5.12 Bible:Luke.6.20-Luke.6.26")] == \
+        ["Matthew 5:1–12", "Luke 6:20–26"]
+    assert [str(r) for r in osis_refs("Bible:Rom.8.38-Rom.9.2")] == ["Romans 8:38–9:2"]
+    assert [str(r) for r in osis_refs("Bible:Phlm.1.1")] == ["Philemon 1:1"]
+    assert osis_refs("ix.ii-p10.2") == []
