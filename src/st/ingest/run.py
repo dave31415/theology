@@ -45,7 +45,8 @@ def _from_catalog() -> dict:
 
 
 def registry() -> dict:
-    """Work ID → zero-argument builder, in the order `st ingest` runs them."""
+    """Work ID → zero-argument builder, in the order `st ingest` runs them. Works with their own
+    importers are listed here; every CCEL book comes from its catalog entry (_from_catalog)."""
     from st.ingest.confessional import compendium as C
     from st.ingest.confessional import westminster as W
     conf = TEXTS / "standards" / "confessions" / "compendium"
@@ -77,58 +78,6 @@ def registry() -> dict:
         "wlc": partial(W.build_catechism, pca_k, "wlc"),
         "hc": partial(C.heidelberg, cat),
         "cyc": partial(C.young_children, cat),
-        # theology
-        "calvin_inst": _ccel("calvin_inst", "John Calvin",
-                             "Institutes of the Christian Religion", 1559, "Reformed", "theology/systematic",
-                             "Inst.", levels=["Book", "Chapter"]),
-        "edwards_will": _ccel("edwards_will", "Jonathan Edwards",
-                              "Freedom of the Will", 1754, "Reformed (New England)", "theology/monographs",
-                              "Freedom of the Will", levels=["Part", "Section"]),
-        # reference
-        "easton": _ccel("easton", "M. G. Easton", "Illustrated Bible Dictionary",
-                        1897, "Scottish Presbyterian", "reference", "Bible Dict.", levels=["Letter", "Entry"]),
-        "hitchcock": _ccel("hitchcock", "Roswell D. Hitchcock",
-                           "Bible Names Dictionary", 1869, "American Presbyterian", "reference", "Bible Names",
-                           levels=["Letter", "Entry"]),
-        # commentaries
-        "calvin_romans": _ccel("calvin_romans", "John Calvin", "Commentary on Romans",
-                               1540, "Reformed", "commentaries", "Romans", levels=["Chapter", "Section"], commentary=True),
-        "henry_nt": _ccel("henry_nt", "Matthew Henry",
-                          "Commentary on the Whole Bible, vol. 6: Acts to Revelation", 1714,
-                          "English Presbyterian (Nonconformist)", "commentaries", "Commentary",
-                          levels=["Book", "Chapter", "Section"], commentary=True),
-        # apologetics
-        "bavinck_revelation": _ccel("bavinck_revelation", "Herman Bavinck",
-                                    "The Philosophy of Revelation", 1909, "Dutch Reformed", "apologetics",
-                                    "Phil. of Revelation", levels=["Lecture"]),
-        "orr_view": _ccel("orr_view", "James Orr",
-                          "The Christian View of God and the World", 1893, "Scottish Presbyterian (United Presbyterian)",
-                          "apologetics", "Christian View", levels=["Lecture"]),
-        "butler_analogy": _ccel("butler_analogy", "Joseph Butler", "The Analogy of Religion",
-                                1736, "Anglican", "apologetics", "Analogy", levels=["Part", "Chapter"]),
-        # history
-        "schaff_hcc8": _ccel("schaff_hcc8", "Philip Schaff",
-                             "History of the Christian Church, vol. 8: The Swiss Reformation", 1892,
-                             "German Reformed (Mercersburg)", "history", "History VIII",
-                             levels=["Part", "Chapter", "Section"]),
-        "schaff_creeds1": _ccel("schaff_creeds1", "Philip Schaff",
-                                "The Creeds of Christendom, vol. 1: The History of Creeds", 1877,
-                                "German Reformed (Mercersburg)", "history", "Creeds I",
-                                levels=["Chapter", "Section", "Subsection"]),
-        # practical
-        "owen_mort": _ccel("owen_mort", "John Owen",
-                           "Of the Mortification of Sin in Believers", 1656, "Reformed (Puritan)", "practical",
-                           "Mortification", levels=["Chapter"]),
-        "edwards_affections": _ccel("edwards_affections", "Jonathan Edwards",
-                                    "A Treatise Concerning Religious Affections", 1746, "Reformed (New England)",
-                                    "practical", "Religious Affections", levels=["Part", "Section"]),
-        # ministry
-        "baxter_pastor": _ccel("baxter_pastor", "Richard Baxter", "The Reformed Pastor",
-                               1656, "English Puritan", "ministry", "Reformed Pastor",
-                               levels=["Chapter", "Section", "Subsection"]),
-        "spurgeon_comment": _ccel("spurgeon_comment", "C. H. Spurgeon",
-                                  "Commenting and Commentaries", 1876, "Reformed Baptist", "ministry",
-                                  "Commenting", levels=["Lecture"]),
         # sermons
         "spurgeon_mtp": _spurgeon,
         # church order (historical Westminster documents)

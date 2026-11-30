@@ -249,6 +249,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter]
   files:
   - path: theology/systematic/Calvin_Institutes-of-the-Christian-Religion.xml
     url: https://ccel.org/ccel/c/calvin/institutes.xml
@@ -275,6 +278,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Section]
   files:
   - path: theology/monographs/Edwards_Freedom-of-the-Will.xml
     url: https://ccel.org/ccel/e/edwards/will.xml
@@ -299,6 +305,10 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section]
+    commentary: true
   files:
   - path: commentaries/Calvin_Commentary-on-Romans.xml
     url: https://ccel.org/ccel/c/calvin/calcom38.xml
@@ -324,6 +334,10 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    commentary: true
   files:
   - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-6_Acts-to-Revelation.xml
     url: https://ccel.org/ccel/h/henry/mhc6.xml
@@ -1626,6 +1640,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Letter, Entry]
   files:
   - path: reference/Easton_Illustrated-Bible-Dictionary.xml
     url: https://ccel.org/ccel/e/easton/ebd2.xml
@@ -1649,6 +1666,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Letter, Entry]
   files:
   - path: reference/Hitchcock_Bible-Names-Dictionary.xml
     url: https://ccel.org/ccel/h/hitchcock/bible_names.xml
@@ -1674,6 +1694,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Lecture]
   files:
   - path: apologetics/Bavinck_The-Philosophy-of-Revelation.xml
     url: https://ccel.org/ccel/b/bavinck/revelation.xml
@@ -1699,6 +1722,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter]
   files:
   - path: apologetics/Butler_The-Analogy-of-Religion.xml
     url: https://ccel.org/ccel/b/butler/analogy.xml
@@ -1725,6 +1751,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Lecture]
   files:
   - path: apologetics/Orr_The-Christian-View-of-God-and-the-World.xml
     url: https://ccel.org/ccel/o/orr/view.xml
@@ -1749,6 +1778,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
   files:
   - path: history/Schaff_History-of-the-Christian-Church_Vol-8.xml
     url: https://ccel.org/ccel/s/schaff/hcc8.xml
@@ -1772,6 +1804,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section, Subsection]
   files:
   - path: history/Schaff_The-Creeds-of-Christendom_Vol-1.xml
     url: https://ccel.org/ccel/s/schaff/creeds1.xml
@@ -1796,6 +1831,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
   files:
   - path: practical/Owen_Of-the-Mortification-of-Sin.xml
     url: https://ccel.org/ccel/o/owen/mort.xml
@@ -1822,6 +1860,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Section]
   files:
   - path: practical/Edwards_Religious-Affections.xml
     url: https://ccel.org/ccel/e/edwards/affections.xml
@@ -1845,6 +1886,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section, Subsection]
   files:
   - path: ministry/Baxter_The-Reformed-Pastor.xml
     url: https://ccel.org/ccel/b/baxter/pastor.xml
@@ -1870,6 +1914,9 @@ works:
     status: public-domain
     terms: public domain
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Lecture]
   files:
   - path: ministry/Spurgeon_Commenting-and-Commentaries.xml
     url: https://ccel.org/ccel/s/spurgeon/comment.xml

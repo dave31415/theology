@@ -941,10 +941,11 @@ refactors after them are checked.
 - Not done yet: a `current_user()` dependency. With no users it would do nothing; it comes with
   login in Phase B.
 
-**Step 8. The ingest registry into the catalog**
-- The ~30 works whose metadata is still written in `ingest/run.py` get `ingest:` blocks in
-  `catalog.yaml` (importer name plus arguments), as the CCEL works have. `run.py` keeps only the
-  importers.
+**Step 8. The ingest registry into the catalog** *(done 2026-11-30)*
+- The 15 CCEL works still written out in `ingest/run.py` now have `ingest:` blocks in
+  `catalog.yaml`, like the other CCEL books; checked that every CCEL work's import spec is
+  unchanged. `run.py` lists only works with their own importers (the systematics, the
+  confessional documents, Spurgeon), whose arguments are importer-specific.
 
 **Not in this plan (larger):** typed in-process tools replacing Bash (Phase C), rebuilding the index
 per work (needed for user-added sources, Phase D), and `data/app.db` (Phase B).
