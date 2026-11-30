@@ -235,38 +235,16 @@ def bible_books():
 
 @app.get("/api/bible")
 def bible(ref: str, version: str = "kjv"):
-    """The chapter `ref` starts in, with the verses it names highlighted, and the chapters
-    before and after it (across book boundaries) for paging."""
-    from st.bible import BOOKS, DISPLAY, VERSIONS, Ref, parse
-    if version not in {v for v, *_ in VERSIONS}:
-        raise HTTPException(400, f"Unknown version: {version}")
+    """The chapter `ref` starts in, for the Bible reader (st.bible.chapter)."""
+    from st.bible import chapter
     try:
-        refs = parse(ref)
+        return chapter(Q.connect(), ref, version)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    try:
-        db = Q.connect()
+    except NotFound as e:
+        raise HTTPException(404, str(e))
     except NotReady as e:
         raise HTTPException(503, str(e))
-    first = refs[0]
-    book, ch = first.book, first.ch1
-    rows = Q.verses(db, Ref(book, ch, None, ch, None), version)
-    if not rows:
-        raise HTTPException(404, f"{DISPLAY[book]} {ch} isn't in this Bible")
-    highlight = sorted({r["verse"] for x in refs for r in Q.verses(db, x, version)
-                        if x.v1 is not None and r["chapter"] == ch})
-    names = [n for n, _ in BOOKS]
-    last = {o: m for o, m in db.execute("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
-                                        "GROUP BY book_ord", (version,))}
-    i = names.index(book)
-
-    def chapter_ref(bi: int, c: int) -> str | None:
-        return f"{DISPLAY[names[bi]]} {c}" if 0 <= bi < len(names) and (bi + 1) in last else None
-    prev = chapter_ref(i, ch - 1) if ch > 1 else (chapter_ref(i - 1, last.get(i, 0)) if i > 0 else None)
-    nxt = chapter_ref(i, ch + 1) if ch < last.get(i + 1, 0) else (chapter_ref(i + 1, 1) if i + 1 < len(names) else None)
-    return {"ref": str(refs[0]) if len(refs) == 1 else ref, "book": DISPLAY[book], "chapter": ch,
-            "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
-            "highlight": highlight, "prev": prev, "next": nxt}
 
 
 @app.get("/api/commentary")

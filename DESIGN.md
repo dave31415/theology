@@ -927,10 +927,13 @@ refactors after them are checked.
   a passage is cited by the passage in any style.
 - Checked: citations and Sources lines are unchanged for 47,738 nodes across the real library.
 
-**Step 6. Scripture as a module**
-- `st.scripture` holds `bible.py` and `index/passages.py`, so the Bible code sits together.
-  Index building and search keep calling it directly; no extension mechanism.
-- `theo` gets a `bible` router, and the client gets `BibleView.tsx` (out of `SidePanel.tsx`).
+**Step 6. The Bible code together** *(done 2026-11-30, reduced)*
+- The Bible reader's chapter and paging logic moved from `theo/api.py` into `st.bible.chapter()`;
+  the endpoint only maps errors to HTTP statuses.
+- The client's Bible reader (`BibleView`, "On this passage") is its own file, `BibleView.tsx`,
+  out of `SidePanel.tsx`.
+- Not done: moving `bible.py` and `index/passages.py` into an `st.scripture` package. It would
+  rename imports in about fifteen places for grouping alone.
 
 **Step 7. Theo's API in routers**
 - Split `api.py` into sessions, library, bible, feedback and static routers.
