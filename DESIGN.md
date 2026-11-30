@@ -853,3 +853,87 @@ The public GitHub repository holds **code, docs, the study-mode setup, `catalog.
 
 Rebuild from a clean clone: `uv sync && uv run st fetch && uv run st ingest && uv run st index`.
 
+
+## 19. Code quality plan (added 2026-11-30)
+
+**Principle:** keep concerns loosely coupled when it is easy to do. Switching subjects isn't a goal,
+but asking "would this survive a move from theology to philosophy?" is a good test of whether a
+concern is separate. The framework (catalog, licences, the node tree, indexing, search, the chat
+agent, the proxy and cache, the UI shell) should not need to know about Bibles, confessions or
+sermons. Those belong to the domain: `catalog.yaml`, the importers, study mode's prompt, and a
+`scripture` module.
+
+Each step below is a few small commits and leaves everything working. Tests come first so the
+refactors after them are checked.
+
+**Step 1. Tests that don't need the real library**
+- One paths module (`st.paths`: project root, data dir, index path, books dir) with an
+  environment override, replacing the `ROOT`/`DB_PATH` constants imported in many places.
+- A fixture library in `tests/fixtures/`: two or three short public-domain works in
+  `data/books/` form (a catechism, a book with chapters and pages, a commentary section, a
+  sermon) and a few Bible chapters, indexed into a temporary directory by a session fixture.
+  The tests that skip today without `data/theology.db` run on it instead.
+- Direct tests for `cite()` and `source_line()`: one expected string per citation style.
+- CLI smoke tests (Typer's `CliRunner`) for `search`, `read`, `toc`, `verse`, `commentary`,
+  `cite`, `sources`.
+- A fake Agent SDK client for `theo.agent.Session`: streaming, Stop, a second question while
+  busy, a dropped connection.
+- Vitest in `web/` for the pure functions: `scripture.ts`, `sections.ts`, `passage.ts`,
+  `settings.ts` migration.
+- CI (GitHub Actions): pytest, the web build, vitest. Ruff with a light rule set.
+
+**Step 2. Licences as their own concern**
+- `st.licence`, the only place that reads a work's licence. It answers two generic questions:
+  - *who may see it*: everyone, or the owner only (`serve_to_others`, Phase C; user-added
+    works are visible to whoever added them);
+  - *where its text may go*: named destinations, such as the answering model and external
+    judges (Jev).
+- It knows nothing about the subject. Callers ask `licence.may_send(work, "judge")` or
+  `licence.visible(work, user)`; `catalog.external_ok` and `rerank._held` go.
+- Settle a gap in today's flag: `send_to_external_services: false` keeps Grudem from Jev, but
+  study mode sends his text to Anthropic's API as it answers. Decide whether the answering model
+  is a permitted destination and record that in the licence block explicitly.
+
+**Step 3. Errors and a service layer under the CLI**
+- Library errors (`st.errors`: `NotFound`, `NoIndex`, `BadReference`) instead of `SystemExit`
+  (19 raises, 7 catches in `theo`). The CLI turns them into messages and exit codes, the API
+  into HTTP statuses.
+- `st` commands split into a function that returns data (`st.service`: search, read, toc,
+  commentary, verses, sources) and a formatter in `cli.py`. Theo's endpoints call the same
+  functions. This is also the base for the typed tools of Phase C, which replace parsing the
+  agent's command text in `theo.links` and `theo.usage`.
+- Sermon formatting (`CAPS_RUN`, `tidy_title`) moves out of `ingest/spurgeon.py`, so the read
+  side no longer imports an importer.
+
+**Step 4. One list of shelves, and app text as configuration**
+- Shelves (ID, display name, order, the wording used in the agent's prompt) defined once, in
+  `catalog.yaml` or a small `library.yaml`, replacing `CATEGORY_ORDER`, `SHELF_NAMES`,
+  `prefs.SHELVES` and the copy in the client.
+- App name, welcome text, suggested questions and the preferences note ("Scripture and the
+  Westminster Standards still come first") served by `/api/app` instead of written into
+  `Chat.tsx` and `PrefsDialog.tsx`.
+
+**Step 5. Citation styles by name**
+- `st.cite`: one function per style (classic, confessional, sermon, commentary passage, generic),
+  chosen by the work's `cite.style` in the catalog instead of by category tests inside one long
+  `cite()`. The tests from step 1 hold the output fixed.
+
+**Step 6. Scripture as a module**
+- `st.scripture` holds `bible.py` and `index/passages.py`. Index building calls a short list of
+  index extensions (verses, passages) instead of building them inline; search asks it whether a
+  query is a reference.
+- `theo` gets a `bible` router; the client gets `BibleView.tsx` (out of `SidePanel.tsx`), and
+  Markdown takes its link rewriters as a list, Scripture linking being one.
+
+**Step 7. Theo's API in routers**
+- Split `api.py` into sessions, library, bible, feedback and static routers.
+- A `current_user()` dependency that returns the owner for now, so Phase B adds login without
+  touching every endpoint.
+
+**Step 8. The ingest registry into the catalog**
+- The ~30 works whose metadata is still written in `ingest/run.py` get `ingest:` blocks in
+  `catalog.yaml` (importer name plus arguments), as the CCEL works have. `run.py` keeps only the
+  importers.
+
+**Not in this plan (larger):** typed in-process tools replacing Bash (Phase C), rebuilding the index
+per work (needed for user-added sources, Phase D), and `data/app.db` (Phase B).
