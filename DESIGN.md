@@ -706,6 +706,20 @@ Commentaries (goal: at least two or three commentaries on every passage)
   commentaries, to steer the next batches.
 
 Theo UI
+- **Answers for regular users stay in the app's terms, not the internals.**
+  - Example (2026-11-29): asked "Does this app currently have a page which shows all the
+    sources?", the agent said it can only run `uv run st` commands, that reading `web/src` and
+    `src/theo/` was blocked, and suggested a `/dev` session or `uv run st works`.
+  - A regular user should hear about the app's features in plain words (the sidebar, Sources in
+    the library, Answer preferences, the Bible reader), and never about commands, file paths,
+    permissions, CLAUDE.md or dev sessions.
+  - Fix in the prompt that Theo appends (`src/theo/prefs.py` or a sibling): a short "About Theo"
+    text describing the app's features, plus a rule to speak as the app and, when something
+    isn't possible, to say so plainly.
+  - For "what's in the library?", answer from `st works`, but in plain language.
+  - Terminal study mode, and the future dev role, keep today's technical voice.
+  - Keep the "About Theo" text up to date as features change. It is small and cached with the
+    prompt.
 - **Bible translation picker** in the Bible section (the API already takes `version`).
 - **Refresh for continued (resumed) conversations**; today it is hidden for them.
 - **Link the Sources bullets in saved conversations:** save the node IDs with the bullets, so
