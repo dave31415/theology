@@ -2,11 +2,14 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import { linkScripture, useScriptureReady } from "../scripture";
 
-/** The node ID a link points to, if it is a link to a passage:
- *  `#node:ID` (live answers) or `…data/books/<file>#ID` (saved conversations). */
+/** What a link opens in the side panel, if anything: a passage (`#node:ID` in live answers,
+ *  `…data/books/<file>#ID` in saved conversations), or a Bible reference ("bible:Rom. 8:28"). */
 export function passageId(href: string | undefined): string | null {
   if (!href) return null;
+  const bible = href.match(/#(?:user-content-)?bible:(.+)$/);
+  if (bible) return "bible:" + decodeURIComponent(bible[1]);
   const live = href.match(/#(?:user-content-)?node:(.+)$/);
   if (live) return decodeURIComponent(live[1]);
   const saved = href.match(/data\/books\/[^#]*#(.+)$/);
@@ -20,6 +23,7 @@ export function Markdown({
   text: string;
   onPassage: (id: string) => void;
 }) {
+  useScriptureReady(); // re-render once the book names have loaded
   return (
     <div className="md">
       <ReactMarkdown
@@ -32,7 +36,7 @@ export function Markdown({
               return (
                 <a
                   href={`#node:${id}`}
-                  className="passage-link"
+                  className={id.startsWith("bible:") ? "passage-link bible-link" : "passage-link"}
                   onClick={(e) => {
                     e.preventDefault();
                     onPassage(id);
@@ -50,7 +54,7 @@ export function Markdown({
           },
         }}
       >
-        {text}
+        {linkScripture(text)}
       </ReactMarkdown>
     </div>
   );

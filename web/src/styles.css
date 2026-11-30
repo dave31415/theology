@@ -200,6 +200,18 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .link-btn { background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; text-decoration: underline; }
 
+/* Bible reader */
+.bible-link { text-decoration-style: dotted; }
+.panel-body.bible { font-family: var(--serif); }
+.bible-title { font: 600 1.3em var(--serif); margin: 14px 0 10px; }
+.verses .verse { margin: 0 0 .45em; line-height: 1.6; padding: 1px 6px; border-radius: 4px; }
+.verses .verse.hl { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.vnum { font: 600 .7em var(--sans); color: var(--muted); margin-right: 2px; }
+.verse.hl .vnum { color: var(--accent); }
+.bible-nav { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.bible-nav .btn { font: 13px var(--sans); padding: 5px 10px; }
+.bible-nav .btn:disabled { opacity: .4; cursor: default; }
+
 /* Passage panel */
 .panel {
   display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border);

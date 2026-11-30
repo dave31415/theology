@@ -13,7 +13,9 @@ import {
   type ConversationSummary,
 } from "./api";
 import { Chat, type Turn, type Version } from "./components/Chat";
+import { loadBooks } from "./scripture";
 import { splitAnswer } from "./sections";
+import { BiblePanel } from "./components/BiblePanel";
 import { PassagePanel } from "./components/PassagePanel";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesContext, useSettings } from "./settings";
@@ -50,6 +52,9 @@ export default function App() {
     listConversations().then(setConversations).catch(() => {});
   }, []);
   useEffect(refreshHistory, [refreshHistory]);
+  useEffect(() => {
+    loadBooks(); // book names for linking Scripture references
+  }, []);
 
   // Each reset of the turn list (New chat, opening a conversation) starts a new generation;
   // events from a request of an older generation are ignored.
@@ -315,7 +320,12 @@ export default function App() {
             canContinue={view.kind === "chat" || view.session !== null}
           />
         </main>
-        {passage && <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />}
+        {passage &&
+        (passage.startsWith("bible:") ? (
+          <BiblePanel reference={passage.slice("bible:".length)} onClose={closePassage} />
+        ) : (
+          <PassagePanel id={passage} onOpen={setPassage} onClose={closePassage} />
+        ))}
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
       </div>
     </SourcesContext.Provider>
