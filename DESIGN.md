@@ -912,13 +912,13 @@ refactors after them are checked.
   `theo.links` and `theo.usage`).
 - `st.text` holds the heading helpers the read side used to import from the Spurgeon importer.
 
-**Step 4. One list of shelves, and app text as configuration**
-- Shelves (ID, display name, order, the wording used in the agent's prompt) defined once, in
-  `catalog.yaml` or a small `library.yaml`, replacing `CATEGORY_ORDER`, `SHELF_NAMES`,
-  `prefs.SHELVES` and the copy in the client.
-- App name, welcome text, suggested questions and the preferences note ("Scripture and the
-  Westminster Standards still come first") served by `/api/app` instead of written into
-  `Chat.tsx` and `PrefsDialog.tsx`.
+**Step 4. One list of shelves, and the app's wording in one place** *(done 2026-11-30)*
+- The shelves (order, category display names, the wording used in the agent's prompt) are
+  defined once, under `shelves:` in `catalog.yaml`; `query.CATEGORY_ORDER`, the library page and
+  `prefs.SHELVES` read them. `st catalog --check` flags a category on no shelf.
+- The client's subject-specific wording (welcome text, example questions, the preferences note)
+  is in `web/src/content.ts`. Kept in the client rather than served by an `/api/app` endpoint,
+  which would add a fetch and a loading state for no gain.
 
 **Step 5. Citation styles by name**
 - `st.cite`: one function per style (classic, confessional, sermon, commentary passage, generic),
