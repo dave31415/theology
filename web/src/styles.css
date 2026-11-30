@@ -359,3 +359,10 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 }
 .auth-form p { margin: 0; }
 .side-user { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8125rem; color: var(--muted); }
+
+/* Usage dialog (owner) */
+.usage { width: min(640px, calc(100vw - 32px)); }
+.usage-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.usage-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.75rem; padding: 4px 8px 4px 0; }
+.usage-table td { padding: 4px 8px 4px 0; border-top: 1px solid var(--border); vertical-align: baseline; }
+.usage-table td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }

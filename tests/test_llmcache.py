@@ -56,7 +56,7 @@ def proxy(tmp_path, monkeypatch):
         return httpx.Response(calls["status"], stream=httpx.ByteStream(calls["reply"]),
                               headers={"content-type": "text/event-stream"})
 
-    monkeypatch.setattr(llmproxy, "keys", {"s1", "s2"})
+    monkeypatch.setattr(llmproxy, "keys", {"s1": {"user_id": 7, "chat": "c1", "kind": "answer"}, "s2": {}})
     monkeypatch.setattr(llmproxy, "_client",
                         httpx.AsyncClient(transport=httpx.MockTransport(handler), base_url="https://up"))
     with TestClient(app) as c:

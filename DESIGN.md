@@ -636,7 +636,7 @@ theology/                         # dev mode runs here
 4. ~~**The topic map.**~~ Built as a query-time `st topic` (§8).
 
 *Backlog (added 2026-11-29)*
-- **Token and cost tracking for Theo.**
+- ~~**Token and cost tracking for Theo.**~~ Done 2026-11-30 (`theo.costs`, `theo costs`, Usage dialog).
   - Record every API call's tokens (input, cached input, cache writes, output) and cost.
   - Tag each record with the user, the chat and answer, the feature (answer, Terse summary, Go
     deeper, refresh, title) and the model.

@@ -140,3 +140,10 @@ def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to r
     token = accounts.invite("friend", note)
     base = (url or os.environ.get("THEO_PUBLIC_URL") or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/invite/{token}")
+
+
+@app.command("costs")
+def costs_report(days: int = typer.Option(7, "--days", "-d", help="How many days back")):
+    """What the API cost, by user, purpose, model and day (data/app.db; the Console has the bill)."""
+    from theo import costs
+    typer.echo(costs.report_text(days))

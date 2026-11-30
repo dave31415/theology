@@ -176,3 +176,18 @@ export type Shelf = { id: string; name: string };
 export async function listShelves(): Promise<Shelf[]> {
   return json(await fetch("/api/shelves"));
 }
+
+type CostSums = { calls: number; cost: number; input: number; cache_write: number; cache_read: number; output: number; cached: number; unpriced: number };
+export type CostReport = {
+  days: number;
+  total: CostSums;
+  users: (CostSums & { name: string; username: string | null; questions: number; per_question: number | null })[];
+  kinds: (CostSums & { kind: string; label: string })[];
+  daily: (CostSums & { day: string })[];
+  models: (CostSums & { model: string })[];
+};
+
+/** Owner only: API cost by user, purpose, model and day (theo.costs). */
+export async function getCosts(days: number): Promise<CostReport> {
+  return json(await fetch(`/api/admin/costs?days=${days}`));
+}

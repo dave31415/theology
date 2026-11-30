@@ -119,7 +119,8 @@ class Session:
         """resume: a Claude Code session ID to continue (its earlier turns are the context).
         hidden, reader: see _options; a reader also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
-        self.key = llmproxy.register(secrets.token_hex(16))   # API pass-through path; never leaves the server
+        # The API pass-through path; never leaves the server. Its entry says whose calls they are.
+        self.key = llmproxy.register(secrets.token_hex(16), chat=self.id, user_id=None, kind="answer")
         self.resumed = resume
         self.conversation: str | None = resume
         self.prefs = prefs
@@ -143,7 +144,7 @@ class Session:
 
     async def close(self) -> None:
         llmcache.stats.forget(self.key)
-        llmproxy.keys.discard(self.key)
+        llmproxy.keys.pop(self.key, None)
         if self.connected:
             try:
                 await self.client.disconnect()
@@ -176,8 +177,10 @@ class Session:
                 pass
         self.dirty = False
 
-    async def ask(self, text: str, refresh: bool = False):
-        """refresh: skip the response cache for this turn (fresh answers replace the cached ones)."""
+    async def ask(self, text: str, refresh: bool = False, kind: str = "answer"):
+        """refresh: skip the response cache for this turn (fresh answers replace the cached ones).
+        kind: what the turn is for, in the cost log (answer, deeper, refresh, restore)."""
+        llmproxy.keys.get(self.key, {})["kind"] = kind
         async with self.lock:
             try:
                 async for ev in self._ask(text, refresh):
@@ -295,6 +298,7 @@ class Sessions:
         owner = user is None or user.is_owner
         s = Session(resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
+        llmproxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s
         return s
 

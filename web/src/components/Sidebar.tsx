@@ -10,6 +10,7 @@ export function Sidebar({
   onOpenSources,
   onOpenFeedback,
   onOpenInvite,
+  onOpenUsage,
   onNewChat,
   onOpenConversation,
   onClose,
@@ -22,6 +23,7 @@ export function Sidebar({
   onOpenSources: () => void;
   onOpenFeedback: () => void;
   onOpenInvite: () => void;
+  onOpenUsage: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
   onClose: () => void;
@@ -67,6 +69,11 @@ export function Sidebar({
           {me.auth && me.role === "owner" && (
             <button className="btn wide" onClick={onOpenInvite}>
               Invite a friend…
+            </button>
+          )}
+          {me.role === "owner" && (
+            <button className="btn wide" onClick={onOpenUsage}>
+              Usage…
             </button>
           )}
           <button className="link-btn sources-link" onClick={onOpenSources}>

@@ -129,3 +129,10 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
         raise HTTPException(400, str(e))
     base = os.environ.get("THEO_PUBLIC_URL") or str(request.base_url).rstrip("/")
     return {"link": f"{base}/invite/{token}", "days": accounts.INVITE_DAYS}
+
+
+@router.get("/api/admin/costs")
+def admin_costs(days: int = 7, _: User = Depends(owner_only)):
+    """The owner's Usage dialog: API cost by user, purpose, model and day (theo.costs)."""
+    from theo import costs
+    return costs.report(max(1, min(days, 365)))

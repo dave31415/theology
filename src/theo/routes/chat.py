@@ -142,14 +142,14 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     _room()
     _spend(user, "deeper")
     s.busy = True
-    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500])), user), s.interrupt)
+    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user), s.interrupt)
 
 
 @router.post("/api/summarize")
-async def summarize(req: Summarize):
+async def summarize(req: Summarize, user: User = Depends(current_user)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
-    return await summarizer.summarize(req.text)
+    return await summarizer.summarize(req.text, user_id=user.id)
 
 
 @router.post("/api/sessions/{sid}/refresh")
@@ -176,7 +176,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
         for i, q in enumerate(questions[:-1]):
             yield {"type": "activity", "tool": "", "detail": q,
                    "label": f"Restoring the conversation ({i + 1} of {len(questions) - 1})"}
-            async for ev in new.ask(q):
+            async for ev in new.ask(q, kind="restore"):
                 if ev["type"] == "done" and ev.get("error"):
                     raise RuntimeError(f"while restoring the conversation: {ev['error']}")
             if new.interrupted:                  # Stop pressed: don't go on to a fresh, paid answer
@@ -184,7 +184,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
                        "error": "Stopped before the answer was refreshed."}
                 return
             new.busy = True                      # ask() releases it after each turn
-        async for ev in new.ask(questions[-1], refresh=True):
+        async for ev in new.ask(questions[-1], refresh=True, kind="refresh"):
             yield ev
 
     return _ndjson(_owned(events(), user), new.interrupt)

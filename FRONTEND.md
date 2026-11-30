@@ -198,9 +198,13 @@ Other?:
     can't run `st index`, `ingest` or `fetch`.
   - **Deployment:** Docker image plus Caddy on one 8 GB server; `deploy/README.md`.
   - Local use: `uv run theo serve --no-auth` skips sign-in on this machine.
+  - **Cost tracking** (`src/theo/costs.py`): the pass-through records every API call's tokens
+    and cost against its user and purpose (answer, Go deeper, refresh, summary) in `data/app.db`.
+    `theo costs` and the owner's **Usage…** dialog report by person, purpose, model and day;
+    checked against Claude Code's own figure for a real answer (identical). Prices live in
+    `costs.PRICES` and must follow Anthropic's.
   - **Still to do from the original B and C:** a dev role, typed in-process tools instead of
-    Bash, per-user preferences on the server (they stay per browser), a privacy page, and token
-    and cost tracking per user.
+    Bash, per-user preferences on the server (they stay per browser), and a privacy page.
 - **D. Later:**
   - Personal Mode (nothing stored);
   - encrypted history: each user gets a data key, wrapped by an Argon2 key derived from their

@@ -72,6 +72,7 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Deploy code changes** | `deploy/update.sh` | Pulls `main` from GitHub on the server, rebuilds and restarts Theo, and waits until it's up. Push your commits first; it warns about anything not on GitHub. |
 | **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
 | **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
+| **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Usage…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
 | **Manage accounts** | `deploy/theo.sh user list` | Any `theo` command, run inside the server's app: `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `usage`. |
 
 A change that adds a book touches both: deploy the code, then push the library.

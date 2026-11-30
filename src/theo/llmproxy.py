@@ -29,14 +29,28 @@ HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding"
 RESP_DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "content-encoding"}
 
 router = APIRouter()
-# The paths in use: each chat's secret key (theo.agent.Session.key) and the summarizer's. Anything
-# else is refused, so the pass-through can't be used from outside, even for cached responses.
-keys: set[str] = set()
+# The paths in use: each chat's secret key (theo.agent.Session.key) and the summarizer's, with
+# what they serve ({"user_id", "chat", "kind"}, for theo.costs). Anything else is refused, so the
+# pass-through can't be used from outside, even for cached responses.
+keys: dict[str, dict] = {}
 
 
-def register(key: str) -> str:
-    keys.add(key)
+def register(key: str, **meta) -> str:
+    keys[key] = meta
     return key
+
+
+def _record(sid: str, path: str, ctype: str, payload: bytes, cached: bool = False) -> None:
+    """Log a finished Messages API call's tokens and cost (theo.costs); never fails the reply."""
+    if not path.rstrip("/").endswith("v1/messages"):
+        return                                   # token counting and the like cost nothing
+    try:
+        from theo import costs
+        found = costs.usage_from(ctype, payload)
+        if found:
+            costs.record(keys.get(sid) or {}, *found, cached=cached)
+    except Exception as e:                       # cost tracking must never break an answer
+        print(f"cost record failed: {e!r}")
 _client: httpx.AsyncClient | None = None
 _seq = itertools.count(1)
 
@@ -84,6 +98,7 @@ async def forward(sid: str, path: str, request: Request):
         if cached:
             llmcache.stats.record(sid, hit=True)
             ctype, payload = cached
+            _record(sid, path, ctype, payload, cached=True)
             return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
     if k:
         llmcache.stats.record(sid, hit=False)
@@ -102,6 +117,8 @@ async def forward(sid: str, path: str, request: Request):
     ctype = r.headers.get("content-type", "")
 
     def store(payload: bytes) -> None:
+        if request.method == "POST" and r.status_code == 200:
+            _record(sid, path, ctype, payload)
         if k and r.status_code == 200 and llmcache.complete(ctype, payload):
             llmcache.put(k, model, ctype, payload)
 
@@ -112,7 +129,8 @@ async def forward(sid: str, path: str, request: Request):
                 async for chunk in r.aiter_raw():
                     buf.extend(chunk)
                     yield chunk
-                store(bytes(buf))           # only a stream that ran to the end
+                store(bytes(buf))           # only a stream that ran to the end (a stopped one isn't
+                                            # recorded: Anthropic bills what it generated before Stop)
             finally:
                 await r.aclose()
 
