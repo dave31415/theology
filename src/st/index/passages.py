@@ -69,10 +69,15 @@ def _refs(heading: str, title: str | None, book: str | None, sermon: bool):
             return []
     h = (heading or "").strip()
     if re.search(r"\d", h) and _book(h):              # 'Romans 8:28-30', 'Psalm 23'
-        try:
-            return parse(h)
-        except ValueError:
-            pass
+        out = []
+        # several books: 'Matthew 5:1–12; Luke 6:20–26' (Calvin's Harmony)
+        for part in re.split(r";\s*(?=(?:[1-3]\s*)?[A-Z][a-z])", h):
+            try:
+                out += parse(part)
+            except ValueError:
+                return []
+        if out:
+            return out
     m = CHAPTER.match(h)
     if m and book:                                     # 'Chapter VIII' under 'Romans'
         n = _roman(m.group(1))
@@ -115,12 +120,15 @@ def build(db: sqlite3.Connection) -> int:
 
 
 def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[sqlite3.Row]:
-    """Nodes on a passage overlapping any of `refs`, most specific first within each work.
-    A node is dropped when one of its descendants also matches (Calvin's section on 8:28-30
-    beats his whole chapter 8)."""
+    """Nodes on a passage overlapping any of `refs`.
+
+    Within each work: sections that fit inside the requested passage are listed at their
+    largest (for "Romans 8", Calvin's section on 8:28-30 rather than each of its verses); a
+    section larger than the request is listed only if nothing more specific matches (for
+    "Rom 8:28", Calvin on 8:28 rather than his whole chapter)."""
     from st.bible import BOOKS
     order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
-    found: dict[str, sqlite3.Row] = {}
+    found: dict[str, tuple[sqlite3.Row, bool]] = {}           # node -> (row, fits inside the request)
     for r in refs:
         lo = r.ch1 * 1000 + (r.v1 or 0)
         hi = r.ch2 * 1000 + (r.v2 if r.v2 is not None else 999)
@@ -128,10 +136,23 @@ def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "se
              "FROM passages p JOIN works w ON w.id = p.work_id "
              f"WHERE p.book_ord=? AND p.start<=? AND p.stop>=? AND p.kind IN ({','.join('?' * len(kinds))})")
         for row in db.execute(q, (order[r.book], hi, lo, *kinds)):
-            found.setdefault(row["node_id"], row)
+            inside = row["start"] >= lo and row["stop"] <= hi
+            prev = found.get(row["node_id"])
+            found[row["node_id"]] = (row, inside or (prev[1] if prev else False))
     ids = set(found)
-    def has_matching_descendant(nid: str) -> bool:
-        return any(o != nid and o.startswith(nid + ".") for o in ids)
-    keep = [row for nid, row in found.items() if not has_matching_descendant(nid)]
+
+    def ancestors(nid: str):
+        parts = nid.split(".")
+        return {".".join(parts[:i]) for i in range(1, len(parts))} & ids
+
+    keep = []
+    for nid, (row, inside) in found.items():
+        if inside:
+            # drop it if an ancestor also fits inside the request (the ancestor is listed)
+            if any(found[a][1] for a in ancestors(nid)):
+                continue
+        elif any(o != nid and o.startswith(nid + ".") for o in ids):
+            continue                                            # something more specific matched
+        keep.append(row)
     keep.sort(key=lambda x: (x["kind"] != "commentary", x["year"] or 0, x["work_id"], x["start"], x["width"]))
     return keep

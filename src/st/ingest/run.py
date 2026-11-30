@@ -77,11 +77,11 @@ def registry() -> dict:
                            levels=["Letter", "Entry"]),
         # commentaries
         "calvin_romans": _ccel("calvin_romans", "John Calvin", "Commentary on Romans",
-                               1540, "Reformed", "commentaries", "Romans", levels=["Chapter", "Section"]),
+                               1540, "Reformed", "commentaries", "Romans", levels=["Chapter", "Section"], commentary=True),
         "henry_nt": _ccel("henry_nt", "Matthew Henry",
                           "Commentary on the Whole Bible, vol. 6: Acts to Revelation", 1714,
                           "English Presbyterian (Nonconformist)", "commentaries", "Commentary",
-                          levels=["Book", "Chapter", "Section"]),
+                          levels=["Book", "Chapter", "Section"], commentary=True),
         # apologetics
         "bavinck_revelation": _ccel("bavinck_revelation", "Herman Bavinck",
                                     "The Philosophy of Revelation", 1909, "Dutch Reformed", "apologetics",

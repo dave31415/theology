@@ -8,6 +8,10 @@ titles ("BOOK FIRST", "Chapter 3.", "Lecture IV.", "IX. …") to give readable I
   (print pages of the edition CCEL transcribed). Many CCEL books have none.
 - <note> becomes a Markdown footnote on the node that contains it.
 - <glossary><term/><def/></glossary> (dictionaries) becomes one child node per entry.
+- Commentaries (Spec.commentary): each <div class="Commentary" id="Bible:Rom.1.5"> that follows a
+  <scripCom> marker becomes its own section, titled by its passage ("Romans 1:5", "Acts 1:1–5"),
+  so every comment is reachable by reference (st.index.passages). Text before the first one
+  (an introduction, the author's translation) stays with the enclosing division.
 - Title pages, indexes, tables of contents and acknowledgements are skipped;
   prefaces and dedications are kept but marked front matter (left out of search
   unless --all).
@@ -50,6 +54,7 @@ class Spec:
     tags: list[str] = field(default_factory=list)
     skip: list[str] = field(default_factory=list)   # extra div titles (regexes) to skip
     note: str = ""
+    commentary: bool = False               # split at CCEL <div class="Commentary"> passages
 
 
 def _tidy(s: str) -> str:
@@ -160,13 +165,22 @@ class Builder:
                     title=_tidy(rest.lstrip("-–—: ")) if num else _tidy(raw),
                     kind="front_matter" if FRONT.match(raw) else "body")
         node.page_start = self.page
+        self._fill(node, el, depth, raw)
+        return node
+
+    def _fill(self, node: Node, el, depth: int, raw: str) -> None:
+        """The division's text, footnotes and child divisions."""
         notes: list[str] = []
         paras: list[str] = []
         kids_used: set[str] = set()
         k = 0
         for c in self._flat(el):
             tag = c.tag if isinstance(c.tag, str) else ""
-            if tag in DIVS:
+            if self._is_commentary(c):
+                child = self.commentary(c, node, depth + 1, kids_used)
+                if child is not None:
+                    node.children.append(child)
+            elif tag in DIVS:
                 k += 1
                 child = self.div(c, node, depth + 1, k, kids_used)
                 if child is not None:
@@ -189,6 +203,29 @@ class Builder:
             text += "\n\n" + "\n".join(f"[^{j}]: {n}" for j, n in enumerate(notes, 1))
         node.text = text.strip()
         node.page_end = self.page
+
+    def _is_commentary(self, c) -> bool:
+        return (self.spec.commentary and isinstance(c.tag, str) and c.tag == "div"
+                and "Commentary" in (c.get("class") or "") and (c.get("id") or "").startswith("Bible:"))
+
+    def commentary(self, el, parent: Node, depth: int, used: set[str]) -> Node | None:
+        """A <div class="Commentary" id="Bible:Acts.1.1-Acts.1.5"> as a section titled by its passage."""
+        refs = osis_refs(el.get("id") or "")
+        if not refs:
+            return None
+        title = "; ".join(str(r) for r in refs)
+        r = refs[0]
+        seg = f"v{r.v1}" if r.ch1 == r.ch2 and r.v1 == r.v2 else \
+              f"v{r.v1}-{r.v2}" if r.ch1 == r.ch2 else f"v{r.ch1}_{r.v1}-{r.ch2}_{r.v2}"
+        if r.v1 is None:
+            seg = f"c{r.ch1}" if r.ch1 == r.ch2 else f"c{r.ch1}-{r.ch2}"
+        base, n = seg, 2
+        while seg in used:
+            seg, n = f"{base}_{n}", n + 1
+        used.add(seg)
+        node = Node(id=f"{parent.id}.{seg}", level="Passage", title=title, kind="body")
+        node.page_start = self.page
+        self._fill(node, el, depth, "")
         return node
 
     def _flat(self, el):
@@ -196,7 +233,9 @@ class Builder:
         numbered divisions or text blocks: commentaries keep their prose inside them."""
         for c in el:
             tag = c.tag if isinstance(c.tag, str) else ""
-            if tag in ("div", "section", "span") and any(
+            if self._is_commentary(c):
+                yield c                         # a passage section of its own, not a wrapper
+            elif tag in ("div", "section", "span") and any(
                     isinstance(g.tag, str) and (g.tag in BLOCK or g.tag in DIVS or g.tag in ("div", "pb"))
                     for g in c):
                 yield from self._flat(c)
@@ -245,6 +284,35 @@ class Builder:
                           "This CCEL edition has no page numbers; cite by division.")
         return Work(id=s.id, author=s.author, title=s.title, year=s.year, tradition=s.tradition,
                     levels=s.levels, file_level=s.file_level or "Top", root=root, page_note=note, category=s.category, short=s.short, tags=s.tags)
+
+
+OSIS_BOOK = {"Phlm": "Philemon", "Song": "Song of Solomon", "Rev": "Revelation of John"}
+
+
+def osis_refs(osis: str) -> list:
+    """'Bible:Acts.1.1-Acts.1.5 Bible:Luke.6.20-Luke.6.26' → [Ref, Ref]; whole chapters
+    ('Bible:Acts.1') have no verses."""
+    from st.bible import Ref, book_name
+    out = []
+    for part in osis.split():
+        m = re.fullmatch(r"Bible:([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+))?(?:-(?:[1-3]?[A-Za-z]+\.)?(\d+)(?:\.(\d+))?)?",
+                         part)
+        if not m:
+            continue
+        code, c1, v1, c2, v2 = m.groups()
+        book = OSIS_BOOK.get(code) or book_name(code)
+        if not book:
+            continue
+        c1 = int(c1)
+        if v1 is None:                                   # a whole chapter (or chapters)
+            out.append(Ref(book, c1, None, int(c2) if c2 else c1, None))
+        elif c2 and v2:                                  # Acts.1.1-Acts.1.5 or across chapters
+            out.append(Ref(book, c1, int(v1), int(c2), int(v2)))
+        elif c2:                                         # Rom.1.1-5 (verse only after the dash)
+            out.append(Ref(book, c1, int(v1), c1, int(c2)))
+        else:
+            out.append(Ref(book, c1, int(v1), c1, int(v1)))
+    return out
 
 
 def build(spec: Spec) -> Work:

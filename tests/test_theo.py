@@ -176,9 +176,14 @@ def test_passage_index():
     except Exception:
         pytest.skip("index built before the passages table (run st index)")
     ids = [r["node_id"] for r in rows]
-    assert "calvin_romans.ch8.x9" in ids                   # section on 8:28-30
-    assert "calvin_romans.ch8" not in ids                  # its chapter is dropped for the section
-    assert "henry_nt.x4.ch8" in ids                        # Henry's chapter, book from the parent
+    assert "calvin_romans.ch8.x9.v28" in ids               # his comment on 8:28 (CCEL Commentary div)
+    assert "calvin_romans.ch8.x9" not in ids and "calvin_romans.ch8" not in ids   # wider ones dropped
+    assert "henry_nt.x4.ch8.v26-28" in ids                 # Henry's section on 8:26-28
+    # a range lists the largest sections inside it, not each verse
+    ids = [r["node_id"] for r in passages.on(db, parse("Rom 8:28-30"), ("commentary",))]
+    assert "calvin_romans.ch8.x9" in ids and "calvin_romans.ch8.x9.v28" not in ids
+    ids = [r["node_id"] for r in passages.on(db, parse("Romans 8"), ("commentary",))]
+    assert ids == ["calvin_romans.ch8", "henry_nt.x4.ch8"]
     assert not any(r["kind"] == "translation" for r in rows)
     assert passages._roman("VIII") == 8 and passages._roman("xiv") == 14
     assert passages._book("Commentary on Romans") == "Romans"
@@ -191,6 +196,7 @@ def test_commentary_endpoint():
     rows = c.get("/api/commentary", params={"ref": "Rom 8:28"}).json()
     if not rows:
         pytest.skip("index built before the passages table")
-    assert rows[0]["id"] == "calvin_romans.ch8.x9" and rows[0]["kind"] == "commentary"
+    assert rows[0]["id"] == "calvin_romans.ch8.x9.v28" and rows[0]["kind"] == "commentary"
+    assert rows[0]["cite"] == "Calvin on Romans 8:28"
     assert any(r["kind"] == "sermon" for r in rows)
     assert c.get("/api/commentary", params={"ref": "Nowhere 1:1"}).status_code == 400

@@ -43,6 +43,8 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
     for wid, s in build().items():
         if wid == "bibles":
             typer.echo(f"bibles: {s['verses']:,} verses")
+        elif wid == "passages":
+            typer.echo(f"passages: {s['rows']:,} commentary sections and sermons indexed by passage")
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:

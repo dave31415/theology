@@ -76,6 +76,13 @@ def cite(db, node_id: str, page: str | None = None) -> str:
         return _cite_confessional(w, anc)
     if w["category"] == "sermons":
         return _cite_sermon(w, anc, page)
+    passage = next((r for r in reversed(anc) if r["level"] == "Passage"), None)
+    if passage is not None:
+        # a commentary's section on a passage: 'Calvin on Romans 8:28', 'Henry on Acts 1:6–11, p. 1'
+        pg = page or anc[-1]["page_start"]
+        pgs = f", p. {pg}" if wid not in UNPAGED and pg else ""
+        name = SHORT.get(wid) or _surname(w["author"]) or wid
+        return f"{name} on {passage['title']}{pgs}"
     parts = []
     for r in anc:
         num = r["number"] or ""
