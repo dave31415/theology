@@ -150,11 +150,20 @@ Other?:
   - Each answer has Terse / Regular / Go deeper tabs, and every version is kept. The preference
     only picks which one is shown first.
 - **Context-usage log (collecting data):**
-  - Each answer ends with a hidden `<theo-usage>` block naming the passages the agent relied
-    on. `src/theo/usage.py` logs it to `data/usage.db` with every chunk the `st` tools
-    delivered, plus free signals (cited, quoted) to check it against.
-  - This is the basis for learning what not to send. The first runs show about half of the
-    search-listing text unused, while read passages are almost all used.
+  - Every answer logs the commands it ran and the chunks the `st` tools delivered to
+    `data/usage.db`, with behavioural signals of use: cited, quoted word for word, and (for
+    listings) opened. `uv run theo usage` reports waste by kind, search-hit open rates by rank
+    and shelf, and faults (repeat commands and reads).
+  - This follows `docs/Adaptive_Context_Management_Proposal_v2.pdf`: behaviour over
+    self-report, and full history plus prompt caching as the baseline to beat.
+  - **The agent's self-report** (a hidden `<theo-usage>` block) is an optional experiment, off
+    by default (`THEO_USAGE_REPORT=1` turns it on).
+    - Comparison on 2 questions × 2 runs each way, 2026-11-29: no clear effect on length, cost
+      or sources cited; differences were within run-to-run noise.
+    - The Sabbath runs with the report cited fewer sources (4–5 against 7–8). Watch this if it
+      is turned on.
+  - First data: about half of the search-listing text goes unused, while read passages are
+    almost all used.
 - **B. Accounts:**
   - login;
   - roles: regular, dev and admin. "Dev" is a viewing role: tool calls, the retrieval trace and
