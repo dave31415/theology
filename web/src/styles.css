@@ -24,32 +24,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #17161a;
-    --surface: #1f1e23;
-    --surface-2: #28272d;
-    --text: #e9e6df;
-    --muted: #a39e94;
-    --border: #36343b;
+    --bg: #232427;
+    --surface: #2a2b2f;
+    --surface-2: #313236;
+    --text: #e2dfd8;
+    --muted: #aaa59b;
+    --border: #404146;
     --accent: #c2705f;
-    --accent-text: #17161a;
+    --accent-text: #1c1d20;
     --link: #e09a7c;
-    --question-bg: #2a2930;
+    --question-bg: #35363b;
     --error: #ff8a80;
     --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #17161a;
-  --surface: #1f1e23;
-  --surface-2: #28272d;
-  --text: #e9e6df;
-  --muted: #a39e94;
-  --border: #36343b;
+  --bg: #232427;
+  --surface: #2a2b2f;
+  --surface-2: #313236;
+  --text: #e2dfd8;
+  --muted: #aaa59b;
+  --border: #404146;
   --accent: #c2705f;
-  --accent-text: #17161a;
+  --accent-text: #1c1d20;
   --link: #e09a7c;
-  --question-bg: #2a2930;
+  --question-bg: #35363b;
   --error: #ff8a80;
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
   color-scheme: dark;
@@ -283,6 +283,19 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 }
 .cache-bar .link-btn { font-size: 0.8125rem; }
 .link-btn:disabled { opacity: .5; cursor: default; }
+/* Sources page */
+.sources-link { align-self: flex-start; font-size: 0.875rem; margin: 2px 2px 0; }
+.sources h1 { font: 600 1.75rem/1.2 var(--serif); margin: 8px 0 6px; }
+.sources > p { margin: 0 0 18px; }
+.src-shelf h2 { font: 600 0.75rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
+  margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.src-shelf ul { list-style: none; margin: 0; padding: 0; }
+.src-shelf ul ul { margin: 6px 0 4px 14px; }
+.src-work { margin: 0 0 10px; }
+.src-title { font: 600 1rem var(--serif); text-align: left; }
+.src-work details > summary { cursor: pointer; }
+.src-meta { margin-top: 1px; }
+
 /* Answer preferences dialog */
 .prefs {
   border: 1px solid var(--border); border-radius: 14px; padding: 0; width: min(520px, calc(100vw - 32px));
@@ -301,7 +314,8 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
   width: 100%; resize: vertical; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--bg); font-size: 0.9375rem;
 }
-.prefs-actions { display: flex; justify-content: flex-end; }
+.prefs-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.error.small { font-size: 0.8125rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.8125rem; }
 .error { color: var(--error); }

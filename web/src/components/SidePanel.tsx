@@ -3,25 +3,30 @@ import { getPassage, type Passage } from "../api";
 import { readable } from "../passage";
 import { Markdown } from "./Markdown";
 
-/** What the side panel shows: one passage and one Bible chapter at most, each in its own
- *  section. An empty section isn't shown. Opening something fills its section and opens it;
- *  the other section collapses to its header. */
-export type PanelState = {
-  passage: string | null; // a node ID
-  bible: string | null; // a reference, e.g. "Rom. 8:28"
-  open: { passage: boolean; bible: boolean };
+/** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
+ *  chapter, and a commentary on the Bible passage. An empty section isn't shown. Opening
+ *  something fills its own section and opens it; the others collapse to their headers, except
+ *  that the Bible stays open beside a commentary on it. */
+type Slot = "passage" | "bible" | "commentary";
+
+export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
+
+export const EMPTY_PANEL: PanelState = {
+  passage: null,
+  bible: null,
+  commentary: null,
+  open: { passage: false, bible: false, commentary: false },
 };
 
-export const EMPTY_PANEL: PanelState = { passage: null, bible: null, open: { passage: false, bible: false } };
-
-/** The panel after a link to `target` was clicked ("bible:<ref>" or a node ID). */
+/** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>", or a
+ *  node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
-  return target.startsWith("bible:")
-    ? { ...p, bible: target.slice("bible:".length), open: { passage: false, bible: true } }
-    : { ...p, passage: target, open: { passage: true, bible: false } };
+  if (target.startsWith("bible:"))
+    return { ...p, bible: target.slice(6), open: { passage: false, bible: true, commentary: false } };
+  if (target.startsWith("commentary:"))
+    return { ...p, commentary: target.slice(11), open: { passage: false, bible: p.open.bible, commentary: true } };
+  return { ...p, passage: target, open: { passage: true, bible: false, commentary: false } };
 }
-
-type Slot = "passage" | "bible";
 
 export function SidePanel({
   state,
@@ -32,13 +37,18 @@ export function SidePanel({
   onChange: (s: PanelState) => void;
   onOpen: (target: string) => void;
 }) {
-  const [titles, setTitles] = useState<Record<Slot, string>>({ passage: "", bible: "" });
+  const [titles, setTitles] = useState<Record<Slot, string>>({ passage: "", bible: "", commentary: "" });
   const setTitle = (slot: Slot) => (t: string) => setTitles((x) => (x[slot] === t ? x : { ...x, [slot]: t }));
   const toggle = (slot: Slot) => onChange({ ...state, open: { ...state.open, [slot]: !state.open[slot] } });
-  // Emptying a section opens the other one, so the panel never shows only a closed header.
+  // Emptying a section opens another if none is open, so the panel never shows only closed headers.
   const clear = (slot: Slot) => {
-    const other: Slot = slot === "passage" ? "bible" : "passage";
-    onChange({ ...state, [slot]: null, open: { [slot]: false, [other]: Boolean(state[other]) } as PanelState["open"] });
+    const next: PanelState = { ...state, [slot]: null, open: { ...state.open, [slot]: false } };
+    const slots: Slot[] = ["commentary", "bible", "passage"];
+    if (!slots.some((s) => next[s] && next.open[s])) {
+      const reopen = slots.find((s) => next[s]);
+      if (reopen) next.open = { ...next.open, [reopen]: true };
+    }
+    onChange(next);
   };
 
   useEffect(() => {
@@ -74,6 +84,11 @@ export function SidePanel({
         "bible",
         "Bible",
         <BibleView reference={state.bible ?? ""} active={state.open.bible} onTitle={setTitle("bible")} onOpen={onOpen} />,
+      )}
+      {section(
+        "commentary",
+        "Commentary",
+        <PassageView id={state.commentary ?? ""} onOpen={onOpen} onTitle={setTitle("commentary")} />,
       )}
     </aside>
   );
@@ -171,7 +186,7 @@ function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: strin
   const SHOW = 4;
   const row = (i: OnPassage) => (
     <li key={i.id}>
-      <button className="link-btn" onClick={() => onOpen(i.id)} title={i.cite}>
+      <button className="link-btn" onClick={() => onOpen(`commentary:${i.id}`)} title={i.cite}>
         {i.author.replace(/^(C\. H\. |John |Matthew )/, "")}
       </button>{" "}
       <span className="muted">on {i.span}</span>
@@ -244,12 +259,32 @@ function BibleView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
-  // Show the highlighted verses (or the top of a chapter reached by paging).
+  // Show the highlighted verses (or the top of a chapter reached by paging). When the section
+  // is resized (another section opens beside it), re-centre them, unless the reader has scrolled.
+  const scrolled = useRef(false);
   useEffect(() => {
     if (!data || !body.current || !active) return;
-    const first = body.current.querySelector(".verse.hl");
-    if (first) first.scrollIntoView({ block: "center" });
-    else body.current.scrollTop = 0;
+    scrolled.current = false;
+    const el = body.current;
+    const show = () => {
+      if (scrolled.current) return;
+      const first = el.querySelector(".verse.hl");
+      if (first) first.scrollIntoView({ block: "center" });
+      else el.scrollTop = 0;
+    };
+    show();
+    const mark = () => (scrolled.current = true);
+    el.addEventListener("wheel", mark, { passive: true });
+    el.addEventListener("touchmove", mark, { passive: true });
+    el.addEventListener("keydown", mark);
+    const ro = new ResizeObserver(show);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("wheel", mark);
+      el.removeEventListener("touchmove", mark);
+      el.removeEventListener("keydown", mark);
+    };
   }, [data, active]);
 
   useEffect(() => {

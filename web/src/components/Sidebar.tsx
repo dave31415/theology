@@ -1,13 +1,13 @@
 import type { ConversationSummary } from "../api";
-import type { FontSize, Settings, Theme } from "../settings";
 
 export function Sidebar({
   open,
   conversations,
   current,
-  settings,
-  onSettings,
   onOpenPrefs,
+  onOpenDisplay,
+  onOpenSources,
+  onOpenFeedback,
   onNewChat,
   onOpenConversation,
   onClose,
@@ -15,9 +15,10 @@ export function Sidebar({
   open: boolean;
   conversations: ConversationSummary[];
   current: string | null;
-  settings: Settings;
-  onSettings: (s: Partial<Settings>) => void;
   onOpenPrefs: () => void;
+  onOpenDisplay: () => void;
+  onOpenSources: () => void;
+  onOpenFeedback: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
   onClose: () => void;
@@ -53,34 +54,15 @@ export function Sidebar({
           <button className="btn wide" onClick={onOpenPrefs}>
             Answer preferences…
           </button>
-          <h2 className="side-h">Display</h2>
-          <label>
-            Theme
-            <select value={settings.theme} onChange={(e) => onSettings({ theme: e.target.value as Theme })}>
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </label>
-          <label>
-            Text size
-            <select
-              value={settings.fontSize}
-              onChange={(e) => onSettings({ fontSize: e.target.value as FontSize })}
-            >
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
-            </select>
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={settings.details}
-              onChange={(e) => onSettings({ details: e.target.checked })}
-            />
-            Show technical details
-          </label>
+          <button className="btn wide" onClick={onOpenDisplay}>
+            Display…
+          </button>
+          <button className="btn wide" onClick={onOpenFeedback}>
+            Feedback…
+          </button>
+          <button className="link-btn sources-link" onClick={onOpenSources}>
+            Sources in the library
+          </button>
         </div>
       </nav>
     </>

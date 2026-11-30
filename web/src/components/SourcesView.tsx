@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+
+type Work = {
+  id: string;
+  author: string;
+  title: string;
+  year: number;
+  tradition: string;
+  words: number;
+  covers: string | null;
+  sermons: number | null;
+};
+type Group = { author: string; works: Work[]; words: number; covers: string | null };
+type Shelf = { id: string; name: string; works: Work[]; groups: Group[] };
+type Library = { shelves: Shelf[]; bibles: { id: string; label: string; note: string }[] };
+
+const words = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M words` : `${Math.round(n / 1000).toLocaleString()}k words`;
+
+/** Every source in the library, by shelf. Opening a work shows its outline in the Passage section. */
+export function SourcesView({ onOpen }: { onOpen: (id: string) => void }) {
+  const [lib, setLib] = useState<Library | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/library")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
+      .then(setLib)
+      .catch((e) => setError(String(e.message ?? e)));
+  }, []);
+
+  const work = (w: Work, showAuthor = true) => (
+    <li key={w.id} className="src-work">
+      <button className="link-btn src-title" onClick={() => onOpen(w.id)}>
+        {w.title}
+      </button>
+      <span className="muted">
+        {showAuthor && <> — {w.author}</>} ({w.year})
+      </span>
+      <div className="src-meta muted small">
+        {[w.tradition, w.covers && `on ${w.covers}`, w.sermons && `${w.sermons.toLocaleString()} sermons`, words(w.words)]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+    </li>
+  );
+
+  if (error) return <p className="error">{error}</p>;
+  if (!lib) return <p className="muted">Loading…</p>;
+  const count = lib.shelves.reduce((n, s) => n + s.works.length + s.groups.reduce((m, g) => m + g.works.length, 0), 0);
+  return (
+    <div className="sources">
+      <h1>Sources</h1>
+      <p className="muted">
+        {count} works on {lib.shelves.length} shelves, and {lib.bibles.length} Bibles. Open a work to see its contents.
+      </p>
+      {lib.shelves.map((s) => (
+        <section key={s.id} className="src-shelf">
+          <h2>{s.name}</h2>
+          <ul>
+            {s.groups.map((g) => (
+              <li key={g.author} className="src-work">
+                <details>
+                  <summary>
+                    <span className="src-title">{g.author}</span>{" "}
+                    <span className="muted">({g.works.length} volumes)</span>
+                    <div className="src-meta muted small">
+                      {[g.works[0].tradition, g.covers && `on ${g.covers}`, words(g.words)].filter(Boolean).join(" · ")}
+                    </div>
+                  </summary>
+                  <ul>{g.works.map((w) => work(w, false))}</ul>
+                </details>
+              </li>
+            ))}
+            {s.works.map((w) => work(w))}
+          </ul>
+        </section>
+      ))}
+      <section className="src-shelf">
+        <h2>Bibles</h2>
+        <ul>
+          {lib.bibles.map((b) => (
+            <li key={b.id} className="src-work">
+              <span className="src-title">{b.label}</span>
+              <div className="src-meta muted small">{b.note}</div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

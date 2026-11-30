@@ -18,10 +18,16 @@ import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesContext, useSettings } from "./settings";
+import { DisplayDialog } from "./components/DisplayDialog";
+import { FeedbackDialog } from "./components/FeedbackDialog";
+import { SourcesView } from "./components/SourcesView";
 import { PrefsDialog } from "./components/PrefsDialog";
 
 // A saved conversation is shown with its own composer, so it can be continued.
-type View = { kind: "chat" } | { kind: "saved"; name: string; markdown: string; session: string | null };
+type View =
+  | { kind: "chat" }
+  | { kind: "saved"; name: string; markdown: string; session: string | null }
+  | { kind: "sources" };
 
 export default function App() {
   const [settings, setSettings] = useSettings();
@@ -35,6 +41,8 @@ export default function App() {
   const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const session = useRef<string | null>(null);
   // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
@@ -275,16 +283,26 @@ export default function App() {
 
   return (
     <SourcesContext.Provider value={settings.sources}>
-      <div className={`app ${panel.passage || panel.bible ? "with-panel" : ""}`}>
+      <div className={`app ${panel.passage || panel.bible || panel.commentary ? "with-panel" : ""}`}>
         <Sidebar
           open={sidebarOpen}
           conversations={conversations}
           current={view.kind === "saved" ? view.name : null}
-          settings={settings}
-          onSettings={setSettings}
           onOpenPrefs={() => {
             setSidebarOpen(false);
             setPrefsOpen(true);
+          }}
+          onOpenDisplay={() => {
+            setSidebarOpen(false);
+            setDisplayOpen(true);
+          }}
+          onOpenFeedback={() => {
+            setSidebarOpen(false);
+            setFeedbackOpen(true);
+          }}
+          onOpenSources={() => {
+            setSidebarOpen(false);
+            setView({ kind: "sources" });
           }}
           onNewChat={newChat}
           onOpenConversation={openConversation}
@@ -295,32 +313,54 @@ export default function App() {
             <button className="icon-btn menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
               ☰
             </button>
-            <span className="topbar-title">{view.kind === "saved" ? "Saved conversation" : "Theo"}</span>
-            {view.kind === "saved" && (
+            <span className="topbar-title">
+              {view.kind === "saved" ? "Saved conversation" : view.kind === "sources" ? "Sources" : "Theo"}
+            </span>
+            {view.kind !== "chat" && (
               <button className="btn" onClick={newChat}>
                 New chat
               </button>
             )}
           </header>
-          <Chat
-            turns={turns}
-            busy={busy}
-            details={settings.details}
-            notice={notice}
-            onSend={ask}
-            onStop={stop}
-            onPassage={openItem}
-            // A continued conversation's earlier turns aren't in this chat's own history, so a
-            // refresh couldn't replay them (see /api/sessions/{id}/refresh).
-            onRefresh={view.kind === "saved" ? null : refresh}
-            onLength={changeLength}
-            currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
-            earlier={view.kind === "saved" ? view.markdown : undefined}
-            canContinue={view.kind === "chat" || view.session !== null}
-          />
+          {view.kind === "sources" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <SourcesView onOpen={openItem} />
+              </div>
+            </section>
+          ) : (
+            <Chat
+              turns={turns}
+              busy={busy}
+              details={settings.details}
+              notice={notice}
+              onSend={ask}
+              onStop={stop}
+              onPassage={openItem}
+              // A continued conversation's earlier turns aren't in this chat's own history, so a
+              // refresh couldn't replay them (see /api/sessions/{id}/refresh).
+              onRefresh={view.kind === "saved" ? null : refresh}
+              onLength={changeLength}
+              currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
+              earlier={view.kind === "saved" ? view.markdown : undefined}
+              canContinue={view.kind === "chat" || view.session !== null}
+            />
+          )}
         </main>
-        {(panel.passage || panel.bible) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
+        {(panel.passage || panel.bible || panel.commentary) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
+        <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
+        <FeedbackDialog
+          open={feedbackOpen}
+          onClose={() => setFeedbackOpen(false)}
+          context={
+            turns.length
+              ? { question: turns[turns.length - 1].question, answer: turns[turns.length - 1].text, conversation: conversation.current }
+              : view.kind === "saved"
+                ? { question: `Saved conversation: ${view.name}`, answer: "", conversation: view.session }
+                : null
+          }
+        />
       </div>
     </SourcesContext.Provider>
   );
