@@ -643,6 +643,11 @@ theology/                         # dev mode runs here
   - Theo's pass-through proxy sees every call, so it can log them, with real billing figures
     rather than Claude Code's running totals.
   - This feeds the per-user quotas and admin usage view planned for Phases B–C (FRONTEND.md).
+- **A Sources page in Theo.** Every work in the library, grouped by shelf (standards, theology,
+  commentaries, sermons, …), with author, date, tradition and coverage (e.g. "Calvin: Genesis–Joshua,
+  Psalms, …"). Linked from the bottom left of the sidebar. The data is already in `catalog.yaml`
+  and the `works` table (`st works`). Opening a work could show its outline (`st toc`) in the
+  Passage section.
 - **Dark theme: a charcoal background instead of near-black.** Light text on `#17161a`
   "blooms" and is tiring to read. Try a charcoal background (around `#1e1f22`–`#26272b`) with
   slightly softened text, and check the contrast stays at least 7:1 for body text. The tokens are
