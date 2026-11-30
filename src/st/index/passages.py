@@ -105,7 +105,9 @@ def build(db: sqlite3.Connection) -> int:
             own = _book(heading or "") if not re.search(r"\d", heading or "") else None
             book = own or books.get(parent) or work_book
             books[nid] = book
-            if parent in translation or re.match(r"(new\s+)?translation\b", heading or "", re.I):
+            # the author's own translation of the text ("Translation of Romans", "A Translation of
+            # Calvin's Version of…", "Scripture Translations"), indexed apart from the commentary
+            if parent in translation or re.search(r"\btranslations?\b", heading or "", re.I):
                 translation.add(nid)
             node_kind = "translation" if nid in translation else kind
             for r in _refs(heading, title, book, kind == "sermon"):
