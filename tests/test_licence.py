@@ -1,0 +1,34 @@
+"""st.licence: where a work's text may be sent, read from catalog.yaml."""
+
+from __future__ import annotations
+
+import pytest
+
+from st import catalog, licence
+
+
+def test_owner_supplied_copyrighted_works_go_to_the_answering_model_only():
+    for wid in ("grudem", "bavinck"):
+        assert licence.may_send(wid, "answering_model")
+        assert not licence.may_send(wid, "judges")
+
+
+def test_public_domain_works_go_everywhere():
+    assert all(licence.may_send("hodge", d) for d in licence.DESTINATIONS)
+
+
+def test_unknown_work_or_destination():
+    assert not licence.may_send("no_such_work", "answering_model")
+    with pytest.raises(ValueError):
+        licence.may_send("hodge", "anywhere")
+
+
+def test_every_catalog_licence_is_complete():
+    bad = {e.id: licence.problems(e) for e in [*catalog.entries().values(), *catalog.bibles()]
+           if licence.problems(e)}
+    assert bad == {}
+
+
+def test_problems():
+    e = catalog.Entry(id="x", kind="work", display="X", licence={"send_to": ["judges", "everyone"]})
+    assert licence.problems(e) == ["no licence status", "unknown send_to destination 'everyone'"]

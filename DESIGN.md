@@ -847,7 +847,7 @@ How it works:
 
 The public GitHub repository holds **code, docs, the study-mode setup, `catalog.yaml` (with `sources/`) and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the PCA's proof-text PDFs are under copyright, and so is their extracted text in `data/books/` and in the index.
 
-- **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, `send_to_external_services`, which the Jev reranker obeys) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
+- **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, and `send_to`, the destinations its text may go to, read by `st.licence`) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
 - **File names** follow `Author_Title[_Qualifier].ext`, with underscores between fields and hyphens within them (`Hodge_Systematic-Theology_Vol-1.pdf`, `King-James-Version_1769.json`); no author for Bibles and confessions. Third-party bundles keep their upstream names inside a readable folder. A file's previous name is kept as `was:`, and `st fetch` moves an existing copy to the new name when its checksum matches.
 - **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds. Retested after the move to `catalog.yaml`: all 60 single files plus a sample of sermons, every checksum matched, 27 seconds.
 - **User-supplied books** (`user_supplied: true`) are Grudem, the Bavinck edition, and the Strong and Boyce PDFs, whose source wasn't recorded. `st ingest` skips any work whose source file is missing.
@@ -890,17 +890,17 @@ refactors after them are checked.
   `settings.ts` migration.
 - CI (GitHub Actions): pytest, the web build, vitest. Ruff with a light rule set.
 
-**Step 2. Licences as their own concern**
-- `st.licence`, the only place that reads a work's licence. It answers two generic questions:
-  - *who may see it*: everyone, or the owner only (`serve_to_others`, Phase C; user-added
-    works are visible to whoever added them);
-  - *where its text may go*: named destinations, such as the answering model and external
-    judges (Jev).
-- It knows nothing about the subject. Callers ask `licence.may_send(work, "judge")` or
-  `licence.visible(work, user)`; `catalog.external_ok` and `rerank._held` go.
-- Settle a gap in today's flag: `send_to_external_services: false` keeps Grudem from Jev, but
-  study mode sends his text to Anthropic's API as it answers. Decide whether the answering model
-  is a permitted destination and record that in the licence block explicitly.
+**Step 2. Licences as their own concern** *(done 2026-11-30)*
+- `st.licence` is the only place that reads a work's licence, and it knows nothing about the
+  subject. `licence.may_send(work, destination)` answers where a work's text may go.
+- Each licence in `catalog.yaml` lists its destinations explicitly: `send_to: [answering_model,
+  judges]`, replacing `send_to_external_services`. Anything not listed is refused.
+- Decided with the owner: Grudem and the 2024 Bavinck rendering go to the answering model (as
+  study mode already did) but not to judges such as Jev.
+- `st catalog --check` checks every licence block.
+- Later, with users: *who may see* a work (the owner only, or everyone; `serve_to_others`,
+  Phase C) goes in the same module. Sending to the answering model is enforced once the typed
+  tools of Phase C replace Bash.
 
 **Step 3. Errors and a service layer under the CLI**
 - Library errors (`st.errors`: `NotFound`, `NoIndex`, `BadReference`) instead of `SystemExit`

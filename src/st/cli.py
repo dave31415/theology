@@ -56,12 +56,12 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
 @app.command("catalog")
 def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):
     """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
-    from st import catalog
+    from st import catalog, licence
     from st.fetch import _sha
     from st.ingest.run import registry
     if not check:
         for e in [*catalog.entries().values(), *catalog.bibles()]:
-            lic = e.licence.get("status", "?") + ("" if e.licence.get("send_to_external_services") else ", local only")
+            lic = e.licence.get("status", "?") + ("" if "judges" in (e.licence.get("send_to") or []) else ", no judges")
             typer.echo(f"- **{e.id}** ({e.kind}) — {e.display} [{lic}]")
         return
     problems = []
@@ -72,8 +72,10 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
     for wid, e in catalog.entries().items():
         if wid not in reg:
             problems.append(f"{wid}: in catalog.yaml but no importer")
-        if not e.display or "status" not in e.licence:
-            problems.append(f"{wid}: missing display name or licence status")
+        if not e.display:
+            problems.append(f"{wid}: missing display name")
+    for e in [*catalog.entries().values(), *catalog.bibles()]:
+        problems += [f"{e.id}: {p}" for p in licence.problems(e)]
     for f in catalog.all_files():
         if not f.abspath.exists():
             problems.append(f"missing file: texts/{f.path}" + (" (user-supplied)" if f.user_supplied else ""))
@@ -219,8 +221,8 @@ def search(
         return
     for i, h in enumerate(hits):
         p = probs[i] if probs else None
-        from st import catalog as _cat
-        why = "copyrighted" if probs and not _cat.external_ok(h.work_id) else "not judged"
+        from st import licence
+        why = "licence keeps it from judges" if probs and not licence.may_send(h.work_id, "judges") else "not judged"
         tagp = f" · jev {p:.2f}" if p is not None else (f" · not reranked ({why})" if probs else "")
         typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}{tagp}")
         typer.echo(f"  {h.path}")

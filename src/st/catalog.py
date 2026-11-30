@@ -4,7 +4,6 @@ citation style, licence and source files. Everything else reads per-work facts f
     from st import catalog
     catalog.work("hodge").display          # 'Charles Hodge, Systematic Theology (1871–73)'
     catalog.path("hodge", "vol2")          # texts/theology/systematic/Hodge_Systematic-Theology_Vol-2.pdf
-    catalog.external_ok("grudem")          # False: never sent to an external service
 """
 
 from __future__ import annotations
@@ -125,12 +124,6 @@ def collections() -> list[tuple[Entry, dict]]:
         if e.collection:
             out.append((e, yaml.safe_load((ROOT / e.collection).read_text())))
     return out
-
-
-def external_ok(wid: str) -> bool:
-    """May this work's text be sent to an external service (e.g. Jev reranking)?"""
-    e = entries().get(wid)
-    return bool(e and e.licence.get("send_to_external_services", False))
 
 
 def bibles() -> list[Entry]:

@@ -11,7 +11,8 @@
 #   cite:     name/abbr used in citations; style 'classic' = the six systematics' format
 #   pages:    printed | pdf (PDF page numbers) | none
 #   licence:  status public-domain | permissive | free-use-terms | copyrighted;
-#             send_to_external_services: false keeps the text off external services (Jev rerank)
+#             send_to: where the text may be sent (st.licence): answering_model (the model that
+#             writes answers) and judges (other models that score passages, e.g. Jev)
 works:
 - id: hodge
   kind: work
@@ -35,7 +36,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/systematic/Hodge_Systematic-Theology_Vol-1.pdf
     role: vol1
@@ -73,7 +74,7 @@ works:
   licence:
     status: public-domain
     terms: public domain (1907); source of this PDF not recorded
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/systematic/Strong_Systematic-Theology.pdf
     user_supplied: true
@@ -100,7 +101,7 @@ works:
   licence:
     status: copyrighted
     terms: © Wayne Grudem / Zondervan / IVP — bring your own copy
-    send_to_external_services: false
+    send_to: [answering_model]
   files:
   - path: theology/systematic/Grudem_Systematic-Theology.pdf
     user_supplied: true
@@ -126,7 +127,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/systematic/Berkhof_Systematic-Theology.xml
     url: https://ccel.org/ccel/b/berkhof/systematictheology.xml
@@ -156,7 +157,7 @@ works:
   licence:
     status: copyrighted
     terms: © 2024 Monergism edition (AI-assisted rendering) — bring your own copy
-    send_to_external_services: false
+    send_to: [answering_model]
   files:
   - path: theology/systematic/Bavinck_The-Wonderful-Works-of-God_2024-Rendering.pdf
     user_supplied: true
@@ -183,7 +184,7 @@ works:
   licence:
     status: public-domain
     terms: public domain (1887); source of this PDF not recorded
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/systematic/Boyce_Abstract-of-Systematic-Theology.pdf
     user_supplied: true
@@ -208,7 +209,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/systematic/Calvin_Institutes-of-the-Christian-Religion.xml
     url: https://ccel.org/ccel/c/calvin/institutes.xml
@@ -234,7 +235,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: theology/monographs/Edwards_Freedom-of-the-Will.xml
     url: https://ccel.org/ccel/e/edwards/will.xml
@@ -258,7 +259,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: commentaries/Calvin_Commentary-on-Romans.xml
     url: https://ccel.org/ccel/c/calvin/calcom38.xml
@@ -283,7 +284,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: commentaries/Henry_Commentary-on-the-Whole-Bible_Vol-6_Acts-to-Revelation.xml
     url: https://ccel.org/ccel/h/henry/mhc6.xml
@@ -306,7 +307,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -332,7 +333,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -358,7 +359,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -384,7 +385,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -410,7 +411,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -436,7 +437,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -462,7 +463,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -488,7 +489,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -514,7 +515,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -540,7 +541,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -566,7 +567,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -592,7 +593,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -618,7 +619,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -644,7 +645,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -670,7 +671,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -696,7 +697,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -722,7 +723,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -748,7 +749,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -774,7 +775,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -800,7 +801,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -826,7 +827,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -852,7 +853,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -878,7 +879,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -904,7 +905,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -930,7 +931,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -956,7 +957,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -982,7 +983,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1008,7 +1009,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1034,7 +1035,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1060,7 +1061,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1086,7 +1087,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1112,7 +1113,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1138,7 +1139,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1164,7 +1165,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1190,7 +1191,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1216,7 +1217,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1242,7 +1243,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1268,7 +1269,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1294,7 +1295,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1320,7 +1321,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1346,7 +1347,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1372,7 +1373,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1398,7 +1399,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1424,7 +1425,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1451,7 +1452,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1478,7 +1479,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1505,7 +1506,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1532,7 +1533,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1559,7 +1560,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   ingest:
     importer: ccel
     levels: [Book, Chapter, Section]
@@ -1585,7 +1586,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: reference/Easton_Illustrated-Bible-Dictionary.xml
     url: https://ccel.org/ccel/e/easton/ebd2.xml
@@ -1608,7 +1609,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: reference/Hitchcock_Bible-Names-Dictionary.xml
     url: https://ccel.org/ccel/h/hitchcock/bible_names.xml
@@ -1633,7 +1634,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: apologetics/Bavinck_The-Philosophy-of-Revelation.xml
     url: https://ccel.org/ccel/b/bavinck/revelation.xml
@@ -1658,7 +1659,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: apologetics/Butler_The-Analogy-of-Religion.xml
     url: https://ccel.org/ccel/b/butler/analogy.xml
@@ -1684,7 +1685,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: apologetics/Orr_The-Christian-View-of-God-and-the-World.xml
     url: https://ccel.org/ccel/o/orr/view.xml
@@ -1708,7 +1709,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: history/Schaff_History-of-the-Christian-Church_Vol-8.xml
     url: https://ccel.org/ccel/s/schaff/hcc8.xml
@@ -1731,7 +1732,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: history/Schaff_The-Creeds-of-Christendom_Vol-1.xml
     url: https://ccel.org/ccel/s/schaff/creeds1.xml
@@ -1755,7 +1756,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: practical/Owen_Of-the-Mortification-of-Sin.xml
     url: https://ccel.org/ccel/o/owen/mort.xml
@@ -1781,7 +1782,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: practical/Edwards_Religious-Affections.xml
     url: https://ccel.org/ccel/e/edwards/affections.xml
@@ -1804,7 +1805,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: ministry/Baxter_The-Reformed-Pastor.xml
     url: https://ccel.org/ccel/b/baxter/pastor.xml
@@ -1829,7 +1830,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: ministry/Spurgeon_Commenting-and-Commentaries.xml
     url: https://ccel.org/ccel/s/spurgeon/comment.xml
@@ -1858,7 +1859,7 @@ works:
   licence:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
-    send_to_external_services: true
+    send_to: [answering_model, judges]
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
@@ -1891,7 +1892,7 @@ works:
   licence:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
-    send_to_external_services: true
+    send_to: [answering_model, judges]
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
@@ -1919,7 +1920,7 @@ works:
   licence:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
-    send_to_external_services: true
+    send_to: [answering_model, judges]
     decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
       Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
@@ -1950,7 +1951,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/belgic-confession.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/belgic-confession.yaml
@@ -1973,7 +1974,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/canons-of-dort.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/canons-of-dort.yaml
@@ -1997,7 +1998,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/scots-confession.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/scottish/scots-confession.yaml
@@ -2020,7 +2021,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/second-helvetic.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/swiss/second-helvetic.yaml
@@ -2043,7 +2044,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/39-articles.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/anglican/39-articles.yaml
@@ -2067,7 +2068,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/1689-confession.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/second-london/1689-confession.yaml
@@ -2091,7 +2092,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/savoy.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/british/savoy.yaml
@@ -2113,7 +2114,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/confessions/compendium/apostles-creed.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/ancient-church/apostles-creed.yaml
@@ -2145,7 +2146,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/catechisms/compendium/heidelberg-catechism.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/three-forms-of-unity/heidelberg-catechism.yaml
@@ -2168,7 +2169,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/catechisms/compendium/catechism-young-children.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/miscellany/catechism-young-children.yaml
@@ -2194,7 +2195,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/church_order/compendium/government.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/government.yaml
@@ -2220,7 +2221,7 @@ works:
   licence:
     status: permissive
     terms: Apache-2.0
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: standards/church_order/compendium/directory-for-publick-worship.yaml
     url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/data/westminster/directory-for-publick-worship.yaml
@@ -2234,7 +2235,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/King-James-Version_1769.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/KJV.json
@@ -2250,7 +2251,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/American-Standard-Version_1901.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/ASV.json
@@ -2265,7 +2266,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Berean-Standard-Bible.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/BSB.json
@@ -2280,7 +2281,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Statenvertaling_1637.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/DutSVV.json
@@ -2295,7 +2296,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Greek-New-Testament_Textus-Receptus.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/TR.json
@@ -2311,7 +2312,7 @@ works:
   licence:
     status: permissive
     terms: public domain (repository MIT)
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Hebrew-Old-Testament_Westminster-Leningrad-Codex.json
     url: https://raw.githubusercontent.com/scrollmapper/bible_databases/59b18c5af5845728c275d5b7178ad0d024172b1f/formats/json/WLC.json
@@ -2326,7 +2327,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/English-Revised-Version_1885/eng-rv_vpl.txt
     url: https://ebible.org/Scriptures/eng-rv_vpl.zip
@@ -2348,7 +2349,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Geneva-Bible_1599/enggnv_vpl.txt
     url: https://ebible.org/Scriptures/enggnv_vpl.zip
@@ -2370,7 +2371,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/World-English-Bible/engwebp_vpl.txt
     url: https://ebible.org/Scriptures/engwebp_vpl.zip
@@ -2393,7 +2394,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Septuagint_Greek_Brenton/grcbrent_vpl.txt
     url: https://ebible.org/Scriptures/grcbrent_vpl.zip
@@ -2415,7 +2416,7 @@ works:
   licence:
     status: public-domain
     terms: public domain
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Septuagint_English_Brenton_1844/eng-Brenton_vpl.txt
     url: https://ebible.org/Scriptures/eng-Brenton_vpl.zip
@@ -2438,7 +2439,7 @@ works:
   licence:
     status: permissive
     terms: CC BY 4.0 — © 2010 Society of Biblical Literature and Logos Bible Software
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   files:
   - path: bibles/Greek-New-Testament_SBL-Edition_2010/grcsbl_vpl.txt
     url: https://ebible.org/Scriptures/grcsbl_vpl.zip
@@ -2474,7 +2475,7 @@ works:
     status: free-use-terms
     terms: 'Spurgeon''s text is public domain; this edition © spurgeongems.org (Chapel Library / Mt Zion Bible Church).
       Their terms: free use, no charge, no changes to the content, credit Spurgeon and cite www.spurgeongems.org.'
-    send_to_external_services: true
+    send_to: [answering_model, judges]
   collection: sources/spurgeon_mtp.yaml
 support_files:
 - path: standards/confessions/compendium/LICENSE

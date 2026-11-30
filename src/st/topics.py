@@ -82,7 +82,7 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
          pool: int = 600, threshold: float = 0.5, threads: int = 16):
     """[(Hit, probability or None)], best works first: per work, up to k passages judged at or
     above `threshold`; then works kept local, unjudged, with their best search candidates."""
-    from st import catalog
+    from st import licence
     from st.index import query as Q
     from st.index import vectors as V
     from st.index.build import DB_PATH
@@ -105,8 +105,8 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
     add([V._hit_from_chunk(db0, n, cid) for n, _, _, cid in V.search(definition, wids, depth, allowed)])
     # every work's best candidates first, then the next best, up to the pool size
     cands = [h for _, h in sorted(rank.values(), key=lambda x: (x[0], x[1].work_id))][:pool]
-    local = [h for h in cands if not catalog.external_ok(h.work_id)]
-    send = [h for h in cands if catalog.external_ok(h.work_id)]
+    local = [h for h in cands if not licence.may_send(h.work_id, "judges")]
+    send = [h for h in cands if licence.may_send(h.work_id, "judges")]
     db = sqlite3.connect(DB_PATH)
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]

@@ -5,8 +5,8 @@ Each candidate node is represented by its chunk closest to the question (heading
 about 400 tokens). One request per (question, passage) pair, as in TypeSafe's rerank cookbook;
 answers are cached in data/vectors/rerank_cache.jsonl, so re-running the eval costs nothing.
 
-Works whose catalog licence has send_to_external_services: false (Grudem, the 2024 Bavinck
-rendering) are not sent unless include_copyrighted=True; their candidates keep the hybrid order.
+Works whose licence doesn't allow judges (st.licence: Grudem, the 2024 Bavinck rendering) are not
+sent unless include_copyrighted=True; their candidates keep the hybrid order.
 """
 
 from __future__ import annotations
@@ -22,12 +22,12 @@ import numpy as np
 from st.index.build import DB_PATH
 from st.index import vectors as V
 
-from st import catalog
+from st import licence
 
 
 def _held(wid: str) -> bool:
-    """Not to be sent to an external service (catalog.yaml licence)."""
-    return not catalog.external_ok(wid)
+    """Not to be sent to a judge (st.licence)."""
+    return not licence.may_send(wid, "judges")
 
 CACHE = V.OUT.parent / "rerank_cache.jsonl"
 
