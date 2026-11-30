@@ -73,7 +73,7 @@ export function SidePanel({
       {section(
         "bible",
         "Bible",
-        <BibleView reference={state.bible ?? ""} active={state.open.bible} onTitle={setTitle("bible")} />,
+        <BibleView reference={state.bible ?? ""} active={state.open.bible} onTitle={setTitle("bible")} onOpen={onOpen} />,
       )}
     </aside>
   );
@@ -147,7 +147,72 @@ type Chapter = {
 
 /** A Bible chapter: the verses a reference names are highlighted, and the reader can page
  *  through chapters (across books) from there. Arrow keys page while the section is open. */
-function BibleView({ reference, active, onTitle }: { reference: string; active: boolean; onTitle: (t: string) => void }) {
+type OnPassage = { id: string; kind: "commentary" | "sermon"; author: string; work: string; span: string; cite: string; words: number };
+
+/** What the library has on the shown passage (the highlighted verses, or else the chapter). */
+function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+  const [items, setItems] = useState<OnPassage[] | null>(null);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setItems(null);
+    setAll(false);
+    fetch(`/api/commentary?ref=${encodeURIComponent(passage)}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d: OnPassage[]) => live && setItems(d))
+      .catch(() => live && setItems([]));
+    return () => {
+      live = false;
+    };
+  }, [passage]);
+  if (!items) return null;
+  const comm = items.filter((i) => i.kind === "commentary");
+  const serm = items.filter((i) => i.kind === "sermon");
+  const SHOW = 4;
+  const row = (i: OnPassage) => (
+    <li key={i.id}>
+      <button className="link-btn" onClick={() => onOpen(i.id)} title={i.cite}>
+        {i.author.replace(/^(C\. H\. |John |Matthew )/, "")}
+      </button>{" "}
+      <span className="muted">on {i.span}</span>
+    </li>
+  );
+  return (
+    <div className="on-passage">
+      <div className="on-passage-head">On {passage}</div>
+      {items.length === 0 && <p className="muted small">No commentary or sermon in the library is on this passage yet.</p>}
+      {comm.length > 0 && (
+        <>
+          <div className="on-passage-kind">Commentary</div>
+          <ul>{comm.map(row)}</ul>
+        </>
+      )}
+      {serm.length > 0 && (
+        <>
+          <div className="on-passage-kind">Sermons on the text</div>
+          <ul>{(all ? serm : serm.slice(0, SHOW)).map(row)}</ul>
+          {!all && serm.length > SHOW && (
+            <button className="link-btn small" onClick={() => setAll(true)}>
+              {serm.length - SHOW} more
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function BibleView({
+  reference,
+  active,
+  onTitle,
+  onOpen,
+}: {
+  reference: string;
+  active: boolean;
+  onTitle: (t: string) => void;
+  onOpen: (t: string) => void;
+}) {
   const [ref, setRef] = useState(reference);
   const [data, setData] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -220,6 +285,14 @@ function BibleView({ reference, active, onTitle }: { reference: string; active: 
           <h3 className="bible-title">
             {data.book} {data.chapter}
           </h3>
+          <OnThisPassage
+            passage={
+              data.highlight.length
+                ? `${data.book} ${data.chapter}:${data.highlight[0]}${data.highlight.length > 1 ? `–${data.highlight[data.highlight.length - 1]}` : ""}`
+                : `${data.book} ${data.chapter}`
+            }
+            onOpen={onOpen}
+          />
           <div className="verses">
             {data.verses.map((v) => (
               <p key={v.n} className={`verse ${data.highlight.includes(v.n) ? "hl" : ""}`}>

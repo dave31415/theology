@@ -183,3 +183,14 @@ def test_passage_index():
     assert passages._roman("VIII") == 8 and passages._roman("xiv") == 14
     assert passages._book("Commentary on Romans") == "Romans"
     assert passages._book("First Peter") == "I Peter" and passages._book("Chapter 8") is None
+
+
+@needs_db
+def test_commentary_endpoint():
+    c = TestClient(app)
+    rows = c.get("/api/commentary", params={"ref": "Rom 8:28"}).json()
+    if not rows:
+        pytest.skip("index built before the passages table")
+    assert rows[0]["id"] == "calvin_romans.ch8.x9" and rows[0]["kind"] == "commentary"
+    assert any(r["kind"] == "sermon" for r in rows)
+    assert c.get("/api/commentary", params={"ref": "Nowhere 1:1"}).status_code == 400

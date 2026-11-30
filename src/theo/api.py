@@ -4,6 +4,7 @@
   GET  /api/shelves                        the shelves a reader can favour (theo.prefs)
   GET  /api/bible?ref=&version=            the chapter a reference falls in, for the Bible reader
   GET  /api/bible/books                    book names and abbreviations, for linking references
+  GET  /api/commentary?ref=                commentary sections and sermons on a passage
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import sqlite3
 
 import anyio
 import json
@@ -244,6 +246,28 @@ def bible(ref: str, version: str = "kjv"):
     return {"ref": str(refs[0]) if len(refs) == 1 else ref, "book": DISPLAY[book], "chapter": ch,
             "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
             "highlight": highlight, "prev": prev, "next": nxt}
+
+
+@app.get("/api/commentary")
+def commentary(ref: str):
+    """The commentary sections and chapters, and sermons, on a passage overlapping `ref`
+    (st.index.passages), most specific first within each work."""
+    from st.bible import parse
+    from st.index import passages
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = Q.connect()
+        rows = passages.on(db, refs)
+    except SystemExit as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return []                                  # an index built before the passages table
+    return [{"id": r["node_id"], "kind": r["kind"], "author": r["author"], "work": r["work_title"],
+             "span": r["span"], "cite": Q.cite(db, r["node_id"]), "words": Q.get(db, r["node_id"])["total_words"]}
+            for r in rows]
 
 
 @app.get("/api/node/{node_id}")

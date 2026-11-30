@@ -245,6 +245,14 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .panel-body .crumbs { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .psection-toggle .chev { transition: none; } }
 
+/* "On this passage" in the Bible reader */
+.on-passage { font: 0.875rem/1.45 var(--sans); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
+.on-passage-head { font-weight: 600; margin-bottom: 4px; }
+.on-passage-kind { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 6px; }
+.on-passage ul { list-style: none; margin: 2px 0; padding: 0; }
+.on-passage li { margin: 2px 0; }
+.link-btn.small { font-size: 0.8125rem; }
+
 /* Passage panel */
 .panel {
   display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border);
