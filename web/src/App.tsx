@@ -42,6 +42,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: "chat" });
+  // Where "Back" on the Sources page returns to: the chat or saved conversation left open there.
+  const [returnTo, setReturnTo] = useState<View | null>(null);
   const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
   const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -70,6 +72,17 @@ export default function App() {
   useEffect(() => {
     loadBooks(); // book names for linking Scripture references
   }, []);
+
+  // Leaving or reloading the page while Theo is answering would lose the answer: ask first.
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ""; // older browsers need this to show the prompt
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
 
   // Each reset of the turn list (New chat, opening a conversation) starts a new generation;
   // events from a request of an older generation are ignored.
@@ -271,7 +284,10 @@ export default function App() {
   };
 
   const openConversation = async (name: string) => {
-    if (busy) return;
+    if (busy) {
+      if (!window.confirm("Theo is still answering. Stop the answer and open this conversation?")) return;
+      stop();
+    }
     setSidebarOpen(false);
     try {
       const c = await getConversation(name);
@@ -317,6 +333,7 @@ export default function App() {
           }}
           onOpenSources={() => {
             setSidebarOpen(false);
+            if (view.kind !== "sources") setReturnTo(view.kind === "saved" || turns.length ? view : null);
             setView({ kind: "sources" });
           }}
           onNewChat={newChat}
@@ -331,6 +348,11 @@ export default function App() {
             <span className="topbar-title">
               {view.kind === "saved" ? "Saved conversation" : view.kind === "sources" ? "Sources" : "Theo"}
             </span>
+            {view.kind === "sources" && returnTo && (
+              <button className="btn" onClick={() => setView(returnTo)}>
+                {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
+              </button>
+            )}
             {view.kind !== "chat" && (
               <button className="btn" onClick={newChat}>
                 New chat
