@@ -23,6 +23,7 @@ import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { PrefsDialog } from "./components/PrefsDialog";
 import { InviteDialog } from "./components/InviteDialog";
+import { useMe } from "./components/Auth";
 
 // A saved conversation is shown with its own composer, so it can be continued.
 type View =
@@ -31,6 +32,7 @@ type View =
   | { kind: "sources" };
 
 export default function App() {
+  const me = useMe();
   const [settings, setSettings] = useSettings();
   const [turns, setTurns] = useState<Turn[]>([]);
   const turnsRef = useRef(turns); // the latest turns, for async code
@@ -338,7 +340,7 @@ export default function App() {
             <Chat
               turns={turns}
               busy={busy}
-              details={settings.details}
+              details={settings.details && me.role === "owner"}
               notice={notice}
               onSend={ask}
               onStop={stop}

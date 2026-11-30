@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useMe } from "./Auth";
 import type { FontSize, Settings, Theme } from "../settings";
 
 const THEMES: { id: Theme; label: string }[] = [
@@ -24,6 +25,7 @@ export function DisplayDialog({
   onSettings: (s: Partial<Settings>) => void;
   onClose: () => void;
 }) {
+  const me = useMe();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -69,6 +71,7 @@ export function DisplayDialog({
             ))}
           </div>
         </fieldset>
+        {me.role === "owner" && (
         <fieldset>
           <legend>Details</legend>
           <label className="choice">
@@ -78,6 +81,7 @@ export function DisplayDialog({
             </span>
           </label>
         </fieldset>
+        )}
         <div className="prefs-actions">
           <button className="btn primary">Done</button>
         </div>
