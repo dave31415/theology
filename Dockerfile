@@ -43,4 +43,5 @@ RUN useradd --create-home --uid 1000 theo \
 USER theo
 ENV HOME=/home/theo
 EXPOSE 8000
-CMD ["sh", "-c", "mkdir -p /data/conversations /data/improvements /data/claude && exec uv run theo serve --host 0.0.0.0 --port 8000"]
+COPY --chmod=755 deploy/start.sh /usr/local/bin/theo-start
+CMD ["theo-start"]
