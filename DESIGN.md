@@ -643,6 +643,15 @@ theology/                         # dev mode runs here
   - Theo's pass-through proxy sees every call, so it can log them, with real billing figures
     rather than Claude Code's running totals.
   - This feeds the per-user quotas and admin usage view planned for Phases B–C (FRONTEND.md).
+- **Consider alternatives for vector search.** Today it is brute force over a NumPy matrix
+  (`data/vectors/*.npz`, about 130K chunks × 384 dims held in memory as float32, ~200 MB;
+  `st.index.vectors`), fused with BM25 by reciprocal rank fusion. That's fine locally (tens of
+  milliseconds a query). Look again when deploying to a small server or as the library grows:
+  - sqlite-vec: vectors inside `theology.db`, filters in SQL, lower memory;
+  - an approximate index (HNSW, e.g. hnswlib or FAISS) if brute force gets slow;
+  - int8/binary quantization to cut memory;
+  - a stronger embedding model, checked with the retrieval eval.
+  Quick win now: `argpartition` instead of a full `argsort` for the top hits.
 - **Display settings behind a button, like Answer preferences.** Move Theme, Text size and Show
   technical details out of the sidebar into a "Display…" dialog (the same pattern as
   `web/src/components/PrefsDialog.tsx`), leaving more room for past conversations.
