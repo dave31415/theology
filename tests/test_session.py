@@ -1,0 +1,139 @@
+"""theo.agent.Session against a fake Agent SDK client: streaming, progress notes, the final
+answer with Sources linked, per-turn cost, errors, and draining a turn the browser abandoned."""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolResultBlock,
+                              ToolUseBlock, UserMessage)
+
+import theo.agent as agent
+from theo.links import NODE_LINK
+
+
+class FakeClient:
+    """Plays scripted turns. Each query() queues the next turn's messages; receive_response()
+    yields from the queue up to and including a ResultMessage, as the SDK does."""
+
+    turns: list[list] = []
+
+    def __init__(self, options=None):
+        self.options = options
+        self.queue: list = []
+        self.queries: list[str] = []
+        self.interrupts = 0
+
+    async def connect(self):
+        pass
+
+    async def disconnect(self):
+        pass
+
+    async def query(self, text):
+        self.queries.append(text)
+        self.queue += FakeClient.turns.pop(0)
+
+    async def interrupt(self):
+        self.interrupts += 1
+
+    async def receive_response(self):
+        while self.queue:
+            msg = self.queue.pop(0)
+            yield msg
+            if isinstance(msg, ResultMessage):
+                return
+
+
+@pytest.fixture(autouse=True)
+def fake_sdk(monkeypatch):
+    monkeypatch.setattr(agent, "ClaudeSDKClient", FakeClient)
+    FakeClient.turns = []
+
+
+def delta(text):
+    return StreamEvent(uuid="u", session_id="s", event={"type": "content_block_delta",
+                                                         "delta": {"type": "text_delta", "text": text}})
+
+
+def result(total, error=False):
+    return ResultMessage(subtype="error" if error else "success", duration_ms=1, duration_api_ms=1,
+                         is_error=error, num_turns=1, session_id="conv-1", total_cost_usd=total,
+                         result="it broke" if error else None)
+
+
+def turn(answer, total, cmd="uv run st read hc.ld1.q1", note="Let me look that up."):
+    return [
+        delta(note),
+        AssistantMessage([TextBlock(note), ToolUseBlock("t1", "Bash", {"command": cmd})], model="m"),
+        UserMessage([ToolResultBlock("t1", "# Q. 1 …\nCite as: HC Q. 1 (LD 1)\n\nThat I …")]),
+        delta(answer),
+        AssistantMessage([TextBlock(answer)], model="m"),
+        result(total),
+    ]
+
+
+def collect(session, text):
+    async def go():
+        return [ev async for ev in session.ask(text)]
+    return asyncio.run(go())
+
+
+SOURCES_LINE = ("*The Heidelberg Catechism* — Lord’s Day 1 › Q. 1. What is thy only comfort in life "
+                "and death? (HC Q. 1 (LD 1))")
+
+
+def test_a_turn_streams_then_finishes_with_linked_sources():
+    answer = f"Our only comfort is that we belong to Christ.\n\n**Sources**\n- {SOURCES_LINE}"
+    FakeClient.turns = [turn(answer, 0.12)]
+    s = agent.Session()
+    events = collect(s, "What is our only comfort?")
+    kinds = [e["type"] for e in events]
+    assert kinds == ["text", "reset", "activity", "result", "text", "done"]
+    assert events[2]["label"] == "Reading HC Q. 1 (LD 1)"
+    done = events[-1]
+    assert "Let me look that up" not in done["answer"]                 # the progress note is dropped
+    assert f"({NODE_LINK}hc.ld1.q1)" in done["answer"]
+    assert done["read"] == [{"id": "hc.ld1.q1", "line": SOURCES_LINE}]
+    assert done["cost_usd"] == pytest.approx(0.12) and done["conversation"] == "conv-1"
+    assert done["error"] is None and not s.busy and not s.dirty
+
+
+def test_cost_is_per_turn_not_the_running_total():
+    FakeClient.turns = [turn("One.", 0.12), turn("Two.", 0.30)]
+    s = agent.Session()
+    collect(s, "First?")
+    assert collect(s, "Second?")[-1]["cost_usd"] == pytest.approx(0.18)
+    assert s.questions == ["First?", "Second?"]
+
+
+def test_an_error_result_is_reported():
+    FakeClient.turns = [[delta("Hm"), result(0.01, error=True)]]
+    assert collect(agent.Session(), "Q?")[-1]["error"] == "it broke"
+
+
+def test_an_abandoned_turn_is_drained_before_the_next():
+    FakeClient.turns = [turn("Old answer.", 0.10), turn("New answer.", 0.25)]
+    s = agent.Session()
+
+    async def go():
+        gen = s.ask("First?")
+        await gen.__anext__()                 # the browser reads one event, then leaves
+        await gen.aclose()
+        assert s.dirty
+        return [ev async for ev in s.ask("Second?")]
+
+    events = asyncio.run(go())
+    assert s.client.interrupts == 1           # the old turn was interrupted and read to its end
+    assert events[-1]["answer"] == "New answer."
+    assert not s.dirty and not s.lock.locked()
+
+
+def test_stop_marks_the_turn_interrupted():
+    FakeClient.turns = [turn("A.", 0.1)]
+    s = agent.Session()
+    asyncio.run(s.interrupt())                # before connecting: nothing to send yet
+    assert s.interrupted and s.client.interrupts == 0
+    collect(s, "Q?")
+    assert not s.interrupted                  # a new turn clears it
