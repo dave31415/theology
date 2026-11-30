@@ -652,18 +652,9 @@ theology/                         # dev mode runs here
   - int8/binary quantization to cut memory;
   - a stronger embedding model, checked with the retrieval eval.
   Quick win now: `argpartition` instead of a full `argsort` for the top hits.
-- **Display settings behind a button, like Answer preferences.** Move Theme, Text size and Show
-  technical details out of the sidebar into a "Display…" dialog (the same pattern as
-  `web/src/components/PrefsDialog.tsx`), leaving more room for past conversations.
-- **A Sources page in Theo.** Every work in the library, grouped by shelf (standards, theology,
-  commentaries, sermons, …), with author, date, tradition and coverage (e.g. "Calvin: Genesis–Joshua,
-  Psalms, …"). Linked from the bottom left of the sidebar. The data is already in `catalog.yaml`
-  and the `works` table (`st works`). Opening a work could show its outline (`st toc`) in the
-  Passage section.
-- **Dark theme: a charcoal background instead of near-black.** Light text on `#17161a`
-  "blooms" and is tiring to read. Try a charcoal background (around `#1e1f22`–`#26272b`) with
-  slightly softened text, and check the contrast stays at least 7:1 for body text. The tokens are
-  in `web/src/styles.css` (`--bg`, `--surface`, `--surface-2`, `--text`).
+- ~~Display settings behind a button, like Answer preferences.~~ Done 2026-11-30.
+- ~~A Sources page in Theo.~~ Done 2026-11-30.
+- ~~Dark theme: a charcoal background instead of near-black.~~ Done 2026-11-30.
 - **A separate API key for the app** (to discuss).
   - Today Theo runs on the owner's Claude Code login, so testing and use draw on the owner's
     plan, and its limits block the owner's own work.
