@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { content } from "../content";
 import { pickExamples } from "../examples";
+import { WhatsNewCard } from "./WhatsNew";
 import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
@@ -227,6 +228,7 @@ export function Chat({
   details,
   notice,
   onSend,
+  onWhatsNew,
   onStop,
   onPassage,
   onRefresh,
@@ -240,6 +242,7 @@ export function Chat({
   details: boolean;
   notice: string | null;
   onSend: (text: string) => void;
+  onWhatsNew: () => void;
   onStop: () => void;
   onPassage: (id: string) => void;
   onRefresh: ((turn: number) => void) | null;
@@ -277,6 +280,7 @@ export function Chat({
               <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="200" height="200" />
               <img className="logo-for-dark" src="/logo-dark.png" alt={content.logoAlt} width="200" height="200" />
             </h1>
+            <WhatsNewCard onOpenAll={onWhatsNew} />
             {content.welcome.map((p) => (
               <p key={p}>{p}</p>
             ))}

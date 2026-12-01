@@ -38,3 +38,5 @@ deploy/data/
 # deploy/local.sh: the production setup run locally (its data, and its API key)
 .local-prod/
 deploy/local.env
+# deploy/feedback.sh: testers' feedback and the server's improvement notes (names, their words)
+improvements/server/

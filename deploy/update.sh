@@ -12,6 +12,19 @@ git fetch -q origin main
 [ -z "$(git status --porcelain --untracked-files=no)" ] || echo "Note: you have uncommitted changes; they won't be deployed."
 ahead=$(git rev-list --count origin/main..main 2>/dev/null || echo 0)
 [ "$ahead" = 0 ] || echo "Note: main has $ahead commit(s) not pushed to GitHub; they won't be deployed."
+# What's new: show the lines about to reach testers, and stop if the app changed without one.
+deployed=$(ssh "$SERVER" "sudo git -C /opt/theo rev-parse HEAD" 2>/dev/null || true)
+if [ -n "$deployed" ] && git cat-file -e "$deployed" 2>/dev/null; then
+  changed=$(git diff --name-only "$deployed" origin/main)
+  news=$(git diff "$deployed" origin/main -- web/src/whatsNew.ts | sed -n 's/^+ *"\(.*\)",\{0,1\}$/  - \1/p')
+  if [ -n "$news" ]; then
+    echo "What's new, going live:"; echo "$news"
+  elif echo "$changed" | grep '^web/src/' | grep -qv '^web/src/test/'; then
+    printf "The app changed but What's new (web/src/whatsNew.ts) has no new entry. Deploy anyway? (y/N) "
+    read -r answer
+    case "$answer" in y|Y|yes) ;; *) echo "Not deployed."; exit 1 ;; esac
+  fi
+fi
 echo "Deploying $(git rev-parse --short origin/main) to $SERVER …"
 
 ssh -t "$SERVER" 'sudo sh -c "

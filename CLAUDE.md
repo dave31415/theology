@@ -74,3 +74,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   production image locally first (http://localhost:8767).
 
 Development work on this project uses the `/dev` skill.
+
+**What's new for testers:** when a change is visible to Theo's users, add a line for it to
+`web/src/whatsNew.ts` (newest entry first, today's date) in the same commit: plain language for
+readers, no developer terms ("Answers say how long they took", not "timing in the done event").
+Behind-the-scenes changes get no line. `deploy/update.sh` asks before deploying app changes that
+have none.

@@ -1,0 +1,18 @@
+// What's new, for testers: newest first, one plain-language line per change they'll notice, written
+// when the change is made (not generated from the code). No developer terms. Behind-the-scenes
+// changes don't get a line. deploy/update.sh warns if the app changed and this file didn't.
+export type WhatsNew = { date: string; items: string[] };
+
+export const whatsNew: WhatsNew[] = [
+  {
+    date: "2026-12-01",
+    items: [
+      "A clock runs while Theo works, with how long answers usually take, and each answer says how long it took.",
+      "Invitation links are shorter.",
+      "The welcome screen suggests different example questions each time, skipping ones you've asked.",
+      "On a phone, the side panel no longer leaves an empty space below its sections.",
+      "If the connection drops while Theo is answering, it says so plainly; just ask again.",
+      "A conversation can't be answered on two of your devices at the same moment, so it can't get muddled.",
+    ],
+  },
+];

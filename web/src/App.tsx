@@ -26,6 +26,7 @@ import { SourcesView } from "./components/SourcesView";
 import { PrefsDialog } from "./components/PrefsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
+import { WhatsNewDialog } from "./components/WhatsNew";
 import { MyUsageDialog } from "./components/MyUsageDialog";
 import { useMe } from "./components/Auth";
 
@@ -54,6 +55,7 @@ export default function App() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const session = useRef<string | null>(null);
   // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
@@ -334,6 +336,10 @@ export default function App() {
             setSidebarOpen(false);
             setUsageOpen(true);
           }}
+          onOpenWhatsNew={() => {
+            setSidebarOpen(false);
+            setWhatsNewOpen(true);
+          }}
           onOpenFeedback={() => {
             setSidebarOpen(false);
             setFeedbackOpen(true);
@@ -379,6 +385,7 @@ export default function App() {
               details={settings.details && me.role === "owner"}
               notice={notice}
               onSend={ask}
+              onWhatsNew={() => setWhatsNewOpen(true)}
               onStop={stop}
               onPassage={openItem}
               // A continued conversation's earlier turns aren't in this chat's own history, so a
@@ -395,6 +402,7 @@ export default function App() {
         <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
         <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
         <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
+        <WhatsNewDialog open={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
         {me.role === "owner" ? (
           <UsageDialog open={usageOpen} onClose={() => setUsageOpen(false)} />
         ) : (

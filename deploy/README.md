@@ -70,8 +70,9 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | To… | Run | What it does |
 |---|---|---|
 | **Try it first, locally** | `deploy/local.sh` | Builds the same image from your working copy (uncommitted changes included) and runs it at http://localhost:8767 with sign-in on, a copy of your library and its own accounts (`.local-prod/`). `deploy/local.sh theo user add NAME --owner` once; `logs`, `stop`. Answers need an API key in `deploy/local.env` (`ANTHROPIC_API_KEY=…`). |
-| **Deploy code changes** | `deploy/update.sh` | Pulls `main` from GitHub on the server, rebuilds and restarts Theo, and waits until it's up. Push your commits first; it warns about anything not on GitHub. |
+| **Deploy code changes** | `deploy/update.sh` | Pulls `main` from GitHub on the server, rebuilds and restarts Theo, and waits until it's up. Push your commits first; it warns about anything not on GitHub. It shows the What's new lines going live, and asks first if the app changed without one. |
 | **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
+| **Read testers' feedback** | `deploy/feedback.sh` | Copies the Feedback-button messages and study mode's improvement notes from the server into `improvements/server/` (not in git) and shows what's new since last time. |
 | **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
 | **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Usage…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
 | **Manage accounts** | `deploy/theo.sh user list` | Any `theo` command, run inside the server's app: `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `usage`. |

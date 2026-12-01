@@ -11,6 +11,7 @@ export function Sidebar({
   onOpenFeedback,
   onOpenInvite,
   onOpenUsage,
+  onOpenWhatsNew,
   onNewChat,
   onOpenConversation,
   onClose,
@@ -24,6 +25,7 @@ export function Sidebar({
   onOpenFeedback: () => void;
   onOpenInvite: () => void;
   onOpenUsage: () => void;
+  onOpenWhatsNew: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
   onClose: () => void;
@@ -76,6 +78,9 @@ export function Sidebar({
           </button>
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
+          </button>
+          <button className="link-btn sources-link" onClick={onOpenWhatsNew}>
+            What's new
           </button>
           {me.auth && (
             <div className="side-user">
