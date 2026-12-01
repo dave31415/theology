@@ -27,6 +27,10 @@ from st import paths
 ROLES = ("owner", "friend")
 LOGIN_DAYS = 30
 INVITE_DAYS = 14
+# Invitation codes: 8 characters without look-alikes (no 0/O, 1/I/L), shown as XXXX-XXXX and read
+# without regard to case or dashes. 31^8 is about 850 billion; with failed guesses limited per
+# address (theo.routes.auth), a live invitation can't be found by guessing.
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 _hasher = PasswordHasher()
 
 SCHEMA = """
@@ -156,21 +160,33 @@ def owner() -> User | None:
 
 # ---------------------------------------------------------------------- invitations
 
+def _code(token: str) -> str:
+    """An invitation code as typed (any case, with or without the dash) -> its stored form."""
+    return "".join(token.split()).replace("-", "").upper()
+
+
 def invite(role: str = "friend", note: str = "", days: int = INVITE_DAYS) -> str:
-    """A new invitation; returns its token (shown once: only its hash is kept)."""
+    """A new invitation; returns its code, e.g. 7KQM-X4TP (shown once: only its hash is kept)."""
     if role not in ROLES:
         raise AccountError(f"Unknown role {role!r}")
-    token = secrets.token_urlsafe(24)
+    raw = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
+    token = f"{raw[:4]}-{raw[4:]}"
     with connect() as db:
         db.execute("INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)",
-                   (_hash(token), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat()))
+                   (_hash(_code(token)), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat()))
     return token
+
+
+def _invite_row(db, token: str):
+    """The invitation for a code; older, longer invitation tokens are matched exactly."""
+    return (db.execute("SELECT * FROM invites WHERE token=?", (_hash(_code(token)),)).fetchone()
+            or db.execute("SELECT * FROM invites WHERE token=?", (_hash(token),)).fetchone())
 
 
 def invitation(token: str) -> sqlite3.Row | None:
     """The invitation, if it can still be used."""
     with connect() as db:
-        row = db.execute("SELECT * FROM invites WHERE token=?", (_hash(token),)).fetchone()
+        row = _invite_row(db, token)
     if not row or row["used_by"] is not None or row["expires"] < _now().isoformat():
         return None
     return row
@@ -182,7 +198,7 @@ def accept(token: str, username: str, name: str, password: str) -> User:
         raise AccountError("This invitation has expired or has already been used.")
     user = create_user(username, name, password, inv["role"])
     with connect() as db:
-        db.execute("UPDATE invites SET used_by=? WHERE token=?", (user.id, _hash(token)))
+        db.execute("UPDATE invites SET used_by=? WHERE token=?", (user.id, inv["token"]))
     return user
 
 

@@ -18,7 +18,8 @@ export async function signOut() {
   window.dispatchEvent(new Event(SIGNED_OUT));
 }
 
-const inviteToken = () => window.location.pathname.match(/^\/invite\/([\w-]+)\/?$/)?.[1] ?? null;
+// /join/7KQM-X4TP (and the older, longer /invite/… links)
+const inviteToken = () => window.location.pathname.match(/^\/(?:join|invite)\/([\w-]+)\/?$/)?.[1] ?? null;
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined); // undefined: still checking

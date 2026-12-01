@@ -33,3 +33,12 @@ def no_sign_in(monkeypatch):
     """API tests run as the local owner (`theo serve --no-auth`); tests/test_accounts.py turns
     sign-in back on."""
     monkeypatch.setenv("THEO_AUTH", "off")
+
+
+@pytest.fixture(autouse=True)
+def fresh_attempt_counter():
+    """Failed sign-ins and invitation codes are counted per address; each test starts at zero."""
+    from theo.routes import auth
+    auth._failures.clear()
+    yield
+    auth._failures.clear()

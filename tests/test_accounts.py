@@ -12,8 +12,10 @@ from theo.api import app
 
 @pytest.fixture(autouse=True)
 def sign_in_on(monkeypatch, tmp_path):
+    from theo.routes import auth
     monkeypatch.setenv("THEO_AUTH", "on")
     monkeypatch.setattr(accounts.paths, "DATA", tmp_path)         # a fresh app.db per test
+    auth._failures.clear()
 
 
 def client_for(username, role="friend", password="correct horse battery"):
@@ -143,3 +145,36 @@ def test_too_many_answers_at_once(monkeypatch):
     assert r.status_code == 503 and "busy" in r.json()["detail"]
     assert anna.get("/api/me").json()["quota"]["used"] == 0   # not counted against the quota
     chat.sessions.get(busy).busy = False
+
+
+
+def test_invitation_codes_are_short_and_forgiving():
+    import re
+    code = accounts.invite()
+    assert re.fullmatch(r"[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}", code)        # no 0/O, 1/I/L
+    for typed in (code, code.lower(), code.replace("-", ""), f" {code[:4]} {code[5:]} "):
+        assert accounts.invitation(typed), typed
+    owner = client_for("owner", "owner")
+    link = owner.post("/api/invitations", json={}).json()["link"]
+    assert re.fullmatch(r"https?://[^/]+/join/\w{4}-\w{4}", link)
+
+
+def test_links_sent_before_the_change_still_work():
+    import secrets
+    old = secrets.token_urlsafe(24)                     # the old, long, case-sensitive token
+    with accounts.connect() as db:
+        db.execute("INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)",
+                   (accounts._hash(old), "friend", "", "2026-11-30", "2099-01-01"))
+    assert accounts.invitation(old)
+    assert accounts.accept(old, "ben", "Ben", "a long password").role == "friend"
+
+
+def test_guessing_invitation_codes_is_cut_off():
+    from theo.routes import auth
+    c = TestClient(app)
+    for _ in range(auth.MAX_FAILURES):
+        assert c.get("/api/invitations/AAAA-AAAA").status_code == 404
+    good = accounts.invite()
+    assert c.get(f"/api/invitations/{good}").status_code == 429        # even a right one, for a while
+    r = c.post(f"/api/invitations/{good}", json={"username": "x", "name": "X", "password": "a long password"})
+    assert r.status_code == 429

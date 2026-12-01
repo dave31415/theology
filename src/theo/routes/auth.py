@@ -83,18 +83,30 @@ def me(request: Request, response: Response, user: User = Depends(current_user))
     return _me(user)
 
 
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "?"
+
+
+def _check_attempts(request: Request) -> None:
+    """Refuse after MAX_FAILURES failed sign-ins or invitation codes from one address in WINDOW."""
+    who = _client(request)
+    _failures[who] = [t for t in _failures[who] if t > time.time() - WINDOW]
+    if len(_failures[who]) >= MAX_FAILURES:
+        raise HTTPException(429, "Too many failed attempts. Try again in a few minutes.")
+
+
+def _failed(request: Request) -> None:
+    _failures[_client(request)].append(time.time())
+
+
 @router.post("/api/login")
 def login(req: Login, request: Request, response: Response):
-    who = request.client.host if request.client else "?"
-    recent = [t for t in _failures[who] if t > time.time() - WINDOW]
-    _failures[who] = recent
-    if len(recent) >= MAX_FAILURES:
-        raise HTTPException(429, "Too many failed sign-ins. Try again in a few minutes.")
+    _check_attempts(request)
     user = accounts.authenticate(req.username, req.password)
     if not user:
-        _failures[who].append(time.time())
+        _failed(request)
         raise HTTPException(401, "That username and password don't match.")
-    _failures.pop(who, None)
+    _failures.pop(_client(request), None)
     return _sign_in(response, request, user)
 
 
@@ -106,14 +118,20 @@ def logout(request: Request, response: Response):
 
 
 @router.get("/api/invitations/{token}")
-def invitation(token: str):
+def invitation(token: str, request: Request):
+    _check_attempts(request)
     if not accounts.invitation(token):
+        _failed(request)
         raise HTTPException(404, "This invitation has expired or has already been used.")
     return {"ok": True}
 
 
 @router.post("/api/invitations/{token}")
 def accept(token: str, req: Accept, request: Request, response: Response):
+    _check_attempts(request)
+    if not accounts.invitation(token):
+        _failed(request)
+        raise HTTPException(400, "This invitation has expired or has already been used.")
     try:
         user = accounts.accept(token, req.username, req.name, req.password)
     except AccountError as e:
@@ -129,7 +147,7 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
         raise HTTPException(400, str(e))
     base = os.environ.get("THEO_PUBLIC_URL") or str(request.base_url).rstrip("/")
     friend = User(-1, "", "", req.role)
-    return {"link": f"{base}/invite/{token}", "days": accounts.INVITE_DAYS,
+    return {"link": f"{base}/join/{token}", "days": accounts.INVITE_DAYS,
             "daily_questions": accounts.daily_limit(friend)}
 
 

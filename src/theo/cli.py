@@ -139,7 +139,7 @@ def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to r
     from theo import accounts
     token = accounts.invite("friend", note)
     base = (url or os.environ.get("THEO_PUBLIC_URL") or "http://127.0.0.1:8000").rstrip("/")
-    typer.echo(f"{base}/invite/{token}")
+    typer.echo(f"{base}/join/{token}")
 
 
 @app.command("costs")
