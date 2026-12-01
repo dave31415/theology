@@ -334,8 +334,10 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
   }
   .sidebar.open { transform: none; }
   .scrim { display: block; position: fixed; inset: 0; background: rgb(0 0 0 / 35%); z-index: 20; }
+  /* The sheet is as tall as its sections need, up to 72% of the screen (long content scrolls inside
+     its section), so short or closed sections don't leave an empty sheet below them. */
   .panel {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 72dvh; z-index: 25;
+    position: fixed; left: 0; right: 0; bottom: 0; height: auto; max-height: 72dvh; z-index: 25;
     border-left: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
   }
   .welcome { margin-top: 6vh; }
