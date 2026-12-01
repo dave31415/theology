@@ -22,31 +22,39 @@ function markSeen() {
 
 const day = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" });
 
-/** On the welcome screen: what changed since this browser last looked, until dismissed. */
+/** On the welcome screen: one folded line, closed until opened, while this browser has changes
+ *  it hasn't seen. The ✕ dismisses it until there is something newer. */
 export function WhatsNewCard({ onOpenAll }: { onOpenAll: () => void }) {
   const [show, setShow] = useState(() => latest !== "" && seen() < latest);
   if (!show) return null;
   const since = seen();
   const fresh = whatsNew.filter((e) => e.date > since).slice(0, 2);
+  const count = fresh.reduce((n, e) => n + e.items.length, 0);
+  const dismiss = () => (markSeen(), setShow(false));
   return (
-    <aside className="whats-new-card" aria-label="What's new">
-      <div className="whats-new-head">
-        <strong>What's new</strong>
-        <button className="icon-btn" aria-label="Dismiss" onClick={() => (markSeen(), setShow(false))}>
-          ✕
+    <div className="whats-new-row">
+      <details className="whats-new-card">
+        <summary>
+          <strong>What's new</strong>
+          <span className="muted small">
+            {" "}· {count} change{count === 1 ? "" : "s"} since your last visit
+          </span>
+        </summary>
+        {fresh.map((e) => (
+          <ul key={e.date}>
+            {e.items.map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+        ))}
+        <button className="link-btn small" onClick={() => (dismiss(), onOpenAll())}>
+          All changes
         </button>
-      </div>
-      {fresh.map((e) => (
-        <ul key={e.date}>
-          {e.items.map((i) => (
-            <li key={i}>{i}</li>
-          ))}
-        </ul>
-      ))}
-      <button className="link-btn small" onClick={() => (markSeen(), setShow(false), onOpenAll())}>
-        Earlier changes
+      </details>
+      <button className="icon-btn whats-new-dismiss" aria-label="Dismiss What's new" onClick={dismiss}>
+        ✕
       </button>
-    </aside>
+    </div>
   );
 }
 

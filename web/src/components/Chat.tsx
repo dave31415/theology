@@ -280,7 +280,6 @@ export function Chat({
               <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="200" height="200" />
               <img className="logo-for-dark" src="/logo-dark.png" alt={content.logoAlt} width="200" height="200" />
             </h1>
-            <WhatsNewCard onOpenAll={onWhatsNew} />
             {content.welcome.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -291,6 +290,7 @@ export function Chat({
                 </button>
               ))}
             </div>
+            <WhatsNewCard onOpenAll={onWhatsNew} />
           </div>
         )}
         {turns.map((t, i) => (
