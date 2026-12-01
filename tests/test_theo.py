@@ -235,3 +235,17 @@ def test_no_index_is_503_and_unknown_node_is_404(tmp_path, monkeypatch):
     monkeypatch.setattr(Q, "DB_PATH", tmp_path / "missing.db")
     r = c.get("/api/library")
     assert r.status_code == 503 and "st index" in r.json()["detail"]
+
+
+def test_library_is_kept_per_index_build_and_audience():
+    from theo.routes import library
+    library._library_cache.clear()
+    a = library.library_data(frozenset())
+    assert library.library_data(frozenset()) is a                       # kept
+    b = library.library_data(frozenset({"hc"}))
+    assert b is not a and "'hc'" not in str(b)                          # another audience, worked out anew
+    assert library.library_data(frozenset()) is a                       # both kept side by side
+    library._library_cache[("an-older-build", frozenset())] = {}
+    library._library_cache.pop(next(k for k in library._library_cache if k[1] == frozenset({"hc"})))
+    library.library_data(frozenset({"hc"}))                            # a miss drops older builds' figures
+    assert all(k[0] != "an-older-build" for k in library._library_cache)

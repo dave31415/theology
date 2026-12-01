@@ -84,11 +84,31 @@ def _coverage(book_ords: list[int]) -> str:
 def library(user: User = Depends(current_user)):
     """Every work by shelf (in st's shelf order), with what a commentary covers and how many
     sermons a collection holds; and the Bibles."""
-    from st.bible import VERSIONS
     try:
-        db = Q.connect(hidden_for(user))
+        return library_data(hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
+
+
+_library_cache: dict[tuple[str, frozenset[str]], dict] = {}
+
+
+def library_data(hidden: frozenset[str]) -> dict:
+    """The Sources page's data for readers who don't see `hidden`. Working it out reads through the
+    node table (seconds while the index isn't in memory), and it changes only when the index is
+    rebuilt, so it is kept per index build (meta.build_id) and per set of hidden works."""
+    db = Q.connect(hidden)
+    row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
+    key = (row[0] if row else "", hidden)
+    if key not in _library_cache:
+        for old in [k for k in _library_cache if k[0] != key[0]]:
+            del _library_cache[old]                     # figures from an earlier index are stale
+        _library_cache[key] = _compute_library(db)
+    return _library_cache[key]
+
+
+def _compute_library(db) -> dict:
+    from st.bible import VERSIONS
     words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
                             "(SELECT id FROM works) GROUP BY parent_id"))
     covers: dict[str, list[int]] = {}

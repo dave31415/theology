@@ -43,9 +43,21 @@ async def _reaper():
         await chat.sessions.reap()
 
 
+def _warm_library() -> None:
+    """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
+    first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
+    from st import licence
+    try:
+        for owner in (True, False):
+            library.library_data(frozenset(licence.hidden(owner)))
+    except Exception as e:                       # no index yet, etc.: the page works it out later
+        print(f"library warm-up skipped: {e!r}")
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(_reaper())
+    asyncio.get_running_loop().run_in_executor(None, _warm_library)
     try:
         yield
     finally:
