@@ -343,6 +343,12 @@ class Sessions:
             elif now - s.last_used > SUSPEND_SECONDS:
                 await s.suspend()
 
+    def sharing(self, conversation: str | None, but: "Session | None" = None) -> list["Session"]:
+        """Other live chats on the same conversation (the same reader on another device)."""
+        if not conversation:
+            return []
+        return [s for s in self.by_id.values() if s is not but and s.conversation == conversation]
+
     def active(self) -> int:
         """How many chats are answering right now (each runs a Claude Code process and its tools)."""
         return sum(1 for s in self.by_id.values() if s.busy or s.lock.locked())

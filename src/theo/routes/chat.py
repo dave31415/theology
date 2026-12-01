@@ -62,6 +62,19 @@ def _room() -> None:
         raise HTTPException(503, "Theo is busy answering other questions. Please try again in a minute.")
 
 
+async def _one_device(conversation: str | None, but=None) -> None:
+    """A conversation is answered on one device at a time: two Claude Code processes writing the
+    same transcript would muddle it. A chat on it that is answering elsewhere refuses this one; an
+    idle one is put to sleep, and its next question resumes from the transcript (with this
+    device's turns in it)."""
+    others = sessions.sharing(conversation, but)
+    if any(s.busy or s.lock.locked() for s in others):
+        raise HTTPException(409, "This conversation is being answered on another device. Continue it there, "
+                                 "or start a new chat.")
+    for s in others:
+        await s.suspend()
+
+
 def _spend(user: User, kind: str) -> None:
     """Count a question against the user's daily quota, or refuse it."""
     limit = accounts.daily_limit(user)
@@ -92,6 +105,8 @@ async def new_session(req: NewSession | None = None, user: User = Depends(curren
     resume = req.resume if req else None
     if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users())):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
+    if resume:
+        await _one_device(resume)
     return {"id": sessions.new(resume, req.prefs if req else None, user=user).id}
 
 
@@ -102,6 +117,7 @@ async def send(sid: str, msg: Message, user: User = Depends(current_user)):
         raise HTTPException(400, "Empty message")
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    await _one_device(s.conversation, but=s)
     _room()
     _spend(user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
@@ -139,6 +155,7 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     s = _session(sid, user)
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
+    await _one_device(s.conversation, but=s)
     _room()
     _spend(user, "deeper")
     s.busy = True

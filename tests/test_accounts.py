@@ -178,3 +178,33 @@ def test_guessing_invitation_codes_is_cut_off():
     assert c.get(f"/api/invitations/{good}").status_code == 429        # even a right one, for a while
     r = c.post(f"/api/invitations/{good}", json={"username": "x", "name": "X", "password": "a long password"})
     assert r.status_code == 429
+
+
+def test_a_new_password_signs_out_every_device():
+    phone, laptop = client_for("anna"), TestClient(app)
+    laptop.post("/api/login", json={"username": "anna", "password": "correct horse battery"})
+    assert phone.get("/api/me").status_code == laptop.get("/api/me").status_code == 200
+    accounts.set_password("anna", "a brand new password")
+    assert phone.get("/api/me").status_code == laptop.get("/api/me").status_code == 401
+
+
+def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
+    import asyncio
+    from theo.routes import chat
+    anna = client_for("anna")
+    user = accounts.authenticate("anna", "correct horse battery")
+    accounts.record_chat("conv-x", user)
+    monkeypatch.setattr(chat, "resumable", lambda sid: True)
+    phone = chat.sessions.new(resume="conv-x", user=user)          # open on the phone
+    phone.connected = True
+
+    async def no_disconnect():
+        pass
+    phone.client.disconnect = no_disconnect
+    phone.busy = True                                              # answering there right now
+    r = anna.post("/api/sessions", json={"resume": "conv-x"})
+    assert r.status_code == 409 and "another device" in r.json()["detail"]
+    phone.busy = False                                             # done; idle on the phone
+    assert anna.post("/api/sessions", json={"resume": "conv-x"}).status_code == 200
+    assert phone.suspended and not phone.connected                 # put to sleep, resumes later
+    asyncio.run(chat.sessions.drop(phone.id))

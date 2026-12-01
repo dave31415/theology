@@ -132,12 +132,14 @@ def authenticate(username: str, password: str) -> User | None:
 
 
 def set_password(username: str, password: str) -> None:
+    """A new password; every device signed in to the account is signed out (a lost phone, say)."""
     if len(password) < 10:
         raise AccountError("Choose a password of at least 10 characters.")
     with connect() as db:
         if not db.execute("UPDATE users SET password=? WHERE username=?",
                           (_hasher.hash(password), username)).rowcount:
             raise AccountError(f"No user {username!r}")
+        db.execute("DELETE FROM logins WHERE user_id=(SELECT id FROM users WHERE username=?)", (username,))
 
 
 def set_disabled(username: str, disabled: bool) -> None:
