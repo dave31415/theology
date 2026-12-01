@@ -77,3 +77,8 @@ Appended by study mode; triaged in dev mode.
 **What happened:** Full research on the covenant of works took ~16 st calls. st topic covenant-of-works was excellent, but it missed WLC Q31/Q92/Q93/Q97 and LBCF 20.1 (which use the term or are directly relevant), and the 1689's deliberate omission of WCF 7.2 only showed up through manual find across lbcf.
 **Suggestion:** Let st topic include all standards nodes containing the topic's exact phrase (st find), and maybe add a 'compare parallel sections' command (wcf.7.2 vs savoy.7.2 vs lbcf.7.2) to show confessional variants side by side.
 **Evidence:** covenant of works deep-dive; nodes wlc.q97, lbcf.20.1, lbcf.7.2, lbcf.19.1; queries: st topic covenant-of-works, st find 'covenant of works' -i lbcf/wcf/wlc
+
+### 2026-11-30 · data-problem · open
+**What happened:** Grudem is listed in study-mode instructions but is not in the library (st toc grudem: no such node; st works omits it); a user asked specifically for Grudem on justification
+**Suggestion:** Re-ingest Grudem or update the study CLAUDE.md shelf list
+**Evidence:** Justification question; st search -w grudem returned 'No matches'

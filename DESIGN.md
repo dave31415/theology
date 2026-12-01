@@ -781,6 +781,29 @@ Cost and context (see `theo usage`, FRONTEND.md, and
   - stubs for used-up navigation output at question boundaries, in the proxy.
 
   Watch faults (repeat lookups) and the eval for quality.
+- **Long conversations: growing context and cost (added 2026-11-30).**
+  - Each Theo chat is one continuing Claude Code session, so every question resends the whole
+    history, including all the book text earlier `st read`/`find`/`search` calls pulled in
+    (often thousands of words per answer).
+  - Prompt caching bills resent turns at about a tenth of the price, but only while the cache is
+    warm (about 5 minutes). A reader pausing to read, or a chat suspended after 10 minutes
+    (`THEO_SUSPEND_MINUTES`) and restarted from its transcript, pays full price for the whole
+    history again.
+  - Claude Code auto-compacts only near the context limit; it bounds the size, not the cost,
+    and each compaction is itself a large call.
+  - The daily quota counts questions, not dollars, so 15 questions deep in one chat may cost
+    several times 15 fresh chats.
+  - Data so far is too thin: no chat has gone past 2 questions. On the server, first answers
+    average $0.24 (max $0.68) and second answers $0.48 (3 cases).
+  - Next steps:
+    - Measure: one long chat (10–15 questions, with some pauses over 5 minutes), then cost per
+      answer by position in the chat from `usage.db` / `theo costs`.
+    - Then consider explicit compaction at question boundaries rather than relying on Claude
+      Code's. For example, in the proxy, replace earlier turns' tool output with stubs (node ID,
+      citation, a line of summary), keeping passages that were cited or quoted. The usage log
+      already records which chunks each answer used. Or, after N questions or past a size,
+      offer a new chat that starts with a short summary.
+    - Possibly count cost, not only questions, against the daily quota.
 - **Go deeper with subagents** (per-author readers on a cheaper model, with `max_budget_usd`).
   Baseline to beat: $0.81 and 155 s for one thorough answer.
 - **Cache extras:**
