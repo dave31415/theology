@@ -40,8 +40,22 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setMe(m);
   };
 
-  if (token && !me) return <InvitePage token={token} onDone={signedIn} />;
   if (me === undefined) return null;
+  if (token && me && me.auth)
+    return (
+      <SignedInWithInvite
+        me={me}
+        onContinue={() => {
+          window.history.replaceState(null, "", "/");
+          setToken(null);
+        }}
+        onSignOut={async () => {
+          await logout().catch(() => {});
+          setMe(null);                       // the invitation page shows next
+        }}
+      />
+    );
+  if (token && !me) return <InvitePage token={token} onDone={signedIn} />;
   if (!me) return <SignInPage onDone={signedIn} />;
   return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
 }
@@ -58,6 +72,22 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
         {children}
       </div>
     </main>
+  );
+}
+
+/** An invitation link opened while signed in: it's for a new account, so say so. */
+function SignedInWithInvite({ me, onContinue, onSignOut }: { me: Me; onContinue: () => void; onSignOut: () => void }) {
+  return (
+    <Card title="This is an invitation link">
+      <p className="muted">
+        You're signed in as <strong>{me.name}</strong>. The invitation is for creating a new account: to use it, sign out
+        first, or open the link in a private window.
+      </p>
+      <div className="auth-form">
+        <button className="btn primary wide" onClick={onContinue}>Go to Theo</button>
+        <button className="btn wide" onClick={onSignOut}>Sign out and use this invitation</button>
+      </div>
+    </Card>
   );
 }
 
