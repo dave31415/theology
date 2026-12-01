@@ -70,6 +70,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   response cache keyed on the exact request (`src/theo/llmcache.py`, `data/llm_cache.db`). Turn it
   off with `theo serve --no-cache`, and inspect or empty it with `theo cache info` and
   `theo cache clear`. Accounts: `theo user add NAME --owner`, `theo invite`; `theo serve --no-auth`
-  skips sign-in on this machine. Deploying to a server: `deploy/README.md`.
+  skips sign-in on this machine. Deploying to a server: `deploy/README.md`; `deploy/local.sh` runs the
+  production image locally first (http://localhost:8767).
 
 Development work on this project uses the `/dev` skill.

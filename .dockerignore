@@ -17,3 +17,5 @@ tests/
 *.pdf
 .env
 deploy/theo.env
+deploy/local.env
+.local-prod/

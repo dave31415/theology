@@ -35,3 +35,6 @@ improvements/feedback.md
 # Deployment secrets and the server's data volume
 deploy/theo.env
 deploy/data/
+# deploy/local.sh: the production setup run locally (its data, and its API key)
+.local-prod/
+deploy/local.env
