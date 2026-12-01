@@ -225,13 +225,13 @@ export function errorText(err: unknown): string {
 }
 
 /** Something a reader sent: kind "answer" for a note on one answer (rating up/down and/or text). */
-export type FeedbackItem = { id: number; at: string; kind: string; rating: "up" | "down" | null; text: string; question: string | null };
+export type FeedbackItem = { id: number; at: string; kind: string; rating: string | null; text: string; question: string | null };
 
 export async function sendAnswerFeedback(f: {
   question: string;
   answer: string;
   conversation: string | null;
-  rating?: "up" | "down";
+  rating?: string; // "1" to "5"
   text?: string;
 }): Promise<FeedbackItem> {
   return json(await post("/api/answer-feedback", f));

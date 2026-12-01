@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { listAnswerFeedback, sendAnswerFeedback, type FeedbackItem } from "../api";
 
+/** How useful an answer was, 1-5, with the word shown on hover. */
+export const SCALE: [string, string][] = [
+  ["1", "Not useful"],
+  ["2", "A little useful"],
+  ["3", "Somewhat useful"],
+  ["4", "Useful"],
+  ["5", "Very useful"],
+];
+
 const when = (at: string) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 /** Under an answer: helpful or not, comments, and what the reader has already said about it. */
@@ -21,7 +30,7 @@ export function AnswerFeedback({ question, answer, conversation }: { question: s
     };
   }, [question, conversation]);
 
-  const send = async (f: { rating?: "up" | "down"; text?: string }) => {
+  const send = async (f: { rating?: string; text?: string }) => {
     setSending(true);
     setError(null);
     try {
@@ -40,11 +49,16 @@ export function AnswerFeedback({ question, answer, conversation }: { question: s
   return (
     <div className="answer-feedback">
       <div className="af-row">
-        <span className="muted small">{rated ? "Thanks for the rating." : "Was this helpful?"}</span>
-        <button className={`af-btn ${rated === "up" ? "on" : ""}`} aria-label="Helpful" title="Helpful"
-                disabled={sending || rated !== null} onClick={() => send({ rating: "up" })}>👍</button>
-        <button className={`af-btn ${rated === "down" ? "on" : ""}`} aria-label="Not helpful" title="Not helpful"
-                disabled={sending || rated !== null} onClick={() => send({ rating: "down" })}>👎</button>
+        <span className="muted small">{rated ? "Thanks for rating it." : "How useful was this answer?"}</span>
+        <span className="af-scale" role="group" aria-label="How useful, from 1 (not useful) to 5 (very useful)">
+          {SCALE.map(([n, label]) => (
+            <button key={n} className={`af-btn ${rated === n ? "on" : ""}`} title={label} aria-label={`${n}: ${label}`}
+                    disabled={sending || rated !== null} onClick={() => send({ rating: n })}>
+              {n}
+            </button>
+          ))}
+        </span>
+        {!rated && <span className="muted small af-legend">1 = not useful, 5 = very useful</span>}
         {!writing && (
           <button className="link-btn small" onClick={() => setWriting(true)}>
             {items.some((i) => i.text) ? "Add more" : "Add a comment"}

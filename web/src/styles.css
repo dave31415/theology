@@ -414,3 +414,5 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .af-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
 .my-feedback { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .my-feedback li { border-top: 1px solid var(--border); padding-top: 8px; font-size: 0.9375rem; }
+.af-scale { display: inline-flex; gap: 4px; }
+.af-scale .af-btn { min-width: 28px; font-variant-numeric: tabular-nums; font-size: 0.875rem; }

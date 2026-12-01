@@ -24,7 +24,9 @@ FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "pro
                   "content": "wrong or missing content", "other": "other"}
 FEEDBACK_FILE = Path(os.environ["THEO_FEEDBACK_FILE"]) if os.environ.get("THEO_FEEDBACK_FILE") \
     else ROOT / "improvements" / "feedback.md"     # on a server: THEO_FEEDBACK_FILE on the data volume
-RATINGS = {"up": "helpful", "down": "not helpful"}
+# How useful an answer was, 1-5 ("up"/"down" were the first, short-lived scale).
+RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somewhat useful",
+           "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS feedback (
@@ -60,7 +62,7 @@ class AnswerFeedback(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     answer: str = Field(default="", max_length=4000)
     conversation: str | None = Field(default=None, max_length=100)
-    rating: str | None = None                      # up | down
+    rating: str | None = None                      # "1" to "5"
     text: str = Field(default="", max_length=4000)
 
 
@@ -112,11 +114,11 @@ def feedback(req: Feedback, user: User = Depends(current_user)):
 
 @router.post("/api/answer-feedback")
 def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user)):
-    """A note on one answer: helpful or not (up/down), a comment, or both."""
-    rating = req.rating if req.rating in RATINGS else None
+    """A note on one answer: how useful it was (1-5), a comment, or both."""
+    rating = req.rating if req.rating in {"1", "2", "3", "4", "5"} else None
     text = _one(req.text)
     if not rating and not text:
-        raise HTTPException(400, "Choose helpful or not, or write a comment.")
+        raise HTTPException(400, "Choose how useful it was, or write a comment.")
     lines = [f"**Question:** {_one(req.question)}"]
     if rating:
         lines.append(f"**Rating:** {RATINGS[rating]}")

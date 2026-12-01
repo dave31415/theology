@@ -24,7 +24,7 @@ function MyFeedback({ onBack }: { onBack: () => void }) {
             <li key={i.id}>
               <div className="muted small">
                 {when(i.at)} · {LABELS[i.kind] ?? i.kind}
-                {i.rating ? ` · ${i.rating === "up" ? "👍 helpful" : "👎 not helpful"}` : ""}
+                {i.rating ? ` · ${/^[1-5]$/.test(i.rating) ? `rated ${i.rating} of 5` : i.rating === "up" ? "helpful" : "not helpful"}` : ""}
               </div>
               {i.question && <div className="small"><em>{i.question}</em></div>}
               {i.text && <div>{i.text}</div>}

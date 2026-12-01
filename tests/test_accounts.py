@@ -216,12 +216,13 @@ def test_feedback_on_an_answer_is_kept_and_shown_back(monkeypatch, tmp_path):
     anna, ben = client_for("anna"), client_for("ben")
     q = {"question": "What is justification?", "conversation": "conv-1", "answer": "Justification is…"}
     assert anna.post("/api/answer-feedback", json=q).status_code == 400          # neither rating nor comment
-    assert anna.post("/api/answer-feedback", json=q | {"rating": "down", "text": "Missed Berkhof."}).status_code == 200
+    assert anna.post("/api/answer-feedback", json=q | {"rating": "2", "text": "Missed Berkhof."}).status_code == 200
     anna.post("/api/answer-feedback", json=q | {"text": "Also no Spurgeon."})                      # adding more
     mine = anna.get("/api/answer-feedback", params={"question": q["question"], "conversation": "conv-1"}).json()
-    assert [(f["rating"], f["text"]) for f in mine] == [("down", "Missed Berkhof."), (None, "Also no Spurgeon.")]
+    assert [(f["rating"], f["text"]) for f in mine] == [("2", "Missed Berkhof."), (None, "Also no Spurgeon.")]
+    assert anna.post("/api/answer-feedback", json=q | {"rating": "9"}).status_code == 400          # not on the scale
     assert ben.get("/api/answer-feedback", params={"question": q["question"], "conversation": "conv-1"}).json() == []
     anna.post("/api/feedback", json={"text": "Love it."})
     assert [f["kind"] for f in anna.get("/api/my-feedback").json()] == ["suggestion", "answer", "answer"]
     text = (tmp_path / "f.md").read_text()
-    assert "· answer · open" in text and "**Rating:** not helpful" in text and "**Comment:** Missed Berkhof." in text
+    assert "· answer · open" in text and "**Rating:** 2/5, a little useful" in text and "**Comment:** Missed Berkhof." in text
