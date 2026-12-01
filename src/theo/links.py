@@ -91,6 +91,20 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:
         tokens = list(lex)
     except ValueError:
         return "Looking something up"
+    # Drop redirections (`2>&1`, `>/dev/null`, `2> err`): their numbers and targets aren't arguments.
+    clean: list[str] = []
+    skip_target = False
+    for tok in tokens:
+        if skip_target:                           # the redirection's target: &1, a file
+            skip_target = False
+            continue
+        if tok and set(tok) <= set("<>&") and ("<" in tok or ">" in tok):
+            if clean and clean[-1].isdigit():
+                clean.pop()                       # the file descriptor: the 2 of 2>&1
+            skip_target = True
+            continue
+        clean.append(tok)
+    tokens = clean
     # The first `st` command in a chain like `uv run st read X && uv run st sources X`.
     argv = []
     for tok in tokens + [";"]:
@@ -112,6 +126,8 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:
         else:
             args.append(a)
     verb = _VERBS.get(sub, "Looking something up")
+    if sub == "topic" and not args:
+        return "Listing the topics"
     if sub in ("sources", "works", "log-improvement", "cite") or not args:
         return verb
     if sub == "find":

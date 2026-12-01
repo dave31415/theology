@@ -50,6 +50,10 @@ def test_activity_labels():
     assert activity("Bash", {"command": 'uv run st search -c standards "justification"'}) == "Searching “justification”"
     assert activity("Bash", {"command": "uv run st read --max-words 500 wsc.q33"}, cite=lambda n: n) == "Reading wsc.q33"
     assert activity("Bash", {"command": "ls -la"}) == "Looking something up"
+    # redirections aren't arguments: `st topic 2>&1` lists the topics, it doesn't look up "2"
+    assert activity("Bash", {"command": "uv run st topic 2>&1 | head -40"}) == "Listing the topics"
+    assert activity("Bash", {"command": "uv run st topic sanctification 2>&1"}) == "Looking up the topic “sanctification”"
+    assert activity("Bash", {"command": 'uv run st search "x" -k 2 2>/dev/null'}) == "Searching “x”"
     assert activity("Bash", {"command": 'uv run st search "unclosed'}) == "Looking something up"
 
 
