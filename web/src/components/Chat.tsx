@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { content } from "../content";
 import { pickExamples } from "../examples";
+import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { Markdown } from "./Markdown";
@@ -19,6 +20,7 @@ export type Turn = {
   error?: string | null;
   cost?: number | null;
   timing?: Timing | null;
+  started?: number; // when the current answer (or Go deeper) was asked for, Date.now()
   cached?: Cached;
   server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
   // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
@@ -102,6 +104,29 @@ function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
   );
 }
 
+/** The time since the question, and what to expect: "0:42 · usually about 1 min, sometimes up to 3". */
+function Waiting({ since, deeper }: { since: number; deeper: boolean }) {
+  const typical = useTypicalTimes()[deeper ? "deeper" : "answer"];
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const elapsed = (now - since) / 1000;
+  return (
+    <span className="waiting">
+      {" "}
+      <span className="clock">{clock(elapsed)}</span>
+      <span className="muted">
+        {" · "}
+        {elapsed > typical.long
+          ? "longer than usual: questions comparing many authors can take a few minutes"
+          : `usually ${about(typical.usual)}, sometimes ${upTo(typical.long)}`}
+      </span>
+    </span>
+  );
+}
+
 function TurnView({
   turn,
   details,
@@ -128,6 +153,7 @@ function TurnView({
           <div className="status" role="status">
             <span className="spinner" aria-hidden="true" />
             {last && last.kind === "activity" ? last.label : "Thinking"}…
+            {turn.started && <Waiting since={turn.started} deeper={turn.working === "extended"} />}
           </div>
         )}
         {!turn.streaming && (turn.cached === "all" || turn.cached === "some") && (

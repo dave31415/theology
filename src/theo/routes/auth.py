@@ -168,3 +168,10 @@ def my_costs(days: int = 30, user: User = Depends(current_user)):
             "kinds": [{"label": k["label"], "cost": k["cost"]} for k in r["kinds"]],
             "daily": [{"day": d["day"], "cost": d["cost"]} for d in r["daily"]],
             "quota": {"used": accounts.questions_today(user), "limit": accounts.daily_limit(user)}}
+
+
+@router.get("/api/typical-times")
+def typical_times(_: User = Depends(current_user)):
+    """How long answers usually take, so the page can tell readers what to expect."""
+    from theo import costs
+    return costs.typical_times()

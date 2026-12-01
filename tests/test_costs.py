@@ -118,3 +118,13 @@ def test_speed_report():
     assert s["answers"] == 2 and s["total"] == pytest.approx(50)          # the cached replay is left out
     assert (s["model"], s["tools"], s["start"], s["other"]) == pytest.approx((38, 8, 2, 2))
     assert s["slowest"] == 60 and "Speed" in costs.report_text(7)
+
+
+def test_typical_times():
+    assert costs.typical_times()["answer"] == {"usual": 75, "long": 180, "answers": 0}       # defaults
+    for t in (30, 40, 50, 60, 70, 80, 90, 100, 110, 200):
+        costs.record_answer({"kind": "answer"}, {"total": t}, 0.2, "none")
+    costs.record_answer({"kind": "answer"}, {"total": 2}, 0.0, "all")                          # a replay: ignored
+    a = costs.typical_times()["answer"]
+    assert (a["usual"], a["long"], a["answers"]) == (80, 200, 10)
+    assert costs.typical_times()["deeper"]["usual"] == 150                                    # still defaults

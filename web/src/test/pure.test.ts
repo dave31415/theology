@@ -90,3 +90,13 @@ describe("errorText", () => {
     expect(errorText(new Error("Still answering the last question"))).toBe("Still answering the last question");
   });
 });
+
+import { about, clock, upTo } from "../typical";
+
+describe("typical-time wording", () => {
+  it("rounds to what people say", () => {
+    expect([about(38), about(75), about(150)]).toEqual(["about 40 s", "about 1 min", "about 3 min"]);
+    expect([upTo(45), upTo(180), upTo(181)]).toEqual(["up to 50 s", "up to 3 min", "up to 4 min"]);
+    expect([clock(5), clock(65), clock(600)]).toEqual(["0:05", "1:05", "10:00"]);
+  });
+});

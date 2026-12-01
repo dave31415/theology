@@ -145,7 +145,7 @@ export default function App() {
     const apply = applier(gen);
     setNotice(null);
     setBusy(true);
-    setTurns((ts) => [...ts, { question: text, text: "", steps: [], read: [], streaming: true }]);
+    setTurns((ts) => [...ts, { question: text, text: "", steps: [], read: [], streaming: true, started: Date.now() }]);
     try {
       if (!session.current) session.current = await openSession(conversation.current);
       try {
@@ -218,7 +218,7 @@ export default function App() {
     const apply = applier(gen);
     setBusy(true);
     setNotice(null);
-    updateTurn(gen, i, (x) => ({ ...x, text: "", streaming: true, working: "extended", view: "extended", note: null }));
+    updateTurn(gen, i, (x) => ({ ...x, text: "", streaming: true, working: "extended", view: "extended", note: null, started: Date.now() }));
     try {
       await goDeeper(sid, t.question, apply);
       // The server counted it as another question in this chat (Refresh indexes).
@@ -246,7 +246,7 @@ export default function App() {
     setNotice(null);
     setBusy(true);
     const before = turns;
-    setTurns((ts) => [...ts.slice(0, i), { question: ts[i].question, text: "", steps: [], read: [], streaming: true }]);
+    setTurns((ts) => [...ts.slice(0, i), { question: ts[i].question, text: "", steps: [], read: [], streaming: true, started: Date.now() }]);
     try {
       await refreshTurn(session.current, target.idx, turns[i].question, (e) => {
         if (e.type !== "session") return apply(e);

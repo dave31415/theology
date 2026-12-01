@@ -142,6 +142,28 @@ def speed(days: int = 7, user_id: int | None = None) -> list[dict]:
     return out
 
 
+# What to tell readers to expect, before there is enough history: measured on real answers
+# (regular answers about a minute, Go deeper about two and a half).
+TYPICAL_DEFAULTS = {"answer": (75.0, 180.0), "deeper": (150.0, 300.0)}
+
+
+def typical_times(days: int = 60, least: int = 5) -> dict:
+    """{"answer": {"usual", "long", "answers"}, "deeper": {...}}: the median and the 90th percentile
+    of how long answers took lately (seconds), or TYPICAL_DEFAULTS while fewer than `least` were
+    recorded. Answers replayed wholly from the cache are left out."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    out = {}
+    with connect() as db:
+        for kind, (usual, long_) in TYPICAL_DEFAULTS.items():
+            times = sorted(r[0] for r in db.execute(
+                "SELECT total FROM answer_times WHERE kind=? AND at > ? AND total IS NOT NULL "
+                "AND coalesce(cached, 'none') != 'all'", (kind, since)))
+            if len(times) >= least:
+                usual, long_ = times[len(times) // 2], times[min(len(times) - 1, int(len(times) * 0.9))]
+            out[kind] = {"usual": round(usual), "long": round(max(long_, usual)), "answers": len(times)}
+    return out
+
+
 # ---------------------------------------------------------------------- reports
 
 def report(days: int = 7, user_id: int | None = None) -> dict:
