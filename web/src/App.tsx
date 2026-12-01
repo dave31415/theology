@@ -14,6 +14,7 @@ import {
 } from "./api";
 import { Chat, type Turn, type Version } from "./components/Chat";
 import { loadBooks } from "./scripture";
+import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
@@ -138,6 +139,7 @@ export default function App() {
   };
 
   const ask = async (text: string) => {
+    noteAsked(text); // an example question, if it is one, isn't offered again
     const gen = generation.current;
     const apply = applier(gen);
     setNotice(null);

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { content } from "../content";
+import { pickExamples } from "../examples";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { Markdown } from "./Markdown";
@@ -206,6 +207,10 @@ export function Chat({
   earlier?: string; // a saved conversation being continued, shown above the new turns
   canContinue?: boolean;
 }) {
+  // A fresh draw of example questions each time the welcome screen shows (a new chat).
+  const empty = turns.length === 0;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const examples = useMemo(() => pickExamples(), [empty]);
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -235,7 +240,7 @@ export function Chat({
               <p key={p}>{p}</p>
             ))}
             <div className="examples">
-              {content.examples.map((q) => (
+              {examples.map((q) => (
                 <button key={q} className="example" onClick={() => onSend(q)} disabled={busy}>
                   {q}
                 </button>
