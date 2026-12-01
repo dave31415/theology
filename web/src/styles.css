@@ -379,8 +379,11 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 
 /* What's new: one folded line on the welcome screen */
 .whats-new-row { display: flex; align-items: flex-start; gap: 4px; max-width: 560px; margin: 28px auto 0; text-align: left; }
-.whats-new-card { flex: 1; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
+.whats-new-card { flex: 1; padding: 7px 12px; border: 1.5px solid var(--accent); border-radius: 10px;
   background: var(--surface); font-size: 0.9375rem; }
+.whats-new-card summary strong { color: var(--accent); }
+.new-badge { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: var(--accent);
+  color: var(--accent-text); font: 600 0.6875rem/1.4 var(--sans); text-transform: uppercase; letter-spacing: .04em; vertical-align: 1px; }
 .whats-new-card summary { cursor: pointer; list-style: none; }
 .whats-new-card summary::-webkit-details-marker { display: none; }
 .whats-new-card summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--accent); transition: transform .15s; }

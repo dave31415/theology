@@ -35,6 +35,7 @@ export function WhatsNewCard({ onOpenAll }: { onOpenAll: () => void }) {
     <div className="whats-new-row">
       <details className="whats-new-card">
         <summary>
+          <span className="new-badge">New</span>
           <strong>What's new</strong>
           <span className="muted small">
             {" "}· {count} change{count === 1 ? "" : "s"} since your last visit
