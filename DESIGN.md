@@ -688,6 +688,16 @@ theology/                         # dev mode runs here
      faster and cheaper, but needs checking against answer quality first.
   Done 2026-11-30: `st read` 2.2 s -> 0.2 s (an index-friendly subtree query) and `st search`
   4.1 s -> 2.1 s (a covering index for search's joins).
+- **Better run-time estimates** (discussed 2026-11-30). Today the hint while Theo works uses one
+  typical range per kind (`costs.typical_times`). Two steps:
+  1. **From the agent's first move** (no outside service, ~30 min): when it uses the
+     `research-question` skill (a comparison across authors), switch the hint to the Go deeper
+     range, since such answers run several minutes.
+  2. **Predicted per question, with Jev**, once there are ~100 recorded answers: Jev's
+     probabilities on a few judgments about the question (comparison across authors? a passage?
+     history? a simple definition?) plus simple features, fitted to log run time; kept only if
+     it beats the single median on held-out answers. Ask Jev in parallel with the answer, so no
+     added wait. Note: questions would then also go to TypeSafe; tell friends.
 - **Graceful restart on deploy** (discussed 2026-11-30): a deploy cuts off answers being written
   ("Load failed" in Safari). Before switching containers, `deploy/update.sh` would put Theo in a
   draining state (new questions get "Theo is updating, back in a minute"), wait for running answers
