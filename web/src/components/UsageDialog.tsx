@@ -1,5 +1,70 @@
 import { useEffect, useRef, useState } from "react";
-import { getCosts, type CostReport } from "../api";
+import { getCosts, getRightNow, type CostReport, type RightNow } from "../api";
+import { clock } from "../typical";
+
+const ago = (seconds: number) =>
+  seconds < 60 ? "just now" : seconds < 3600 ? `${Math.round(seconds / 60)} min ago` : `${Math.round(seconds / 3600)} h ago`;
+const seenAt = (iso: string) => ago((Date.now() - new Date(iso).getTime()) / 1000);
+
+/** Who is using Theo now, refreshed every few seconds while the dialog is open. */
+function RightNowSection({ open }: { open: boolean }) {
+  const [now, setNow] = useState<RightNow | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const load = () => getRightNow().then((d) => live && setNow(d)).catch(() => {});
+    load();
+    const t = setInterval(load, 5000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, [open]);
+  if (!now) return null;
+  return (
+    <fieldset>
+      <legend>Right now</legend>
+      {now.answering.length === 0 ? (
+        <p className="muted small">Nobody is waiting for an answer, so it's a good moment to deploy.</p>
+      ) : (
+        <table className="usage-table">
+          <tbody>
+            {now.answering.map((a, i) => (
+              <tr key={i}>
+                <td><strong>{a.name}</strong> is waiting</td>
+                <td>{clock(a.seconds)}</td>
+                <td className="muted small">{a.question.slice(0, 80)}{a.question.length > 80 ? "…" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {now.open.length > 0 && (
+        <p className="small">
+          Chats open:{" "}
+          {now.open.map((o, i) => (
+            <span key={i}>
+              {i > 0 && ", "}
+              {o.name} <span className="muted">(asked {o.questions}, last {ago(o.idle_seconds)})</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {now.recent.length > 0 && (
+        <table className="usage-table">
+          <thead>
+            <tr><th>Active in the last day</th><th>Last seen</th><th>Questions</th></tr>
+          </thead>
+          <tbody>
+            {now.recent.map((r) => (
+              <tr key={r.id}><td title={r.username}>{r.name}</td><td>{seenAt(r.last_seen)}</td><td>{r.questions}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </fieldset>
+  );
+}
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${n ?? 0}`);
@@ -35,6 +100,7 @@ export function UsageDialog({ open, onClose }: { open: boolean; onClose: () => v
     >
       <div className="prefs-body">
         <h2 id="usage-title">Usage</h2>
+        <RightNowSection open={open} />
         <div className="seg">
           {[1, 7, 30, 90].map((d) => (
             <label key={d} className="choice">

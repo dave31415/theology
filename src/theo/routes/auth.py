@@ -175,3 +175,10 @@ def typical_times(_: User = Depends(current_user)):
     """How long answers usually take, so the page can tell readers what to expect."""
     from theo import costs
     return costs.typical_times()
+
+
+@router.get("/api/admin/now")
+def right_now(_: User = Depends(owner_only)):
+    """Who is using Theo: answers being written, chats open, and accounts active in the last day."""
+    from theo.routes.chat import sessions
+    return sessions.snapshot() | {"recent": accounts.recently_active(24)}

@@ -245,3 +245,15 @@ export async function listAnswerFeedback(question: string, conversation: string 
 export async function listMyFeedback(): Promise<FeedbackItem[]> {
   return json(await fetch("/api/my-feedback"));
 }
+
+
+export type RightNow = {
+  answering: { name: string; question: string; seconds: number }[];
+  open: { name: string; idle_seconds: number; questions: number; asleep: boolean }[];
+  recent: { id: number; username: string; name: string; last_seen: string; questions: number }[];
+};
+
+/** Owner only: who is using Theo right now. */
+export async function getRightNow(): Promise<RightNow> {
+  return json(await fetch("/api/admin/now"));
+}

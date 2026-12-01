@@ -85,6 +85,8 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    if "last_seen" not in {r[1] for r in db.execute("PRAGMA table_info(users)")}:
+        db.execute("ALTER TABLE users ADD COLUMN last_seen TEXT")     # added 2026-12: Right now in Usage
     return db
 
 
@@ -152,7 +154,17 @@ def set_disabled(username: str, disabled: bool) -> None:
 
 def users() -> list[sqlite3.Row]:
     with connect() as db:
-        return db.execute("SELECT id, username, name, role, created, disabled FROM users ORDER BY id").fetchall()
+        return db.execute("SELECT id, username, name, role, created, disabled, last_seen FROM users ORDER BY id").fetchall()
+
+
+def recently_active(hours: int = 24) -> list[dict]:
+    """Accounts seen in the last `hours`, most recent first, with their questions in that time."""
+    since = (_now() - timedelta(hours=hours)).isoformat()
+    with connect() as db:
+        return [dict(r) for r in db.execute("""
+            SELECT u.id, u.username, u.name, u.last_seen,
+                   (SELECT count(*) FROM questions q WHERE q.user_id = u.id AND q.at > ?) AS questions
+            FROM users u WHERE u.last_seen > ? ORDER BY u.last_seen DESC""", (since, since))]
 
 
 def owner() -> User | None:
@@ -229,6 +241,8 @@ def user_for(token: str | None) -> User | None:
         if row and row["login_expires"] < (now + timedelta(days=LOGIN_DAYS - 1)).isoformat():
             db.execute("UPDATE logins SET expires=? WHERE token=?",
                        ((now + timedelta(days=LOGIN_DAYS)).isoformat(), _hash(token)))
+        if row and (row["last_seen"] or "") < (now - timedelta(minutes=1)).isoformat():
+            db.execute("UPDATE users SET last_seen=? WHERE id=?", (now.isoformat(), row["id"]))   # once a minute
     return _user(row)
 
 

@@ -226,3 +226,21 @@ def test_feedback_on_an_answer_is_kept_and_shown_back(monkeypatch, tmp_path):
     assert [f["kind"] for f in anna.get("/api/my-feedback").json()] == ["suggestion", "answer", "answer"]
     text = (tmp_path / "f.md").read_text()
     assert "· answer · open" in text and "**Rating:** 2/5, a little useful" in text and "**Comment:** Missed Berkhof." in text
+
+
+def test_right_now_shows_who_is_using_theo():
+    from theo.routes import chat
+    boss = client_for("boss", "owner")
+    anna = client_for("anna")
+    assert anna.get("/api/admin/now").status_code == 403                    # the owner's view only
+    anna.get("/api/me")                                                       # seen
+    user = accounts.authenticate("anna", "correct horse battery")
+    s = chat.sessions.new(user=user)
+    s.questions.append("What is union with Christ?")
+    s.busy = True
+    now = boss.get("/api/admin/now").json()
+    assert [(a["name"], a["question"]) for a in now["answering"]] == [("Anna", "What is union with Christ?")]
+    assert {r["username"] for r in now["recent"]} >= {"anna", "boss"}
+    s.busy = False
+    assert boss.get("/api/admin/now").json()["open"][0]["name"] == "Anna"
+    chat.sessions.by_id.pop(s.id)

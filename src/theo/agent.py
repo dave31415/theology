@@ -141,6 +141,7 @@ class Session:
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
         self.cost_total = 0.0      # Claude Code reports the chat's running cost; we report per turn
         self.user = None           # set by Sessions.new
+        self.turn_started: float | None = None
 
     async def close(self) -> None:
         llmcache.stats.forget(self.key)
@@ -191,6 +192,7 @@ class Session:
     async def _ask(self, text: str, refresh: bool):
         t0 = time.monotonic()
         self.last_used = t0
+        self.turn_started = t0                # for Right now in the owner's Usage
         self.interrupted = False
         if self.dirty:
             await self._drain()
@@ -348,6 +350,22 @@ class Sessions:
         if not conversation:
             return []
         return [s for s in self.by_id.values() if s is not but and s.conversation == conversation]
+
+    def snapshot(self) -> dict:
+        """Right now: answers being written, and chats open (for the owner's Usage)."""
+        now = time.monotonic()
+        answering, open_ = [], []
+        for s in self.by_id.values():
+            who = s.user.name if s.user else "Local (no sign-in)"
+            if s.busy or s.lock.locked():
+                answering.append({"name": who, "question": s.questions[-1] if s.questions else "",
+                                  "seconds": round(now - (s.turn_started or now))})
+            else:
+                open_.append({"name": who, "idle_seconds": round(now - s.last_used), "questions": len(s.questions),
+                              "asleep": s.suspended or not s.connected})
+        answering.sort(key=lambda a: -a["seconds"])
+        open_.sort(key=lambda o: o["idle_seconds"])
+        return {"answering": answering, "open": open_}
 
     def active(self) -> int:
         """How many chats are answering right now (each runs a Claude Code process and its tools)."""
