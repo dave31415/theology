@@ -70,3 +70,13 @@ describe("fromStored", () => {
     expect(fromStored("not json").theme).toBe("system");
   });
 });
+
+import { duration } from "../components/Chat";
+
+describe("duration", () => {
+  it("reads as people say it", () => {
+    expect([duration(0.4), duration(38.2), duration(60), duration(84), duration(125.6)]).toEqual([
+      "0 s", "38 s", "1 min", "1 min 24 s", "2 min 6 s",
+    ]);
+  });
+});

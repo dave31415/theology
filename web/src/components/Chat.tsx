@@ -154,6 +154,12 @@ function TurnView({
         )}
         {turn.note && <p className="muted small">{turn.note}</p>}
         {turn.text && <AnswerView text={turn.text} onPassage={onPassage} />}
+        {!turn.streaming && turn.timing && !turn.error && (
+          <p className="answer-time">
+            Answered in {duration(turn.timing.total)}
+            {turn.cached === "all" ? " (from the cache)" : ""}
+          </p>
+        )}
         {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
@@ -178,6 +184,15 @@ function TurnView({
       </div>
     </article>
   );
+}
+
+/** Seconds as people say them: "38 s", "1 min 24 s", "2 min". */
+export function duration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  const rest = s % 60;
+  return rest ? `${m} min ${rest} s` : `${m} min`;
 }
 
 export function Chat({
