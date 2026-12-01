@@ -391,3 +391,11 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .whats-new-card ul, .whats-new-list { margin: 6px 0 8px; padding-left: 20px; }
 .whats-new-card li, .whats-new-list li { margin: 3px 0; }
 .whats-new-dismiss { margin-top: 2px; }
+
+/* Reading while Theo writes: the latest turn is tall enough for its question to sit at the top of
+   the screen, and "Latest" jumps to text arriving below. */
+.chat { position: relative; }
+.turns > .turn:last-of-type { min-height: calc(100dvh - 230px); }
+.turns-end { height: 1px; }
+.latest { position: absolute; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 5;
+  border-radius: 999px; box-shadow: var(--shadow); background: var(--surface); }

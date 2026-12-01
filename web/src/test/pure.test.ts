@@ -100,3 +100,19 @@ describe("typical-time wording", () => {
     expect([clock(5), clock(65), clock(600)]).toEqual(["0:05", "1:05", "10:00"]);
   });
 });
+
+import { unseen } from "../components/WhatsNew";
+
+describe("What's new: what a browser hasn't seen", () => {
+  const entries = [
+    { date: "2026-12-03", items: ["c"] },
+    { date: "2026-12-01", items: ["b2", "b1", "a"] }, // newest line first
+  ];
+  it("shows everything to a new reader, and nothing once seen", () => {
+    expect(unseen(entries, "").length).toBe(2);
+    expect(unseen(entries, "2026-12-03#1")).toEqual([]);
+  });
+  it("shows newer entries, and lines added to the entry last seen", () => {
+    expect(unseen(entries, "2026-12-01#2")).toEqual([{ date: "2026-12-03", items: ["c"] }, { date: "2026-12-01", items: ["b2"] }]);
+  });
+});

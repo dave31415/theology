@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { whatsNew } from "../whatsNew";
 
 const KEY = "theo.whatsNewSeen";
-const latest = whatsNew[0]?.date ?? "";
+// What this browser has seen: the latest entry's date and how many of its lines, so a line added
+// to an entry of the same day still counts as new ("2026-12-01#7").
+const latest = whatsNew[0] ? `${whatsNew[0].date}#${whatsNew[0].items.length}` : "";
 
 function seen(): string {
   try {
@@ -20,15 +22,26 @@ function markSeen() {
   }
 }
 
+/** The lines this browser hasn't seen: whole newer entries, and lines added to the entry it last saw. */
+export function unseen(entries = whatsNew, mark = seen()): { date: string; items: string[] }[] {
+  const [date, n] = mark.split("#");
+  const count = Number(n) || 0;
+  const out = [];
+  for (const e of entries) {
+    if (!date || e.date > date) out.push(e);
+    else if (e.date === date && e.items.length > count) out.push({ date: e.date, items: e.items.slice(0, e.items.length - count) });
+  }
+  return out;
+}
+
 const day = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" });
 
 /** On the welcome screen: one folded line, closed until opened, while this browser has changes
  *  it hasn't seen. The ✕ dismisses it until there is something newer. */
 export function WhatsNewCard({ onOpenAll }: { onOpenAll: () => void }) {
-  const [show, setShow] = useState(() => latest !== "" && seen() < latest);
+  const [show, setShow] = useState(() => unseen().length > 0);
   if (!show) return null;
-  const since = seen();
-  const fresh = whatsNew.filter((e) => e.date > since).slice(0, 2);
+  const fresh = unseen().slice(0, 2);
   const count = fresh.reduce((n, e) => n + e.items.length, 0);
   const dismiss = () => (markSeen(), setShow(false));
   return (

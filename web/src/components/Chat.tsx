@@ -259,9 +259,26 @@ export function Chat({
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
+  // Reading while Theo writes: a new question is scrolled to the top once, and the answer then grows
+  // below it without moving the page (chasing each new line makes the text impossible to read).
+  // "Latest" jumps down when text is arriving below the screen.
+  const scroller = useRef<HTMLDivElement>(null);
+  const count = turns.length;
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [turns]);
+    if (!count) return;
+    const all = scroller.current?.querySelectorAll(".turn");
+    all?.[all.length - 1]?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [count]);
+  const [below, setBelow] = useState(false);      // is the end of the conversation off screen?
+  useEffect(() => {
+    const root = scroller.current;
+    const target = end.current;
+    if (!root || !target) return;
+    const io = new IntersectionObserver(([e]) => setBelow(!e.isIntersecting), { root, threshold: 0 });
+    io.observe(target);
+    return () => io.disconnect();
+  }, []);
+  const streaming = turns.some((t) => t.streaming);
 
   const send = () => {
     const t = draft.trim();
@@ -272,7 +289,7 @@ export function Chat({
 
   return (
     <section className="chat">
-      <div className={`turns ${earlier ? "saved" : ""}`}>
+      <div className={`turns ${earlier ? "saved" : ""}`} ref={scroller}>
         {earlier && <SavedConversation markdown={earlier} onPassage={onPassage} />}
         {turns.length === 0 && !earlier && (
           <div className="welcome">
@@ -306,8 +323,13 @@ export function Chat({
           />
         ))}
         {notice && <p className="notice">{notice}</p>}
-        <div ref={end} />
+        <div ref={end} className="turns-end" />
       </div>
+      {streaming && below && (
+        <button className="btn latest" onClick={() => end.current?.scrollIntoView({ block: "end", behavior: "smooth" })}>
+          ↓ Latest
+        </button>
+      )}
       <form
         className="composer"
         onSubmit={(e) => {
