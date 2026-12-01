@@ -3,10 +3,14 @@
 
 export const content = {
   logoAlt: "Theo — Explore theology",
-  welcome:
-    "Ask a question in systematic theology. Answers come from the library: Scripture, the " +
-    "Westminster Standards and other confessions, the systematic theologies, and the " +
-    "specialist shelves. Every claim is cited.",
+  /** The welcome screen, one string per paragraph. */
+  welcome: [
+    "Ask a question in theology.",
+    "Answers come from the library: Scripture, the Westminster Standards and other confessions, the " +
+      "systematic theologies, and the specialist shelves. Every claim is cited.",
+    "Click a source, a Scripture reference or a passage in an answer to open it in a side panel, " +
+      "where you can read on.",
+  ],
   examples: [
     "What is justification?",
     "Is regeneration prior to faith? Compare the authors.",

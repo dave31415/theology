@@ -231,7 +231,9 @@ export function Chat({
               <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="200" height="200" />
               <img className="logo-for-dark" src="/logo-dark.png" alt={content.logoAlt} width="200" height="200" />
             </h1>
-            <p>{content.welcome}</p>
+            {content.welcome.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
             <div className="examples">
               {content.examples.map((q) => (
                 <button key={q} className="example" onClick={() => onSend(q)} disabled={busy}>

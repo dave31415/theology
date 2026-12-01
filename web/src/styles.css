@@ -114,7 +114,8 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .turns > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 
 .welcome { margin-top: 12vh; text-align: center; }
-.welcome p { color: var(--muted); max-width: 560px; margin: 0 auto 24px; font-size: 1rem; }
+.welcome p { color: var(--muted); max-width: 560px; margin: 0 auto 14px; font-size: 1rem; }
+.welcome p:last-of-type { margin-bottom: 24px; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .example {
   background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
