@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
+  errorText,
   getConversation,
   interrupt,
   listConversations,
@@ -164,7 +165,7 @@ export default function App() {
       }
       placeLastTurn(gen, session.current);
     } catch (err) {
-      apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
+      apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {
       finish(gen);
     }
@@ -223,7 +224,7 @@ export default function App() {
       // The server counted it as another question in this chat (Refresh indexes).
       answered.current[sid] = (answered.current[sid] ?? 0) + 1;
     } catch (err) {
-      apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
+      apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {
       finish(gen);
       updateTurn(gen, i, (x) =>
@@ -264,7 +265,7 @@ export default function App() {
         if (gen === generation.current) setTurns(before);
         setNotice(`${err.message.replace(/\.?$/, ".")} The answers above are still shown.`);
       } else
-        apply({ type: "done", answer: "", read: [], cost_usd: null, error: String((err as Error).message ?? err) });
+        apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {
       finish(gen);
     }
@@ -305,7 +306,7 @@ export default function App() {
       setNotice(null);
       setView({ kind: "saved", name: c.name, markdown: c.markdown, session: resume });
     } catch (err) {
-      setNotice(String((err as Error).message ?? err));
+      setNotice(errorText(err));
     }
   };
 

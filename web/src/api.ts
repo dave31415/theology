@@ -212,3 +212,14 @@ export type MyUsage = {
 export async function getMyUsage(days: number): Promise<MyUsage> {
   return json(await fetch(`/api/costs?days=${days}`));
 }
+
+
+/** An error as the reader should see it. A dropped connection (Safari: "Load failed", Chrome:
+ *  "Failed to fetch", Firefox: "NetworkError…") usually means Theo restarted for an update, or the
+ *  reader's network went away; say that rather than the browser's terse wording. */
+export function errorText(err: unknown): string {
+  const msg = String((err as Error)?.message ?? err);
+  if (err instanceof TypeError && /load failed|failed to fetch|networkerror|network connection was lost/i.test(msg))
+    return "The connection to Theo was lost before the answer finished (it may have been updating, or your network dropped). Please ask again.";
+  return msg;
+}

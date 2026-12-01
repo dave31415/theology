@@ -688,6 +688,10 @@ theology/                         # dev mode runs here
      faster and cheaper, but needs checking against answer quality first.
   Done 2026-11-30: `st read` 2.2 s -> 0.2 s (an index-friendly subtree query) and `st search`
   4.1 s -> 2.1 s (a covering index for search's joins).
+- **Graceful restart on deploy** (discussed 2026-11-30): a deploy cuts off answers being written
+  ("Load failed" in Safari). Before switching containers, `deploy/update.sh` would put Theo in a
+  draining state (new questions get "Theo is updating, back in a minute"), wait for running answers
+  to finish (up to a few minutes, using the active-answer count), then switch. About an hour.
 - **Answers that survive a dropped connection** (discussed 2026-11-30; matters most on phones,
   where locking the screen or switching apps drops the connection and stops the answer): let the
   server finish the turn when the browser goes away and keep its events, and have the page pick

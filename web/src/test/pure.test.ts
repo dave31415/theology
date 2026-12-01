@@ -80,3 +80,13 @@ describe("duration", () => {
     ]);
   });
 });
+
+import { errorText } from "../api";
+
+describe("errorText", () => {
+  it("explains a dropped connection in any browser's wording", () => {
+    for (const m of ["Load failed", "Failed to fetch", "NetworkError when attempting to fetch resource."])
+      expect(errorText(new TypeError(m))).toMatch(/connection to Theo was lost/);
+    expect(errorText(new Error("Still answering the last question"))).toBe("Still answering the last question");
+  });
+});
