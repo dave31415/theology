@@ -1,13 +1,19 @@
-"""Feedback from readers, appended to improvements/feedback.md for triage in dev mode."""
+"""Feedback from readers: general messages (the Feedback dialog) and notes on one answer (the row
+under each answer: helpful or not, and comments). Each is stored in data/app.db (table feedback),
+so readers can see what they sent, and appended to improvements/feedback.md (THEO_FEEDBACK_FILE on
+a server) for triage in dev mode (`deploy/feedback.sh`)."""
 
 from __future__ import annotations
 
 import os
+import sqlite3
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from st import paths
 from st.paths import ROOT
 from theo.accounts import User
 from theo.routes.auth import current_user
@@ -18,6 +24,24 @@ FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "pro
                   "content": "wrong or missing content", "other": "other"}
 FEEDBACK_FILE = Path(os.environ["THEO_FEEDBACK_FILE"]) if os.environ.get("THEO_FEEDBACK_FILE") \
     else ROOT / "improvements" / "feedback.md"     # on a server: THEO_FEEDBACK_FILE on the data volume
+RATINGS = {"up": "helpful", "down": "not helpful"}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY, at TEXT NOT NULL, user_id INTEGER, kind TEXT NOT NULL,
+  rating TEXT, text TEXT NOT NULL DEFAULT '', question TEXT, answer TEXT, conversation TEXT
+);
+CREATE INDEX IF NOT EXISTS feedback_user ON feedback(user_id, at);
+"""
+
+
+def connect() -> sqlite3.Connection:
+    db_path = paths.DATA / "app.db"
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    db.executescript(SCHEMA)
+    return db
 
 
 class FeedbackContext(BaseModel):
@@ -32,27 +56,96 @@ class Feedback(BaseModel):
     context: FeedbackContext | None = None
 
 
-@router.post("/api/feedback")
-def feedback(req: Feedback, user: User = Depends(current_user)):
-    """Append the reader's feedback to improvements/feedback.md, in the improvement log's entry
-    style, for triage in dev mode."""
-    from datetime import date
-    kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
-    one = lambda t: " ".join(t.split())
-    entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**From:** {user.name} ({user.username})",
-             f"**Feedback:** {one(req.text)}"]
-    c = req.context
-    if c and (c.question or c.answer):
-        entry.append(f"**Question:** {one(c.question)}")
-        if c.answer:
-            snippet = one(c.answer)
-            entry.append(f"**Answer (start):** {snippet[:600]}{'…' if len(snippet) > 600 else ''}")
-        if c.conversation:
-            entry.append(f"**Conversation:** {c.conversation}")
+class AnswerFeedback(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    answer: str = Field(default="", max_length=4000)
+    conversation: str | None = Field(default=None, max_length=100)
+    rating: str | None = None                      # up | down
+    text: str = Field(default="", max_length=4000)
+
+
+def _one(t: str) -> str:
+    return " ".join(t.split())
+
+
+def _snippet(t: str) -> str:
+    s = _one(t)
+    return f"{s[:600]}{'…' if len(s) > 600 else ''}"
+
+
+def _append(heading: str, user: User, lines: list[str]) -> None:
+    """Add an entry to the triage file, in the improvement log's entry style."""
     FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
     if not FEEDBACK_FILE.exists():
-        FEEDBACK_FILE.write_text("# Feedback from Theo\n\nSent from the app's Feedback dialog; triaged in dev mode "
-                                 "alongside improvements/log.md.\n", encoding="utf-8")
+        FEEDBACK_FILE.write_text("# Feedback from Theo\n\nSent from the app's Feedback dialog and the row under each "
+                                 "answer; triaged in dev mode alongside improvements/log.md.\n", encoding="utf-8")
+    entry = [f"\n### {date.today().isoformat()} · {heading} · open", f"**From:** {user.name} ({user.username})", *lines]
     with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
         f.write("\n".join(entry) + "\n")
+
+
+def _store(user: User, kind: str, text: str, rating=None, question=None, answer=None, conversation=None) -> dict:
+    now = datetime.now(timezone.utc).isoformat()
+    with connect() as db:
+        cur = db.execute("INSERT INTO feedback (at, user_id, kind, rating, text, question, answer, conversation) "
+                         "VALUES (?,?,?,?,?,?,?,?)", (now, user.id, kind, rating, text, question, answer, conversation))
+    return {"id": cur.lastrowid, "at": now, "kind": kind, "rating": rating, "text": text, "question": question}
+
+
+@router.post("/api/feedback")
+def feedback(req: Feedback, user: User = Depends(current_user)):
+    """A general message from the Feedback dialog."""
+    kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
+    c = req.context
+    lines = [f"**Feedback:** {_one(req.text)}"]
+    if c and (c.question or c.answer):
+        lines.append(f"**Question:** {_one(c.question)}")
+        if c.answer:
+            lines.append(f"**Answer (start):** {_snippet(c.answer)}")
+        if c.conversation:
+            lines.append(f"**Conversation:** {c.conversation}")
+    _append(kind, user, lines)
+    _store(user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
+           answer=(c.answer or None) if c else None, conversation=c.conversation if c else None)
     return {"ok": True}
+
+
+@router.post("/api/answer-feedback")
+def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user)):
+    """A note on one answer: helpful or not (up/down), a comment, or both."""
+    rating = req.rating if req.rating in RATINGS else None
+    text = _one(req.text)
+    if not rating and not text:
+        raise HTTPException(400, "Choose helpful or not, or write a comment.")
+    lines = [f"**Question:** {_one(req.question)}"]
+    if rating:
+        lines.append(f"**Rating:** {RATINGS[rating]}")
+    if text:
+        lines.append(f"**Comment:** {text}")
+    if req.answer:
+        lines.append(f"**Answer (start):** {_snippet(req.answer)}")
+    if req.conversation:
+        lines.append(f"**Conversation:** {req.conversation}")
+    _append("answer", user, lines)
+    return _store(user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
+
+
+@router.get("/api/answer-feedback")
+def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user)):
+    """What this reader has said about one answer (a question in a conversation), oldest first."""
+    q = "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? AND kind='answer' AND question=?"
+    args: list = [user.id, _one(question)]
+    if conversation:
+        q += " AND conversation=?"
+        args.append(conversation)
+    with connect() as db:
+        return [dict(r) for r in db.execute(q + " ORDER BY at", args)]
+
+
+@router.get("/api/my-feedback")
+def my_feedback(user: User = Depends(current_user)):
+    """Everything this reader has sent, newest first."""
+    with connect() as db:
+        return [dict(r) for r in db.execute(
+            "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? ORDER BY at DESC LIMIT 500",
+            (user.id,))]

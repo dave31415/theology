@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Under each answer you can say whether it helped and add comments; you'll see what you wrote, and the Feedback dialog lists everything you've sent.",
       "While Theo writes, the page stays put so you can read from the top; a Latest button jumps to the newest text.",
       "A clock runs while Theo works, with how long answers usually take, and each answer says how long it took.",
       "Invitation links are shorter.",

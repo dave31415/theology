@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { content } from "../content";
 import { pickExamples } from "../examples";
 import { WhatsNewCard } from "./WhatsNew";
+import { AnswerFeedback } from "./AnswerFeedback";
 import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
@@ -22,6 +23,7 @@ export type Turn = {
   cost?: number | null;
   timing?: Timing | null;
   started?: number; // when the current answer (or Go deeper) was asked for, Date.now()
+  conversation?: string | null; // the saved conversation this answer belongs to (for feedback)
   cached?: Cached;
   server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
   // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
@@ -188,6 +190,10 @@ function TurnView({
           </p>
         )}
         {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
+        {!turn.streaming && !turn.error && turn.text && (
+          <AnswerFeedback question={turn.question} answer={turn.versions?.regular ?? turn.text}
+                          conversation={turn.conversation ?? null} />
+        )}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
             <summary>Passages read</summary>

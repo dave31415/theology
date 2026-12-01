@@ -223,3 +223,25 @@ export function errorText(err: unknown): string {
     return "The connection to Theo was lost before the answer finished (it may have been updating, or your network dropped). Please ask again.";
   return msg;
 }
+
+/** Something a reader sent: kind "answer" for a note on one answer (rating up/down and/or text). */
+export type FeedbackItem = { id: number; at: string; kind: string; rating: "up" | "down" | null; text: string; question: string | null };
+
+export async function sendAnswerFeedback(f: {
+  question: string;
+  answer: string;
+  conversation: string | null;
+  rating?: "up" | "down";
+  text?: string;
+}): Promise<FeedbackItem> {
+  return json(await post("/api/answer-feedback", f));
+}
+
+export async function listAnswerFeedback(question: string, conversation: string | null): Promise<FeedbackItem[]> {
+  const q = new URLSearchParams({ question, ...(conversation ? { conversation } : {}) });
+  return json(await fetch(`/api/answer-feedback?${q}`));
+}
+
+export async function listMyFeedback(): Promise<FeedbackItem[]> {
+  return json(await fetch("/api/my-feedback"));
+}

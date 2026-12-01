@@ -1,4 +1,43 @@
 import { useEffect, useRef, useState } from "react";
+import { listMyFeedback, type FeedbackItem } from "../api";
+
+const LABELS: Record<string, string> = {
+  suggestion: "Suggestion", feature: "Feature request", problem: "Something went wrong",
+  content: "Wrong or missing content", other: "Other", answer: "On an answer",
+};
+const when = (at: string) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
+/** Everything this reader has sent, newest first. */
+function MyFeedback({ onBack }: { onBack: () => void }) {
+  const [items, setItems] = useState<FeedbackItem[] | null>(null);
+  useEffect(() => {
+    listMyFeedback().then(setItems).catch(() => setItems([]));
+  }, []);
+  return (
+    <div className="prefs-body">
+      <h2>Your feedback</h2>
+      {!items && <p className="muted">Loading…</p>}
+      {items && items.length === 0 && <p className="muted">You haven't sent any feedback yet.</p>}
+      {items && items.length > 0 && (
+        <ul className="my-feedback">
+          {items.map((i) => (
+            <li key={i.id}>
+              <div className="muted small">
+                {when(i.at)} · {LABELS[i.kind] ?? i.kind}
+                {i.rating ? ` · ${i.rating === "up" ? "👍 helpful" : "👎 not helpful"}` : ""}
+              </div>
+              {i.question && <div className="small"><em>{i.question}</em></div>}
+              {i.text && <div>{i.text}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="prefs-actions">
+        <button type="button" className="btn" onClick={onBack}>Back</button>
+      </div>
+    </div>
+  );
+}
 
 const KINDS = [
   { id: "suggestion", label: "Suggestion" },
@@ -26,12 +65,14 @@ export function FeedbackDialog({
   const [text, setText] = useState("");
   const [include, setInclude] = useState(true);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [mine, setMine] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
       setState("idle");
+      setMine(false);
       d.showModal();
     } else if (!open && d.open) d.close();
   }, [open]);
@@ -62,6 +103,9 @@ export function FeedbackDialog({
       onClick={(e) => e.target === ref.current && ref.current?.close()}
       aria-labelledby="feedback-title"
     >
+      {mine ? (
+        <MyFeedback onBack={() => setMine(false)} />
+      ) : (
       <form
         className="prefs-body"
         onSubmit={(e) => {
@@ -70,7 +114,12 @@ export function FeedbackDialog({
         }}
       >
         <h2 id="feedback-title">Feedback</h2>
-        <p className="muted small">Suggestions and problems go to the people who maintain Theo.</p>
+        <p className="muted small">
+          Suggestions and problems go to the people who maintain Theo.{" "}
+          <button type="button" className="link-btn small" onClick={() => setMine(true)}>
+            See what you've sent
+          </button>
+        </p>
         <fieldset>
           <legend>About</legend>
           <div className="seg">
@@ -113,6 +162,7 @@ export function FeedbackDialog({
           </button>
         </div>
       </form>
+      )}
     </dialog>
   );
 }
