@@ -96,7 +96,7 @@ export async function acceptInvitation(token: string, username: string, name: st
 }
 
 /** Owner only: a one-time invitation link. */
-export async function createInvitation(note: string): Promise<{ link: string; days: number }> {
+export async function createInvitation(note: string): Promise<{ link: string; days: number; daily_questions: number | null }> {
   return json(await post("/api/invitations", { note }));
 }
 

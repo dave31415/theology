@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { createInvitation } from "../api";
+import { content } from "../content";
+
+/** The invitation message with the link, the site's address and the link's lifetime filled in. */
+function message(link: string, days: number, questions: number | null): string {
+  const site = new URL(link).origin;
+  return content.inviteMessage
+    .replace("{link}", link)
+    .replace("{site}", site)
+    .replace("{days}", String(days))
+    .replace("{questions}", questions == null ? "unlimited" : String(questions));
+}
 
 /** Owner only: make a one-time invitation link to send a friend. */
 export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState("");
   const [link, setLink] = useState<string | null>(null);
+  const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -15,6 +27,7 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (open && !d.open) {
       setNote("");
       setLink(null);
+      setText("");
       setError(null);
       setCopied(false);
       d.showModal();
@@ -25,16 +38,20 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
   const make = async () => {
     setError(null);
     try {
-      setLink((await createInvitation(note)).link);
+      const inv = await createInvitation(note);
+      setLink(inv.link);
+      setText(message(inv.link, inv.days, inv.daily_questions));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
   };
-  const copy = async () => {
+  const [copied2, setCopied2] = useState<"message" | "link" | null>(null);
+  const copy = async (what: "message" | "link") => {
     if (!link) return;
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(what === "message" ? text : link);
       setCopied(true);
+      setCopied2(what);
     } catch {
       /* select it by hand */
     }
@@ -66,12 +83,14 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
         ) : (
           <>
             <p className="muted small">
-              Send this link to them. It works once, for 14 days, and they choose their own username and password.
+              Send this to them by text or email; edit it as you like. The link works once, for 14 days, and they
+              choose their own username and password.
             </p>
-            <input className="text-input" readOnly value={link} onFocus={(e) => e.target.select()} />
+            <textarea className="invite-message" rows={9} value={text} onChange={(e) => setText(e.target.value)} />
             <div className="prefs-actions">
-              <button className="btn" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
-              <button className="btn primary" onClick={() => ref.current?.close()}>Done</button>
+              <button className="btn" onClick={() => copy("link")}>{copied && copied2 === "link" ? "Link copied" : "Copy link only"}</button>
+              <button className="btn primary" onClick={() => copy("message")}>{copied && copied2 === "message" ? "Message copied" : "Copy message"}</button>
+              <button className="btn" onClick={() => ref.current?.close()}>Done</button>
             </div>
           </>
         )}

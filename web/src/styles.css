@@ -368,3 +368,5 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .usage-table td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quota-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
 .quota-bar span { display: block; height: 100%; background: var(--accent); }
+.invite-message { width: 100%; box-sizing: border-box; resize: vertical; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.9375rem; line-height: 1.45; }

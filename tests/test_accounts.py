@@ -55,7 +55,9 @@ def test_too_many_failed_logins():
 
 def test_invitations():
     owner = client_for("owner", "owner")
-    link = owner.post("/api/invitations", json={"note": "for Ben"}).json()["link"]
+    inv = owner.post("/api/invitations", json={"note": "for Ben"}).json()
+    assert inv["days"] == 14 and inv["daily_questions"] == 15
+    link = inv["link"]
     token = link.rsplit("/", 1)[1]
     c = TestClient(app)
     assert c.get(f"/api/invitations/{token}").status_code == 200

@@ -128,7 +128,9 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
     except AccountError as e:
         raise HTTPException(400, str(e))
     base = os.environ.get("THEO_PUBLIC_URL") or str(request.base_url).rstrip("/")
-    return {"link": f"{base}/invite/{token}", "days": accounts.INVITE_DAYS}
+    friend = User(-1, "", "", req.role)
+    return {"link": f"{base}/invite/{token}", "days": accounts.INVITE_DAYS,
+            "daily_questions": accounts.daily_limit(friend)}
 
 
 @router.get("/api/admin/costs")

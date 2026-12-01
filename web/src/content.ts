@@ -12,6 +12,13 @@ export const content = {
     "Is regeneration prior to faith? Compare the authors.",
     "How did Spurgeon preach on Romans 8:28?",
   ],
+  /** The message the owner sends with an invitation; {link}, {site}, {days} and {questions} are filled in. */
+  inviteMessage:
+    "I've been building a theology study tool called Theo, which answers questions from the Reformed " +
+    "confessions, systematic theologies, commentaries and sermons, with sources cited. I'd love your " +
+    "feedback. Here's your invitation (it works once, for {days} days):\n{link}\n\n" +
+    "After that, sign in at {site}. You get {questions} questions a day. There's a Feedback button in the menu; " +
+    "please use it! It's private between us friends, but not confidential: I can see stored conversations.",
   /** Under the favoured-shelves checkboxes in Answer preferences. */
   shelvesNote: "Scripture and the Westminster Standards still come first; these shelves are searched as well.",
 };
