@@ -9,9 +9,10 @@ ask() yields plain dict events for the browser:
   {"type": "reset"}                      the text so far was a progress note before a lookup
   {"type": "activity", "label", "tool", "detail"}   a tool call (label is for regular users)
   {"type": "result", "detail"}           the start of a tool's output (for the details view)
-  {"type": "done", "answer", "read", "cost_usd", "error", "cached", "conversation"}   the final
-      answer, Sources linked; cached is "all" if every API call came from the response cache,
-      "some" or "none"; conversation is the Claude Code session ID, which can be resumed later
+  {"type": "done", "answer", "read", "cost_usd", "error", "cached", "conversation", "settings"}
+      the final answer, Sources linked; cached is "all" if every API call came from the response
+      cache, "some" or "none"; conversation is the Claude Code session ID, which can be resumed
+      later; settings is the reader's settings for this chat, in words ([[name, value], ...])
 """
 
 from __future__ import annotations
@@ -33,7 +34,7 @@ from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
 from theo import llmcache, llmproxy, usage
-from theo.prefs import Prefs, prompt_addition
+from theo.prefs import Prefs, describe, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
 STUDY_DIR = ROOT / "study"
@@ -71,16 +72,21 @@ async def _deny(tool_name, tool_input, context):
 
 
 def _options(key: str, resume: str | None = None, append: str = "",
-             hidden: frozenset[str] = frozenset(), reader: bool = False) -> ClaudeAgentOptions:
+             hidden: frozenset[str] = frozenset(), reader: bool = False,
+             settings: list[list[str]] | None = None) -> ClaudeAgentOptions:
     """key: the chat's secret path on the local API pass-through (never sent to the browser).
     hidden: works this chat's `st` commands don't show (ST_HIDE). reader: someone other than the
-    owner, whose chat has no Read tool, so every text comes through `st` and its hiding."""
+    owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
+    settings: the reader's settings in words (theo.prefs.describe); the Stop hook saves them with
+    each question of the conversation (THEO_SETTINGS, read by st.conversation)."""
     port = os.environ.get("THEO_PORT", "8000")
     env = {"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",
            # Study mode has no use for the repo's git status, and it changes the prompt.
            "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"}
     if hidden:
         env["ST_HIDE"] = ",".join(sorted(hidden))
+    if settings:
+        env["THEO_SETTINGS"] = json.dumps(settings)
     return ClaudeAgentOptions(
         env=env,
         cwd=STUDY_DIR,
@@ -130,7 +136,9 @@ class Session:
                                           prompt_addition(prefs),
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader
-        self.client = ClaudeSDKClient(options=_options(self.key, resume, append, self.hidden, reader))
+        self.settings = describe(prefs)       # shown under each answer, and saved with it
+        self.client = ClaudeSDKClient(options=_options(self.key, resume, append, self.hidden, reader,
+                                                       self.settings))
         self.lock = asyncio.Lock()
         self.connected = False
         self.suspended = False     # its process was shut down while idle; restart it from the transcript
@@ -201,7 +209,7 @@ class Session:
         if not self.connected:
             if self.suspended:              # resume the conversation in a new process
                 self.client = ClaudeSDKClient(options=_options(self.key, self.conversation, self._append,
-                                                               self.hidden, self._reader))
+                                                               self.hidden, self._reader, self.settings))
                 self.suspended = False
                 self.cost_total = 0.0       # the new process counts its cost from zero
             await self.client.connect()
@@ -293,7 +301,7 @@ class Session:
         except Exception as e:                       # timing must never break an answer
             print(f"timing record failed: {e!r}")
         yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached, "timing": timing,
-               "conversation": self.conversation,
+               "conversation": self.conversation, "settings": self.settings,
                **_finish(shown_answer, commands, db)}
 
 

@@ -32,6 +32,7 @@ export type Turn = {
   view?: Version;
   working?: Version | null; // a version being made
   note?: string | null; // e.g. a summary citation that couldn't be checked
+  settings?: [string, string][] | null; // the reader's settings it was answered with, in words
 };
 
 export type Version = "terse" | "regular" | "extended";
@@ -207,6 +208,18 @@ function TurnView({
           </details>
         )}
         <Steps steps={turn.steps} details={details} />
+        {!turn.streaming && turn.settings && turn.settings.length > 0 && (
+          <details className="settings-used">
+            <summary>Settings used</summary>
+            <ul>
+              {turn.settings.map(([name, value]) => (
+                <li key={name}>
+                  {name}: {value}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {details && turn.cost != null && <p className="muted small">Cost: ${turn.cost.toFixed(4)}</p>}
         {details && turn.timing && (
           <p className="muted small">

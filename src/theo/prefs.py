@@ -50,6 +50,15 @@ class Prefs(BaseModel):
         return v if v in reader.lenses() else reader.DEFAULT_LENS
 
 
+def describe(p: Prefs | None) -> list[list[str]]:
+    """The chat's settings in the Settings page's words, for Settings used under each answer."""
+    p = p or Prefs()
+    rows = reader.describe(p.audience, p.tradition, p.lens)
+    if p.shelves:
+        rows.append(["More attention to", "; ".join(SHELVES[s] for s in p.shelves)])
+    return rows
+
+
 def prompt_addition(p: Prefs | None) -> str:
     """The text appended to the system prompt for a chat, or "" when nothing is set: the reader
     section (theo.reader), then favoured shelves."""

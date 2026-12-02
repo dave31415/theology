@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Under each answer, Settings used (closed until you open it) shows the settings it was answered with: who you said you are, your church background and what answers centre on. Saved conversations keep them for each question.",
       "The Formula of Concord (the Lutheran confession) is now split into its articles, so answers can point to the right one, such as its article on the Lord's Supper.",
       "More of the sources listed under an answer open when you click them, and answers no longer begin with a stray title.",
       "More from outside the Reformed tradition: Aquinas's Summa Theologica, Luther's Large Catechism, Wesley's sermons and his notes on the whole Bible, the works of Arminius, and a new Church Fathers shelf starting with Hilary of Poitiers and John of Damascus.",

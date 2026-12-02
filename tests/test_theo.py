@@ -172,6 +172,12 @@ def test_reader_choices_match_the_web_settings():
     assert ids("AUDIENCES") == set(w["audiences"])
     assert ids("TRADITIONS") == set(w["traditions"])
     assert set(re.findall(r'"(\w+)"', ts.split("export type Lens =")[1].split(";")[0])) == set(w["lenses"])
+    # the labels too: they show under each answer, in Settings used
+    labels = lambda name: dict(re.findall(r'id: "([^"]+)", label: "([^"]+)"', block(name)))
+    assert labels("AUDIENCES") == {k: v["label"] for k, v in w["audiences"].items()}
+    assert labels("TRADITIONS") == {k: v["label"] for k, v in w["traditions"].items()}
+    answers = (Path(__file__).parents[1] / "web" / "src" / "components" / "settings" / "Answers.tsx").read_text()
+    assert all(f'"{v["label"]}' in answers for v in w["lenses"].values())
 
 
 def test_new_session_takes_prefs():
@@ -334,3 +340,41 @@ def test_split_table():
     assert not el.findall(".//table") and "Lat" not in etree.tostring(el, encoding="unicode")
     assert [c.tag for c in kids[0]] == ["p", "pb"] and kids[1][1].get("n") == "11"   # pages travel along
     assert el[0].text == "Intro."
+
+
+def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
+    """Each answer records the settings it was asked with, in the Settings page's words: shown
+    under a live answer, and saved per question, so a conversation continued later with other
+    settings keeps the earlier questions' own."""
+    import json
+
+    from st import conversation as C
+    from theo.prefs import Prefs, describe
+    assert describe(None) == [["About you", "A Christian who wants to understand the faith better"],
+                              ["Church background", "Not set"], ["Answers centre on", "Reformed theology"]]
+    rows = dict(describe(Prefs(audience="student", tradition="lutheran", lens="own", shelves=["history"])))
+    assert rows["Answers centre on"] == "My own tradition (Lutheran)"
+    assert rows["Church background"] == "Lutheran" and "More attention to" in rows
+    assert dict(describe(Prefs(tradition="none", lens="own")))["Answers centre on"] == \
+        "My own tradition (No church background), so Reformed theology"
+    assert dict(describe(Prefs(tradition="presbyterian", lens="own")))["Answers centre on"] == \
+        "My own tradition (Presbyterian or Reformed)"
+
+    monkeypatch.setattr(C, "CONV_DIR", tmp_path)
+    monkeypatch.setattr(C, "SESSIONS", tmp_path / ".sessions.json")
+    monkeypatch.setattr(C, "SETTINGS", tmp_path / ".settings.json")
+    t = tmp_path / "t.jsonl"
+    turn = lambda q, a: [{"type": "user", "message": {"content": q}, "timestamp": "2026-12-01T10:00:00Z"},
+                         {"type": "assistant", "message": {"content": [{"type": "text", "text": a}]}}]
+    t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.")))
+    first = describe(Prefs(audience="child"))
+    monkeypatch.setenv("THEO_SETTINGS", json.dumps(first))
+    md = C.save("s1", t).read_text()
+    assert "<details><summary>Settings used</summary>" in md and "- About you: A child, with a parent" in md
+    # continued later, with other settings: the first question keeps its own
+    t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.") + turn("And faith?", "Trust.")))
+    monkeypatch.setenv("THEO_SETTINGS", json.dumps(describe(Prefs(audience="pastor"))))
+    md = C.save("s1", t).read_text()
+    assert md.index("A child, with a parent") < md.index("And faith?") < md.index("A pastor or teacher")
+    monkeypatch.delenv("THEO_SETTINGS")          # terminal study mode: nothing to show
+    assert "Settings used" not in C.render(None, [{"q": "Q", "answer": ["A"], "read": [], "time": None}])

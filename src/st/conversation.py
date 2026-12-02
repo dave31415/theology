@@ -8,6 +8,7 @@ whole each time: conversations/YYYY-MM-DD-<slug>.md.
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +18,10 @@ from st.model import slugify
 
 CONV_DIR = ROOT / "conversations"
 SESSIONS = CONV_DIR / ".sessions.json"
+# session ID -> the reader's settings for each question, in order ([[name, value], ...] or null).
+# Theo passes a chat's settings to its Claude Code process as THEO_SETTINGS; terminal study mode
+# has none. Kept apart from the Markdown, which is rebuilt from the transcript after every reply.
+SETTINGS = CONV_DIR / ".settings.json"
 NODE_IN_READ = re.compile(r"\bst\s+read\s+([a-z]\w*(?:\.[\w-]+)*)")
 ST_FIND = re.compile(r"\bst\s+find\b")
 NODES_IN_SOURCES = re.compile(r"\bst\s+sources\s+((?:[a-z]\w*(?:\.[\w-]+)*\s*)+)")
@@ -125,10 +130,12 @@ def _source(node_id: str) -> str:
         return f"`{node_id}`"
 
 
-def render(title: str | None, turns: list[dict]) -> str:
+def render(title: str | None, turns: list[dict], settings: list | None = None) -> str:
+    """settings: per turn, the reader's settings it was answered with ([[name, value], ...]) or
+    None; shown after Passages read."""
     date = _local_date(turns[0]["time"])
     out = [f"# {title or turns[0]['q'][:60]}", "", f"*{date}*", ""]
-    for t in turns:
+    for i, t in enumerate(turns):
         q = t["q"].strip()
         if "\n" in q or len(q) > 120:
             out += ["---", "", "## Question", "", "> " + q.replace("\n", "\n> "), ""]
@@ -139,7 +146,30 @@ def render(title: str | None, turns: list[dict]) -> str:
         if t["read"]:
             out += ["<details><summary>Passages read</summary>", ""]
             out += [f"- {_source(n)}" for n in t["read"]] + ["", "</details>", ""]
+        used = settings[i] if settings and i < len(settings) else None
+        if used:
+            out += ["<details><summary>Settings used</summary>", ""]
+            out += [f"- {name}: {value}" for name, value in used] + ["", "</details>", ""]
     return "\n".join(out)
+
+
+def _settings(session_id: str, n: int) -> list:
+    """Each turn's settings, recording the current ones (THEO_SETTINGS) for turns new since the
+    last save. Earlier turns keep theirs: a conversation continued later may use other settings."""
+    try:
+        everything = json.loads(SETTINGS.read_text())
+    except (OSError, json.JSONDecodeError):
+        everything = {}
+    try:
+        now = json.loads(os.environ.get("THEO_SETTINGS") or "null")
+    except json.JSONDecodeError:
+        now = None
+    kept = everything.get(session_id, [])
+    if len(kept) < n:
+        kept += [now] * (n - len(kept))
+        everything[session_id] = kept
+        SETTINGS.write_text(json.dumps(everything, indent=1))
+    return kept
 
 
 def save(session_id: str, transcript: Path) -> Path | None:
@@ -163,5 +193,5 @@ def save(session_id: str, transcript: Path) -> Path | None:
         sessions[session_id] = name
         SESSIONS.write_text(json.dumps(sessions, indent=1))
     path = CONV_DIR / name
-    path.write_text(render(title, turns), encoding="utf-8")
+    path.write_text(render(title, turns, _settings(session_id, len(turns))), encoding="utf-8")
     return path

@@ -20,6 +20,7 @@ export type AgentEvent =
       cached?: Cached;
       conversation?: string | null;
       timing?: Timing;
+      settings?: [string, string][]; // the reader's settings for this chat, in words
     };
 
 /** Seconds an answer took: in total, starting the agent, in the model, in tools; and its turns. */

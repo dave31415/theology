@@ -6,14 +6,18 @@
 # the study prompt. These are leanings and tone shifts, not different answers (CLAUDE.md,
 # Perspective): keep each paragraph modest.
 #
-# Ids must match web/src/settings.ts (AUDIENCES, TRADITIONS, Lens).
+# Ids and labels must match web/src/settings.ts (AUDIENCES, TRADITIONS, Lens) and the Answers
+# settings: the labels show under each answer, in Settings used.
 
 audiences:
   christian:   # the default: study/CLAUDE.md is already written for this reader
+    label: "A Christian who wants to understand the faith better"
     text: ""
   other:       # no description is asked for, so nothing is added
+    label: "Other"
     text: ""
   child:
+    label: "A child, with a parent"
     text: >-
       The reader is a child, reading with a parent. Use short sentences and everyday words, and
       keep the answer short. Where a children's catechism answers the question, start there: the
@@ -22,20 +26,24 @@ audiences:
       briefly, and suggest talking them over with a parent. Keep citations, but few.
     summary: "Write for a child: short sentences and everyday words."
   young:
+    label: "A young person"
     text: >-
       The reader is a young person, roughly 12 to 18. Write clearly and directly, without talking
       down. Explain theological terms the first time, use a concrete example where it helps, and
       keep the answer fairly short.
     summary: "Write for a young person: clear, direct, and with any technical term explained."
   student:
+    label: "A student of theology, or a serious reader"
     text: >-
       The reader studies theology. Use the technical vocabulary freely, set out the historical
       positions and the arguments for them, and give the Latin, Greek or Hebrew where it matters.
   pastor:
+    label: "A pastor or teacher"
     text: >-
       The reader is a pastor or teacher. Use the technical vocabulary, give the exegetical
       reasoning, and where it helps, note what bears on preaching or teaching the point.
   exploring:
+    label: "Exploring, and not a Christian"
     text: >-
       The reader is exploring and isn't a Christian. Assume no shared belief and explain any
       church language. Set out what Christians believe and why, in their own words, without
@@ -44,8 +52,10 @@ audiences:
 
 lenses:
   reformed:    # the default lens: study/CLAUDE.md already says all of this
+    label: "Reformed theology"
     text: ""
   balanced:
+    label: "Balanced Christianity"
     text: >-
       **This reader's lens: Balanced Christianity.** Lean towards what Christians broadly hold in
       common: Scripture and the ecumenical creeds (Apostles', Nicene, Chalcedon) lead. Where the
@@ -53,6 +63,7 @@ lenses:
       attribute each ("Reformed theology holds…", "Catholic teaching is…"). The Westminster
       Standards are cited as the Reformed position.
   own:         # filled in from the reader's tradition below; a Reformed one means the default
+    label: "My own tradition"
     text: >-
       **This reader's lens: {name}.** Lean towards {name} teaching: its standards ({standards})
       are the reference point, and where the library's Reformed sources differ, say so fairly.
@@ -61,37 +72,46 @@ lenses:
 # default lens). Those with no standards aren't a tradition answers can centre on.
 traditions:
   presbyterian:
+    label: "Presbyterian or Reformed"
     name: Presbyterian and Reformed
     lens: reformed
   reformed-baptist:
+    label: "Reformed Baptist"
     name: Reformed Baptist
     standards: the Second London Baptist Confession (1689)
   baptist:
+    label: "Baptist or evangelical"
     name: Baptist and evangelical
     standards: Baptist confessions such as the Second London (1689) and the New Hampshire Confession
   anglican:
+    label: "Anglican or Episcopal"
     name: Anglican
     standards: the Thirty-Nine Articles, the Book of Common Prayer and the Homilies
   lutheran:
+    label: "Lutheran"
     name: Lutheran
     standards: the Book of Concord, with the Augsburg Confession and Luther's Small and Large Catechisms
   methodist:
+    label: "Methodist or Wesleyan"
     name: Methodist and Wesleyan
     standards: the Articles of Religion, and Wesley's Sermons and Notes on the New Testament
   pentecostal:
+    label: "Pentecostal or charismatic"
     name: Pentecostal and charismatic
     standards: Pentecostal statements of faith, such as the Assemblies of God Statement of Fundamental Truths
   catholic:
+    label: "Roman Catholic"
     name: Roman Catholic
     standards: the councils, including Trent and Vatican II, and the Catechism of the Catholic Church
   orthodox:
+    label: "Eastern Orthodox"
     name: Eastern Orthodox
     standards: the seven ecumenical councils, the Fathers, and confessions such as Dositheus and Philaret's catechism
-  other: {name: another tradition}
-  non-christian: {name: not a Christian}
-  none: {name: no church background}
-  unsure: {name: not sure}
-  private: {name: not given}
+  other: {label: "Other", name: another tradition}
+  non-christian: {label: "Non-Christian", name: not a Christian}
+  none: {label: "No church background", name: no church background}
+  unsure: {label: "Not sure", name: not sure}
+  private: {label: "Prefer not to say", name: not given}
 
 voice:
   # The reader holds a tradition other than the one answers centre on, or isn't a Christian.

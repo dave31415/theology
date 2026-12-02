@@ -64,6 +64,24 @@ def section(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = D
     return "# The reader\n\n" + "\n\n".join(parts) if parts else ""
 
 
+def describe(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = DEFAULT_LENS) -> list[list[str]]:
+    """The settings as the reader chose them, in the Settings page's own words, for Settings used
+    under each answer: [[name, value], ...]. 'My own tradition' says when answers fell back to
+    Reformed theology (a background whose standards answers can't centre on)."""
+    w = wording()
+    a = w["audiences"].get(audience) or w["audiences"][DEFAULT_AUDIENCE]
+    t = w["traditions"].get(tradition)
+    leaning, _ = _lens(lens, t)
+    lens_label = (w["lenses"].get(lens) or w["lenses"][DEFAULT_LENS])["label"]
+    if lens == "own":
+        own = t["label"] if t else "none chosen"
+        lens_label = f"{lens_label} ({own})" + ("" if leaning == "own" or (t and t.get("lens")) else
+                                                f", so {w['lenses'][DEFAULT_LENS]['label']}")
+    return [["About you", a["label"]],
+            ["Church background", t["label"] if t else "Not set"],
+            ["Answers centre on", lens_label]]
+
+
 def summary_note(audience: str) -> str:
     """One line for the terse summarizer, so a summary keeps the reader's level ("" for most)."""
     return (wording()["audiences"].get(audience) or {}).get("summary", "")

@@ -120,6 +120,7 @@ export default function App() {
         t.timing = e.timing ?? null;
         t.conversation = e.conversation ?? t.conversation ?? null;
         t.cached = e.cached;
+        t.settings = e.settings ?? t.settings ?? null;
       }
       return [...ts.slice(0, -1), t];
     });
