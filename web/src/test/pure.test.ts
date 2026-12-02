@@ -69,6 +69,16 @@ describe("fromStored", () => {
     expect([s.theme, s.length, s.answer.notes, s.answer.shelves]).toEqual(["dark", "terse", "short", []]);
     expect(fromStored("not json").theme).toBe("system");
   });
+  it("gives settings saved before About you a default profile, and keeps a saved one", () => {
+    expect(fromStored(JSON.stringify({ theme: "dark" })).profile).toEqual({
+      audience: "",
+      audienceOther: "",
+      tradition: "",
+      lens: "reformed",
+    });
+    const s = fromStored(JSON.stringify({ profile: { audience: "student", tradition: "catholic" } }));
+    expect([s.profile.audience, s.profile.tradition, s.profile.lens]).toEqual(["student", "catholic", "reformed"]);
+  });
 });
 
 import { duration } from "../components/Chat";

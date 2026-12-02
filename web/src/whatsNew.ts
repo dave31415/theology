@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Display and answer preferences are now together under one Settings button, with a new About you section. Theo doesn't use About you or the choice of tradition yet; they're there for answers that adapt to you.",
       "Under each answer you can rate how useful it was, from 1 to 5, and add comments; you'll see what you wrote, and the Feedback dialog lists everything you've sent.",
       "While Theo writes, the page stays put so you can read from the top; a Latest button jumps to the newest text.",
       "A clock runs while Theo works, with how long answers usually take, and each answer says how long it took.",

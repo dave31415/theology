@@ -20,10 +20,9 @@ import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
 import { SourcesContext, useSettings } from "./settings";
-import { DisplayDialog } from "./components/DisplayDialog";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
-import { PrefsDialog } from "./components/PrefsDialog";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
 import { WhatsNewDialog } from "./components/WhatsNew";
@@ -50,8 +49,7 @@ export default function App() {
   const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
   const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
-  const [displayOpen, setDisplayOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
@@ -321,13 +319,9 @@ export default function App() {
           open={sidebarOpen}
           conversations={conversations}
           current={view.kind === "saved" ? view.name : null}
-          onOpenPrefs={() => {
+          onOpenSettings={() => {
             setSidebarOpen(false);
-            setPrefsOpen(true);
-          }}
-          onOpenDisplay={() => {
-            setSidebarOpen(false);
-            setDisplayOpen(true);
+            setSettingsOpen(true);
           }}
           onOpenInvite={() => {
             setSidebarOpen(false);
@@ -400,8 +394,7 @@ export default function App() {
           )}
         </main>
         {(panel.passage || panel.bible || panel.commentary) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
-        <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
-        <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
+        <SettingsDialog open={settingsOpen} settings={settings} onSettings={setSettings} onClose={() => setSettingsOpen(false)} />
         <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
         <WhatsNewDialog open={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
         {me.role === "owner" ? (

@@ -8,6 +8,43 @@ export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";
 /** Sent to the server when a chat starts (src/theo/prefs.py). */
 export type AnswerPrefs = { shelves: string[]; notes: string };
+
+/** Who the reader is and what answers should centre on (Settings › About you, and the lens in
+ *  Answers). Stored here only for now: not yet sent to the server or used in answers. */
+export type Audience = "" | "child" | "young" | "christian" | "student" | "pastor" | "exploring" | "other";
+export type Lens = "reformed" | "own" | "compare";
+export type Profile = {
+  audience: Audience;
+  audienceOther: string; // when audience is "other"
+  tradition: string; // a TRADITIONS id, or "" for not chosen
+  lens: Lens;
+};
+
+export const AUDIENCES: { id: Exclude<Audience, "">; label: string }[] = [
+  { id: "child", label: "A child, with a parent" },
+  { id: "young", label: "A young person" },
+  { id: "christian", label: "A Christian who wants to understand the faith better" },
+  { id: "student", label: "A student of theology, or a serious reader" },
+  { id: "pastor", label: "A pastor or teacher" },
+  { id: "exploring", label: "Exploring, and not a Christian" },
+  { id: "other", label: "Other" },
+];
+
+/** reformed: the library's own tradition, deep enough to lead answers. */
+export const TRADITIONS: { id: string; label: string; reformed?: boolean }[] = [
+  { id: "presbyterian", label: "Presbyterian or Reformed", reformed: true },
+  { id: "reformed-baptist", label: "Reformed Baptist", reformed: true },
+  { id: "baptist", label: "Baptist or evangelical" },
+  { id: "anglican", label: "Anglican or Episcopal" },
+  { id: "lutheran", label: "Lutheran" },
+  { id: "methodist", label: "Methodist or Wesleyan" },
+  { id: "pentecostal", label: "Pentecostal or charismatic" },
+  { id: "catholic", label: "Roman Catholic" },
+  { id: "orthodox", label: "Eastern Orthodox" },
+  { id: "none", label: "None" },
+  { id: "unsure", label: "Not sure" },
+  { id: "private", label: "Prefer not to say" },
+];
 export type Settings = {
   theme: Theme;
   fontSize: FontSize;
@@ -15,6 +52,7 @@ export type Settings = {
   answer: AnswerPrefs;
   length: Length; // display: the agent always writes the regular answer
   sources: SourcesMode; // display only; the agent always cites
+  profile: Profile;
 };
 
 const KEY = "theo.settings";
@@ -25,6 +63,7 @@ const DEFAULTS: Settings = {
   answer: { shelves: [], notes: "" },
   length: "regular",
   sources: "collapsed",
+  profile: { audience: "", audienceOther: "", tradition: "", lens: "reformed" },
 };
 
 /** How answers show their Sources section. */
@@ -40,6 +79,7 @@ export function fromStored(raw: string | null): Settings {
       ...DEFAULTS,
       ...saved,
       answer: { ...DEFAULTS.answer, ...answer },
+      profile: { ...DEFAULTS.profile, ...saved.profile },
       length: saved.length ?? (oldLength === "terse" ? "terse" : "regular"),
     };
   } catch {

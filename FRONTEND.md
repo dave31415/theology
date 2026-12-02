@@ -137,10 +137,18 @@ Other?:
     `theo cache clear`.
   - Phase C: the key must also include which works the user may see, so a shared cache never serves
     owner-only text to others.
-- **Answer preferences (done, stored per browser until accounts):**
-  - **Favoured shelves** and **other instructions** go to the agent: `src/theo/prefs.py` appends
-    them to the study prompt when a chat starts. They add to the study rules and never relax them.
-  - **Sources list:** collapsed, expanded or hidden. This is display only.
+- **Settings (done, stored per browser until accounts):** one dialog
+  (`web/src/components/SettingsDialog.tsx`), sections down the side; on a phone, a list of sections
+  that each open with a Back button. Changes apply as they're made.
+  - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
+    Stored only, not used yet: they're for adapting answers to the reader (DESIGN.md).
+  - **Answers** (`settings/Answers.tsx`):
+    - **Answers centre on** (Reformed, my own tradition, compare): stored only, not used yet.
+    - **Favoured shelves** and **other instructions** go to the agent: `src/theo/prefs.py` appends
+      them to the study prompt when a chat starts. They add to the study rules and never relax them.
+    - Which answer length shows first.
+  - **Display** (`settings/Display.tsx`): theme, text size, the Sources list (collapsed, expanded or
+    hidden) and, for the owner, technical details. None of it reaches the agent.
 - **Answer lengths (done):** the research is what costs, so the agent always writes the regular
   answer.
   - **Terse** is a one-paragraph summary of it by a small model (`src/theo/summarize.py`, Haiku):
@@ -178,7 +186,7 @@ Other?:
     - more batches are in DESIGN.md's backlog.
   - **Sources page:** "Sources in the library", at the bottom of the sidebar, lists every work by
     shelf with coverage. Opening one shows its outline.
-  - **Dialogs:** Display (theme, text size, technical details) and **Feedback**. Feedback is saved
+  - **Dialogs:** Settings and **Feedback**. Feedback is saved
     to `improvements/feedback.md`, triaged in dev mode.
   - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.
 - **B + C, for a friends trial (done 2026-11-30):**

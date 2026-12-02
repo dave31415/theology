@@ -49,7 +49,7 @@ const KINDS = [
 
 export type FeedbackContext = { question: string; answer: string; conversation: string | null };
 
-/** Feedback for the developers, in a dialog like Answer preferences. It can carry the current
+/** Feedback for the developers, in a dialog like Settings. It can carry the current
  *  question and answer, so a report about an answer has its context. */
 export function FeedbackDialog({
   open,
