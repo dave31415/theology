@@ -83,7 +83,8 @@ export function fromStored(raw: string | null): Settings {
       ...DEFAULTS,
       ...saved,
       answer: { ...DEFAULTS.answer, ...answer },
-      profile: { ...DEFAULTS.profile, ...saved.profile },
+      // a blank audience was saved by the first Settings build, before it had a default
+      profile: { ...DEFAULTS.profile, ...saved.profile, audience: saved.profile?.audience || DEFAULTS.profile.audience },
       length: saved.length ?? (oldLength === "terse" ? "terse" : "regular"),
     };
   } catch {

@@ -78,6 +78,7 @@ describe("fromStored", () => {
     });
     const s = fromStored(JSON.stringify({ profile: { audience: "student", tradition: "catholic" } }));
     expect([s.profile.audience, s.profile.tradition, s.profile.lens]).toEqual(["student", "catholic", "reformed"]);
+    expect(fromStored(JSON.stringify({ profile: { audience: "" } })).profile.audience).toBe("christian");
   });
 });
 
