@@ -78,12 +78,12 @@ Appended by study mode; triaged in dev mode.
 **Suggestion:** Let st topic include all standards nodes containing the topic's exact phrase (st find), and maybe add a 'compare parallel sections' command (wcf.7.2 vs savoy.7.2 vs lbcf.7.2) to show confessional variants side by side.
 **Evidence:** covenant of works deep-dive; nodes wlc.q97, lbcf.20.1, lbcf.7.2, lbcf.19.1; queries: st topic covenant-of-works, st find 'covenant of works' -i lbcf/wcf/wlc
 
-### 2026-11-30 · data-problem · open
+### 2026-11-30 · data-problem · fixed (readers can't see Grudem, which is in copyright; their chats are now told which works aren't available)
 **What happened:** Grudem is listed in study-mode instructions but is not in the library (st toc grudem: no such node; st works omits it); a user asked specifically for Grudem on justification
 **Suggestion:** Re-ingest Grudem or update the study CLAUDE.md shelf list
 **Evidence:** Justification question; st search -w grudem returned 'No matches'
 
-### 2026-12-01 · data-problem · open
+### 2026-12-01 · data-problem · fixed (CCEL mislabel; retitled in catalog.yaml)
 **What happened:** In Schaff Creeds II, node schaff_creeds2.x5.x2.x1 (labelled 'The Orthodox Confession of the Eastern Church, A.D. 1643') holds text from Vatican I's Dei Filius ch. 3 ('without faith no one has ever attained justification... God has instituted the Church'). The section boundaries look wrong, so a Catholic text is cited as Orthodox.
 **Suggestion:** Check the section boundaries in the Schaff vol. 2 ingest around the Greek/Russian creeds and the Vatican decrees
 **Evidence:** Justification question; st find 'persevered in faith' -i schaff_creeds2.x5.x2.x1, p. 245
@@ -93,7 +93,7 @@ Appended by study mode; triaged in dev mode.
 **Suggestion:** Split schaff_creeds3.pt1.x4 into per-article nodes (and Affirmativa/Negativa), as done for WCF/Dort
 **Evidence:** Q: Does God choose who will be saved? (Lutheran lens); st find 'Negativa', 'in us there is' in schaff_creeds3.pt1.x4 returned other articles
 
-### 2026-12-01 · tool-gap · open
+### 2026-12-01 · tool-gap · fixed (a reference list can change book)
 **What happened:** st verse failed on a semicolon list containing '1 Cor. 6:17' (parsed as '1 Cor: 6:17'), though it worked alone
 **Suggestion:** Fix multi-reference parsing so abbreviations with periods survive splitting on ';'
 **Evidence:** union with Christ; st verse "John 15:5; 1 Cor. 6:17; Gal. 2:20"

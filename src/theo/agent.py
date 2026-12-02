@@ -54,16 +54,26 @@ this") rather than describing the search. Cite as usual."""
 
 def alternatives_note(hidden: frozenset[str]) -> str:
     """For a chat that can't see some works: which public-domain texts stand in for them, so the
-    study instructions' examples (`st read wcf.11.1`) still lead somewhere."""
+    study instructions' examples (`st read wcf.11.1`) still lead somewhere, and which works named
+    in the instructions aren't here at all (Grudem, Bavinck), so the agent doesn't go looking."""
     from st import catalog
     pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
              if e.alternative_to in hidden and wid not in hidden]
-    if not pairs:
+    replaced = {a for a, _ in pairs}
+    missing = [catalog.work(w).display for w in sorted(hidden - replaced) if catalog.entries().get(w)]
+    if not pairs and not missing:
         return ""
-    lines = [f"- `{a}` → `{b}` ({catalog.work(b).display})" for a, b in pairs]
-    return ("# Texts in this library\n\nSome works named in these instructions aren't available here; use "
-            "the text listed in their place, with the same numbering (`" + pairs[0][0] + ".11.1` → `"
-            + pairs[0][1] + ".11.1`):\n" + "\n".join(lines))
+    out = ["# Texts in this library"]
+    if pairs:
+        lines = [f"- `{a}` → `{b}` ({catalog.work(b).display})" for a, b in pairs]
+        out.append("Some works named in these instructions aren't available here; use the text listed in "
+                   "their place, with the same numbering (`" + pairs[0][0] + ".11.1` → `" + pairs[0][1]
+                   + ".11.1`):\n" + "\n".join(lines))
+    if missing:
+        out.append("These works named in these instructions aren't in this library at all: "
+                   + "; ".join(missing) + ". Don't search for them or cite them. If the reader asks for "
+                   "one, say it isn't available here and answer from the library's other books.")
+    return "\n\n".join(out)
 
 
 async def _deny(tool_name, tool_input, context):

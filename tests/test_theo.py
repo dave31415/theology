@@ -390,3 +390,13 @@ def test_short_titles():
     assert t("What is Rom. 8:28 about? And how do Calvin and Henry differ on it?") == "What is Rom. 8:28 about?"
     assert t("Who made me?") == "Who made me?"
     assert all(len(t("word " * 40)) <= 51 for _ in [0])
+
+
+def test_reader_note_names_works_not_here():
+    """A reader's chat is told which hidden works have a stand-in and which aren't here at all,
+    so it doesn't go looking for Grudem (named in the study prompt) and report him missing."""
+    from theo.agent import alternatives_note
+    note = alternatives_note(frozenset({"wcf", "grudem"}))
+    assert "`wcf` → `wcf1647`" in note
+    assert "aren't in this library at all: Wayne Grudem" in note and "wcf1647" not in note.split("at all")[1]
+    assert alternatives_note(frozenset()) == ""

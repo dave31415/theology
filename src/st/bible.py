@@ -123,8 +123,12 @@ REF = re.compile(r"""^\s*(?P<book>(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z][A-Za-z .]*?
                      (?P<rest>\d.*)$""", re.X | re.I)
 
 
+NEW_BOOK = re.compile(r"^(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z]{2}", re.I)    # '1 Cor. 6:17', 'Gal 2:20'
+
+
 def parse(ref: str) -> list[Ref]:
-    """'Rom. 5:12-21', '1 Cor 13', 'John 3:16, 18; 4:24', 'Gen 1:1-2:3', 'Ps. 23.1'."""
+    """'Rom. 5:12-21', '1 Cor 13', 'John 3:16, 18; 4:24', 'Gen 1:1-2:3', 'Ps. 23.1', and lists that
+    change book: 'John 15:5; 1 Cor. 6:17; Gal. 2:20'."""
     m = REF.match(ref)
     if not m:
         raise ValueError(f"Not a Bible reference: {ref!r}")
@@ -136,6 +140,10 @@ def parse(ref: str) -> list[Ref]:
     for part in re.split(r"\s*;\s*", m.group("rest").replace("–", "-").replace("—", "-")):
         for piece in re.split(r"\s*,\s*", part):
             if not piece:
+                continue
+            if NEW_BOOK.match(piece) and not re.fullmatch(r"ff?\.?", piece, re.I):
+                out += parse(piece)           # another book: '…; 1 Cor. 6:17'
+                book, ch = out[-1].book, out[-1].ch2       # and what follows is in it
                 continue
             piece = piece.replace(".", ":").rstrip("ab")   # "23.1" → "23:1"; "5a" → "5"
             mm = re.fullmatch(r"(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?(?:\s*ff?:?)?", piece)

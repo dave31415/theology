@@ -115,6 +115,11 @@ def test_find(db):
     ("Gen 1:1-2:3", ["Genesis 1:1–2:3"]),
     ("Ps. 23.1", ["Psalm 23:1"]),
     ("Isa 52-53", ["Isaiah 52–53"]),
+    # a list that changes book (study mode writes these)
+    ("John 15:5; 1 Cor. 6:17; Gal. 2:20", ["John 15:5", "1 Corinthians 6:17", "Galatians 2:20"]),
+    ("Isa 52-53; Phil 2:5-11, 9", ["Isaiah 52–53", "Philippians 2:5–11", "Philippians 2:9"]),
+    ("Rom 8:28, 1 Pet 1:2", ["Romans 8:28", "1 Peter 1:2"]),
+    ("1 John 1:9; 2:1", ["1 John 1:9", "1 John 2:1"]),
 ])
 def test_parse(ref, expected):
     assert [str(r) for r in parse(ref)] == expected

@@ -1954,6 +1954,13 @@ works:
   ingest:
     importer: ccel
     levels: [Chapter, Section, Subsection]
+    retitle:
+      # CCEL mislabels Vatican I (Schaff's IV. 5, pp. 234-271) as Greek and Russian; the real
+      # Orthodox Confession follows under Greek and Russian Symbols
+      Greek and Russian Creeds.: The Vatican Council
+      The Orthodox Confession of the Eastern Church, A.D. 1643.: >-
+        The Dogmatic Decrees of the Vatican Council Concerning the Catholic Faith and the Church of
+        Christ, A.D. 1870
   files:
   - path: history/Schaff_The-Creeds-of-Christendom_Vol-2.xml
     url: https://ccel.org/ccel/s/schaff/creeds2.xml

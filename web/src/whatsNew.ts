@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Fixes: the Vatican Council's decrees are no longer labelled as an Orthodox confession; a list of Bible references across several books (John 15:5; 1 Cor. 6:17) is looked up correctly; and when a book isn't available to you, Theo says so instead of searching for it.",
       "Saved conversations without a title of their own are named from the first question without cutting a word in half, and without openers like \"Briefly:\".",
       "Under each answer, Settings used (closed until you open it) shows the settings it was answered with: who you said you are, your church background and what answers centre on. Saved conversations keep them for each question.",
       "The Formula of Concord (the Lutheran confession) is now split into its articles, so answers can point to the right one, such as its article on the Lord's Supper.",
