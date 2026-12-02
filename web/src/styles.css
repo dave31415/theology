@@ -340,6 +340,7 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .settings-tab:hover { background: var(--bg); }
 .settings-tab.active { background: var(--bg); font-weight: 600; }
 .settings-tab .chev { display: none; color: var(--muted); }
+.settings-reset { margin-top: auto; align-self: flex-start; padding: 8px 10px; font-size: 0.8125rem; }
 .settings-panel { padding: 16px 22px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .settings-panel h3 { font: 600 1.0625rem var(--serif); margin: 0 0 -10px; }
 @media (max-width: 600px) {

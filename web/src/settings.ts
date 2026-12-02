@@ -60,7 +60,7 @@ export type Settings = {
 };
 
 const KEY = "theo.settings";
-const DEFAULTS: Settings = {
+export const DEFAULTS: Settings = {
   theme: "system",
   fontSize: "medium",
   details: false,

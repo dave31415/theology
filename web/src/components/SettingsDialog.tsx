@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Settings } from "../settings";
+import { DEFAULTS, type Settings } from "../settings";
 import { AboutYou } from "./settings/AboutYou";
 import { Answers } from "./settings/Answers";
 import { Display } from "./settings/Display";
@@ -98,6 +98,13 @@ export function SettingsDialog({
               </span>
             </button>
           ))}
+          <button
+            type="button"
+            className="link-btn settings-reset"
+            onClick={() => window.confirm("Put every setting back to how Theo starts out?") && onSettings(DEFAULTS)}
+          >
+            Restore defaults
+          </button>
         </nav>
         <section className="settings-panel" id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
           <h3>{current.label}</h3>
