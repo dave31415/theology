@@ -259,7 +259,7 @@ Other?:
   - Local use: `uv run theo serve --no-auth` skips sign-in on this machine.
   - **Cost tracking** (`src/theo/costs.py`): the pass-through records every API call's tokens
     and cost against its user and purpose (answer, Go deeper, refresh, summary) in `data/app.db`.
-    `theo costs` and the owner's **Usage…** dialog report by person, purpose, model and day;
+    `theo costs` and the owner's **Usage** dialog report by person, purpose, model and day;
     checked against Claude Code's own figure for a real answer (identical). Prices live in
     `costs.PRICES` and must follow Anthropic's.
   - **Still to do from the original B and C:** a dev role, typed in-process tools instead of

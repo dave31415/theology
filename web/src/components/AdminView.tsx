@@ -193,10 +193,10 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
         <p className="muted small">People you invite skip the free trial: they're approved from the start.</p>
         <div className="admin-actions">
           <button className="btn" onClick={onInvite}>
-            Invite someone…
+            Invite someone
           </button>
           <button className="btn" onClick={onUsage}>
-            Usage and costs…
+            Usage and costs
           </button>
         </div>
       </section>

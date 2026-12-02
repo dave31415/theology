@@ -65,10 +65,10 @@ export function Sidebar({
         </ul>
         <div className="settings">
           <button className="btn wide" onClick={onOpenSettings}>
-            Settings…
+            Settings
           </button>
           <button className="btn wide" onClick={onOpenFeedback}>
-            Feedback…
+            Feedback
           </button>
           {me.auth && me.role === "owner" && (
             <button className="btn wide" onClick={onOpenAdmin}>
@@ -78,7 +78,7 @@ export function Sidebar({
           {/* the owner's invitations and usage are on the admin page (none without sign-in) */}
           {!(me.auth && me.role === "owner") && (
             <button className="btn wide" onClick={onOpenUsage}>
-              {me.role === "owner" ? "Usage…" : "Your usage…"}
+              {me.role === "owner" ? "Usage" : "Your usage"}
             </button>
           )}
           <button className="link-btn sources-link" onClick={onOpenSources}>
