@@ -317,3 +317,17 @@ def test_right_now_shows_who_is_using_theo():
     s.busy = False
     assert boss.get("/api/admin/now").json()["open"][0]["name"] == "Anna"
     chat.sessions.by_id.pop(s.id)
+
+
+def test_admin_sees_feedback_and_marks_it_handled():
+    owner = client_for("owner", "owner")
+    anna = client_for("anna")
+    assert anna.post("/api/feedback", json={"kind": "problem", "text": "It broke"}).status_code == 200
+    assert anna.get("/api/admin/feedback").status_code == 403
+    got = owner.get("/api/admin/feedback").json()
+    item = next(i for i in got["items"] if i["text"] == "It broke")
+    assert item["username"] == "anna" and item["kind"] == "problem" and not item["done"] and got["open"] == 1
+    assert owner.post(f"/api/admin/feedback/{item['id']}", json={"done": True}).status_code == 200
+    got = owner.get("/api/admin/feedback").json()
+    assert got["items"][0]["done"] and got["open"] == 0
+    assert owner.post("/api/admin/feedback/99999", json={"done": True}).status_code == 404

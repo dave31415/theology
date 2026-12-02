@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import {
   changePerson,
   errorText,
+  getAllFeedback,
   getAuthEvents,
   getPeople,
   getSignupSettings,
   resetPassword,
+  setFeedbackDone,
   setSignupSettings,
+  type AdminFeedback,
   type AuthEvent,
   type Person,
   type SignupSettings,
@@ -174,6 +177,8 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
         </section>
       )}
 
+      <FeedbackSection />
+
       <SignupSection />
 
       <EventsSection />
@@ -216,6 +221,102 @@ function LimitInput({ person, onSave }: { person: Person; onSave: (p: Person, c:
       onBlur={save}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
     />
+  );
+}
+
+const FEEDBACK_LABELS: Record<string, string> = {
+  suggestion: "Suggestion",
+  feature: "Feature request",
+  problem: "Something went wrong",
+  content: "Wrong or missing content",
+  other: "Other",
+  answer: "On an answer",
+};
+
+/** What readers have sent: Feedback-dialog messages and notes on answers. New ones first;
+ *  "Handled" hides one (Show handled brings them back). */
+function FeedbackSection() {
+  const [items, setItems] = useState<AdminFeedback[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [which, setWhich] = useState<"all" | "messages" | "answers">("all");
+  const [showDone, setShowDone] = useState(false);
+  const [all, setAll] = useState(false);
+  const load = useCallback(() => {
+    getAllFeedback()
+      .then((d) => setItems(d.items))
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+  const mark = async (f: AdminFeedback, done: boolean) => {
+    setItems((xs) => xs && xs.map((x) => (x.id === f.id ? { ...x, done } : x)));   // at once; the server follows
+    try {
+      await setFeedbackDone(f.id, done);
+    } catch (e) {
+      setError(errorText(e));
+      load();
+    }
+  };
+  if (!items) return error ? <p className="error">{error}</p> : null;
+  const open = items.filter((f) => !f.done).length;
+  const shown = items.filter(
+    (f) =>
+      (showDone || !f.done) &&
+      (which === "all" || (which === "answers" ? f.kind === "answer" : f.kind !== "answer")),
+  );
+  const rows = all ? shown : shown.slice(0, 20);
+  return (
+    <section className="admin-section">
+      <h2>
+        Feedback{open > 0 && <span className="badge">{open} new</span>}
+      </h2>
+      <p className="muted small">
+        Messages from the Feedback button, and notes on answers (how useful, and any comment). Mark
+        one handled once you've dealt with it.
+      </p>
+      {error && <p className="error">{error}</p>}
+      <div className="admin-filter-row small">
+        {(["all", "messages", "answers"] as const).map((w) => (
+          <button key={w} className={`chip-btn ${which === w ? "on" : ""}`} onClick={() => setWhich(w)}>
+            {w === "all" ? "All" : w === "messages" ? "Messages" : "Notes on answers"}
+          </button>
+        ))}
+        <label className="admin-filter">
+          <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show handled
+        </label>
+      </div>
+      {shown.length === 0 && <p className="muted small">{items.length ? "Nothing new." : "No feedback yet."}</p>}
+      {rows.map((f) => (
+        <div key={f.id} className={`admin-card feedback-card ${f.done ? "done" : ""}`}>
+          <div className="admin-card-head">
+            <span className={`chip ${f.kind === "problem" || f.kind === "content" ? "warn" : ""}`}>
+              {FEEDBACK_LABELS[f.kind] ?? f.kind}
+            </span>{" "}
+            {f.rating && /^[1-5]$/.test(f.rating) && <span className="feedback-rating">{f.rating}/5</span>}{" "}
+            <strong>{f.name ?? "Someone"}</strong>
+            <span className="muted small"> · {ago(f.at)}</span>
+          </div>
+          {f.text && <p className="feedback-text">{f.text}</p>}
+          {f.question && (
+            <details className="feedback-context small">
+              <summary>
+                On: <em>{f.question}</em>
+              </summary>
+              {f.answer && <p className="muted">{f.answer.length > 1200 ? f.answer.slice(0, 1200) + "…" : f.answer}</p>}
+            </details>
+          )}
+          <div className="admin-actions">
+            <button className="link-btn small" onClick={() => mark(f, !f.done)}>
+              {f.done ? "Mark as new" : "Handled"}
+            </button>
+          </div>
+        </div>
+      ))}
+      {shown.length > rows.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          Show all {shown.length}
+        </button>
+      )}
+    </section>
   );
 }
 

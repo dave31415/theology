@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -43,6 +43,8 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    if "done" not in {r[1] for r in db.execute("PRAGMA table_info(feedback)")}:
+        db.execute("ALTER TABLE feedback ADD COLUMN done INTEGER NOT NULL DEFAULT 0")   # 2026-12: admin page
     return db
 
 
@@ -142,6 +144,24 @@ def answer_feedback_list(question: str, conversation: str | None = None, user: U
         args.append(conversation)
     with connect() as db:
         return [dict(r) for r in db.execute(q + " ORDER BY at", args)]
+
+
+def everyone(days: int = 365, include_done: bool = True) -> list[dict]:
+    """All readers' feedback for the admin page, newest first, with who sent it."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with connect() as db:
+        rows = db.execute(
+            "SELECT f.id, f.at, f.kind, f.rating, f.text, f.question, f.answer, f.conversation, f.done, "
+            "u.name, u.username FROM feedback f LEFT JOIN users u ON u.id = f.user_id "
+            f"WHERE f.at > ? {'' if include_done else 'AND f.done = 0'} ORDER BY f.at DESC LIMIT 1000",
+            (since,)).fetchall()
+    return [dict(r) | {"done": bool(r["done"])} for r in rows]
+
+
+def set_done(feedback_id: int, done: bool) -> None:
+    with connect() as db:
+        if not db.execute("UPDATE feedback SET done=? WHERE id=?", (int(done), feedback_id)).rowcount:
+            raise HTTPException(404, "No such feedback.")
 
 
 @router.get("/api/my-feedback")

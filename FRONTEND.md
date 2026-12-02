@@ -234,7 +234,8 @@ Other?:
     and last visit, approve, disable, a daily limit per person, a new password (shown once), the
     sign-up question, a log of sign-ups and sign-in problems (refused sign-ups with the reason
     and a wrong answer as typed, failed sign-ins, refused invitation codes, blocked addresses;
-    `auth_events`, kept 90 days, never a password), and the way to invitations and Usage. The
+    `auth_events`, kept 90 days, never a password), readers' feedback (messages and notes on
+    answers, each marked handled or not: `feedback.done`), and the way to invitations and Usage. The
     sidebar's Admin button counts those waiting.
   - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.

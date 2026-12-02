@@ -586,3 +586,12 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .admin-signup label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
 .admin-signup input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: max(16px, 0.9375rem); }
 .admin-filter { display: inline-flex; gap: 6px; align-items: center; margin: 2px 0 8px; }
+.admin-filter-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.chip-btn { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 2px 10px; font-size: 0.8125rem; cursor: pointer; color: inherit; }
+.chip-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.admin-filter-row .admin-filter { margin: 0 0 0 8px; }
+.feedback-card.done { opacity: .6; }
+.feedback-text { margin: 6px 0; white-space: pre-wrap; }
+.feedback-rating { font-weight: 600; font-size: 0.8125rem; }
+.feedback-context summary { cursor: pointer; color: var(--muted); }
+.feedback-context p { margin: 6px 0 0; white-space: pre-wrap; }

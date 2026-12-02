@@ -85,6 +85,26 @@ def events(days: int = 30):
     return {"days": days, "events": accounts.events(max(1, min(days, accounts.EVENT_DAYS)))}
 
 
+@router.get("/feedback")
+def feedback(days: int = 365):
+    """Everything readers have sent: Feedback-dialog messages and notes on answers (rating,
+    comment, the question and the start of the answer), newest first; done: marked handled."""
+    from theo.routes import feedback as fb
+    items = fb.everyone(max(1, min(days, 3650)))
+    return {"items": items, "open": sum(not i["done"] for i in items)}
+
+
+class Done(BaseModel):
+    done: bool
+
+
+@router.post("/feedback/{feedback_id}")
+def feedback_done(feedback_id: int, req: Done):
+    from theo.routes import feedback as fb
+    fb.set_done(feedback_id, req.done)
+    return {"ok": True}
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

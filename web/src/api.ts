@@ -145,6 +145,30 @@ export async function resetPassword(id: number): Promise<string> {
   return (await json<{ password: string }>(await post(`/api/admin/people/${id}/password`, {}))).password;
 }
 
+/** A reader's feedback for the admin page: a Feedback-dialog message, or a note on an answer
+ *  (kind "answer": rating 1–5 and/or a comment, with the question and the start of the answer). */
+export type AdminFeedback = {
+  id: number;
+  at: string;
+  kind: string;
+  rating: string | null;
+  text: string;
+  question: string | null;
+  answer: string | null;
+  conversation: string | null;
+  done: boolean;
+  name: string | null;
+  username: string | null;
+};
+
+export async function getAllFeedback(): Promise<{ items: AdminFeedback[]; open: number }> {
+  return json(await fetch("/api/admin/feedback"));
+}
+
+export async function setFeedbackDone(id: number, done: boolean): Promise<void> {
+  await json(await post(`/api/admin/feedback/${id}`, { done }));
+}
+
 /** A sign-up or sign-in event for the admin page (never a password). */
 export type AuthEvent = { at: string; kind: string; label: string; address: string; who: string; detail: string };
 
