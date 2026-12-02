@@ -517,7 +517,8 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
   flex: 1; min-width: 0; font-size: max(16px, 0.9375rem); padding: 8px 11px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--bg);
 }
-.picker-crumbs { margin: 12px 0 4px; font-size: 0.875rem; }
+.picker-crumbs { margin: 12px 0 4px; font-size: 0.875rem; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2px; }
+.picker-verse-too { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
 .crumb:disabled { cursor: default; text-decoration: none; color: var(--text); font-weight: 600; }
 .picker-testament h3 { font: 600 1.0625rem var(--serif); margin: 14px 0 2px; }
 .picker-group-label {

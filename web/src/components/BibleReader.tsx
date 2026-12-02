@@ -425,7 +425,8 @@ export function BibleReader({
   );
 }
 
-/** Going to a passage: type a reference, or choose a book, then a chapter, then a verse. */
+/** Going to a passage: type a reference, or choose a book and then a chapter (and then a verse,
+ *  with "Choose a verse too"). */
 function Picker({
   outline,
   where,
@@ -441,6 +442,7 @@ function Picker({
   const [ch, setCh] = useState<number | null>(null);
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [verseToo, setVerseToo] = useState(false); // a chapter opens its verses instead of going there
   const typing = useRef<HTMLInputElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -459,11 +461,13 @@ function Picker({
     else onClose();
   };
   const choose = (b: OutlineBook) => {
+    if (b.verses.length === 1 && !verseToo) return go(`${b.name} 1`); // a one-chapter book: there
     setBook(b);
-    setCh(b.verses.length === 1 ? 1 : null); // a one-chapter book goes straight to its verses
+    setCh(b.verses.length === 1 ? 1 : null); // a one-chapter book has only verses to choose
   };
   const grid = (n: number, isCurrent: (i: number) => boolean, onPick: (i: number) => void, label: (i: number) => string) => (
-    <div className="picker-grid numbers">
+    // keyed by step, so a chapter button just clicked isn't reused (still focused) as a verse button
+    <div className="picker-grid numbers" key={ch === null ? "chapters" : "verses"}>
       {Array.from({ length: n }, (_, k) => k + 1).map((i) => (
         <button key={i} className={`picker-btn ${isCurrent(i) ? "current" : ""}`} onClick={() => onPick(i)} aria-label={label(i)}>
           {i}
@@ -517,6 +521,9 @@ function Picker({
             <span className="crumb current">Chapter {ch}</span>
           </>
         )}
+        <label className="picker-verse-too">
+          <input type="checkbox" checked={verseToo} onChange={(e) => setVerseToo(e.target.checked)} /> Choose a verse too
+        </label>
       </nav>
       {!outline.length && <p className="muted small">Loading the books…</p>}
       {!book &&
@@ -548,7 +555,7 @@ function Picker({
           {grid(
             book.verses.length,
             (i) => where?.book === book.name && where.ch === i,
-            setCh,
+            (i) => (verseToo ? setCh(i) : go(`${book.name} ${i}`)),
             (i) => `${book.name} ${i}`,
           )}
         </>
