@@ -7,6 +7,8 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-02",
     items: [
+      "In the Bible reader, Ask Theo on verses you've chosen now gives a short, simple explanation in a few seconds, drawn from the commentaries. \"Ask Theo in depth\" under it gives the full answer as before. Quick explanations have their own daily allowance, separate from your questions.",
+      "In the Bible reader, under a chapter's commentaries, \"AI summary of the commentaries\" gives short, plain study notes drawn from them, like a study Bible's, naming whose point each note is. The first time it takes up to half a minute; after that it's there for everyone.",
       "A new commentary on Isaiah: George Adam Smith's The Book of Isaiah (1888–90), shown in the Bible reader beside the chapters it discusses. He wrote as a critical scholar, taking Isaiah 40–66 as written during the exile.",
       "Your answer settings (the Bible, the shelves you favour, and About you) now belong to your account: they follow you to any device, and someone else signing in on the same computer starts with their own.",
       "You can now create an account yourself from the sign-in page, by answering a question about the church. New accounts get a few free questions straight away, then a daily allowance once approved.",

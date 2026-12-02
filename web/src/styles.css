@@ -601,3 +601,12 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .admin-site { grid-column: 2 / 4; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 0.875rem; }
 .admin-setting .admin-site + .admin-setting-help { grid-column: 2 / 4; }
 @media (max-width: 640px) { .admin-setting { grid-template-columns: 1fr 7em; } .admin-setting-help, .admin-site { grid-column: 1 / 3; } }
+/* AI summaries of a chapter's commentaries */
+.ai-summary-link { display: block; margin: 6px 0 2px; text-align: left; }
+.summary-label { margin: 0 0 10px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 6px 6px 0; }
+.summary-writing { font-style: italic; }
+.summary-sources { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+.summary-preview { white-space: pre-wrap; font-size: 0.875rem; margin: 8px 0 4px; max-height: 24em; overflow: auto; }
+.explain-question { font-style: italic; margin: 0 0 10px; }
+.explain-deeper { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.explain-deeper p { margin: 0 0 8px; }

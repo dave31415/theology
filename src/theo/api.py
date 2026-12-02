@@ -31,7 +31,7 @@ from fastapi.staticfiles import StaticFiles
 
 from st.paths import ROOT
 from theo import llmproxy
-from theo.routes import admin, auth, chat, feedback, library
+from theo.routes import admin, auth, chat, feedback, library, summaries
 from theo.routes.chat import sessions  # noqa: F401  (used by tests)
 
 WEB_DIST = ROOT / "web" / "dist"
@@ -70,6 +70,7 @@ app = FastAPI(title="Theo", lifespan=lifespan)
 app.include_router(llmproxy.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(summaries.router)
 app.include_router(chat.router)
 app.include_router(library.router)
 app.include_router(feedback.router)

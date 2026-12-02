@@ -23,6 +23,7 @@ import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { BibleReader } from "./components/BibleReader";
+import { questionAbout } from "./reading";
 import { AdminView } from "./components/AdminView";
 import { AboutView } from "./components/AboutView";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -414,9 +415,7 @@ export default function App() {
             <BibleReader
               active={view.kind === "bible"}
               target={readerTarget}
-              busy={busy}
               onOpen={openItem}
-              onAsk={askFromReader}
             />
           )}
           {view.kind === "bible" ? null : view.kind === "about" ? (
@@ -457,7 +456,16 @@ export default function App() {
             />
           )}
         </main>
-        {(panel.passage || panel.bible || panel.commentary) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
+        {(panel.passage || panel.bible || panel.commentary) && (
+          <SidePanel
+            state={panel}
+            onChange={setPanel}
+            onOpen={openItem}
+            prefs={chatPrefs(settings)}
+            busy={busy}
+            onAskDeep={(ref, q) => askFromReader(questionAbout(ref, q))}
+          />
+        )}
         <SettingsDialog open={settingsOpen} settings={settings} onSettings={setSettings} onClose={() => setSettingsOpen(false)} />
         <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
         <WhatsNewDialog open={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />

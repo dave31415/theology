@@ -1,0 +1,263 @@
+"""Plain-language summaries of the commentaries on a Bible chapter, like a study Bible's notes.
+
+Written the first time someone asks (the Bible reader's "AI summary of these commentaries"), from
+the commentary sections the passage index lists for the chapter (st.index.passages), by one call
+to a model with no tools; then kept in data/app.db (table summaries) for everyone. The model may
+only summarise what those commentaries say, naming whose point each note is.
+
+Writing runs as a job of its own: a reader who closes the panel doesn't lose it (it is still
+saved), and two readers asking at once share one job. The owner can hide a summary or have it
+written again (the admin page).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import secrets
+import tempfile
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+
+from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
+
+from theo import accounts, config, llmproxy
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS summaries (
+  book TEXT NOT NULL, chapter INTEGER NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,
+  model TEXT NOT NULL, created TEXT NOT NULL, user_id INTEGER, hidden INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (book, chapter)
+);
+"""
+
+# How much commentary one summary reads: enough for the substance, few enough tokens to be quick
+# and cost about 10–15 cents. Each commentator gets a share, so a long one can't crowd out the rest.
+TOTAL_WORDS = 45_000
+MIN_SHARE = 3_000
+
+PROMPT = """You write study notes on a chapter of the Bible for a church's adult Bible study,
+like the notes in a good study Bible. You are given what several commentaries in the library say
+about the chapter. Summarise them; add nothing of your own.
+
+- Begin with two or three sentences: what the chapter is about and where it sits in the book.
+- Then four to eight short notes, in order through the chapter. Each starts with the verses in
+  bold (**4–6**), then one to three plain sentences, and ends with whose comments it comes from,
+  in brackets: (Calvin; Henry).
+- Where the commentators disagree on something that matters, say so briefly and name them,
+  without taking sides.
+- Plain modern English. Explain a theological term in a few words when you use one, and
+  likewise a word, name, place or custom in the chapter that a reader today may not know (an old
+  KJV word, a name like Rahab, a custom), where it matters for understanding. No Greek or
+  Hebrew unless the point depends on it.
+- Use only what these commentaries say: no other sources and no interpretation of your own. If
+  they say little about part of the chapter, pass over it.
+- About 350 to 500 words, in Markdown: the opening paragraph, then the notes as a list. No
+  headings, no closing summary, nothing about these instructions."""
+
+
+def connect():
+    db = accounts.connect()
+    db.executescript(SCHEMA)
+    return db
+
+
+def short_name(author: str) -> str:
+    """How a note names a commentator: 'Calvin', 'Henry', 'JFB', 'G. A. Smith'."""
+    if "Jamieson" in author:
+        return "JFB"
+    if author.startswith("George Adam Smith"):
+        return "G. A. Smith"
+    return author.split()[-1]
+
+
+def saved(book: str, chapter: int) -> dict | None:
+    with connect() as db:
+        row = db.execute("SELECT * FROM summaries WHERE book=? AND chapter=?", (book, chapter)).fetchone()
+    return _record(row) if row else None
+
+
+def _record(row) -> dict:
+    return {"book": row["book"], "chapter": row["chapter"], "text": row["text"],
+            "sources": json.loads(row["sources"]), "model": row["model"], "created": row["created"],
+            "user_id": row["user_id"], "hidden": bool(row["hidden"])}
+
+
+def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
+    """The commentary on the chapter: (sources, as listed in the reader; the text for the model,
+    each commentator's sections together, cut to its share of TOTAL_WORDS)."""
+    from st.bible import parse
+    return gather_refs(db, parse(f"{book} {chapter}"), TOTAL_WORDS, MIN_SHARE)
+
+
+def gather_refs(db, refs, total: int, min_share: int) -> tuple[list[dict], str]:
+    """The commentary on these verses (the most specific sections, st.index.passages): (sources;
+    the text for the model, each commentator's sections together, cut to its share of `total`)."""
+    from st.index import passages
+    from st.index import query as Q
+    items = passages.listing(db, refs, ("commentary",))
+    by_work: dict[str, list[dict]] = {}
+    for i in items:
+        by_work.setdefault(i["work_id"], []).append(i)
+    share = max(min_share, total // max(1, len(by_work)))
+    blocks = []
+    for work_items in by_work.values():
+        first = work_items[0]
+        words: list[str] = []
+        for i in work_items:
+            for row in Q.subtree(db, i["id"]):
+                if row["heading"]:
+                    words += ["\n\n#", *row["heading"].split(), "\n"]
+                words += (row["text"] or "").split()
+                if len(words) >= share:
+                    break
+            if len(words) >= share:
+                words = words[:share] + ["[…]"]
+                break
+        spans = ", ".join(dict.fromkeys(i["span"] for i in work_items))
+        blocks.append(f"## {short_name(first['author'])}: {first['author']}, {first['work']} (on {spans})\n"
+                      + re.sub(r" ?\n ?", "\n", " ".join(words)).strip())
+    return items, "\n\n".join(blocks)
+
+
+def sources_of(items: list[dict]) -> list[dict]:
+    return [{"id": i["id"], "author": i["author"], "name": short_name(i["author"]), "work": i["work"],
+             "span": i["span"]} for i in items]
+
+
+@dataclass
+class Job:
+    """Something being written (a chapter summary, a quick explanation): its text so far, for
+    whoever is watching. key: ("summary", book, chapter) or ("explain", …)."""
+    key: tuple
+    user_id: int | None
+    text: str = ""
+    done: bool = False
+    error: str | None = None
+    sources: list[dict] = field(default_factory=list)
+    changed: asyncio.Event = field(default_factory=asyncio.Event)
+
+    def _wake(self):
+        self.changed.set()
+        self.changed = asyncio.Event()
+
+
+jobs: dict[tuple, Job] = {}
+
+
+def written_today(user_id: int) -> int:
+    """Summaries this reader set writing in the last 24 hours (saved, or being written)."""
+    since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    with connect() as db:
+        n = db.execute("SELECT count(*) FROM summaries WHERE user_id=? AND created > ?", (user_id, since)).fetchone()[0]
+    return n + sum(1 for j in jobs.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
+
+
+def run(key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str, kind: str,
+        save=None) -> Job:
+    """Write `prompt` (one call, no tools) as a job of its own, or join the one already writing
+    under `key`. save(job): called with the finished text, before anyone is told it's done."""
+    if key in jobs and not jobs[key].done:
+        return jobs[key]
+    job = Job(key, user_id, sources=sources)
+    jobs[key] = job
+    asyncio.get_running_loop().create_task(_write(job, system, prompt, kind, save))
+    return job
+
+
+def start(db, book: str, chapter: int, user_id: int | None) -> Job:
+    """The job writing this chapter's summary: the one already running, or a new one."""
+    key = ("summary", book, chapter)
+    if key in jobs and not jobs[key].done:
+        return jobs[key]
+    items, text = gather(db, book, chapter)
+    if not items:
+        job = Job(key, user_id)
+        job.error, job.done = "No commentary in the library is on this chapter yet.", True
+        return job
+
+    def save(job: Job) -> None:
+        with connect() as db:
+            db.execute("INSERT OR REPLACE INTO summaries VALUES (?,?,?,?,?,?,?,0)",
+                       (book, chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
+                        datetime.now(timezone.utc).isoformat(), job.user_id))
+    prompt = f"Study notes on {book} {chapter}, from these commentaries:\n\n{text}"
+    return run(key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
+
+
+def _options(key: str, system: str) -> ClaudeAgentOptions:
+    import os
+    port = os.environ.get("THEO_PORT", "8000")
+    return ClaudeAgentOptions(
+        model=config.NOTES_MODEL,
+        system_prompt=system,
+        tools=[],
+        setting_sources=[],                    # no CLAUDE.md, settings or skills
+        max_turns=1,
+        include_partial_messages=True,         # the text as it is written
+        cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
+        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache, costed
+             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+             # one call, at the plain input price: no session title (Claude Code would send the
+             # whole commentary again to name it) and no prompt caching (never reused; the cache
+             # write would cost twice the input)
+             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_PROMPT_CACHING": "1"},
+    )
+
+
+async def _write(job: Job, system: str, prompt: str, kind: str, save) -> None:
+    key = llmproxy.register(secrets.token_hex(16), user_id=job.user_id, chat=None, kind=kind)
+    try:
+        async for msg in query(prompt=prompt, options=_options(key, system)):
+            if isinstance(msg, StreamEvent):
+                ev = msg.event
+                if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
+                    job.text += ev["delta"]["text"]
+                    job._wake()
+        if not job.text.strip():
+            raise RuntimeError("The model wrote nothing.")
+        if save:
+            save(job)
+    except Exception as e:                       # tell whoever is watching; nothing is saved
+        job.error = f"It couldn't be written ({type(e).__name__}). Please try again."
+        print(f"{job.key} failed: {e!r}")
+    finally:
+        llmproxy.keys.pop(key, None)
+        job.done = True
+        job._wake()
+        if jobs.get(job.key) is job:
+            jobs.pop(job.key)
+
+
+async def follow(job: Job):
+    """The job's events for a browser: the text as it grows, then done (with the sources)."""
+    sent = 0
+    while True:
+        if len(job.text) > sent:
+            yield {"type": "text", "text": job.text[sent:]}
+            sent = len(job.text)
+        if job.done:
+            yield {"type": "done", "error": job.error, "sources": job.sources}
+            return
+        await job.changed.wait()
+
+
+def all_saved() -> list[dict]:
+    """Every summary, newest first, for the admin page."""
+    with connect() as db:
+        rows = db.execute("SELECT s.*, u.name FROM summaries s LEFT JOIN users u ON u.id = s.user_id "
+                          "ORDER BY s.created DESC").fetchall()
+    return [_record(r) | {"name": r["name"]} for r in rows]
+
+
+def set_hidden(book: str, chapter: int, hidden: bool) -> bool:
+    with connect() as db:
+        return bool(db.execute("UPDATE summaries SET hidden=? WHERE book=? AND chapter=?",
+                               (int(hidden), book, chapter)).rowcount)
+
+
+def forget(book: str, chapter: int) -> bool:
+    """Delete a summary, so the next reader to ask has it written again."""
+    with connect() as db:
+        return bool(db.execute("DELETE FROM summaries WHERE book=? AND chapter=?", (book, chapter)).rowcount)

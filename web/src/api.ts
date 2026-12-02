@@ -269,7 +269,49 @@ export async function refreshTurn(sid: string, turn: number, question: string, o
   return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent);
 }
 
-async function streamEvents(url: string, payload: unknown, onEvent: (e: AgentEvent) => void): Promise<void> {
+/** One source of a chapter summary: a commentary section, and whose it is ("Calvin"). */
+export type SummarySource = { id: string; author: string; name: string; work: string; span: string };
+export type SummaryEvent =
+  | { type: "text"; text: string }
+  | { type: "done"; error: string | null; sources: SummarySource[] };
+
+/** The AI summary of the commentaries on a chapter: the saved one at once, or written as it
+ *  streams in (and saved for everyone). */
+export async function streamSummary(ref: string, onEvent: (e: SummaryEvent) => void): Promise<void> {
+  return streamEvents(`/api/summary`, { ref }, onEvent);
+}
+
+/** A quick explanation of verses chosen in the reader (or an answer to a question about them),
+ *  from the commentaries on them: streamed like a summary. */
+export async function streamExplanation(
+  ref: string,
+  question: string,
+  prefs: ChatPrefs,
+  onEvent: (e: SummaryEvent) => void,
+): Promise<void> {
+  return streamEvents(`/api/explain`, { ref, question, prefs }, onEvent);
+}
+
+export type SavedSummary = {
+  book: string;
+  chapter: number;
+  text: string;
+  sources: SummarySource[];
+  model: string;
+  created: string;
+  hidden: boolean;
+  name: string | null;
+};
+
+export async function getAllSummaries(): Promise<{ summaries: SavedSummary[] }> {
+  return json(await fetch("/api/admin/summaries"));
+}
+
+export async function changeSummary(book: string, chapter: number, change: { hidden?: boolean; again?: boolean }) {
+  await json(await post("/api/admin/summaries", { book, chapter, ...change }));
+}
+
+async function streamEvents<E = AgentEvent>(url: string, payload: unknown, onEvent: (e: E) => void): Promise<void> {
   const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -287,7 +329,7 @@ async function streamEvents(url: string, payload: unknown, onEvent: (e: AgentEve
     while ((nl = buf.indexOf("\n")) >= 0) {
       const line = buf.slice(0, nl).trim();
       buf = buf.slice(nl + 1);
-      if (line) onEvent(JSON.parse(line) as AgentEvent);
+      if (line) onEvent(JSON.parse(line) as E);
     }
   }
 }

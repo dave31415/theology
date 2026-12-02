@@ -53,6 +53,10 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
         <>
           <div className="on-passage-kind">Commentary</div>
           <ul>{comm.map(row)}</ul>
+          {/* nothing is written until it's clicked; then it's kept for everyone */}
+          <button className="link-btn small ai-summary-link" onClick={() => onOpen(`summary:${chapterOf(passage)}`)}>
+            AI summary of the commentaries on {chapterOf(passage)}
+          </button>
         </>
       )}
       {serm.length > 0 && (
@@ -69,6 +73,9 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
     </div>
   );
 }
+
+/** "Isaiah 53:4–6" -> "Isaiah 53": summaries are of whole chapters. */
+export const chapterOf = (passage: string) => passage.replace(/:.*$/, "");
 
 /** A chapter's verses in order, with any this Bible leaves out shown from the KJV (omitted). */
 export function versesOf(data: Chapter): { n: number; text: string; omitted: boolean }[] {

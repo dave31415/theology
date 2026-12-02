@@ -11,6 +11,8 @@ MODEL: str | None = None
 SUMMARY_MODEL = "claude-haiku-5-5"
 # Finding a Bible passage from a description in the reader (theo.lookup).
 LOOKUP_MODEL = "claude-haiku-5-5"
+# Summaries of the commentaries on a Bible chapter (theo.summaries).
+NOTES_MODEL = "claude-sonnet-5-5"
 # An idle chat's Claude Code process is shut down after this long, and resumed from its
 # transcript on the next question.
 SUSPEND_MINUTES = 10

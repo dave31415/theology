@@ -6,11 +6,11 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEve
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { useMe } from "./Auth";
 import { OnThisPassage, versesOf, type Chapter } from "./BibleView";
+import { explainTarget } from "./SummaryView";
 import {
   BOOK_GROUPS,
   formatPicked,
   loadPlace,
-  questionAbout,
   savePlace,
   verseKey,
   type OutlineBook,
@@ -35,15 +35,11 @@ type Meant = { ref: string; typed: string; how: "corrected" | "described" };
 export function BibleReader({
   active,
   target,
-  busy,
   onOpen,
-  onAsk,
 }: {
   active: boolean;
   target: { ref: string; n: number } | null; // a passage to show, opened from elsewhere (n: each request)
-  busy: boolean; // Theo is answering, so a question has to wait
-  onOpen: (t: string) => void;
-  onAsk: (question: string) => void;
+  onOpen: (t: string) => void; // also Ask Theo: a quick explanation in the side panel
 }) {
   const preferred = useContext(BibleContext);
   const me = useMe();
@@ -58,6 +54,7 @@ export function BibleReader({
   const [error, setError] = useState<string | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [picker, setPicker] = useState(false);
+  const asked = useRef(0);
   const [picked, setPicked] = useState<Record<string, Picked>>({});
   const [notes, setNotes] = useState<Set<string>>(new Set()); // chapters showing their commentary list
   const [question, setQuestion] = useState("");
@@ -443,10 +440,11 @@ export function BibleReader({
           className="reader-ask"
           onSubmit={(e) => {
             e.preventDefault();
-            if (busy) return;
-            onAsk(questionAbout(selRef, question));
+            // a quick explanation in the side panel; the full answer is a click away there
+            asked.current += 1;
+            onOpen(explainTarget(selRef, question, asked.current));
+            // the verses stay chosen, beside their explanation; Clear unchooses them
             setQuestion("");
-            setPicked({});
           }}
         >
           <div className="reader-ask-head">
@@ -467,7 +465,7 @@ export function BibleReader({
               placeholder="Ask about these verses, or leave blank to ask what they mean"
               aria-label={`Your question about ${selRef}`}
             />
-            <button type="submit" className="btn primary" disabled={busy} title={busy ? "Theo is still answering" : undefined}>
+            <button type="submit" className="btn primary">
               Ask Theo
             </button>
           </div>

@@ -30,7 +30,8 @@ PRICES: dict[str, tuple[float, float, float]] = {
     "claude-fable-5-2": (8.00, 40.00, 0.20),
 }
 KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answers",
-         "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "other": "Other"}
+         "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
+         "explain": "Quick explanations", "other": "Other"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS api_calls (

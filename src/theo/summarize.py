@@ -45,7 +45,10 @@ def _options(key: str, audience: str = "") -> ClaudeAgentOptions:
         max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
         env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache
-             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
+             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+             # one call: no session title (a second call with the whole prompt) and no prompt
+             # caching (a one-off request; caching would only add the write's premium)
+             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_PROMPT_CACHING": "1"},
     )
 
 
