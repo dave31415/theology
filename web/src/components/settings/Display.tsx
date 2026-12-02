@@ -35,6 +35,7 @@ export function Display({ settings, onSettings }: { settings: Settings; onSettin
       <fieldset>
         <legend>Theme</legend>
         {radios("theme", THEMES, settings.theme, (theme) => onSettings({ theme }))}
+        <p className="muted small">System matches your device: light or dark as it's set, switching when it does.</p>
       </fieldset>
       <fieldset>
         <legend>Text size</legend>
