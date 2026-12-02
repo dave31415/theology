@@ -72,7 +72,6 @@ describe("fromStored", () => {
   it("gives settings saved before About you a default profile, and keeps a saved one", () => {
     expect(fromStored(JSON.stringify({ theme: "dark" })).profile).toEqual({
       audience: "christian",
-      audienceOther: "",
       tradition: "",
       lens: "reformed",
     });

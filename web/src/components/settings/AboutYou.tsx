@@ -19,16 +19,6 @@ export function AboutYou({ settings, onSettings }: { settings: Settings; onSetti
             <span>{a.label}</span>
           </label>
         ))}
-        {p.audience === "other" && (
-          <input
-            className="text-input"
-            aria-label="Describe yourself"
-            maxLength={120}
-            placeholder="In a few words"
-            value={p.audienceOther}
-            onChange={(e) => set({ audienceOther: e.target.value })}
-          />
-        )}
       </fieldset>
       <fieldset>
         <legend>Your church background</legend>

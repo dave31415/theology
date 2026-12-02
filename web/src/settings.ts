@@ -11,11 +11,11 @@ export type AnswerPrefs = { shelves: string[]; notes: string };
 
 /** Who the reader is and what answers should centre on (Settings › About you, and the lens in
  *  Answers). Stored here only for now: not yet sent to the server or used in answers. */
+// "other" adds nothing to the prompt: answers are written as for the default reader
 export type Audience = "" | "child" | "young" | "christian" | "student" | "pastor" | "exploring" | "other";
 export type Lens = "reformed" | "own" | "balanced";
 export type Profile = {
   audience: Audience;
-  audienceOther: string; // when audience is "other"
   tradition: string; // a TRADITIONS id, or "" for not chosen
   lens: Lens;
 };
@@ -67,7 +67,7 @@ export const DEFAULTS: Settings = {
   answer: { shelves: [], notes: "" },
   length: "regular",
   sources: "collapsed",
-  profile: { audience: "christian", audienceOther: "", tradition: "", lens: "reformed" },
+  profile: { audience: "christian", tradition: "", lens: "reformed" },
 };
 
 /** How answers show their Sources section. */
