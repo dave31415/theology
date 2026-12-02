@@ -34,7 +34,7 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
       hint: !hasOwn ? "Choose your church background under About you first" : own!.reformed ? "The same as Reformed theology" : "Limited sources in the library for now",
       disabled: !hasOwn,
     },
-    { id: "compare", label: "Compare the traditions", hint: "Side by side, each in its own words" },
+    { id: "balanced", label: "Balanced Christianity", hint: "What Christians broadly share, with differences noted fairly" },
   ];
 
   return (

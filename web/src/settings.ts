@@ -12,7 +12,7 @@ export type AnswerPrefs = { shelves: string[]; notes: string };
 /** Who the reader is and what answers should centre on (Settings › About you, and the lens in
  *  Answers). Stored here only for now: not yet sent to the server or used in answers. */
 export type Audience = "" | "child" | "young" | "christian" | "student" | "pastor" | "exploring" | "other";
-export type Lens = "reformed" | "own" | "compare";
+export type Lens = "reformed" | "own" | "balanced";
 export type Profile = {
   audience: Audience;
   audienceOther: string; // when audience is "other"

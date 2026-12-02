@@ -143,7 +143,7 @@ Other?:
   - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
     Stored only, not used yet: they're for adapting answers to the reader (DESIGN.md).
   - **Answers** (`settings/Answers.tsx`):
-    - **Answers centre on** (Reformed, my own tradition, compare): stored only, not used yet.
+    - **Answers centre on** (Reformed, my own tradition, balanced Christianity): stored only, not used yet.
     - **Favoured shelves** and **other instructions** go to the agent: `src/theo/prefs.py` appends
       them to the study prompt when a chat starts. They add to the study rules and never relax them.
     - Which answer length shows first.
