@@ -772,6 +772,26 @@ Theo UI
 - **Preference changes mid-chat:** send them with each question through the SDK's
   `UserPromptSubmit` hook (`additionalContext`), so they apply without a new chat and don't
   alter the saved question.
+- **Quick Ask (idea, 2026-12-02; needs more thought before building).** A second button next to
+  Ask, for questions that need no library research: definitions ("What does propitiation
+  mean?"), simple facts ("Who was the mother of Jesus?") and follow-ups the conversation already
+  covers ("say that more simply"). A few seconds and a cent or two, against about half a minute
+  and $0.35.
+  - **Label it:** "Quick answer, from general knowledge, not looked up in the library", with a
+    **Look it up properly** button under it that asks again with full research.
+  - **No citations from memory:** Bible references are fine (readers can open them), but no
+    bracketed confession or author citations, which would look like the checked ones.
+  - **Same chat, tools off for the turn** (preferred) rather than a direct model call: the
+    agent keeps the conversation, so later full Asks know about the exchange, and the reader's
+    settings apply. The study prompt is already cached, so it stays cheap.
+  - **It may decline:** a question that needs the library ("What does Hodge say…") gets a
+    one-line pointer to a full Ask instead of a guess.
+  - Also: its own label in the cost log and quotas; how it fits on a phone (a second button, or a
+    long-press).
+  - **Open questions:** whether readers will pick the right button; the alternative is that
+    Theo decides for itself whether to research (simpler for readers, but they lose control and a
+    wrong guess is invisible); how much general knowledge a quick answer may use under a non-
+    Reformed lens; whether quick answers count against the daily quota.
 
 Cost and context (see `theo usage`, FRONTEND.md, and
 `docs/Adaptive_Context_Management_Proposal_v2.pdf`)
