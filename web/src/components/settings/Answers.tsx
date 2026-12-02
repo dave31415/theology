@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { content } from "../../content";
 import { listShelves, type Shelf } from "../../api";
-import { TRADITIONS, type Lens, type Length, type Settings } from "../../settings";
+import { NOT_A_TRADITION, TRADITIONS, type Lens, type Length, type Settings } from "../../settings";
 
 const LENGTHS: { id: Length; label: string; hint: string }[] = [
   { id: "regular", label: "Regular", hint: "One to three paragraphs (the default)" },
@@ -25,14 +25,13 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
   const setLens = (lens: Lens) => onSettings({ profile: { ...p, lens } });
 
   const own = TRADITIONS.find((t) => t.id === p.tradition);
-  const hasOwn = !!own && !["other", "non-christian", "none", "unsure", "private"].includes(own.id);
-  const lenses: { id: Lens; label: string; hint: string; disabled?: boolean }[] = [
+  const hasOwn = !!own && !NOT_A_TRADITION.includes(own.id);
+  const lenses: { id: Lens; label: string; hint: string }[] = [
     { id: "reformed", label: "Reformed theology", hint: "The library's strength: the Westminster Standards first" },
     {
       id: "own",
       label: hasOwn ? `My own tradition (${own!.label})` : "My own tradition",
-      hint: !hasOwn ? "Choose your church background under About you first" : own!.reformed ? "The same as Reformed theology" : "Limited sources in the library for now",
-      disabled: !hasOwn,
+      hint: !hasOwn ? "Your church background" : own!.reformed ? "The same as Reformed theology" : "Limited sources in the library for now",
     },
     { id: "balanced", label: "Balanced Christianity", hint: "What Christians broadly share, with differences noted fairly" },
   ];
@@ -42,13 +41,29 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
       <fieldset>
         <legend>Answers centre on</legend>
         {lenses.map((l) => (
-          <label key={l.id} className={`choice ${l.disabled ? "disabled" : ""}`}>
-            <input type="radio" name="lens" disabled={l.disabled} checked={p.lens === l.id} onChange={() => setLens(l.id)} />
+          <label key={l.id} className="choice">
+            <input type="radio" name="lens" checked={p.lens === l.id} onChange={() => setLens(l.id)} />
             <span>
               {l.label} <span className="muted small">— {l.hint}</span>
             </span>
           </label>
         ))}
+        {p.lens === "own" && !hasOwn && (
+          // the same setting as About you's church background, asked here when it's needed
+          <select
+            className="text-input own-tradition"
+            aria-label="Your tradition"
+            value=""
+            onChange={(e) => onSettings({ profile: { ...p, tradition: e.target.value } })}
+          >
+            <option value="">Which tradition?</option>
+            {TRADITIONS.filter((t) => !NOT_A_TRADITION.includes(t.id)).map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        )}
         <p className="muted small soon">Not used yet: answers are Reformed for now. You can always ask about another tradition in your question.</p>
       </fieldset>
 

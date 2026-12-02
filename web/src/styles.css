@@ -316,7 +316,7 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
   background: var(--bg); font-size: 0.9375rem;
 }
 .prefs-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-.prefs .choice.disabled { cursor: default; opacity: .55; }
+.prefs select.own-tradition { margin-left: 24px; width: calc(100% - 24px); }
 .prefs .soon { font-style: italic; }
 .prefs select.text-input { width: 100%; }
 

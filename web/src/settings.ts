@@ -47,6 +47,8 @@ export const TRADITIONS: { id: string; label: string; reformed?: boolean }[] = [
   { id: "unsure", label: "Not sure" },
   { id: "private", label: "Prefer not to say" },
 ];
+/** Church backgrounds that aren't a tradition answers could centre on. */
+export const NOT_A_TRADITION = ["other", "non-christian", "none", "unsure", "private"];
 export type Settings = {
   theme: Theme;
   fontSize: FontSize;
