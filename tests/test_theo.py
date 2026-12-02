@@ -178,6 +178,8 @@ def test_reader_choices_match_the_web_settings():
     assert labels("TRADITIONS") == {k: v["label"] for k, v in w["traditions"].items()}
     answers = (Path(__file__).parents[1] / "web" / "src" / "components" / "settings" / "Answers.tsx").read_text()
     assert all(f'"{v["label"]}' in answers for v in w["lenses"].values())
+    bibles = dict(re.findall(r'id: "([^"]+)", label: "([^"]+)"', block("BIBLES")))
+    assert bibles == {k: v["label"] for k, v in w["bibles"].items()}
 
 
 def test_new_session_takes_prefs():
@@ -351,7 +353,8 @@ def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
     from st import conversation as C
     from theo.prefs import Prefs, describe
     assert describe(None) == [["About you", "A Christian who wants to understand the faith better"],
-                              ["Church background", "Not set"], ["Answers centre on", "Reformed theology"]]
+                              ["Church background", "Not set"], ["Answers centre on", "Reformed theology"],
+                              ["Bible", "King James Version"]]
     rows = dict(describe(Prefs(audience="student", tradition="lutheran", lens="own", shelves=["history"])))
     assert rows["Answers centre on"] == "My own tradition (Lutheran)"
     assert rows["Church background"] == "Lutheran" and "More attention to" in rows
@@ -400,3 +403,35 @@ def test_reader_note_names_works_not_here():
     assert "`wcf` → `wcf1647`" in note
     assert "aren't in this library at all: Wayne Grudem" in note and "wcf1647" not in note.split("at all")[1]
     assert alternatives_note(frozenset()) == ""
+
+
+def test_reader_bible():
+    """The BSB setting adds fixed wording to the prompt and a Settings used row; the KJV default
+    adds nothing; an unknown Bible (an older or newer page) means the KJV."""
+    from theo.prefs import Prefs, describe, prompt_addition
+    assert prompt_addition(Prefs()) == "" and Prefs(bible="niv").bible == "kjv"
+    text = prompt_addition(Prefs(bible="bsb"))
+    assert "-v bsb" in text and "stay exactly as written" in text
+    assert describe(Prefs(bible="bsb"))[-1] == ["Bible", "Berean Standard Bible"]
+    assert describe(None)[-1] == ["Bible", "King James Version"]
+
+
+def test_verses_a_bible_leaves_out():
+    """A critical-text Bible's missing verse (Acts 8:37) comes from the KJV, with a note, in
+    st verse and the Bible reader; Bibles numbered differently (WEB, Geneva) aren't flagged."""
+    import sqlite3
+
+    from st import bible as B
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.execute("CREATE TABLE verses (id INTEGER PRIMARY KEY, version, book_ord, book, chapter, verse, text)")
+    acts = [n for n, _ in B.BOOKS].index("Acts") + 1
+    rows = [("kjv", v, f"KJV {v}") for v in (36, 37, 38)] + [("bsb", v, f"BSB {v}") for v in (36, 38)] + \
+           [("web", v, f"WEB {v}") for v in (36, 38)]
+    db.executemany("INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,'Acts',8,?,?)",
+                   [(ver, acts, v, t) for ver, v, t in rows])
+    ref = B.parse("Acts 8:36-38")[0]
+    assert B.omitted(db, ref, "bsb") == [(8, 37, "KJV 37")]
+    assert B.omitted(db, ref, "web") == [] and B.omitted(db, ref, "kjv") == []
+    d = B.chapter(db, "Acts 8:37", "bsb")
+    assert d["omitted"] == [{"n": 37, "kjv": "KJV 37"}] and d["highlight"] == [37]

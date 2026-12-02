@@ -13,8 +13,13 @@ profiles:
     prefs: {audience: child, tradition: presbyterian, lens: reformed}
   - name: Exploring, balanced
     prefs: {audience: exploring, tradition: non-christian, lens: balanced}
+  - name: Presbyterian, BSB          # Settings › Answers › Bible
+    prefs: {audience: christian, tradition: presbyterian, lens: reformed, bible: bsb}
 
 questions:
   - What happens in the Lord's Supper?
   - How is a person justified before God?
   - Does God choose who will be saved?
+  # for the Bible setting: the BSB's wording differs from the authors' (3), and it omits the verse (4)
+  - What does it mean that Christ is a propitiation (Rom. 3:25)?
+  - What does Acts 8:37 teach about faith and baptism?

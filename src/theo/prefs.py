@@ -26,6 +26,7 @@ class Prefs(BaseModel):
     audience: str = reader.DEFAULT_AUDIENCE
     tradition: str = ""
     lens: str = reader.DEFAULT_LENS
+    bible: str = reader.DEFAULT_BIBLE            # the version answers quote verses from
 
     @field_validator("shelves")
     @classmethod
@@ -49,11 +50,16 @@ class Prefs(BaseModel):
     def known_lens(cls, v: str) -> str:
         return v if v in reader.lenses() else reader.DEFAULT_LENS
 
+    @field_validator("bible")
+    @classmethod
+    def known_bible(cls, v: str) -> str:
+        return v if v in reader.bibles() else reader.DEFAULT_BIBLE
+
 
 def describe(p: Prefs | None) -> list[list[str]]:
     """The chat's settings in the Settings page's words, for Settings used under each answer."""
     p = p or Prefs()
-    rows = reader.describe(p.audience, p.tradition, p.lens)
+    rows = reader.describe(p.audience, p.tradition, p.lens, p.bible)
     if p.shelves:
         rows.append(["More attention to", "; ".join(SHELVES[s] for s in p.shelves)])
     return rows
@@ -64,7 +70,7 @@ def prompt_addition(p: Prefs | None) -> str:
     section (theo.reader), then favoured shelves."""
     if p is None:
         return ""
-    who = reader.section(p.audience, p.tradition, p.lens)
+    who = reader.section(p.audience, p.tradition, p.lens, p.bible)
     parts = []
     if p.shelves:
         names = "; ".join(SHELVES[s] for s in p.shelves)

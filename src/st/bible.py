@@ -223,6 +223,24 @@ def verse_rows():
                         yield vid, order[b["name"]], b["name"], c["chapter"], v["verse"], text
 
 
+# Bibles translated from the modern critical text, numbered like the KJV: where they lack a KJV
+# verse, it's one the earliest manuscripts don't have (Acts 8:37, Matt. 17:21…), not a numbering
+# difference, so it can be shown from the KJV with a note. (Not WEB or Geneva: their gaps include
+# verses numbered differently.)
+OMITS = {"asv", "rv", "bsb"}
+
+
+def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
+    """KJV verses in `ref` that `version` leaves out, as (chapter, verse, KJV text); [] for a
+    Bible not in OMITS."""
+    from st.index import query as Q
+    if version not in OMITS:
+        return []
+    have = {(r["chapter"], r["verse"]) for r in Q.verses(db, ref, version)}
+    return [(r["chapter"], r["verse"], r["text"]) for r in Q.verses(db, ref, "kjv")
+            if (r["chapter"], r["verse"]) not in have]
+
+
 def chapter(db, ref: str, version: str = "kjv") -> dict:
     """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
     and after it (across book boundaries) for paging. ValueError for an unknown version or a
@@ -236,8 +254,10 @@ def chapter(db, ref: str, version: str = "kjv") -> dict:
     rows = Q.verses(db, Ref(book, ch, None, ch, None), version)
     if not rows:
         raise NotFound(f"{DISPLAY[book]} {ch} isn't in this Bible")
+    gaps = omitted(db, Ref(book, ch, None, ch, None), version)
     highlight = sorted({r["verse"] for x in refs for r in Q.verses(db, x, version)
-                        if x.v1 is not None and r["chapter"] == ch})
+                        if x.v1 is not None and r["chapter"] == ch}
+                       | {v for x in refs for c, v, _ in omitted(db, x, version) if x.v1 is not None and c == ch})
     names = [n for n, _ in BOOKS]
     last = {o: m for o, m in db.execute("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
                                         "GROUP BY book_ord", (version,))}
@@ -249,4 +269,5 @@ def chapter(db, ref: str, version: str = "kjv") -> dict:
     nxt = chapter_ref(i, ch + 1) if ch < last.get(i + 1, 0) else (chapter_ref(i + 1, 1) if i + 1 < len(names) else None)
     return {"ref": str(refs[0]) if len(refs) == 1 else ref, "book": DISPLAY[book], "chapter": ch,
             "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
+            "omitted": [{"n": v, "kjv": text} for _, v, text in gaps],
             "highlight": highlight, "prev": prev, "next": nxt}
