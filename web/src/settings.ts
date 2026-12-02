@@ -41,7 +41,9 @@ export const TRADITIONS: { id: string; label: string; reformed?: boolean }[] = [
   { id: "pentecostal", label: "Pentecostal or charismatic" },
   { id: "catholic", label: "Roman Catholic" },
   { id: "orthodox", label: "Eastern Orthodox" },
-  { id: "none", label: "None" },
+  { id: "other", label: "Other" },
+  { id: "non-christian", label: "Non-Christian" },
+  { id: "none", label: "No church background" },
   { id: "unsure", label: "Not sure" },
   { id: "private", label: "Prefer not to say" },
 ];

@@ -25,7 +25,7 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
   const setLens = (lens: Lens) => onSettings({ profile: { ...p, lens } });
 
   const own = TRADITIONS.find((t) => t.id === p.tradition);
-  const hasOwn = !!own && !["none", "unsure", "private"].includes(own.id);
+  const hasOwn = !!own && !["other", "non-christian", "none", "unsure", "private"].includes(own.id);
   const lenses: { id: Lens; label: string; hint: string; disabled?: boolean }[] = [
     { id: "reformed", label: "Reformed theology", hint: "The library's strength: the Westminster Standards first" },
     {
