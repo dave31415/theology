@@ -166,6 +166,91 @@ def parse(ref: str) -> list[Ref]:
     return out
 
 
+# Forgiving lookup for a reference typed into the reader (resolve): spelling and spacing are
+# repaired here, never in parse(), which also decides what in an answer is linked as Scripture.
+_FULL: dict[str, str] = {}
+for _name, _ in BOOKS:
+    for _a in (_name, DISPLAY[_name], "Psalms" if _name == "Psalms" else _name):
+        _FULL[_key(_a)] = _name
+_FULL[_key("Revelation")] = "Revelation of John"
+_FULL[_key("Song of Songs")] = "Song of Solomon"
+ONE_CHAPTER = {"Obadiah", "Philemon", "II John", "III John", "Jude"}
+_TYPED = re.compile(r"^\s*((?:[123]\s*)?[a-z][a-z .']*?)\s*(\d.*)?$", re.I)
+
+
+def _edits(a: str, b: str) -> int:
+    """Edit distance, counting two swapped letters as one edit ("jhon" -> "john")."""
+    d = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
+
+
+def guess_book(s: str) -> str | None:
+    """The book a misspelled name most likely means ("joihn", "mathew", "philipians",
+    "revelations"): the closest full name within a few edits (more for longer names), then the
+    closest abbreviation one edit away. None when nothing is close or two books tie."""
+    k = _key(s)
+    if len(k) < 3:
+        return None
+    for names, most in ((_FULL, 1 if len(k) <= 5 else 2 if len(k) <= 9 else 3), (_ALIASES, 1)):
+        best: dict[str, int] = {}
+        for a, book in names.items():
+            if abs(len(a) - len(k)) <= most and (n := _edits(k, a)) <= most:
+                best[book] = min(n, best.get(book, n))
+        if best:
+            low = min(best.values())
+            hits = [b for b, n in best.items() if n == low]
+            return hits[0] if len(hits) == 1 else None
+    return None
+
+
+def _tidy(rest: str) -> str:
+    """'3 16' -> '3:16'; 'chapter 3 verse 16', '3v16', '3 vs 16' -> '3:16'. A dash is left alone:
+    'John 3-16' is chapters 3 to 16, as in 'Gen 1-3'."""
+    r = re.sub(r"\b(?:chapter|chap|ch)\b\.?", " ", rest, flags=re.I)
+    r = re.sub(r"\s*(?<![a-z])(?:verses?|vv?|vs|ver)\.?\s*(?=\d)", ":", r, flags=re.I)
+    r = re.sub(r"\s*:\s*", ":", r.strip())
+    return re.sub(r"^(\d+)\s+(\d+)", r"\1:\2", r)
+
+
+def _verses_of_one_chapter(refs: list[Ref]) -> list[Ref]:
+    """'Jude 3' is verse 3 of Jude's only chapter, not chapter 3."""
+    return [Ref(r.book, 1, r.ch1, 1, r.ch2) if r.book in ONE_CHAPTER and r.v1 is None and r.ch2 > 1 else r
+            for r in refs]
+
+
+def resolve(text: str) -> tuple[str, bool] | None:
+    """A reference typed into the reader, read forgivingly: (the reference, whether the book name
+    was a guess). 'john 3 16', 'jn 3v16', 'joihn 3 16', 'first corinthians 13 4', and a book alone
+    ('romans': its first chapter). None if it can't be read as a reference."""
+    s = " ".join(text.strip().rstrip(".;,").split())
+    s = re.sub(r"\s+\b(?:chapter|chap)\b\.?\s*", " ", s, flags=re.I)     # 'John chapter 3'
+    if not s:
+        return None
+    try:
+        return "; ".join(map(str, _verses_of_one_chapter(parse(s)))), False
+    except ValueError:
+        pass
+    m = _TYPED.match(s)
+    if not m:
+        return None
+    named = m.group(1).strip()
+    book = book_name(named)
+    guessed = book is None
+    book = book or guess_book(named)
+    if not book:
+        return None
+    try:
+        refs = _verses_of_one_chapter(parse(f"{DISPLAY[book]} {_tidy(m.group(2) or '1')}"))
+    except ValueError:
+        return None
+    return "; ".join(map(str, refs)), guessed
+
+
 def _vpl_rows(vid: str, path: Path):
     order = {code: i for i, code in enumerate(USFM, 1)}
     names = [name for name, _ in BOOKS]
@@ -239,6 +324,23 @@ def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
     have = {(r["chapter"], r["verse"]) for r in Q.verses(db, ref, version)}
     return [(r["chapter"], r["verse"], r["text"]) for r in Q.verses(db, ref, "kjv")
             if (r["chapter"], r["verse"]) not in have]
+
+
+def outline(db, version: str = "kjv") -> list[dict]:
+    """The books this Bible has, in canonical order, each with the number of verses in each of its
+    chapters (the highest verse number, so a verse the Bible leaves out still counts), for the
+    reader's book, chapter and verse pickers. ValueError for an unknown version."""
+    if version not in {v for v, *_ in VERSIONS}:
+        raise ValueError(f"Unknown version: {version}")
+    names = [n for n, _ in BOOKS]
+    chapters: dict[int, dict[int, int]] = {}
+    for o, c, v in db.execute("SELECT book_ord, chapter, MAX(verse) FROM verses WHERE version=? "
+                              "GROUP BY book_ord, chapter", (version,)):
+        if 1 <= o <= len(names):
+            chapters.setdefault(o, {})[c] = v
+    return [{"name": DISPLAY[names[o - 1]], "ord": o, "testament": "ot" if o <= 39 else "nt",
+             "verses": [chs.get(c, 0) for c in range(1, max(chs) + 1)]}
+            for o, chs in sorted(chapters.items())]
 
 
 def chapter(db, ref: str, version: str = "kjv") -> dict:

@@ -194,6 +194,17 @@ Other?:
   - **Bible:**
     - Scripture references are links everywhere;
     - a KJV reader pages by chapter across books;
+    - **Read the Bible** (`BibleReader.tsx`, sidebar): a full page that scrolls freely across
+      chapters and books (chapters load near either end, at most 12 kept), with a book › chapter picker
+      (and verse, with "Choose a verse too") and a reference box (`/api/bible/outline`), commentary and sermons per chapter,
+      and selected verses asked about in the chat the reader was opened from. The reference
+      box goes through `/api/bible/find`: a reference read forgivingly (`st.bible.resolve`:
+      "john 3 16", misspelt books by edit distance), else a description ("the prodigal son")
+      asked of a small model (`theo/lookup.py`, `THEO_LOOKUP_MODEL`, at most
+      `THEO_LOOKUPS_PER_DAY` per reader, cost logged as `lookup`), whose reference is checked
+      before the reader goes there. It stays mounted
+      once opened and remembers its place per browser (`reading.ts`); "Open in the reader" in the
+      side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**

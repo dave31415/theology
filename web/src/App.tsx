@@ -22,6 +22,7 @@ import { Sidebar } from "./components/Sidebar";
 import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
+import { BibleReader } from "./components/BibleReader";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
@@ -33,7 +34,8 @@ import { useMe } from "./components/Auth";
 type View =
   | { kind: "chat" }
   | { kind: "saved"; name: string; markdown: string; session: string | null }
-  | { kind: "sources" };
+  | { kind: "sources" }
+  | { kind: "bible" };
 
 export default function App() {
   const me = useMe();
@@ -44,10 +46,13 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: "chat" });
-  // Where "Back" on the Sources page returns to: the chat or saved conversation left open there.
+  // Where "Back" on the Sources page and the Bible reader returns to: the chat or saved
+  // conversation left open there.
   const [returnTo, setReturnTo] = useState<View | null>(null);
+  // The Bible reader is mounted the first time it is opened and then kept, so it keeps its place.
+  const [readerOpened, setReaderOpened] = useState(false);
+  const [readerTarget, setReaderTarget] = useState<{ ref: string; n: number } | null>(null);
   const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
-  const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -55,6 +60,22 @@ export default function App() {
   const [usageOpen, setUsageOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  /** Leave the chat (or saved conversation) for a page with a Back button. */
+  const openPage = (next: View) => {
+    setSidebarOpen(false);
+    if (view.kind === "chat" || view.kind === "saved") setReturnTo(view.kind === "saved" || turns.length ? view : null);
+    if (next.kind === "bible") setReaderOpened(true);
+    setView(next);
+  };
+  const openPageRef = useRef(openPage);
+  openPageRef.current = openPage;
+  /** A link: "read:<ref>" opens the Bible reader there; anything else opens in the side panel. */
+  const openItem = useCallback((target: string) => {
+    if (target.startsWith("read:")) {
+      setReaderTarget((t) => ({ ref: target.slice(5), n: (t?.n ?? 0) + 1 }));
+      openPageRef.current({ kind: "bible" });
+    } else setPanel((p) => openInPanel(p, target));
+  }, []);
   const session = useRef<string | null>(null);
   // The Claude Code session behind this chat, so it can be resumed (a saved conversation, or this
   // chat after a server restart).
@@ -292,6 +313,13 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  /** A question from the Bible reader: asked in the conversation the reader was opened from. */
+  const askFromReader = (text: string) => {
+    if (busy) return;
+    setView(returnTo ?? { kind: "chat" });
+    ask(text);
+  };
+
   const openConversation = async (name: string) => {
     if (busy) {
       if (!window.confirm("Theo is still answering. Stop the answer and open this conversation?")) return;
@@ -341,11 +369,8 @@ export default function App() {
             setSidebarOpen(false);
             setFeedbackOpen(true);
           }}
-          onOpenSources={() => {
-            setSidebarOpen(false);
-            if (view.kind !== "sources") setReturnTo(view.kind === "saved" || turns.length ? view : null);
-            setView({ kind: "sources" });
-          }}
+          onOpenSources={() => openPage({ kind: "sources" })}
+          onOpenBible={() => openPage({ kind: "bible" })}
           onNewChat={newChat}
           onOpenConversation={openConversation}
           onClose={() => setSidebarOpen(false)}
@@ -356,9 +381,15 @@ export default function App() {
               ☰
             </button>
             <span className="topbar-title">
-              {view.kind === "saved" ? "Saved conversation" : view.kind === "sources" ? "Sources" : "Theo"}
+              {view.kind === "saved"
+                ? "Saved conversation"
+                : view.kind === "sources"
+                  ? "Sources"
+                  : view.kind === "bible"
+                    ? "Bible"
+                    : "Theo"}
             </span>
-            {view.kind === "sources" && returnTo && (
+            {(view.kind === "sources" || view.kind === "bible") && returnTo && (
               <button className="btn" onClick={() => setView(returnTo)}>
                 {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
               </button>
@@ -369,7 +400,16 @@ export default function App() {
               </button>
             )}
           </header>
-          {view.kind === "sources" ? (
+          {readerOpened && (
+            <BibleReader
+              active={view.kind === "bible"}
+              target={readerTarget}
+              busy={busy}
+              onOpen={openItem}
+              onAsk={askFromReader}
+            />
+          )}
+          {view.kind === "bible" ? null : view.kind === "sources" ? (
             <section className="chat">
               <div className="turns saved">
                 <SourcesView onOpen={openItem} />

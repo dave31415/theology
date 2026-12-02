@@ -215,6 +215,53 @@ def test_bible_chapter():
     assert "1 cor" in c.get("/api/bible/books").json()["aliases"]
 
 
+def test_bible_resolve():
+    from st.bible import guess_book, resolve
+    assert resolve("john 3 16") == ("John 3:16", False)
+    assert resolve("John chapter 3 verse 16") == ("John 3:16", False)
+    assert resolve("jn 3v16") == ("John 3:16", False)
+    assert resolve("first corinthians 13 4") == ("1 Corinthians 13:4", False)
+    assert resolve("john 3-16") == ("John 3–16", False)          # a dash is a range of chapters
+    assert resolve("joihn 3 16") == ("John 3:16", True)
+    assert resolve("jhon 3:16") == ("John 3:16", True)           # not Jonah ('jon')
+    assert resolve("philipians 4 13") == ("Philippians 4:13", True)
+    assert resolve("revelations 21") == ("Revelation 21", True)
+    assert resolve("romans") == ("Romans 1", False)
+    assert resolve("jude 3") == ("Jude 1:3", False)              # one chapter: a number is a verse
+    assert resolve("the prodigal son") is None and resolve("jo 3 16") is None
+    assert guess_book("mathew") == "Matthew" and guess_book("xyzzy") is None
+
+
+def test_bible_find(monkeypatch):
+    from theo import lookup
+    c = TestClient(app)
+    asked = []
+
+    async def suggest(text, user_id=None):
+        asked.append(text)
+        return {"the golden chain": "Romans 8:28-30", "a made-up one": "Hezekiah 4:1"}.get(text)
+    monkeypatch.setattr(lookup, "suggest", suggest)
+    find = lambda q: c.get("/api/bible/find", params={"q": q})
+    assert find("john 3 16").json() == {"ref": "John 3:16", "how": "exact"}
+    assert find("joihn 3 16").json() == {"ref": "John 3:16", "how": "corrected"}
+    assert asked == []                                            # no model call for a reference
+    assert find("the golden chain").json() == {"ref": "Romans 8:28–30", "how": "described"}
+    assert find("a made-up one").status_code == 404               # the suggestion is checked
+    assert find("nothing biblical").status_code == 404
+    assert find("  ").status_code == 400
+
+
+def test_bible_outline():
+    c = TestClient(app)
+    books = c.get("/api/bible/outline").json()
+    first, last = books[0], books[-1]
+    assert (first["name"], first["ord"], first["testament"]) == ("Genesis", 1, "ot")
+    assert (last["name"], last["testament"]) == ("Revelation", "nt")
+    rom = next(b for b in books if b["name"] == "Romans")
+    assert len(rom["verses"]) >= 8 and rom["verses"][7] == 39        # Romans 8 has 39 verses
+    assert c.get("/api/bible/outline", params={"version": "nope"}).status_code == 400
+
+
 def test_passage_index():
     from st.bible import parse
     from st.index import passages
