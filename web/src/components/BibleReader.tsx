@@ -28,6 +28,8 @@ async function fetchChapter(ref: string, version: Bible): Promise<Chapter> {
 /** A verse (verseKey) and how far its top is below the top of the page, to keep it in place. */
 type Anchor = { key: string; offset: number };
 type Where = { book: string; ch: number; v: number };
+/** A typed entry the reader corrected or found from a description, and what it went to. */
+type Meant = { ref: string; typed: string; how: "corrected" | "described" };
 
 export function BibleReader({
   active,
@@ -57,7 +59,9 @@ export function BibleReader({
   const [notes, setNotes] = useState<Set<string>>(new Set()); // chapters showing their commentary list
   const [question, setQuestion] = useState("");
   const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState<string | null>(null); // what a typed reference was taken to mean
+  // What a typed entry was taken to mean, when it was corrected or found from a description
+  const [note, setNote] = useState<Meant | null>(null);
+  const [retype, setRetype] = useState(""); // the picker's box, filled in again by "Not it?"
   const scroller = useRef<HTMLDivElement>(null);
   const gen = useRef(0); // each jump starts a new generation; older fetches are ignored
   const loading = useRef({ prev: false, next: false });
@@ -298,7 +302,14 @@ export function BibleReader({
         >
           ‹
         </button>
-        <button className="reader-place" onClick={() => setPicker((p) => !p)} aria-expanded={picker}>
+        <button
+          className="reader-place"
+          onClick={() => {
+            setRetype("");
+            setPicker((p) => !p);
+          }}
+          aria-expanded={picker}
+        >
           {where ? `${where.book} ${where.ch}` : "Choose a passage"} <span aria-hidden="true">▾</span>
         </button>
         <button
@@ -328,6 +339,7 @@ export function BibleReader({
           outline={outline}
           where={where}
           version={version}
+          initial={retype}
           onGo={async (ref, meant) => {
             const e = await jump(ref, "show");
             if (!e && meant) setNote(meant);
@@ -337,8 +349,27 @@ export function BibleReader({
         />
       )}
       {note && (
-        <div className="reader-note small">
-          {note}
+        <div className="reader-note" role="status">
+          <span>
+            {note.how === "described" ? (
+              <>
+                Theo took “{note.typed}” to mean <strong>{note.ref}</strong>.
+              </>
+            ) : (
+              <>
+                Showing <strong>{note.ref}</strong> for “{note.typed}”.
+              </>
+            )}{" "}
+            <button
+              className="link-btn"
+              onClick={() => {
+                setRetype(note.typed);
+                setPicker(true);
+              }}
+            >
+              Not it?
+            </button>
+          </span>
           <button className="icon-btn" onClick={() => setNote(null)} aria-label="Dismiss">
             ✕
           </button>
@@ -450,19 +481,21 @@ function Picker({
   outline,
   where,
   version,
+  initial,
   onGo,
   onClose,
 }: {
   outline: OutlineBook[];
   where: Where | null;
   version: Bible;
-  onGo: (ref: string, meant?: string) => Promise<string | null>;
+  initial: string; // the box filled in ("Not it?": what was typed before)
+  onGo: (ref: string, meant?: Meant) => Promise<string | null>;
   onClose: () => void;
 }) {
   const [looking, setLooking] = useState(false);
   const [book, setBook] = useState<OutlineBook | null>(null);
   const [ch, setCh] = useState<number | null>(null);
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState(initial);
   const [err, setErr] = useState<string | null>(null);
   const [verseToo, setVerseToo] = useState(false); // a chapter opens its verses instead of going there
   const typing = useRef<HTMLInputElement>(null);
@@ -470,13 +503,14 @@ function Picker({
   close.current = onClose;
 
   useEffect(() => {
-    if (window.matchMedia?.("(pointer: fine)").matches) typing.current?.focus(); // no keyboard pop-up on phones
+    if (initial) typing.current?.select(); // "Not it?": ready to be retyped
+    else if (window.matchMedia?.("(pointer: fine)").matches) typing.current?.focus(); // no keyboard pop-up on phones
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const go = async (ref: string, meant?: string) => {
+  const go = async (ref: string, meant?: Meant) => {
     if (!ref.trim()) return;
     const e = await onGo(ref.trim(), meant);
     if (e) setErr(e);
@@ -492,13 +526,7 @@ function Picker({
       const r = await fetch(`/api/bible/find?q=${encodeURIComponent(q)}&version=${version}`);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return setErr(d.detail ?? r.statusText);
-      const meant =
-        d.how === "corrected"
-          ? `Showing ${d.ref} for \u201c${q}\u201d.`
-          : d.how === "described"
-            ? `Showing ${d.ref}, the passage Theo found for \u201c${q}\u201d.`
-            : undefined;
-      await go(d.ref, meant);
+      await go(d.ref, d.how === "exact" ? undefined : { ref: d.ref, typed: q, how: d.how });
     } catch (e) {
       setErr(String((e as Error).message ?? e));
     } finally {
