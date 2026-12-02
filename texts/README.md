@@ -9,13 +9,13 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 |---|---|---|
 | `bibles/` | KJV, ASV, BSB, Statenvertaling, Greek TR, Hebrew WLC | see `bibles/README.md` |
 | `standards/` | `confessions/`, `catechisms/`, `church_order/`: the Westminster Standards (PCA text) and other Reformed standards | see each README |
-| `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes*** | |
-| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will*** | starter |
-| `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), from CCEL | growing |
+| `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes***, **Watson, *A Body of Divinity*** | |
+| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will***, **Owen, *The Death of Death*** | starter |
+| `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), **Jamieson-Fausset-Brown on the whole Bible**, **Barnes, *Notes on the New Testament***, **Hodge on Ephesians**, from CCEL | growing |
 | `reference/` | **Easton's *Illustrated Bible Dictionary***, **Hitchcock's *Bible Names*** | starter |
 | `apologetics/` | **Bavinck, *The Philosophy of Revelation*** (1909, a genuine translation), **Orr, *The Christian View of God and the World***, **Butler, *The Analogy of Religion*** | starter |
-| `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vol. 1 (the history of the creeds)** | starter |
-| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections*** | starter |
+| `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vols. 1–3 (the history of the creeds; the Greek and Latin creeds; the Protestant creeds)** | starter |
+| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections***, **Ryle, *Holiness*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
@@ -31,8 +31,12 @@ Calvin's *Institutes* is the Beveridge translation. Its CCEL page numbers run co
 through a multi-volume edition, which is why Book 3 cites as p. 2035, so cite it by book and
 chapter.
 
-Not on CCEL: Kuyper's *Lectures on Calvinism* (CCEL has only page images), Warfield and Machen.
-They are public domain and could come from archive.org or Project Gutenberg later.
+Not on CCEL as text: Kuyper's *Lectures on Calvinism*, Spurgeon's *Treasury of David* and
+Ursinus on the Heidelberg Catechism (CCEL has only page images); Warfield, Machen, A. A. Hodge,
+Shaw, Ridgeley, Fisher, Witsius, Bannerman, Keil & Delitzsch, Dabney and Shedd (not on CCEL at
+all). They are public domain and could come from archive.org or Project Gutenberg later.
+Luther's *Bondage of the Will* on CCEL is Atherton's 1931 revision of Cole, under US copyright
+until 1 January 2027.
 
 ## Adding a CCEL book
 

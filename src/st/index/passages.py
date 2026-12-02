@@ -25,7 +25,8 @@ CREATE INDEX IF NOT EXISTS passages_book ON passages(book_ord, start, stop);
 
 KINDS = {"commentaries": "commentary", "sermons": "sermon"}
 HEAD_REF = re.compile(r"\(([^()]*\d[^()]*)\)\s*$")          # 'Faith and Regeneration (1 John 5:1)'
-CHAPTER = re.compile(r"^(?:chapter|chap\.?|psalm)\s+([ivxlc]+|\d+)\b\.?$", re.I)
+# 'Chapter VIII', or with the chapter's own heading after it: 'Chapter III. The Nature and Design…'
+CHAPTER = re.compile(r"^(?:chapter|chap\.?|psalm)\s+([ivxlc]+|\d+)\b(?:\.?$|\.\s+\S)", re.I)
 ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 
 
@@ -44,9 +45,10 @@ def _roman(s: str) -> int | None:
 
 def _book(text: str) -> str | None:
     """The Bible book a heading or title names on its own: 'Romans', 'First Peter',
-    'Commentary on Romans', 'Romans 8' (but not 'Chapter 8')."""
+    'Commentary on Romans', 'Epistle to the Ephesians', 'Romans 8' (but not 'Chapter 8')."""
     from st.bible import book_name
-    t = re.sub(r"^.*?\bon\s+(?:the\s+)?(?:(?:book|epistle|gospel)\s+of\s+)?", "", text.strip(), flags=re.I)
+    t = re.sub(r"^.*?\bon\s+(?:the\s+)?", "", text.strip(), flags=re.I)
+    t = re.sub(r"^(?:book|epistle|gospel)\s+(?:of|to)\s+(?:the\s+)?", "", t, flags=re.I)
     t = re.sub(r"\s+\d.*$", "", t).strip(" .:")
     if not t or len(t) > 30:
         return None

@@ -45,8 +45,10 @@ The library holds:
   - Berkhof (Reformed, 1938);
   - Bavinck, *The Wonderful Works of God*;
   - Boyce (Baptist, 1887);
-  - Grudem (Evangelical/Reformed Baptist, 1994).
-- **Monographs** (`theology/monographs`): Edwards, *Freedom of the Will*.
+  - Grudem (Evangelical/Reformed Baptist, 1994);
+  - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism.
+- **Monographs** (`theology/monographs`): Edwards, *Freedom of the Will*; Owen, *The Death of
+  Death in the Death of Christ* (on the extent of the atonement).
 - **Confessions:**
   - the WCF (PCA text);
   - the Apostles', Nicene and Athanasian Creeds and the Definition of Chalcedon;
@@ -63,7 +65,10 @@ The library holds:
 - **Commentaries:**
   - Calvin's commentaries (all 45 volumes: Genesis–Joshua, Psalms, the Prophets, the Harmony of
     the Gospels, John, Acts and the Epistles);
-  - Matthew Henry on the whole Bible (6 volumes).
+  - Matthew Henry on the whole Bible (6 volumes);
+  - Jamieson, Fausset and Brown on the whole Bible (1871);
+  - Barnes, *Notes on the New Testament* (New School Presbyterian, verse by verse);
+  - Hodge on Ephesians (1856).
   Each is split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
   them by reference.
 - **Reference:** Easton's *Bible Dictionary*; Hitchcock's *Bible Names*.
@@ -72,8 +77,13 @@ The library holds:
   - Orr, *The Christian View of God and the World*;
   - Butler, *The Analogy of Religion*.
 - **History:** Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation);
-  Schaff, *Creeds of Christendom* vol. 1.
-- **Practical divinity:** Owen, *Of the Mortification of Sin*; Edwards, *Religious Affections*.
+  Schaff, *Creeds of Christendom*: vol. 1 (the history of the creeds), vol. 2 (the Greek and
+  Latin creeds: the early rules of faith, the Eastern Orthodox confessions, Trent and Vatican I)
+  and vol. 3 (the Protestant creeds: Augsburg, Luther's Small Catechism, the Formula of Concord,
+  the Reformed confessions, the Methodist Articles and later statements). Use vols. 2–3 to give
+  Lutheran, Roman Catholic and Orthodox teaching in their own confessions' words.
+- **Practical divinity:** Owen, *Of the Mortification of Sin*; Edwards, *Religious Affections*;
+  Ryle, *Holiness*.
 - **Ministry:** Baxter, *The Reformed Pastor*; Spurgeon, *Commenting and Commentaries*.
 - **Sermons** (`sermons`): Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*,
   all 63 volumes (1855–1917).

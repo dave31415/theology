@@ -53,6 +53,7 @@ class Spec:
     file_level: str | None = None          # default "Top": one Markdown file per top-level division
     tags: list[str] = field(default_factory=list)
     skip: list[str] = field(default_factory=list)   # extra div titles (regexes) to skip
+    retitle: dict[str, str] = field(default_factory=dict)  # CCEL div title → the edition's own heading
     note: str = ""
     commentary: bool = False               # split at CCEL <div class="Commentary"> passages
 
@@ -147,6 +148,7 @@ class Builder:
 
     def div(self, el, parent: Node, depth: int, i: int, used: set[str]) -> Node | None:
         raw = (el.get("title") or "").strip()
+        raw = self.spec.retitle.get(raw, raw)
         if not raw or SKIP.match(raw) or any(re.search(p, raw, re.I) for p in self.spec.skip):
             # a page break inside a skipped division still moves the page on
             for pb in el.iter("pb"):
@@ -295,7 +297,7 @@ class Builder:
         used: set[str] = set()
         tops = [c for c in body if isinstance(c.tag, str) and c.tag in DIVS]
         # a single wrapping div1 ("Of the Mortification of Sin in Believers") is the work itself
-        kept = [c for c in tops if not SKIP.match((c.get("title") or "").strip())]
+        kept = [c for c in tops if not SKIP.match(s.retitle.get(t := (c.get("title") or "").strip(), t))]
         if len(kept) == 1 and any(isinstance(g.tag, str) and g.tag in DIVS for g in kept[0]):
             tops = [g for g in kept[0] if isinstance(g.tag, str) and g.tag in DIVS]
         for k, c in enumerate(tops, 1):

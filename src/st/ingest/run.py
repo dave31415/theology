@@ -50,7 +50,7 @@ def _from_catalog() -> dict:
             continue
         out[wid] = _ccel(wid, e.author, e.title, e.year, e.tradition, e.category,
                          (e.cite or {}).get("abbr", ""), levels=how.get("levels", ["Book", "Chapter", "Section"]),
-                         commentary=bool(how.get("commentary")))
+                         commentary=bool(how.get("commentary")), retitle=how.get("retitle", {}))
     return out
 
 
