@@ -69,6 +69,20 @@ def _book(text: str) -> str | None:
         return None
 
 
+def _parse_parts(text: str) -> list:
+    """The passages of a reference that may name several books: 'Matthew 5:1–12; Luke 6:20–26'
+    (Calvin's Harmony), or one book again to start afresh ('Isaiah 21:1–10; Isaiah 38–39', where
+    a bare '38' would be a verse of chapter 21). [] if any part isn't a reference."""
+    from st.bible import parse
+    out = []
+    for part in re.split(r";\s*(?=(?:[1-3]\s*)?[A-Z][a-z])", text):
+        try:
+            out += parse(part)
+        except ValueError:
+            return []
+    return out
+
+
 def _refs(heading: str, title: str | None, book: str | None, sermon: bool, headed: bool = False):
     """The passages a node is on, from its own heading or title. headed: `book` comes from an
     ancestor's heading, not the work's title, so a bare numeral ('III') under it is a chapter."""
@@ -82,14 +96,14 @@ def _refs(heading: str, title: str | None, book: str | None, sermon: bool, heade
         except ValueError:
             return []
     h = (heading or "").strip()
+    # a passage in brackets at the end, which comes before any 'Chapter N' in the heading: George
+    # Adam Smith's 'Chapter II. The Three Jerusalems (Isaiah 2–4)' is on Isaiah 2–4, not Isaiah 2
+    if (m := HEAD_REF.search(h)) and _book(m.group(1)):
+        out = _parse_parts(m.group(1))
+        if out:
+            return out
     if re.search(r"\d", h) and _book(h):              # 'Romans 8:28-30', 'Psalm 23'
-        out = []
-        # several books: 'Matthew 5:1–12; Luke 6:20–26' (Calvin's Harmony)
-        for part in re.split(r";\s*(?=(?:[1-3]\s*)?[A-Z][a-z])", h):
-            try:
-                out += parse(part)
-            except ValueError:
-                return []
+        out = _parse_parts(h)
         if out:
             return out
     m = CHAPTER.match(h) or (BARE.match(h) if headed else None)

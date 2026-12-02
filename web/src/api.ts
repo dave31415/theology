@@ -1,5 +1,5 @@
 // Thin client for the Theo API (src/theo/api.py). The UI only renders what comes back.
-import type { Audience, ChatPrefs } from "./settings";
+import type { AnswerPrefs, Audience, ChatPrefs, Profile } from "./settings";
 
 export type ReadPassage = { id: string; line: string };
 
@@ -67,14 +67,35 @@ export const SIGNED_OUT = "theo:signed-out";
 const post = (url: string, body: unknown) =>
   fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-/** The signed-in user. auth is false when Theo runs without sign-in (`theo serve --no-auth`). */
+/** What a reader may still ask: on the trial, free questions in all; once approved, a day's. */
+export type Quota = { kind: "none" | "trial" | "daily"; used: number; limit: number | null };
+
+/** The signed-in user. auth is false when Theo runs without sign-in (`theo serve --no-auth`).
+ *  waiting (the owner's only): people waiting for approval. */
 export type Me = {
   username: string;
   name: string;
   role: "owner" | "friend";
-  quota: { used: number; limit: number | null };
+  quota: Quota;
   auth: boolean;
+  waiting?: number;
+  /** The account's answer settings; null until first saved (then adopt_browser: an account from
+   *  before they moved to the server takes this browser's, once). */
+  prefs?: AccountPrefs | null;
+  adopt_browser?: boolean;
 };
+
+export type AccountPrefs = { answer: AnswerPrefs; profile: Profile };
+
+export async function savePrefs(prefs: AccountPrefs): Promise<void> {
+  await json(
+    await fetch("/api/prefs", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(prefs),
+    }),
+  );
+}
 
 export async function getMe(): Promise<Me> {
   return json(await fetch("/api/me"));
@@ -96,8 +117,119 @@ export async function acceptInvitation(token: string, username: string, name: st
   return json(await post(`/api/invitations/${encodeURIComponent(token)}`, { username, name, password }));
 }
 
+/** Whether anyone may sign up, and the question they must answer. */
+export async function getSignup(): Promise<{ open: boolean; question: string; trial: number }> {
+  return json(await fetch("/api/signup"));
+}
+
+export async function signUp(email: string, name: string, password: string, answer: string): Promise<Me> {
+  return json(await post("/api/signup", { email, name, password, answer }));
+}
+
+/** An account on the admin page. waiting: used up its free questions, waiting for approval;
+ *  asked: the titles of its latest conversations (on the trial). */
+export type Person = {
+  id: number;
+  username: string;
+  name: string;
+  role: "owner" | "friend";
+  status: "trial" | "approved";
+  disabled: boolean;
+  created: string;
+  last_seen: string | null;
+  daily_limit: number | null;
+  default_limit: number | null;
+  today: number;
+  total: number;
+  cost_30d: number;
+  waiting: boolean;
+  asked?: string[];
+};
+
+export async function getPeople(): Promise<{ people: Person[]; trial_questions: number }> {
+  return json(await fetch("/api/admin/people"));
+}
+
+export async function changePerson(
+  id: number,
+  change: { approved?: boolean; disabled?: boolean; limit?: number; default_limit?: boolean },
+): Promise<void> {
+  await json(await post(`/api/admin/people/${id}`, change));
+}
+
+export async function resetPassword(id: number): Promise<string> {
+  return (await json<{ password: string }>(await post(`/api/admin/people/${id}/password`, {}))).password;
+}
+
+/** A reader's feedback for the admin page: a Feedback-dialog message, or a note on an answer
+ *  (kind "answer": rating 1–5 and/or a comment, with the question and the start of the answer). */
+export type AdminFeedback = {
+  id: number;
+  at: string;
+  kind: string;
+  rating: string | null;
+  text: string;
+  question: string | null;
+  answer: string | null;
+  conversation: string | null;
+  done: boolean;
+  name: string | null;
+  username: string | null;
+};
+
+export async function getAllFeedback(): Promise<{ items: AdminFeedback[]; open: number }> {
+  return json(await fetch("/api/admin/feedback"));
+}
+
+export async function setFeedbackDone(id: number, done: boolean): Promise<void> {
+  await json(await post(`/api/admin/feedback/${id}`, { done }));
+}
+
+/** A sign-up or sign-in event for the admin page (never a password). */
+export type AuthEvent = { at: string; kind: string; label: string; address: string; who: string; detail: string };
+
+export async function getAuthEvents(days = 30): Promise<{ days: number; events: AuthEvent[] }> {
+  return json(await fetch(`/api/admin/events?days=${days}`));
+}
+
+/** A limit the owner sets on the admin page (src/theo/accounts.py LIMITS). */
+export type Limit = { key: string; label: string; help: string; value: number; default: number; min: number; max: number };
+export type AdminSettings = { limits: Limit[]; site_url: string };
+
+export async function getAdminSettings(): Promise<AdminSettings> {
+  return json(await fetch("/api/admin/settings"));
+}
+
+export async function putAdminSettings(change: { limits?: Record<string, number>; site_url?: string }): Promise<AdminSettings> {
+  return json(
+    await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(change),
+    }),
+  );
+}
+
+export type SignupSettings = { question: string; answer: string; open: boolean };
+
+export async function getSignupSettings(): Promise<SignupSettings> {
+  return json(await fetch("/api/admin/signup"));
+}
+
+export async function setSignupSettings(question: string, answer: string): Promise<SignupSettings> {
+  return json(
+    await fetch("/api/admin/signup", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, answer }),
+    }),
+  );
+}
+
 /** Owner only: a one-time invitation link. */
-export async function createInvitation(note: string): Promise<{ link: string; days: number; daily_questions: number | null }> {
+export async function createInvitation(
+  note: string,
+): Promise<{ link: string; path: string; days: number; daily_questions: number | null }> {
   return json(await post("/api/invitations", { note }));
 }
 
@@ -206,7 +338,7 @@ export type MyUsage = {
   questions: number;
   kinds: { label: string; cost: number }[];
   daily: { day: string; cost: number }[];
-  quota: { used: number; limit: number | null };
+  quota: Quota;
 };
 
 /** The signed-in reader's own usage (the owner pays for it). */

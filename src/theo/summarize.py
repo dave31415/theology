@@ -15,10 +15,10 @@ import tempfile
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import llmproxy, reader
+from theo import config, llmproxy, reader
 
 
-MODEL = os.environ.get("THEO_SUMMARY_MODEL", "claude-haiku-5-5")
+MODEL = config.SUMMARY_MODEL
 CITATION = re.compile(r"\[[^\[\]]{2,120}\]")
 
 PROMPT = """You shorten answers from a theology study tool. You are given one answer. Rewrite it

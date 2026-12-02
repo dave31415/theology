@@ -51,7 +51,7 @@ fi
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 # shellcheck disable=SC2086
 docker run -d --name "$NAME" -p "127.0.0.1:$PORT:8000" -v "$DATA:/data" $ENV_ARGS \
-  -e THEO_PUBLIC_URL="http://localhost:$PORT" -e THEO_FEEDBACK_FILE=/data/feedback.md theo:local >/dev/null
+  theo:local >/dev/null
 
 printf "Starting "
 for _ in $(seq 1 60); do

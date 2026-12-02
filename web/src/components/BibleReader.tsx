@@ -4,6 +4,7 @@
 // elsewhere, and remembers its place per browser (reading.ts), so closing it loses nothing.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
+import { useMe } from "./Auth";
 import { OnThisPassage, versesOf, type Chapter } from "./BibleView";
 import {
   BOOK_GROUPS,
@@ -45,7 +46,8 @@ export function BibleReader({
   onAsk: (question: string) => void;
 }) {
   const preferred = useContext(BibleContext);
-  const saved = useRef(loadPlace());
+  const me = useMe();
+  const saved = useRef(loadPlace(me.username));
   // Each visit opens in the Bible chosen in Settings; the KJV/BSB switch lasts until a reload.
   const [version, setVersion] = useState<Bible>(preferred);
   const versionRef = useRef(version);
@@ -215,7 +217,7 @@ export function BibleReader({
   }, [target?.n]);
 
   useEffect(() => {
-    if (where) savePlace({ ref: `${where.book} ${where.ch}:${where.v}`, version });
+    if (where) savePlace(me.username, { ref: `${where.book} ${where.ch}:${where.v}`, version });
   }, [where, version]);
 
   useEffect(() => {

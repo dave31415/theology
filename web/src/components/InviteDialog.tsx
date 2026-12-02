@@ -39,8 +39,9 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
     setError(null);
     try {
       const inv = await createInvitation(note);
-      setLink(inv.link);
-      setText(message(inv.link, inv.days, inv.daily_questions));
+      const url = window.location.origin + inv.path;   // this site's own address, as the browser sees it
+      setLink(url);
+      setText(message(url, inv.days, inv.daily_questions));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }

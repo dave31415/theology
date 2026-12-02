@@ -8,8 +8,8 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
 - A server: Ubuntu 24.04 with **4 GB of memory or more**, 40 GB of disk. Turn on the provider's
   backups. Memory has a fixed ceiling: about 0.5 GB per answer being written (its Claude Code
-  process and `st` commands; the vectors are shared) plus about 0.5 GB, and `THEO_MAX_ACTIVE`
-  caps the answers at once (4 suits 4 GB, 8 suits 8 GB). Idle chats' processes are shut down
+  process and `st` commands; the vectors are shared) plus about 0.5 GB, and **Answers at once**
+  on the admin page caps them (4 suits 4 GB, 8 suits 8 GB; the default is 5). Idle chats' processes are shut down
   after 10 minutes and resume from their transcript.
 - A domain name you control, for an address like `theo.example.com`.
 - An Anthropic API key, ideally in its own Console workspace with a monthly spending limit.
@@ -49,7 +49,7 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
    docker compose exec -it theo uv run theo user add YOUR_USERNAME --name "Your Name" --owner
    ```
 
-   Open `https://theo.example.com` and sign in. **Invite a friend…** in the sidebar makes an
+   Open `https://theo.example.com` and sign in. **Admin › Invite someone** in the sidebar makes an
    invitation link to send them (one use, valid for 14 days).
 
    **If DNS isn't working yet**, start Theo alone (`docker compose up -d --build theo`), so Caddy
@@ -74,8 +74,9 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
 | **Read testers' feedback** | `deploy/feedback.sh` | Copies the Feedback-button messages and study mode's improvement notes from the server into `improvements/server/` (not in git) and shows what's new since last time. |
 | **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
-| **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Usage…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
-| **Manage accounts** | `deploy/theo.sh user list` | Any `theo` command, run inside the server's app: `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `usage`. |
+| **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Admin › Usage and costs** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
+| **Manage accounts** | **Admin** in the sidebar | Approve people who signed up, set daily limits, disable accounts, give new passwords, and set the sign-up question. |
+| | `deploy/theo.sh user list` | Or any `theo` command, run inside the server's app: `user approve NAME`, `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `signup` (asks for the sign-up answer; `--close` closes sign-up), `usage`. |
 
 A change that adds a book touches both: deploy the code, then push the library.
 
@@ -98,4 +99,4 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
 Friends see every work whose licence allows it (`serve_to_others` in `catalog.yaml`); the owner's
 own copies of copyrighted works stay with the owner, and the 1647 Westminster text stands in for
 the PCA's. Friends get plain-language answers without technical details, and
-`THEO_DAILY_QUESTIONS` questions a day (default 15).
+the admin page's **Questions a day** (default 10).

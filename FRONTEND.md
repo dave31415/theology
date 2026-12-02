@@ -137,7 +137,8 @@ Other?:
     `theo cache clear`.
   - Phase C: the key must also include which works the user may see, so a shared cache never serves
     owner-only text to others.
-- **Settings (done, stored per browser until accounts):** one dialog
+- **Settings (done; display settings per browser, answer settings with the account since
+  2026-12-02, `/api/prefs`, `withAccount` in `settings.ts`):** one dialog
   (`web/src/components/SettingsDialog.tsx`), sections down the side; on a phone, a list of sections
   that each open with a Back button. Changes apply as they're made.
   - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
@@ -181,7 +182,7 @@ Other?:
   - This follows `docs/Adaptive_Context_Management_Proposal_v2.pdf`: behaviour over
     self-report, and full history plus prompt caching as the baseline to beat.
   - **The agent's self-report** (a hidden `<theo-usage>` block) is an optional experiment, off
-    by default (`THEO_USAGE_REPORT=1` turns it on).
+    by default (`usage.REPORT = True` turns it on).
     - Comparison on 2 questions × 2 runs each way, 2026-11-29: no clear effect on length, cost
       or sources cited; differences were within run-to-run noise.
     - The Sabbath runs with the report cited fewer sources (4–5 against 7–8). Watch this if it
@@ -200,10 +201,10 @@ Other?:
       and selected verses asked about in the chat the reader was opened from. The reference
       box goes through `/api/bible/find`: a reference read forgivingly (`st.bible.resolve`:
       "john 3 16", misspelt books by edit distance), else a description ("the prodigal son")
-      asked of a small model (`theo/lookup.py`, `THEO_LOOKUP_MODEL`, at most
-      `THEO_LOOKUPS_PER_DAY` per reader, cost logged as `lookup`), whose reference is checked
+      asked of a small model (`theo/lookup.py`, `config.LOOKUP_MODEL`, at most
+      the admin page's lookups a day per reader, cost logged as `lookup`), whose reference is checked
       before the reader goes there. It stays mounted
-      once opened and remembers its place per browser (`reading.ts`); "Open in the reader" in the
+      once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
@@ -221,8 +222,31 @@ Other?:
     links (14 days); friends choose a username and password (Argon2). Logins last 30 days and
     renew with use. Roles: owner and friend. Chats, saved conversations and feedback belong to
     their user; conversations from before accounts belong to the owner.
-  - **Quotas:** `THEO_DAILY_QUESTIONS` (default 15) answers, Go deepers and refreshes a day for
-    friends; none for the owner.
+  - **Quotas:** the admin page's Questions a day (default 10) answers, Go deepers and refreshes a day for
+    approved friends, or a limit set per person on the admin page; none for the owner.
+  - **Sign-up (2026-12-02):** anyone who answers the sign-up question (the street the church is
+    on; checked in any case, with or without "Street"/"St.") creates an account with their email
+    address as its username. It starts on the trial (the admin page's Free questions, default 10, counted
+    over all time), then waits for the owner's approval; invited people are approved from the
+    start. Sign-up is closed until the answer is set, on the admin page or with `theo signup`; the
+    answer lives in `data/app.db` (`settings`), never in the repository.
+  - **Settings without environment variables (2026-12-02):** anything that is state lives in
+    `app.db` and is set on the admin page (Settings: the limits in `accounts.LIMITS`, the site's
+    address for `theo invite`; the sign-up question). Fixed choices (models, the idle timeout) are
+    constants in `src/theo/config.py`. The environment holds only secrets (API keys), `ST_DATA`,
+    what `theo serve` passes to its own reloading process (`THEO_PORT`, `THEO_AUTH`,
+    `THEO_CACHE`), what each chat's Claude Code process is given (`ST_HIDE`, `THEO_SETTINGS`,
+    `ANTHROPIC_BASE_URL`), and two developer switches (`THEO_UPSTREAM`, `THEO_LLM_LOG`).
+  - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
+    for approval (with their latest conversation titles), every account with its questions, cost
+    and last visit, approve, disable, a daily limit per person, a new password (shown once), the
+    sign-up question, a log of sign-ups and sign-in problems (refused sign-ups with the reason
+    and a wrong answer as typed, failed sign-ins, refused invitation codes, blocked addresses;
+    `auth_events`, kept 90 days, never a password), readers' feedback (messages and notes on
+    answers, each marked handled or not: `feedback.done`), and the way to invitations and Usage. The
+    sidebar's Admin button counts those waiting.
+  - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
+    what it costs, and what it keeps; from the sidebar and the sign-in page.
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
     Westminster text to the owner; friends get the 1647 Westminster text instead
     (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
@@ -235,11 +259,11 @@ Other?:
   - Local use: `uv run theo serve --no-auth` skips sign-in on this machine.
   - **Cost tracking** (`src/theo/costs.py`): the pass-through records every API call's tokens
     and cost against its user and purpose (answer, Go deeper, refresh, summary) in `data/app.db`.
-    `theo costs` and the owner's **Usage…** dialog report by person, purpose, model and day;
+    `theo costs` and the owner's **Usage** dialog report by person, purpose, model and day;
     checked against Claude Code's own figure for a real answer (identical). Prices live in
     `costs.PRICES` and must follow Anthropic's.
   - **Still to do from the original B and C:** a dev role, typed in-process tools instead of
-    Bash, per-user preferences on the server (they stay per browser), and a privacy page.
+    Bash, and a privacy page.
 - **D. Later:**
   - Personal Mode (nothing stored);
   - encrypted history: each user gets a data key, wrapped by an Argon2 key derived from their

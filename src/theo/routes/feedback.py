@@ -1,14 +1,12 @@
 """Feedback from readers: general messages (the Feedback dialog) and notes on one answer (the row
 under each answer: helpful or not, and comments). Each is stored in data/app.db (table feedback),
-so readers can see what they sent, and appended to improvements/feedback.md (THEO_FEEDBACK_FILE on
-a server) for triage in dev mode (`deploy/feedback.sh`)."""
+so readers can see what they sent, and appended to a Markdown file for triage in dev mode: improvements/feedback.md here, feedback.md in
+the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
-import os
 import sqlite3
-from datetime import date, datetime, timezone
-from pathlib import Path
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -22,8 +20,8 @@ router = APIRouter(dependencies=[Depends(current_user)])
 
 FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "problem": "something went wrong",
                   "content": "wrong or missing content", "other": "other"}
-FEEDBACK_FILE = Path(os.environ["THEO_FEEDBACK_FILE"]) if os.environ.get("THEO_FEEDBACK_FILE") \
-    else ROOT / "improvements" / "feedback.md"     # on a server: THEO_FEEDBACK_FILE on the data volume
+# in the repository's improvements/ when working here; in the data folder (the volume) on a server
+FEEDBACK_FILE = ROOT / "improvements" / "feedback.md" if paths.DATA == ROOT / "data" else paths.DATA / "feedback.md"
 # How useful an answer was, 1-5 ("up"/"down" were the first, short-lived scale).
 RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somewhat useful",
            "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}
@@ -43,6 +41,8 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    if "done" not in {r[1] for r in db.execute("PRAGMA table_info(feedback)")}:
+        db.execute("ALTER TABLE feedback ADD COLUMN done INTEGER NOT NULL DEFAULT 0")   # 2026-12: admin page
     return db
 
 
@@ -142,6 +142,24 @@ def answer_feedback_list(question: str, conversation: str | None = None, user: U
         args.append(conversation)
     with connect() as db:
         return [dict(r) for r in db.execute(q + " ORDER BY at", args)]
+
+
+def everyone(days: int = 365, include_done: bool = True) -> list[dict]:
+    """All readers' feedback for the admin page, newest first, with who sent it."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with connect() as db:
+        rows = db.execute(
+            "SELECT f.id, f.at, f.kind, f.rating, f.text, f.question, f.answer, f.conversation, f.done, "
+            "u.name, u.username FROM feedback f LEFT JOIN users u ON u.id = f.user_id "
+            f"WHERE f.at > ? {'' if include_done else 'AND f.done = 0'} ORDER BY f.at DESC LIMIT 1000",
+            (since,)).fetchall()
+    return [dict(r) | {"done": bool(r["done"])} for r in rows]
+
+
+def set_done(feedback_id: int, done: bool) -> None:
+    with connect() as db:
+        if not db.execute("UPDATE feedback SET done=? WHERE id=?", (int(done), feedback_id)).rowcount:
+            raise HTTPException(404, "No such feedback.")
 
 
 @router.get("/api/my-feedback")

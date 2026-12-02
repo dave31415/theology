@@ -33,14 +33,14 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
-from theo import llmcache, llmproxy, usage
+from theo import config, llmcache, llmproxy, usage
 from theo.prefs import Prefs, describe, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
 STUDY_DIR = ROOT / "study"
 # An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
 # transcript, when the reader next asks; the chat itself is forgotten after IDLE_SECONDS.
-SUSPEND_SECONDS = int(os.environ.get("THEO_SUSPEND_MINUTES", "10")) * 60
+SUSPEND_SECONDS = config.SUSPEND_MINUTES * 60
 IDLE_SECONDS = 12 * 60 * 60
 
 
@@ -106,7 +106,7 @@ def _options(key: str, resume: str | None = None, append: str = "",
         tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
         can_use_tool=_deny,
         include_partial_messages=True,
-        model=os.environ.get("THEO_MODEL") or None,
+        model=config.MODEL,
         resume=resume,
     )
 

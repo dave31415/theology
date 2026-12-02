@@ -54,23 +54,23 @@ export function questionAbout(reference: string, question: string): string {
   return q ? `${reference}: ${q}` : `What does ${reference} mean?`;
 }
 
-/** Where the reader was, kept per browser so it reopens there after a reload. (The Bible it was
- *  in is kept too, but a visit opens in the one chosen in Settings.) */
+/** Where the reader was, kept in the browser for each account, so it reopens there after a
+ *  reload. (The Bible it was in is kept too, but a visit opens in the one chosen in Settings.) */
 export type Place = { ref: string; version: Bible };
-const PLACE = "theo.reader";
+const place = (user: string) => `theo.reader:${user}`;
 
-export function loadPlace(): Place | null {
+export function loadPlace(user: string): Place | null {
   try {
-    const p = JSON.parse(localStorage.getItem(PLACE) ?? "null");
+    const p = JSON.parse(localStorage.getItem(place(user)) ?? "null");
     return p && typeof p.ref === "string" && (p.version === "kjv" || p.version === "bsb") ? p : null;
   } catch {
     return null;
   }
 }
 
-export function savePlace(p: Place) {
+export function savePlace(user: string, p: Place) {
   try {
-    localStorage.setItem(PLACE, JSON.stringify(p));
+    localStorage.setItem(place(user), JSON.stringify(p));
   } catch {
     /* private window: the place just isn't remembered */
   }

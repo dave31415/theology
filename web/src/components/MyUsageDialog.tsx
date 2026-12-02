@@ -40,10 +40,14 @@ export function MyUsageDialog({ open, onClose }: { open: boolean; onClose: () =>
           <>
             {data.quota.limit != null && (
               <fieldset>
-                <legend>Today</legend>
+                <legend>{data.quota.kind === "trial" ? "Your free questions" : "Today"}</legend>
                 <p>
-                  {data.quota.used} of {data.quota.limit} questions used
-                  <span className="muted small"> (each day's allowance counts the last 24 hours)</span>
+                  {data.quota.used} of {data.quota.limit} {data.quota.kind === "trial" ? "free " : ""}questions used
+                  <span className="muted small">
+                    {data.quota.kind === "trial"
+                      ? " (after these, your account waits for approval; then you get a daily allowance)"
+                      : " (each day's allowance counts the last 24 hours)"}
+                  </span>
                 </p>
                 <div className="quota-bar" aria-hidden="true">
                   <span style={{ width: `${Math.min(100, (100 * data.quota.used) / Math.max(1, data.quota.limit))}%` }} />

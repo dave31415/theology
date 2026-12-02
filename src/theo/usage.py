@@ -6,7 +6,7 @@ in the answer. Repeat searches and reads ("faults") are derived from the logged 
 behavioural signals are the primary ones (see docs/Adaptive_Context_Management_Proposal_v2.pdf
 §5: what the agent does over what it says).
 
-Optional experiment (THEO_USAGE_REPORT=1): at the end of each answer the agent also adds a hidden
+Optional experiment (usage.REPORT = True): at the end of each answer the agent also adds a hidden
 block naming the passages it relied on:
 
     <theo-usage>{"used": [{"id": "wcf.7.2", "as": "cited"}, ...], "wish": "..."}</theo-usage>
@@ -23,7 +23,6 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass, field
-import os
 from datetime import datetime, timezone
 
 from st.errors import NotReady
@@ -33,9 +32,12 @@ DB_PATH = DATA / "usage.db"
 TAG = "theo-usage"
 ROLES = ("quoted", "cited", "informed", "navigated")
 
+# The in-band self-report is an optional experiment, off; turn it on here to try it.
+REPORT = False
+
+
 def report_enabled() -> bool:
-    """The in-band self-report is an optional experiment (THEO_USAGE_REPORT=1)."""
-    return os.environ.get("THEO_USAGE_REPORT", "0").lower() in ("1", "true", "on", "yes")
+    return REPORT
 
 
 INSTRUCTION = f"""# Usage report (hidden from the reader)
@@ -313,7 +315,7 @@ def report_text() -> str:
     out.append(f"  passages read again in a later answer of the same chat: {across}\n")
 
     asked = db.execute("SELECT COUNT(*), SUM(report_ok) FROM answers WHERE report_asked = 1").fetchone()
-    out.append("Self-report (optional experiment, THEO_USAGE_REPORT=1)")
+    out.append("Self-report (optional experiment, usage.REPORT)")
     if not asked[0]:
         out.append("  not asked in any logged answer")
     else:

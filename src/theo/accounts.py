@@ -1,10 +1,16 @@
-"""Accounts: users, invitations, logins, which user each chat belongs to, and daily quotas.
+"""Accounts: users, sign-up, invitations, logins, which user each chat belongs to, and quotas.
 
 Everything lives in data/app.db (SQLite), apart from the library index, which `st index`
 rebuilds. Roles:
 
-  owner    runs Theo: sees every work, has no quota, can invite people
-  friend   invited: sees the works their licences allow others to see, has a daily quota
+  owner    runs Theo: sees every work, has no quota, can invite and approve people
+  friend   everyone else: sees the works their licences allow others to see, has a quota
+
+A friend's status is "trial" (signed up: the admin page's Free questions in all, then they
+wait for the owner's approval) or "approved" (invited, or approved: a daily quota, the owner's
+choice per person or the admin page's Questions a day). Sign-up is open only once the owner has set the
+answer to the sign-up question (a question only the church would know); the answer is kept in
+the settings table here, never in the repository.
 
 Passwords are stored as Argon2 hashes. Invitation and login tokens are random and stored only
 as SHA-256 hashes, so a copy of the database can't be used to sign in.
@@ -13,7 +19,8 @@ as SHA-256 hashes, so a copy of the database can't be used to sign in.
 from __future__ import annotations
 
 import hashlib
-import os
+import json
+import re
 import secrets
 import sqlite3
 from dataclasses import dataclass
@@ -25,6 +32,7 @@ from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from st import paths
 
 ROLES = ("owner", "friend")
+STATUSES = ("trial", "approved")
 LOGIN_DAYS = 30
 INVITE_DAYS = 14
 # Invitation codes: 8 characters without look-alikes (no 0/O, 1/I/L), shown as XXXX-XXXX and read
@@ -52,6 +60,13 @@ CREATE TABLE IF NOT EXISTS questions (
   user_id INTEGER NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS questions_user ON questions(user_id, at);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS prefs (user_id INTEGER PRIMARY KEY, value TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS auth_events (
+  at TEXT NOT NULL, kind TEXT NOT NULL, address TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS auth_events_at ON auth_events(at);
 """
 
 
@@ -61,6 +76,8 @@ class User:
     username: str
     name: str
     role: str
+    status: str = "approved"
+    own_limit: int | None = None          # questions a day for this person (None: the default)
 
     @property
     def is_owner(self) -> bool:
@@ -85,13 +102,23 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
-    if "last_seen" not in {r[1] for r in db.execute("PRAGMA table_info(users)")}:
+    columns = {r[1] for r in db.execute("PRAGMA table_info(users)")}
+    if "last_seen" not in columns:
         db.execute("ALTER TABLE users ADD COLUMN last_seen TEXT")     # added 2026-12: Right now in Usage
+    if "status" not in columns:                                       # added 2026-12: sign-up
+        db.execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'")
+        db.execute("ALTER TABLE users ADD COLUMN daily_limit INTEGER")
+    if "approved_at" not in columns:                                  # added 2026-12: approval starts the day afresh
+        db.execute("ALTER TABLE users ADD COLUMN approved_at TEXT")
+    # when answer settings moved from the browser to the account (2026-12): an older account
+    # takes its browser's settings once (adopts_browser_prefs); a newer one starts from the defaults
+    db.execute("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)", (_now().isoformat(),))
     return db
 
 
 def _user(row) -> User | None:
-    return User(row["id"], row["username"], row["name"], row["role"]) if row else None
+    return User(row["id"], row["username"], row["name"], row["role"], row["status"], row["daily_limit"]) \
+        if row else None
 
 
 def _check(username: str, name: str, password: str) -> tuple[str, str]:
@@ -107,17 +134,19 @@ def _check(username: str, name: str, password: str) -> tuple[str, str]:
 
 # ---------------------------------------------------------------------- users
 
-def create_user(username: str, name: str, password: str, role: str = "friend") -> User:
-    if role not in ROLES:
-        raise AccountError(f"Unknown role {role!r}")
+def create_user(username: str, name: str, password: str, role: str = "friend",
+                status: str = "approved") -> User:
+    if role not in ROLES or status not in STATUSES:
+        raise AccountError(f"Unknown role {role!r} or status {status!r}")
     username, name = _check(username, name, password)
     with connect() as db:
         try:
-            cur = db.execute("INSERT INTO users (username, name, password, role, created) VALUES (?,?,?,?,?)",
-                             (username, name, _hasher.hash(password), role, _now().isoformat()))
+            cur = db.execute("INSERT INTO users (username, name, password, role, created, status) "
+                             "VALUES (?,?,?,?,?,?)",
+                             (username, name, _hasher.hash(password), role, _now().isoformat(), status))
         except sqlite3.IntegrityError:
             raise AccountError("That username is taken.") from None
-        return User(cur.lastrowid, username, name, role)
+        return User(cur.lastrowid, username, name, role, status)
 
 
 def authenticate(username: str, password: str) -> User | None:
@@ -150,6 +179,40 @@ def set_disabled(username: str, disabled: bool) -> None:
             raise AccountError(f"No user {username!r}")
         if disabled:
             db.execute("DELETE FROM logins WHERE user_id=(SELECT id FROM users WHERE username=?)", (username,))
+
+
+def username_of(user_id: int) -> str:
+    with connect() as db:
+        row = db.execute("SELECT username FROM users WHERE id=?", (user_id,)).fetchone()
+    if not row:
+        raise AccountError(f"No user {user_id}")
+    return row["username"]
+
+
+def set_status(user_id: int, status: str) -> None:
+    """Approve someone ("approved"), or put them back on the trial ("trial")."""
+    if status not in STATUSES:
+        raise AccountError(f"Unknown status {status!r}")
+    # approving starts the daily allowance afresh: free questions don't count against the first day
+    approved_at = _now().isoformat() if status == "approved" else None
+    with connect() as db:
+        if not db.execute("UPDATE users SET status=?, approved_at=? WHERE id=?",
+                          (status, approved_at, user_id)).rowcount:
+            raise AccountError(f"No user {user_id}")
+
+
+def set_limit(user_id: int, limit: int | None) -> None:
+    """Questions a day for this person once approved (None: the default, the admin page's Questions a day)."""
+    if limit is not None and not 0 <= limit <= 1000:
+        raise AccountError("A daily limit is between 0 and 1000 questions.")
+    with connect() as db:
+        if not db.execute("UPDATE users SET daily_limit=? WHERE id=?", (limit, user_id)).rowcount:
+            raise AccountError(f"No user {user_id}")
+
+
+def new_password() -> str:
+    """A password to give someone (a reset): four groups of letters and digits."""
+    return "-".join("".join(secrets.choice(CODE_ALPHABET.lower()) for _ in range(4)) for _ in range(4))
 
 
 def users() -> list[sqlite3.Row]:
@@ -207,13 +270,187 @@ def invitation(token: str) -> sqlite3.Row | None:
 
 
 def accept(token: str, username: str, name: str, password: str) -> User:
+    """A new account from an invitation: approved from the start (no trial)."""
     inv = invitation(token)
     if not inv:
         raise AccountError("This invitation has expired or has already been used.")
-    user = create_user(username, name, password, inv["role"])
+    user = create_user(username, name, password, inv["role"], "approved")
     with connect() as db:
         db.execute("UPDATE invites SET used_by=? WHERE token=?", (user.id, inv["token"]))
     return user
+
+
+# ---------------------------------------------------------------------- sign-up
+
+DEFAULT_QUESTION = "What street is the church on?"
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# Words that name a kind of street, ignored when checking an answer ("Main St" = "main street" = "Main").
+STREET_WORDS = {"street", "st", "str", "avenue", "ave", "av", "road", "rd", "lane", "ln", "drive", "dr",
+                "boulevard", "blvd", "way", "place", "pl", "court", "ct", "terrace", "ter"}
+
+
+def setting(key: str, default: str = "") -> str:
+    with connect() as db:
+        row = db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return row["value"] if row else default
+
+
+def set_setting(key: str, value: str) -> None:
+    with connect() as db:
+        db.execute("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                   (key, value))
+
+
+def signup_question() -> tuple[str, str]:
+    """(question, answer); sign-up is open only when there is an answer."""
+    return setting("signup_question") or DEFAULT_QUESTION, setting("signup_answer")
+
+
+# Limits the owner sets on the admin page (Settings), kept in the settings table; these are the
+# defaults, ranges and wording. Never environment variables: one place to see and change them.
+LIMITS: dict[str, dict] = {
+    "daily_questions": {
+        "default": 10, "min": 0, "max": 1000, "label": "Questions a day",
+        "help": "For each approved reader, unless set for them under People. You have no limit."},
+    "trial_questions": {
+        "default": 10, "min": 0, "max": 1000, "label": "Free questions",
+        "help": "What someone who signs up may ask before you approve them."},
+    "lookups_per_day": {
+        "default": 50, "min": 0, "max": 10000, "label": "Bible-reader lookups a day",
+        "help": "Passages found from a description (\"the prodigal son\"), for each reader. Cheap, not free."},
+    "max_active": {
+        "default": 5, "min": 1, "max": 50, "label": "Answers at once",
+        "help": "Answers written at the same moment; more get \"Theo is busy\". Each takes up to about "
+                "0.5 GB of memory: about 4 on a 4 GB server, 8 on 8 GB."},
+}
+
+
+def limit(key: str) -> int:
+    """A limit's current value (LIMITS)."""
+    spec = LIMITS[key]
+    try:
+        return int(setting(key) or spec["default"])
+    except ValueError:
+        return spec["default"]
+
+
+def set_limits(values: dict[str, int]) -> None:
+    for key, value in values.items():
+        spec = LIMITS.get(key)
+        if not spec:
+            raise AccountError(f"There's no setting {key!r}.")
+        if not spec["min"] <= int(value) <= spec["max"]:
+            raise AccountError(f"{spec['label']} must be between {spec['min']} and {spec['max']}.")
+    for key, value in values.items():
+        set_setting(key, str(int(value)))
+
+
+def limits() -> list[dict]:
+    """Every limit with its value, for the admin page."""
+    return [{"key": k, **spec, "value": limit(k)} for k, spec in LIMITS.items()]
+
+
+def site_url() -> str:
+    """Theo's own address, for invitation links made outside a browser (`theo invite`); set on the
+    admin page (filled in from the browser the first time the owner opens it)."""
+    return setting("site_url").rstrip("/")
+
+
+def _plain(answer: str) -> str:
+    words = re.sub(r"[^\w\s]", " ", answer.lower()).split()
+    while len(words) > 1 and words[-1] in STREET_WORDS:
+        words.pop()
+    return " ".join(words)
+
+
+def answer_matches(given: str, expected: str) -> bool:
+    """Any case, punctuation and spacing, with or without "Street", "St." and the like."""
+    return bool(_plain(expected)) and _plain(given) == _plain(expected)
+
+
+def sign_up(email: str, name: str, password: str, answer: str) -> User:
+    """A new account on the trial; the email address is its username."""
+    question, expected = signup_question()
+    if not expected:
+        raise AccountError("Sign-up isn't open. Ask for an invitation instead.")
+    if not answer_matches(answer, expected):
+        raise AccountError("That isn't the answer to the question. Ask someone at church if you're not sure.")
+    email = email.strip().lower()
+    if not EMAIL.match(email):
+        raise AccountError("Please give your email address.")
+    try:
+        return create_user(email, name, password, "friend", "trial")
+    except AccountError as e:
+        if "taken" in str(e):
+            raise AccountError("There's already an account with that email address. Sign in instead.") from None
+        raise
+
+
+# ---------------------------------------------------------------------- answer settings
+
+# What answers are shaped by (Settings › Answers and About you), kept with the account so they
+# follow the reader to any device and aren't shared by people using one browser. Display settings
+# (theme, text size…) stay in the browser.
+PREF_KEYS = ("answer", "profile")
+PREFS_MAX = 4000                         # bytes of JSON: a few choices, never free text
+
+
+def prefs(user_id: int) -> dict | None:
+    """This reader's saved answer settings, or None if they haven't any yet."""
+    with connect() as db:
+        row = db.execute("SELECT value FROM prefs WHERE user_id=?", (user_id,)).fetchone()
+    return json.loads(row["value"]) if row else None
+
+
+def set_prefs(user_id: int, value: dict) -> None:
+    kept = {k: value[k] for k in PREF_KEYS if isinstance(value.get(k), dict)}
+    text = json.dumps(kept, ensure_ascii=False)
+    if len(text.encode()) > PREFS_MAX:
+        raise AccountError("Those settings are too large.")
+    with connect() as db:
+        db.execute("INSERT INTO prefs VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET value=excluded.value, "
+                   "updated=excluded.updated", (user_id, text, _now().isoformat()))
+
+
+def adopts_browser_prefs(user_id: int) -> bool:
+    """An account from before answer settings moved to the server, with none saved yet: it takes
+    the ones its browser has (once). A newer account starts from the defaults."""
+    with connect() as db:
+        if db.execute("SELECT 1 FROM prefs WHERE user_id=?", (user_id,)).fetchone():
+            return False
+        row = db.execute("SELECT created FROM users WHERE id=?", (user_id,)).fetchone()
+        since = db.execute("SELECT value FROM settings WHERE key='prefs_since'").fetchone()
+    return bool(row is None or (since and row["created"] < since["value"]))   # None: no-auth's owner
+
+
+# ---------------------------------------------------------------------- sign-up and sign-in events
+
+# What the admin page shows of sign-ups and sign-in problems; kept for EVENT_DAYS. Never a password.
+EVENT_KINDS = {
+    "signup": "Signed up",
+    "signup_failed": "Sign-up refused",
+    "login_failed": "Sign-in failed",
+    "invite_failed": "Invitation code refused",
+    "blocked": "Too many failures: blocked for a while",
+}
+EVENT_DAYS = 90
+
+
+def record_event(kind: str, address: str = "", who: str = "", detail: str = "") -> None:
+    """Log a sign-up, a refused sign-up (detail: why, and a wrong answer as given), a failed
+    sign-in or invitation code, or an address blocked for too many failures."""
+    with connect() as db:
+        db.execute("DELETE FROM auth_events WHERE at < ?", ((_now() - timedelta(days=EVENT_DAYS)).isoformat(),))
+        db.execute("INSERT INTO auth_events VALUES (?,?,?,?,?)",
+                   (_now().isoformat(), kind, address[:64], who.strip()[:200], detail[:300]))
+
+
+def events(days: int = 30, most: int = 200) -> list[dict]:
+    """The latest sign-up and sign-in events, newest first."""
+    since = (_now() - timedelta(days=days)).isoformat()
+    with connect() as db:
+        rows = db.execute("SELECT * FROM auth_events WHERE at > ? ORDER BY at DESC LIMIT ?", (since, most)).fetchall()
+    return [dict(r) | {"label": EVENT_KINDS.get(r["kind"], r["kind"])} for r in rows]
 
 
 # ---------------------------------------------------------------------- logins
@@ -265,13 +502,58 @@ def chat_users() -> dict[str, int]:
         return dict(db.execute("SELECT conversation, user_id FROM chats").fetchall())
 
 
+def trial_questions() -> int:
+    """Free questions for someone who signed up, before the owner approves them."""
+    return limit("trial_questions")
+
+
 def daily_limit(user: User) -> int | None:
-    """Questions a day (None: no limit). THEO_DAILY_QUESTIONS sets it for friends (default 15)."""
-    return None if user.is_owner else int(os.environ.get("THEO_DAILY_QUESTIONS", "15"))
+    """Questions a day once approved (None: no limit): the person's own limit, or else the
+    default set on the admin page. The owner has none."""
+    if user.is_owner:
+        return None
+    return user.own_limit if user.own_limit is not None else limit("daily_questions")
+
+
+def allowance(user: User) -> dict:
+    """What the user may still ask: {"kind": "none" | "trial" | "daily", "used", "limit"}. On the
+    trial, questions are counted over all time; once approved, over the last 24 hours, but not
+    from before the approval (the free questions don't use up the first day)."""
+    if user.is_owner:
+        return {"kind": "none", "used": questions_today(user), "limit": None}
+    if user.status == "trial":
+        return {"kind": "trial", "used": questions_in(user, 36500), "limit": trial_questions()}
+    return {"kind": "daily", "used": _questions_toward_today(user), "limit": daily_limit(user)}
+
+
+def people() -> list[dict]:
+    """Every account for the admin page, with its questions and whether it waits for approval."""
+    day, trial = (_now() - timedelta(days=1)).isoformat(), trial_questions()
+    with connect() as db:
+        rows = db.execute("""
+            SELECT u.id, u.username, u.name, u.role, u.status, u.disabled, u.created, u.last_seen,
+                   u.daily_limit,
+                   (SELECT count(*) FROM questions q WHERE q.user_id = u.id AND q.at > ?) AS today,
+                   (SELECT count(*) FROM questions q WHERE q.user_id = u.id) AS total
+            FROM users u ORDER BY u.id""", (day,)).fetchall()
+    return [dict(r) | {"waiting": r["status"] == "trial" and r["total"] >= trial and not r["disabled"]}
+            for r in rows]
 
 
 def questions_today(user: User) -> int:
     return questions_in(user, 1)
+
+
+def _questions_toward_today(user: User) -> int:
+    """Questions in the last 24 hours since the account was approved (all of them, for an account
+    approved from the start)."""
+    since = (_now() - timedelta(days=1)).isoformat()
+    with connect() as db:
+        row = db.execute("SELECT approved_at FROM users WHERE id=?", (user.id,)).fetchone()
+        if row and row["approved_at"] and row["approved_at"] > since:
+            since = row["approved_at"]
+        return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
+                          (user.id, since)).fetchone()[0]
 
 
 def questions_in(user: User, days: int) -> int:

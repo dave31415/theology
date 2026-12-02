@@ -102,11 +102,29 @@ def user_add(username: str, name: str = typer.Option(None, "--name", help="Displ
 
 @user_app.command("list")
 def user_list():
-    """Every account, with its role and whether it is disabled."""
+    """Every account, with its role, status, questions and whether it is disabled."""
     from theo import accounts
-    for u in accounts.users():
-        typer.echo(f"- {u['username']} ({u['name']}) · {u['role']} · since {u['created'][:10]}"
+    for u in accounts.people():
+        typer.echo(f"- {u['username']} ({u['name']}) · {u['role']} · {u['status']}"
+                   + (" (waiting for approval)" if u["waiting"] else "")
+                   + f" · {u['total']} questions · since {u['created'][:10]}"
                    + (" · disabled" if u["disabled"] else ""))
+
+
+@user_app.command("approve")
+def user_approve(username: str, limit: int = typer.Option(None, "--limit", help="Questions a day (default: the admin page's Questions a day)")):
+    """Approve someone who signed up: from their free trial to the daily limit."""
+    from theo import accounts
+    try:
+        uid = next(u["id"] for u in accounts.people() if u["username"].lower() == username.lower())
+        accounts.set_status(uid, "approved")
+        if limit is not None:
+            accounts.set_limit(uid, limit)
+    except StopIteration:
+        raise typer.BadParameter(f"No user {username!r}")
+    except accounts.AccountError as e:
+        raise typer.BadParameter(str(e))
+    typer.echo(f"{username} approved.")
 
 
 @user_app.command("password")
@@ -133,13 +151,30 @@ def user_disable(username: str, enable: bool = typer.Option(False, "--enable", h
 
 @app.command("invite")
 def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
-           url: str = typer.Option(None, "--url", help="Theo's address (default: THEO_PUBLIC_URL, else localhost)")):
+           url: str = typer.Option(None, "--url", help="Theo's address (default: the admin page's Site address, else localhost)")):
     """Make an invitation link for a friend (valid for 14 days, usable once)."""
-    import os
     from theo import accounts
     token = accounts.invite("friend", note)
-    base = (url or os.environ.get("THEO_PUBLIC_URL") or "http://127.0.0.1:8000").rstrip("/")
+    base = (url or accounts.site_url() or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/join/{token}")
+
+
+@app.command("signup")
+def signup(question: str = typer.Option(None, "--question", help="The question (default: the street the church is on)"),
+           close: bool = typer.Option(False, "--close", help="Close sign-up (invitations still work)")):
+    """Open sign-up: set the question new readers must answer, and its answer (asked for here, so
+    it stays out of the shell history; kept in data/app.db, never in the repository)."""
+    from theo import accounts
+    if close:
+        accounts.set_setting("signup_answer", "")
+        typer.echo("Sign-up is closed.")
+        return
+    if question:
+        accounts.set_setting("signup_question", question)
+    q, _ = accounts.signup_question()
+    answer = typer.prompt(f"Answer to \"{q}\"", hide_input=True)
+    accounts.set_setting("signup_answer", " ".join(answer.split()))
+    typer.echo(f"Sign-up is open. New readers answer \"{q}\" and get {accounts.trial_questions()} free questions.")
 
 
 @app.command("costs")

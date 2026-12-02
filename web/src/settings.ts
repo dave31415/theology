@@ -1,5 +1,8 @@
-// Per-browser settings: display, and answer preferences. They move to the server with accounts.
+// Settings: display (theme, text size…) kept per browser; answer settings (Settings › Answers
+// and About you) kept with the account (/api/prefs), so they follow the reader to any device and
+// aren't shared by people using one browser.
 import { createContext, useEffect, useState } from "react";
+import { savePrefs, type AccountPrefs } from "./api";
 
 export type Theme = "system" | "light" | "dark";
 export type FontSize = "small" | "medium" | "large";
@@ -117,18 +120,46 @@ function load(): Settings {
   }
 }
 
-export function useSettings(): [Settings, (s: Partial<Settings>) => void] {
-  const [settings, setSettings] = useState<Settings>(load);
+/** The settings kept in the browser; the rest belong to the account. */
+const DISPLAY = ["theme", "fontSize", "details", "length", "sources"] as const;
+
+/** This browser's display settings with the account's answer settings: the account's own if
+ *  saved; else, for an account from before they moved to the server (adopt), what this browser
+ *  had (an older version kept them here); else the defaults. */
+export function withAccount(local: Settings, prefs: AccountPrefs | null | undefined, adopt: boolean): Settings {
+  if (prefs) return fromStored(JSON.stringify({ ...local, answer: prefs.answer, profile: prefs.profile }));
+  if (adopt) return local;
+  return { ...local, answer: DEFAULTS.answer, profile: DEFAULTS.profile };
+}
+
+export function useSettings(account: {
+  prefs?: AccountPrefs | null;
+  adopt_browser?: boolean;
+}): [Settings, (s: Partial<Settings>) => void] {
+  const [settings, setSettings] = useState<Settings>(() =>
+    withAccount(load(), account.prefs, !!account.adopt_browser),
+  );
+  useEffect(() => {
+    // an account taking this browser's settings saves them to the account, once
+    if (!account.prefs && account.adopt_browser) savePrefs({ answer: settings.answer, profile: settings.profile }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     if (settings.theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", settings.theme);
     root.setAttribute("data-font", settings.fontSize);
     try {
-      localStorage.setItem(KEY, JSON.stringify(settings));
+      localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(DISPLAY.map((k) => [k, settings[k]]))));
     } catch {
-      /* private window etc.: settings just aren't remembered */
+      /* private window etc.: display settings just aren't remembered */
     }
   }, [settings]);
-  return [settings, (s) => setSettings((old) => ({ ...old, ...s }))];
+  const update = (s: Partial<Settings>) =>
+    setSettings((old) => {
+      const next = { ...old, ...s };
+      if (s.answer || s.profile) savePrefs({ answer: next.answer, profile: next.profile }).catch(() => {});
+      return next;
+    });
+  return [settings, update];
 }
