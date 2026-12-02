@@ -1,12 +1,14 @@
 # Example questions
 
-The welcome screen shows three of these at random. One question per line, each starting with "- ".
+The welcome screen shows three of these at random. Each question starts with "- " and
+may go on to an indented next line.
 
 - What is justification?
 - Is regeneration prior to faith? Compare the authors.
 - How did Spurgeon preach on Romans 8:28?
 - What does the Westminster Confession say about the Lord's Supper?
-- How do the Heidelberg Catechism and the Westminster Shorter Catechism explain the Ten Commandments?
+- How do the Heidelberg Catechism and the Westminster Shorter Catechism explain the Ten
+  Commandments?
 - What did Calvin teach about predestination, and how does Hodge differ?
 - How do Reformed and Baptist confessions differ on baptism?
 - What is the covenant of works?
