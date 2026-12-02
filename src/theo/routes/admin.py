@@ -130,6 +130,30 @@ def set_settings(req: Settings):
     return settings()
 
 
+@router.get("/summaries")
+def summaries_list():
+    """Every AI summary of a chapter's commentaries, newest first, with who asked for it."""
+    from theo import summaries
+    return {"summaries": summaries.all_saved()}
+
+
+class SummaryChange(BaseModel):
+    book: str = Field(max_length=40)
+    chapter: int
+    hidden: bool | None = None            # withdraw it from readers, or bring it back
+    again: bool = False                   # delete it: the next reader to ask has it written again
+
+
+@router.post("/summaries")
+def summary_change(req: SummaryChange):
+    from theo import summaries
+    found = summaries.forget(req.book, req.chapter) if req.again else \
+        summaries.set_hidden(req.book, req.chapter, bool(req.hidden))
+    if not found:
+        raise HTTPException(404, "No such summary.")
+    return {"ok": True}
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

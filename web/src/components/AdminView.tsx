@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   changePerson,
+  changeSummary,
   errorText,
   getAdminSettings,
   getAllFeedback,
+  getAllSummaries,
   getAuthEvents,
   getPeople,
   getSignupSettings,
@@ -15,6 +17,7 @@ import {
   setSignupSettings,
   type AdminFeedback,
   type AdminSettings,
+  type SavedSummary,
   type AuthEvent,
   type Person,
   type SignupSettings,
@@ -182,6 +185,8 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
 
       <FeedbackSection />
 
+      <SummariesSection />
+
       <SignupSection />
 
       <SettingsSection onSaved={load} />
@@ -319,6 +324,73 @@ function FeedbackSection() {
       {shown.length > rows.length && (
         <button className="link-btn small" onClick={() => setAll(true)}>
           Show all {shown.length}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** The AI summaries of chapters' commentaries written so far: read them, withdraw one (Hide), or
+ *  delete it so the next reader to ask has it written again. */
+function SummariesSection() {
+  const [items, setItems] = useState<SavedSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  const load = useCallback(() => {
+    getAllSummaries()
+      .then((d) => setItems(d.summaries))
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+  const act = async (s: SavedSummary, change: { hidden?: boolean; again?: boolean }) => {
+    if (change.again && !window.confirm(`Delete the summary of ${s.book} ${s.chapter}? The next reader to ask will have a new one written.`))
+      return;
+    try {
+      await changeSummary(s.book, s.chapter, change);
+      load();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  if (!items) return error ? <p className="error">{error}</p> : null;
+  const rows = all ? items : items.slice(0, 10);
+  return (
+    <section className="admin-section">
+      <h2>Commentary summaries</h2>
+      <p className="muted small">
+        AI summaries of a chapter's commentaries, written when a reader first asks in the Bible reader. Read them over:
+        Hide withdraws one; Write again deletes it, so the next reader to ask gets a new one.
+      </p>
+      {error && <p className="error">{error}</p>}
+      {items.length === 0 && <p className="muted small">None written yet.</p>}
+      {rows.map((s) => (
+        <div key={`${s.book} ${s.chapter}`} className={`admin-card ${s.hidden ? "feedback-card done" : ""}`}>
+          <details>
+            <summary className="admin-card-head">
+              <strong>
+                {s.book} {s.chapter}
+              </strong>
+              {s.hidden && <span className="chip warn"> Hidden</span>}
+              <span className="muted small">
+                {" "}
+                · {s.name ?? "someone"} · {ago(s.created)} · from {[...new Set(s.sources.map((x) => x.name))].join(", ")}
+              </span>
+            </summary>
+            <div className="summary-preview">{s.text}</div>
+          </details>
+          <div className="admin-actions">
+            <button className="link-btn small" onClick={() => act(s, { hidden: !s.hidden })}>
+              {s.hidden ? "Show again" : "Hide"}
+            </button>
+            <button className="link-btn small" onClick={() => act(s, { again: true })}>
+              Write again
+            </button>
+          </div>
+        </div>
+      ))}
+      {items.length > rows.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          Show all {items.length}
         </button>
       )}
     </section>

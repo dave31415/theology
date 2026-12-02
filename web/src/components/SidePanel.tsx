@@ -3,6 +3,7 @@ import { getPassage, type Passage } from "../api";
 import { readable } from "../passage";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
+import { SummaryView } from "./SummaryView";
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
  *  chapter, and a commentary on the Bible passage. An empty section isn't shown. Opening
@@ -19,13 +20,16 @@ export const EMPTY_PANEL: PanelState = {
   open: { passage: false, bible: false, commentary: false },
 };
 
-/** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>", or a
- *  node ID (a passage). */
+/** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
+ *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section), or a node
+ *  ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   if (target.startsWith("bible:"))
     return { ...p, bible: target.slice(6), open: { passage: false, bible: true, commentary: false } };
   if (target.startsWith("commentary:"))
     return { ...p, commentary: target.slice(11), open: { passage: false, bible: p.open.bible, commentary: true } };
+  if (target.startsWith("summary:"))
+    return { ...p, commentary: target, open: { passage: false, bible: p.open.bible, commentary: true } };
   return { ...p, passage: target, open: { passage: true, bible: false, commentary: false } };
 }
 
@@ -89,7 +93,11 @@ export function SidePanel({
       {section(
         "commentary",
         "Commentary",
-        <PassageView id={state.commentary ?? ""} onOpen={onOpen} onTitle={setTitle("commentary")} />,
+        state.commentary?.startsWith("summary:") ? (
+          <SummaryView reference={state.commentary.slice(8)} onOpen={onOpen} onTitle={setTitle("commentary")} />
+        ) : (
+          <PassageView id={state.commentary ?? ""} onOpen={onOpen} onTitle={setTitle("commentary")} />
+        ),
       )}
     </aside>
   );

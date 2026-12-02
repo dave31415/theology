@@ -207,6 +207,18 @@ Other?:
       once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
+    - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
+      is written until it's clicked; then `theo/summaries.py` gathers the chapter's commentary
+      sections (`passages.listing`; each commentator a share of 45,000 words), and one call to
+      `config.NOTES_MODEL` (Sonnet), no tools, writes study-Bible-style notes from them only,
+      naming whose point each note is. It streams into the side panel's Commentary section
+      (`summary:<chapter>`, `SummaryView.tsx`) and is kept in `app.db` (`summaries`) for
+      everyone. Writing runs as its own job: leaving doesn't lose it, and two readers share one.
+      About 11–12 cents a chapter (cost kind `notes`), one call: Claude Code's session title and
+      prompt caching are turned off for it (`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`,
+      `DISABLE_PROMPT_CACHING`), as for lookups and conversation titles. The admin page's
+      Settings limit new ones per reader a day; its Commentary summaries section lists them,
+      with Hide and Write again.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**
     - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the
