@@ -307,3 +307,26 @@ def test_library_is_kept_per_index_build_and_audience():
     library._library_cache.pop(next(k for k in library._library_cache if k[1] == frozenset({"hc"})))
     library.library_data(frozenset({"hc"}))                            # a miss drops older builds' figures
     assert all(k[0] != "an-older-build" for k in library._library_cache)
+
+
+def test_split_table():
+    """A parallel Latin | English table becomes sections at its capitals rows, English only,
+    with page breaks between the tables kept in place (the Formula of Concord in Schaff)."""
+    from lxml import etree
+
+    from st.ingest.thml import _split_table
+    el = etree.fromstring(
+        '<div2 title="F"><p>Intro.</p>'
+        '<table><tr><td>EPITOME</td><td>EPITOME</td></tr><tr><td>Lat 0</td><td>Lead text.</td></tr></table>'
+        '<pb n="10"/>'
+        '<table><tr><td>DE PECCATO</td><td>CONCERNING ORIGINAL SIN.</td></tr>'
+        '<tr><td>I. Lat</td><td>I. We believe.</td></tr></table>'
+        '<pb n="11"/>'
+        '<table><tr><td>DE ARBITRIO</td><td>OF FREE WILL,</td></tr><tr><td>Lat</td><td>II. Also.</td></tr></table>'
+        '</div2>')
+    _split_table(el, r"(?![IVXL]+\.\s)[A-Z][A-Z ,.;:'-]{3,}")
+    kids = [c for c in el if c.tag == "div3"]
+    assert [k.get("title") for k in kids] == ["EPITOME", "CONCERNING ORIGINAL SIN.", "OF FREE WILL"]
+    assert not el.findall(".//table") and "Lat" not in etree.tostring(el, encoding="unicode")
+    assert [c.tag for c in kids[0]] == ["p", "pb"] and kids[1][1].get("n") == "11"   # pages travel along
+    assert el[0].text == "Intro."

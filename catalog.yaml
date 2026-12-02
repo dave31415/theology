@@ -1988,6 +1988,10 @@ works:
     retitle:
       # CCEL files Part First (the Lutheran creeds) under its scan of the table of contents
       Original Table of Contents: Part First. The Creeds of the Evangelical Lutheran Church
+    split_table:
+      # one parallel Latin | English table in CCEL; split at its capitals headings (CONCERNING
+      # ORIGINAL SIN., OF FREE WILL.…), keeping the English
+      "The Formula of Concord. A.D. 1576 (1584)": "(?![IVXL]+\\.\\s)[A-Z][A-Z ,.;:'\u2019-]{3,}"
   files:
   - path: history/Schaff_The-Creeds-of-Christendom_Vol-3.xml
     url: https://ccel.org/ccel/s/schaff/creeds3.xml
