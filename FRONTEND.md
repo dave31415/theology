@@ -236,7 +236,7 @@ Other?:
     and a wrong answer as typed, failed sign-ins, refused invitation codes, blocked addresses;
     `auth_events`, kept 90 days, never a password), and the way to invitations and Usage. The
     sidebar's Admin button counts those waiting.
-  - **About page** (`AboutView.tsx`, wording in `content.ts` `about`): what Theo is and isn't,
+  - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
     Westminster text to the owner; friends get the 1647 Westminster text instead

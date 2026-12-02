@@ -554,8 +554,10 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 
 /* The About page */
 .about { max-width: 640px; }
-.about-section h2 { font: 600 1.125rem var(--serif); margin: 22px 0 6px; }
-.about-section p { margin: 0 0 10px; line-height: 1.6; }
+.about h1 { font: 600 1.5rem var(--serif); margin: 8px 0 16px; }
+.about h2 { font: 600 1.125rem var(--serif); margin: 22px 0 6px; }
+.about p, .about li { margin: 0 0 10px; line-height: 1.6; }
+.about a { color: var(--accent); }
 .auth-about { align-items: flex-start; }
 .about-card { width: 100%; max-width: 640px; padding: 8px 4px 32px; }
 
