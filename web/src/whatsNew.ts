@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "More from outside the Reformed tradition: Aquinas's Summa Theologica, Luther's Large Catechism, Wesley's sermons and his notes on the whole Bible, the works of Arminius, and a new Church Fathers shelf starting with Hilary of Poitiers and John of Damascus.",
       "Display and answer preferences are now together under one Settings button, with a new About you section.",
       "Answers adapt to you: in Settings, say who you are (a young person, a student, exploring the faith…) and what answers should lean towards (Reformed theology, your own tradition, or Christianity broadly). It changes the tone and emphasis, not what the sources say.",
       "The Other instructions box is gone; ask for anything special (simpler words, the Greek) in your question instead.",

@@ -40,6 +40,9 @@ shelves:
 - id: apologetics
   prompt: apologetics
   categories: [{id: apologetics, name: Apologetics}]
+- id: fathers
+  prompt: the Church Fathers
+  categories: [{id: fathers, name: Church Fathers}]
 - id: history
   prompt: church history
   categories: [{id: history, name: Church history}]
@@ -2154,6 +2157,224 @@ works:
   - path: commentaries/Hodge_Commentary-on-Ephesians.xml
     url: https://ccel.org/ccel/h/hodge/ephesians.xml
     sha256: a25226498c8646bb3b062d0b3e58ccbea7ed9f4b14a04ef9b3728757301c21dc
+- id: luther_large
+  kind: work
+  author: Martin Luther
+  title: 'The Large Catechism'
+  cite:
+    abbr: 'Large Catechism'
+  display: 'Martin Luther, The Large Catechism (1529)'
+  year: 1529
+  tradition: 'Lutheran'
+  category: standards/catechisms
+  tags:
+  - lutheran
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition (the 1921 Triglot translation) has no page numbers; cite by part.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Section]
+  files:
+  - path: standards/catechisms/Luther_The-Large-Catechism.xml
+    url: https://ccel.org/ccel/l/luther/largecatechism.xml
+    sha256: 167b13eae8c49c8b2cb257b579ae1590418a3a28264cceced9f5866d18b67369
+- id: aquinas_summa
+  kind: work
+  author: Thomas Aquinas
+  title: 'Summa Theologica'
+  cite:
+    abbr: 'ST'
+  display: 'Thomas Aquinas, Summa Theologica (1265–1274)'
+  year: 1265
+  tradition: 'Roman Catholic (Thomist)'
+  category: theology/systematic
+  tags:
+  - catholic
+  - medieval
+  - thomist
+  pages: none
+  page_note: 'This CCEL edition (the 1920 Dominican translation) has no page numbers; cite by part, question and article.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Treatise, Question, Article]
+  files:
+  - path: theology/systematic/Aquinas_Summa-Theologica.xml
+    url: https://ccel.org/ccel/a/aquinas/summa.xml
+    sha256: 550eb0b0758f119dfe50346e43072026e8c3070d806d4942025525fb24fb7f5b
+- id: arminius_works1
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 1'
+  cite:
+    abbr: 'Works I'
+  display: 'James Arminius, The Works of James Arminius, vol. 1 (1629 (Nichols, 1825))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-1.xml
+    url: https://ccel.org/ccel/a/arminius/works1.xml
+    sha256: da0332df770c8f65424402402c555552c7a7509f3d56f9cd51b82e47911a2462
+- id: arminius_works2
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 2'
+  cite:
+    abbr: 'Works II'
+  display: 'James Arminius, The Works of James Arminius, vol. 2 (1629 (Nichols, 1828))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-2.xml
+    url: https://ccel.org/ccel/a/arminius/works2.xml
+    sha256: 6700ae859fbc0780def114bef2f319ed4820d4989719c9f84945cd3ea8165917
+- id: arminius_works3
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 3'
+  cite:
+    abbr: 'Works III'
+  display: 'James Arminius, The Works of James Arminius, vol. 3 (1629 (Bagnall, 1875))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-3.xml
+    url: https://ccel.org/ccel/a/arminius/works3.xml
+    sha256: e8fb3d3ba06ac5ac5ffd3d1061f5f30cc83c7d5a17521e71d6d41036be282f4d
+- id: wesley_sermons
+  kind: work
+  author: John Wesley
+  title: 'Sermons on Several Occasions'
+  cite:
+    abbr: 'Sermons'
+  display: 'John Wesley, Sermons on Several Occasions (1746–1760)'
+  year: 1746
+  tradition: 'Methodist (Wesleyan)'
+  category: practical
+  tags:
+  - methodist
+  - wesleyan
+  - arminian
+  - 18th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by sermon.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Series, Sermon, Section]
+    skip: ['^(Title|Number) Index$']
+  files:
+  - path: practical/Wesley_Sermons-on-Several-Occasions.xml
+    url: https://ccel.org/ccel/w/wesley/sermons.xml
+    sha256: 70f4b1d44754ae01889c52aeeb6a1b6f92b9444d016cef35f4c0b40e33ea375a
+- id: wesley_notes
+  kind: work
+  author: John Wesley
+  title: 'Notes on the Bible'
+  cite:
+    abbr: 'Notes'
+  display: 'John Wesley, Notes on the Bible (1755–1766)'
+  year: 1755
+  tradition: 'Methodist (Wesleyan)'
+  category: commentaries
+  tags:
+  - methodist
+  - wesleyan
+  - arminian
+  - 18th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by passage.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Testament, Book, Chapter, Section]
+  files:
+  - path: commentaries/Wesley_Notes-on-the-Bible.xml
+    url: https://ccel.org/ccel/w/wesley/notes.xml
+    sha256: c4534a8964bb8900256ade116209e2bb114caab6100b098b20bf68b682e3fdce
+- id: npnf2_09
+  kind: work
+  author: Hilary of Poitiers and John of Damascus
+  title: 'Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus'
+  cite:
+    abbr: 'NPNF2 9'
+  display: 'Hilary of Poitiers and John of Damascus, Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus (4th and 8th centuries (tr. 1899))'
+  year: 350
+  tradition: 'Ancient church (Greek and Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  - orthodox
+  pages: printed
+  page_note: 'Print pages of the Schaff and Wace edition (1899) from CCEL page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    retitle:
+      # CCEL files all of Hilary under the volume's title page
+      Title Page: Hilary of Poitiers
+  files:
+  - path: fathers/Schaff_NPNF2-09_Hilary-of-Poitiers_John-of-Damascus.xml
+    url: https://ccel.org/ccel/s/schaff/npnf209.xml
+    sha256: b07e2fac0851444a42d2bbd11d39eb7384c518f6fd79e64b7f7bdc404e8a3cc7
 - id: wcf
   kind: work
   author: Westminster Assembly

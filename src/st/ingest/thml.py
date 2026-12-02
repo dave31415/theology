@@ -32,8 +32,9 @@ FRONT = re.compile(r"^(preface|prefatory|dedication|translator|editor|advertisem
 ORDINAL = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
            "eighth": 8, "ninth": 9, "tenth": 10}
 NUMBERED = re.compile(
-    r"^(?:(book|part|chapter|lecture|section|sermon|article|discourse|essay|letter|period|division|"
-    r"lect\.|ch\.|chap\.)\s+)?"
+    # 'Question. 2 - …' (the Summa's form) as well as 'Question 2'
+    r"^(?:(book|part|chapter|lecture|section|sermon|article|question|discourse|essay|letter|period|"
+    r"division|lect\.|ch\.|chap\.)\.?\s+)?"
     r"([ivxlc]+|\d+|" + "|".join(ORDINAL) + r")\b[.:—–-]?\s*(.*)$", re.I)
 DIVS = [f"div{i}" for i in range(1, 7)]
 BLOCK = {"p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "dl", "pre", "verse"}
@@ -133,7 +134,7 @@ class Builder:
 
     # ---- tree
     PREFIX = {"Book": "b", "Part": "pt", "Chapter": "ch", "Lecture": "l", "Section": "s", "Sermon": "sermon",
-              "Article": "a", "Discourse": "d", "Essay": "e", "Letter": "letter", "Period": "period",
+              "Article": "a", "Question": "q", "Discourse": "d", "Essay": "e", "Letter": "letter", "Period": "period",
               "Division": "div"}
 
     def _seg(self, label: str, val: int | None, i: int, used: set[str]) -> str:

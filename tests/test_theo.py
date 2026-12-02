@@ -225,6 +225,14 @@ def test_passage_index():
     assert passages._book("Epistle to the Ephesians") == "Ephesians"
     assert passages.CHAPTER.match("Chapter III. The Nature and Design of Paul’s Commission")
     assert not passages.CHAPTER.match("Chapter 3 and its sources")
+    # Wesley's Notes: book headings in his wording, chapters as bare numerals or 'Commentary on…'
+    assert passages._book("NOTES ON ST. PAUL'S FIRST EPISTLE TO THE CORINTHIANS") == "I Corinthians"
+    assert passages._book("NOTES ON THE FIRST BOOK OF MOSES CALLED GENESIS") == "Genesis"
+    assert passages._book("NOTES ON THE GOSPEL ACCORDING TO ST. MATTHEW") == "Matthew"
+    assert passages._book("NOTES ON THE FIRST EPISTLE GENERAL OF ST. PETER") == "I Peter"
+    assert passages.CHAPTER.match("Commentary on Chapter XVI") and passages.BARE.match("III")
+    assert passages._refs("III", None, "Romans", False) == []          # bare numeral: only under a book heading
+    assert [str(r) for r in passages._refs("III", None, "Romans", False, headed=True)] == ["Romans 3"]
 
 
 def test_commentary_endpoint():

@@ -25,8 +25,11 @@ CREATE INDEX IF NOT EXISTS passages_book ON passages(book_ord, start, stop);
 
 KINDS = {"commentaries": "commentary", "sermons": "sermon"}
 HEAD_REF = re.compile(r"\(([^()]*\d[^()]*)\)\s*$")          # 'Faith and Regeneration (1 John 5:1)'
-# 'Chapter VIII', or with the chapter's own heading after it: 'Chapter III. The Nature and Design…'
-CHAPTER = re.compile(r"^(?:chapter|chap\.?|psalm)\s+([ivxlc]+|\d+)\b(?:\.?$|\.\s+\S)", re.I)
+# 'Chapter VIII', with the chapter's own heading after it ('Chapter III. The Nature and Design…'),
+# or Wesley's 'Commentary on Chapter XVI' / 'Introduction to Chapter 7'
+CHAPTER = re.compile(r"^(?:(?:commentary|notes)\s+on\s+|introduction\s+to\s+)?(?:chapter|chap\.?|psalm)\s+"
+                     r"([ivxlc]+|\d+)\b(?:\.?$|\.\s+\S)", re.I)
+BARE = re.compile(r"^([ivxlc]+|\d+)\.?$", re.I)        # 'III' alone: a chapter, under a book's heading
 ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 
 
@@ -48,7 +51,15 @@ def _book(text: str) -> str | None:
     'Commentary on Romans', 'Epistle to the Ephesians', 'Romans 8' (but not 'Chapter 8')."""
     from st.bible import book_name
     t = re.sub(r"^.*?\bon\s+(?:the\s+)?", "", text.strip(), flags=re.I)
-    t = re.sub(r"^(?:book|epistle|gospel)\s+(?:of|to)\s+(?:the\s+)?", "", t, flags=re.I)
+    # Wesley's headings: 'The First Book of Moses Called Genesis', 'The Gospel According to St.
+    # Matthew', "St. Paul's First Epistle to the Corinthians", 'The General Epistle of St. Jude'
+    if m := re.search(r"\bbook\s+of\s+moses\s+called\s+(\w+)", t, re.I):
+        t = m.group(1)
+    t = re.sub(r"^(?:the\s+)?gospel\s+according\s+to\s+(?:st\.?|saint)\s+", "", t, flags=re.I)
+    t = re.sub(r"^st\.?\s+paul'?s\s+", "", t, flags=re.I)
+    t = re.sub(r"^(?:the\s+)?(?:(first|second|third)\s+)?(?:general\s+)?(?:book|epistle|gospel)(?:\s+general)?"
+               r"\s+(?:of|to)\s+(?:the\s+)?(?:st\.?\s+)?", lambda m: (m.group(1) or "") + " ", t, flags=re.I).strip()
+    t = re.sub(r"^(revelation|lamentations|acts)\s+of\s+.*$", r"\1", t, flags=re.I)
     t = re.sub(r"\s+\d.*$", "", t).strip(" .:")
     if not t or len(t) > 30:
         return None
@@ -58,8 +69,9 @@ def _book(text: str) -> str | None:
         return None
 
 
-def _refs(heading: str, title: str | None, book: str | None, sermon: bool):
-    """The passages a node is on, from its own heading or title."""
+def _refs(heading: str, title: str | None, book: str | None, sermon: bool, headed: bool = False):
+    """The passages a node is on, from its own heading or title. headed: `book` comes from an
+    ancestor's heading, not the work's title, so a bare numeral ('III') under it is a chapter."""
     from st.bible import Ref, parse
     if sermon:
         m = HEAD_REF.search(title or "")
@@ -80,7 +92,7 @@ def _refs(heading: str, title: str | None, book: str | None, sermon: bool):
                 return []
         if out:
             return out
-    m = CHAPTER.match(h)
+    m = CHAPTER.match(h) or (BARE.match(h) if headed else None)
     if m and book:                                     # 'Chapter VIII' under 'Romans'
         n = _roman(m.group(1))
         if n:
@@ -101,18 +113,20 @@ def build(db: sqlite3.Connection) -> int:
             continue
         work_book = _book(w[1] or "")
         books: dict[str, str | None] = {}            # node id -> book in force there
+        headed: dict[str, str | None] = {}           # the same, from headings only (not the title)
         translation: set[str] = set()                # nodes inside the author's own translation
         for nid, parent, heading, title in db.execute(
                 "SELECT id, parent_id, heading, title FROM nodes WHERE work_id=? ORDER BY seq", (w[0],)):
             own = _book(heading or "") if not re.search(r"\d", heading or "") else None
             book = own or books.get(parent) or work_book
             books[nid] = book
+            headed[nid] = own or headed.get(parent)
             # the author's own translation of the text ("Translation of Romans", "A Translation of
             # Calvin's Version of…", "Scripture Translations"), indexed apart from the commentary
             if parent in translation or re.search(r"\btranslations?\b", heading or "", re.I):
                 translation.add(nid)
             node_kind = "translation" if nid in translation else kind
-            for r in _refs(heading, title, book, kind == "sermon"):
+            for r in _refs(heading, title, book, kind == "sermon", headed=bool(headed[nid])):
                 if r.book not in order:
                     continue
                 start = r.ch1 * 1000 + (r.v1 or 0)

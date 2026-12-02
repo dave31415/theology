@@ -46,9 +46,12 @@ The library holds:
   - Bavinck, *The Wonderful Works of God*;
   - Boyce (Baptist, 1887);
   - Grudem (Evangelical/Reformed Baptist, 1994);
-  - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism.
+  - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism;
+  - Aquinas, *Summa Theologica* (Roman Catholic, 1265–74, the 1920 Dominican translation),
+    cited by part, question and article.
 - **Monographs** (`theology/monographs`): Edwards, *Freedom of the Will*; Owen, *The Death of
-  Death in the Death of Christ* (on the extent of the atonement).
+  Death in the Death of Christ* (on the extent of the atonement); Arminius, *Works* (3 volumes,
+  the Arminian case in its founder's words, including his *Declaration of Sentiments*).
 - **Confessions:**
   - the WCF (PCA text);
   - the Apostles', Nicene and Athanasian Creeds and the Definition of Chalcedon;
@@ -59,7 +62,8 @@ The library holds:
 - **Catechisms:**
   - the WSC and WLC (PCA text);
   - the Heidelberg Catechism;
-  - the Catechism for Young Children.
+  - the Catechism for Young Children;
+  - Luther's Large Catechism (Lutheran, 1529; his Small Catechism is in Schaff's *Creeds* vol. 3).
 - **Church order (historical):** the Westminster Assembly's *Form of Presbyterial
   Church-Government* and *Directory for the Publick Worship of God* (1645).
 - **Commentaries:**
@@ -68,7 +72,8 @@ The library holds:
   - Matthew Henry on the whole Bible (6 volumes);
   - Jamieson, Fausset and Brown on the whole Bible (1871);
   - Barnes, *Notes on the New Testament* (New School Presbyterian, verse by verse);
-  - Hodge on Ephesians (1856).
+  - Hodge on Ephesians (1856);
+  - Wesley, *Notes on the Bible* (Methodist, 1755–66), by chapter.
   Each is split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
   them by reference.
 - **Reference:** Easton's *Bible Dictionary*; Hitchcock's *Bible Names*.
@@ -76,6 +81,9 @@ The library holds:
   - Bavinck, *The Philosophy of Revelation* (a genuine 1909 translation);
   - Orr, *The Christian View of God and the World*;
   - Butler, *The Analogy of Religion*.
+- **Church Fathers** (`fathers`): the *Nicene and Post-Nicene Fathers*, Series II, vol. 9: Hilary
+  of Poitiers (*On the Trinity*, *On the Councils*) and John of Damascus, *Exposition of the
+  Orthodox Faith* (the classic Eastern summary of doctrine).
 - **History:** Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation);
   Schaff, *Creeds of Christendom*: vol. 1 (the history of the creeds), vol. 2 (the Greek and
   Latin creeds: the early rules of faith, the Eastern Orthodox confessions, Trent and Vatican I)
@@ -83,13 +91,15 @@ The library holds:
   the Reformed confessions, the Methodist Articles and later statements). Use vols. 2–3 to give
   Lutheran, Roman Catholic and Orthodox teaching in their own confessions' words.
 - **Practical divinity:** Owen, *Of the Mortification of Sin*; Edwards, *Religious Affections*;
-  Ryle, *Holiness*.
+  Ryle, *Holiness*; Wesley, *Sermons on Several Occasions* (the Methodist standard sermons).
 - **Ministry:** Baxter, *The Reformed Pastor*; Spurgeon, *Commenting and Commentaries*.
 - **Sermons** (`sermons`): Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*,
   all 63 volumes (1855–1917).
 - **Bibles:** see the Scripture section below.
 
-Run `uv run st works` for details.
+Each work's tradition is in its tags (`reformed`, `lutheran`, `catholic`, `orthodox`,
+`methodist`, `arminian`, `anglican`, `baptist`, `patristic`…): `uv run st search "…" -t lutheran`
+searches one tradition's works. Run `uv run st works` for details.
 
 **Weight of sources.** Rank them in this order:
 1. Scripture;

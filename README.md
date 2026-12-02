@@ -15,13 +15,13 @@ The library includes:
   confessions, the Catechism for Young Children, and the 1645 Westminster Form of Government and
   Directory for Worship.
 - **Systematic theology:** Calvin's *Institutes*, Hodge, Strong, Berkhof, Boyce, Bavinck and
-  Grudem, Watson's *Body of Divinity*, with Edwards' *Freedom of the Will* and Owen's *Death of
+  Grudem, Watson's *Body of Divinity* and Aquinas's *Summa*, with Arminius's *Works*, Edwards' *Freedom of the Will* and Owen's *Death of
   Death*.
 - **Commentaries:** Calvin's commentaries (45 volumes), Matthew Henry and Jamieson-Fausset-Brown
-  on the whole Bible, Barnes on the New Testament and Hodge on Ephesians, looked up by passage.
+  on the whole Bible, Barnes on the New Testament, Hodge on Ephesians and Wesley's *Notes*, looked up by passage.
 - **Sermons:** Spurgeon's *Metropolitan Tabernacle Pulpit*, all 63 volumes (3,557 sermons).
 - **Starter shelves:** reference, apologetics, history, practical divinity and ministry (Easton,
-  Butler, Orr, Bavinck, Schaff's *Creeds* in three volumes, Owen, Edwards, Ryle, Baxter,
+  Butler, Orr, Bavinck, Schaff's *Creeds* in three volumes, the Church Fathers, Owen, Edwards, Ryle, Wesley's sermons, Baxter,
   Spurgeon…).
 
 How it fits together:
