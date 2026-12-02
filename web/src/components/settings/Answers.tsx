@@ -78,7 +78,7 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
           </label>
         ))}
         <p className="muted small">
-          Every answer has Terse and Regular tabs, and a Go deeper tab for a thorough look (slower and dearer).
+          Every answer has Terse and Regular tabs, and a Go deeper tab for a thorough look (slower and costlier).
         </p>
       </fieldset>
 
