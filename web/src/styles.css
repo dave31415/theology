@@ -480,13 +480,18 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .reader-place span { font-size: .7em; color: var(--muted); }
 .reader-arrow { padding: 2px 10px; font-size: 1.125rem; line-height: 1.2; }
 .reader-arrow:disabled { opacity: .35; cursor: default; }
+.reader-note {
+  display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--muted);
+  padding: 4px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.reader-note .icon-btn { font-size: 0.875rem; padding: 0 4px; }
 .reader-scroll { flex: 1; overflow-y: auto; overflow-anchor: none; padding: 8px 16px 40px; font-family: var(--serif); }
 .reader-scroll > * { max-width: 40em; margin-left: auto; margin-right: auto; }
 .reader-chapter { padding-bottom: 12px; }
 .reader-book { font: 600 1.75rem var(--serif); text-align: center; margin: 36px 0 6px; color: var(--accent); }
 .reader-ch-title { font: 600 1.25rem var(--serif); margin: 22px 0 10px; display: flex; align-items: baseline; gap: 12px; }
 .reader-notes { font-family: var(--sans); font-weight: normal; margin-left: auto; }
-.reader-scroll .verse { font-size: 1.0625rem; line-height: 1.7; cursor: pointer; scroll-margin-top: 12px; }
+.reader-scroll .verse { font-size: 1.0625rem; line-height: 1.7; cursor: pointer; scroll-margin-top: 48px; }
 .reader-scroll .verse:hover { background: var(--surface-2); }
 .verses .verse.picked { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .reader-scroll .vnum { user-select: none; -webkit-user-select: none; }

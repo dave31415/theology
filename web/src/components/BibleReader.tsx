@@ -57,6 +57,7 @@ export function BibleReader({
   const [notes, setNotes] = useState<Set<string>>(new Set()); // chapters showing their commentary list
   const [question, setQuestion] = useState("");
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState<string | null>(null); // what a typed reference was taken to mean
   const scroller = useRef<HTMLDivElement>(null);
   const gen = useRef(0); // each jump starts a new generation; older fetches are ignored
   const loading = useRef({ prev: false, next: false });
@@ -94,6 +95,7 @@ export function BibleReader({
    *  Returns an error message, or null. */
   const jump = async (ref: string, mode: "show" | "resume", v: Bible = versionRef.current, keep?: Anchor | null) => {
     const g = ++gen.current;
+    setNote(null);
     loading.current = { prev: false, next: false };
     try {
       const d = await fetchChapter(ref, v);
@@ -103,7 +105,10 @@ export function BibleReader({
       anchor.current = keep ?? null;
       jumpTo.current = keep
         ? null
-        : { key: first && !(mode === "resume" && first === 1) ? verseKey(d.book, d.chapter, first) : null, center: mode === "show" };
+        : {
+            key: first && !(mode === "resume" && first === 1) ? verseKey(d.book, d.chapter, first) : null,
+            center: mode === "show" && d.highlight.length <= 3, // a longer passage starts near the top
+          };
       setChapters([c]);
       setError(null);
       return null;
@@ -322,9 +327,22 @@ export function BibleReader({
         <Picker
           outline={outline}
           where={where}
-          onGo={(ref) => jump(ref, "show")}
+          version={version}
+          onGo={async (ref, meant) => {
+            const e = await jump(ref, "show");
+            if (!e && meant) setNote(meant);
+            return e;
+          }}
           onClose={() => setPicker(false)}
         />
+      )}
+      {note && (
+        <div className="reader-note small">
+          {note}
+          <button className="icon-btn" onClick={() => setNote(null)} aria-label="Dismiss">
+            ✕
+          </button>
+        </div>
       )}
       <div className="reader-scroll" ref={scroller}>
         {error && <p className="error">{error}</p>}
@@ -425,19 +443,23 @@ export function BibleReader({
   );
 }
 
-/** Going to a passage: type a reference, or choose a book and then a chapter (and then a verse,
- *  with "Choose a verse too"). */
+/** Going to a passage: type a reference (misspelt, or a description of a passage, if need be:
+ *  /api/bible/find), or choose a book and then a chapter (and then a verse, with "Choose a verse
+ *  too"). */
 function Picker({
   outline,
   where,
+  version,
   onGo,
   onClose,
 }: {
   outline: OutlineBook[];
   where: Where | null;
-  onGo: (ref: string) => Promise<string | null>;
+  version: Bible;
+  onGo: (ref: string, meant?: string) => Promise<string | null>;
   onClose: () => void;
 }) {
+  const [looking, setLooking] = useState(false);
   const [book, setBook] = useState<OutlineBook | null>(null);
   const [ch, setCh] = useState<number | null>(null);
   const [typed, setTyped] = useState("");
@@ -454,11 +476,34 @@ function Picker({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const go = async (ref: string) => {
+  const go = async (ref: string, meant?: string) => {
     if (!ref.trim()) return;
-    const e = await onGo(ref.trim());
+    const e = await onGo(ref.trim(), meant);
     if (e) setErr(e);
     else onClose();
+  };
+  /** What was typed: read as a reference, mended, or found from a description. */
+  const find = async (typedText: string) => {
+    const q = typedText.trim();
+    if (!q || looking) return;
+    setLooking(true);
+    setErr(null);
+    try {
+      const r = await fetch(`/api/bible/find?q=${encodeURIComponent(q)}&version=${version}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setErr(d.detail ?? r.statusText);
+      const meant =
+        d.how === "corrected"
+          ? `Showing ${d.ref} for \u201c${q}\u201d.`
+          : d.how === "described"
+            ? `Showing ${d.ref}, the passage Theo found for \u201c${q}\u201d.`
+            : undefined;
+      await go(d.ref, meant);
+    } catch (e) {
+      setErr(String((e as Error).message ?? e));
+    } finally {
+      setLooking(false);
+    }
   };
   const choose = (b: OutlineBook) => {
     if (b.verses.length === 1 && !verseToo) return go(`${b.name} 1`); // a one-chapter book: there
@@ -482,7 +527,7 @@ function Picker({
         className="picker-type"
         onSubmit={(e) => {
           e.preventDefault();
-          go(typed);
+          find(typed);
         }}
       >
         <input
@@ -492,11 +537,11 @@ function Picker({
             setTyped(e.target.value);
             setErr(null);
           }}
-          placeholder="Type a reference: John 3:16, Ps 23, rom 8:28"
-          aria-label="Bible reference"
+          placeholder="A reference or a description: John 3:16, rom 8, the prodigal son"
+          aria-label="Bible reference or description"
         />
-        <button type="submit" className="btn primary" disabled={!typed.trim()}>
-          Go
+        <button type="submit" className="btn primary" disabled={!typed.trim() || looking}>
+          {looking ? "Looking…" : "Go"}
         </button>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
           ✕

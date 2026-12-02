@@ -1,0 +1,73 @@
+"""Finding a passage from a description typed into the Bible reader ("the prodigal son", "the love
+chapter"), when it can't be read as a reference (st.bible.resolve). One call to a small model, no
+tools. Its reply is only a suggestion: the route checks it is a reference to a passage that
+exists before the reader goes there.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import secrets
+import tempfile
+import time
+from collections import defaultdict, deque
+
+from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
+
+from theo import llmproxy
+
+MODEL = os.environ.get("THEO_LOOKUP_MODEL", "claude-haiku-5-5")
+PER_DAY = int(os.environ.get("THEO_LOOKUPS_PER_DAY", "50"))   # per reader; they're cheap, not free
+
+PROMPT = """You find Bible passages for a Bible reader's "go to" box. The reader typed something
+that isn't a plain reference: a description of a passage ("the prodigal son", "where Jesus walks
+on water"), a name for one ("the love chapter", "the Beatitudes"), or a badly garbled reference.
+
+Reply with only the reference of the one passage they most likely mean, like "Luke 15:11-32" or
+"1 Corinthians 13", using the book names of the 66-book Protestant Bible. No other words.
+If it doesn't describe a passage in the Bible, reply with only: NONE"""
+
+_used: dict[int, deque] = defaultdict(deque)
+
+
+def allowed(user_id: int) -> bool:
+    """Whether this reader has lookups left in the last 24 hours (and count this one)."""
+    q, now = _used[user_id], time.time()
+    while q and q[0] < now - 86400:
+        q.popleft()
+    if len(q) >= PER_DAY:
+        return False
+    q.append(now)
+    return True
+
+
+def _options(key: str) -> ClaudeAgentOptions:
+    port = os.environ.get("THEO_PORT", "8000")
+    return ClaudeAgentOptions(
+        model=MODEL,
+        system_prompt=PROMPT,
+        tools=[],
+        setting_sources=[],                    # no CLAUDE.md, settings or skills
+        max_turns=1,
+        cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
+        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache
+             "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"},
+    )
+
+
+async def suggest(text: str, user_id: int | None = None) -> str | None:
+    """The model's reference for `text`, unchecked, or None if it found no passage."""
+    parts: list[str] = []
+    # a pass-through path for this call alone, so its cost is logged against the reader
+    key = llmproxy.register(secrets.token_hex(16), user_id=user_id, chat=None, kind="lookup")
+    try:
+        async for msg in query(prompt=text[:200], options=_options(key)):
+            if isinstance(msg, AssistantMessage):
+                parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
+    finally:
+        llmproxy.keys.pop(key, None)
+    reply = " ".join("".join(parts).split()).strip(" .\"'")
+    if not reply or re.fullmatch(r"none", reply, re.I):
+        return None
+    return reply.splitlines()[0][:80]

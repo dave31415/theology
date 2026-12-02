@@ -44,6 +44,34 @@ def bible_outline(version: str = "kjv"):
         raise HTTPException(503, str(e))
 
 
+@router.get("/api/bible/find")
+async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user)):
+    """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
+    or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
+    asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
+    "described"}; 404 when no passage is found."""
+    from st.bible import chapter, resolve
+    from theo import lookup
+    text = " ".join(q.split())[:200]
+    if not text:
+        raise HTTPException(400, "Type a reference, such as John 3:16")
+    found = resolve(text)
+    if found:
+        return {"ref": found[0], "how": "corrected" if found[1] else "exact"}
+    if not lookup.allowed(user.id or 0):
+        raise HTTPException(429, "That's as many passages as can be looked up by description today. "
+                                 "References such as John 3:16 still work.")
+    ref = await lookup.suggest(text, user_id=user.id or None)
+    checked = resolve(ref) if ref else None
+    if checked:
+        try:
+            chapter(Q.connect(), checked[0], version)        # the passage exists in this Bible
+            return {"ref": checked[0], "how": "described"}
+        except (ValueError, NotFound, NotReady):
+            pass
+    raise HTTPException(404, f"Couldn't find a passage for \u201c{text}\u201d. Try a reference such as John 3:16.")
+
+
 @router.get("/api/bible")
 def bible(ref: str, version: str = "kjv"):
     """The chapter `ref` starts in, for the Bible reader (st.bible.chapter)."""
