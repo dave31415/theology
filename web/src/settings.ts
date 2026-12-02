@@ -67,7 +67,7 @@ const DEFAULTS: Settings = {
   answer: { shelves: [], notes: "" },
   length: "regular",
   sources: "collapsed",
-  profile: { audience: "", audienceOther: "", tradition: "", lens: "reformed" },
+  profile: { audience: "christian", audienceOther: "", tradition: "", lens: "reformed" },
 };
 
 /** How answers show their Sources section. */
