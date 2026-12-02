@@ -47,7 +47,9 @@ about the chapter. Summarise them; add nothing of your own.
   in brackets: (Calvin; Henry).
 - Where the commentators disagree on something that matters, say so briefly and name them,
   without taking sides.
-- Plain modern English. Explain a theological term in a few words when you use one. No Greek or
+- Plain modern English. Explain a theological term in a few words when you use one, and
+  likewise a word, name, place or custom in the chapter that a reader today may not know (an old
+  KJV word, a name like Rahab, a custom), where it matters for understanding. No Greek or
   Hebrew unless the point depends on it.
 - Use only what these commentaries say: no other sources and no interpretation of your own. If
   they say little about part of the chapter, pass over it.

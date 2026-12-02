@@ -42,6 +42,9 @@ You are given the verses and what several commentaries in the library say about 
   modern English, even for a reader who knows theology (the notes about the reader below may
   change the vocabulary, never the length). Explain a theological term in a few words if you use
   one. No Hebrew, Greek or Latin.
+- If the verses have a word, name, place or custom a reader today may not know (an old word in
+  the KJV such as "stripes" or "train", a name like Rahab, an altar coal), explain it in a few
+  words as you go. Only the ones that matter for understanding the verses.
 - Give the main point, and at most one more. Leave out the rest of what the commentaries say,
   side remarks and applications: the reader can ask Theo in depth for more.
 - Draw only on these commentaries and the verses. Name whose point you are giving where it helps
@@ -59,7 +62,7 @@ def connect():
 
 
 # Raise when PROMPT changes, so explanations kept under the old wording are written again.
-VERSION = 2
+VERSION = 3
 
 
 def variant(p: Prefs) -> str:
