@@ -1,0 +1,96 @@
+"""The owner's admin page: the people who use Theo (approving those who signed up, daily limits,
+disabling, password resets) and the sign-up question. Every endpoint is the owner's only."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from theo import accounts
+from theo.accounts import AccountError, User
+from theo.routes.auth import owner_only
+
+router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
+
+
+def _titles(user_id: int, most: int = 5) -> list[str]:
+    """The titles of a person's latest conversations, so the owner can see what they ask."""
+    from theo.agent import conversations_dir, saved_sessions
+    from theo.routes.chat import _title
+    d = conversations_dir()
+    if not d.exists():
+        return []
+    owners = accounts.chat_users()
+    mine = {name for sid, name in saved_sessions().items() if owners.get(sid) == user_id}
+    files = sorted((p for p in d.glob("*.md") if p.name in mine), key=lambda p: p.stat().st_mtime, reverse=True)
+    return [_title(p) for p in files[:most]]
+
+
+@router.get("/people")
+def people():
+    """Every account: status, questions today and in all, cost over 30 days, last seen. Those
+    waiting for approval come with what they have been asking."""
+    from theo import costs
+    spent = {u["user_id"]: u["cost"] for u in costs.report(30)["users"]}
+    out = []
+    for p in accounts.people():
+        p = p | {"cost_30d": spent.get(p["id"], 0.0), "disabled": bool(p["disabled"]),
+                 "default_limit": accounts.daily_limit(accounts.User(p["id"], "", "", p["role"]))}
+        if p["status"] == "trial":
+            p["asked"] = _titles(p["id"])
+        out.append(p)
+    return {"people": out, "trial_questions": accounts.trial_questions()}
+
+
+class Change(BaseModel):
+    approved: bool | None = None          # approve, or put back on the trial
+    disabled: bool | None = None
+    limit: int | None = Field(default=None, ge=0, le=1000)
+    default_limit: bool = False           # back to the default daily limit
+
+
+@router.post("/people/{user_id}")
+def change(user_id: int, req: Change, me: User = Depends(owner_only)):
+    if user_id == me.id and (req.disabled or req.approved is False):
+        raise HTTPException(400, "You can't disable or demote your own account.")
+    try:
+        if req.approved is not None:
+            accounts.set_status(user_id, "approved" if req.approved else "trial")
+        if req.disabled is not None:
+            accounts.set_disabled(accounts.username_of(user_id), req.disabled)
+        if req.default_limit:
+            accounts.set_limit(user_id, None)
+        elif req.limit is not None:
+            accounts.set_limit(user_id, req.limit)
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@router.post("/people/{user_id}/password")
+def reset_password(user_id: int):
+    """A new password for someone who forgot theirs (shown once, to pass on); signs them out."""
+    password = accounts.new_password()
+    try:
+        accounts.set_password(accounts.username_of(user_id), password)
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    return {"password": password}
+
+
+class Signup(BaseModel):
+    question: str = Field(max_length=200)
+    answer: str = Field(max_length=200)   # empty: sign-up is closed
+
+
+@router.get("/signup")
+def signup_settings():
+    question, answer = accounts.signup_question()
+    return {"question": question, "answer": answer, "open": bool(answer)}
+
+
+@router.put("/signup")
+def set_signup(req: Signup):
+    accounts.set_setting("signup_question", " ".join(req.question.split()) or accounts.DEFAULT_QUESTION)
+    accounts.set_setting("signup_answer", " ".join(req.answer.split()))
+    return signup_settings()

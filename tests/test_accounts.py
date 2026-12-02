@@ -36,7 +36,7 @@ def test_everything_needs_sign_in():
 def test_login_logout_and_me():
     c = client_for("anna")
     me = c.get("/api/me").json()
-    assert (me["username"], me["role"], me["quota"]) == ("anna", "friend", {"used": 0, "limit": 15})
+    assert (me["username"], me["role"], me["quota"]) == ("anna", "friend", {"kind": "daily", "used": 0, "limit": 10})
     assert c.get("/api/library").status_code == 200
     c.post("/api/logout")
     assert c.get("/api/me").status_code == 401
@@ -58,7 +58,7 @@ def test_too_many_failed_logins():
 def test_invitations():
     owner = client_for("owner", "owner")
     inv = owner.post("/api/invitations", json={"note": "for Ben"}).json()
-    assert inv["days"] == 14 and inv["daily_questions"] == 15
+    assert inv["days"] == 14 and inv["daily_questions"] == 10
     link = inv["link"]
     token = link.rsplit("/", 1)[1]
     c = TestClient(app)
@@ -125,6 +125,73 @@ def test_daily_quota(monkeypatch):
     assert r.status_code == 429 and "limit of 1" in r.json()["detail"]
     owner = accounts.create_user("boss", "Boss", "a long password", "owner")
     assert accounts.daily_limit(owner) is None
+
+
+def test_signup_answer_is_forgiving():
+    m = accounts.answer_matches
+    assert m("Mulberry", "Mulberry street") and m("MULBERRY ST.", "Mulberry street")
+    assert m("  mulberry   Street ", "Mulberry street") and m("mulberry", "Mulberry St")
+    assert not m("Mulber", "Mulberry street") and not m("street", "Mulberry street")
+    assert not m("anything", "")                                  # no answer set: nothing passes
+
+
+def test_signup_trial_then_approval(monkeypatch):
+    monkeypatch.setenv("THEO_TRIAL_QUESTIONS", "2")
+    c = TestClient(app)
+    new = {"email": "Ruth@Example.com", "name": "Ruth", "password": "a long password", "answer": "mulberry st"}
+    assert c.get("/api/signup").json()["open"] is False
+    assert c.post("/api/signup", json=new).status_code == 400            # closed until an answer is set
+    accounts.set_setting("signup_answer", "Mulberry Street")
+    signup = c.get("/api/signup").json()
+    assert signup["open"] and "street" in signup["question"] and "answer" not in signup
+    assert "isn't the answer" in c.post("/api/signup", json=new | {"answer": "Elm"}).json()["detail"]
+    assert c.post("/api/signup", json=new | {"email": "ruth"}).status_code == 400
+    me = c.post("/api/signup", json=new).json()
+    assert me["username"] == "ruth@example.com" and me["quota"] == {"kind": "trial", "used": 0, "limit": 2}
+    assert c.post("/api/signup", json=new).status_code == 400            # the address is taken
+
+    owner = client_for("owner", "owner")
+    ruth = accounts.authenticate("ruth@example.com", "a long password")
+    for _ in range(2):
+        accounts.use_question(ruth, "answer")
+    sid = c.post("/api/sessions", json={}).json()["id"]
+    r = c.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
+    assert r.status_code == 429 and "2 free questions" in r.json()["detail"] and "Owner has been asked" in r.json()["detail"]
+    people = owner.get("/api/admin/people").json()["people"]
+    row = next(p for p in people if p["username"] == "ruth@example.com")
+    assert row["waiting"] and row["status"] == "trial" and row["total"] == 2
+    assert owner.get("/api/me").json()["waiting"] == 1
+    assert c.get("/api/admin/people").status_code == 403                 # the owner's only
+
+    assert owner.post(f"/api/admin/people/{row['id']}", json={"approved": True, "limit": 3}).status_code == 200
+    assert c.get("/api/me").json()["quota"] == {"kind": "daily", "used": 2, "limit": 3}
+    assert owner.post(f"/api/admin/people/{row['id']}", json={"default_limit": True}).status_code == 200
+    assert c.get("/api/me").json()["quota"]["limit"] == 10
+    assert owner.get("/api/me").json()["waiting"] == 0
+
+
+def test_admin_password_disable_and_signup_settings():
+    owner = client_for("owner", "owner")
+    anna = client_for("anna")
+    aid = next(p["id"] for p in owner.get("/api/admin/people").json()["people"] if p["username"] == "anna")
+    pw = owner.post(f"/api/admin/people/{aid}/password").json()["password"]
+    assert anna.get("/api/me").status_code == 401                        # signed out everywhere
+    assert accounts.authenticate("anna", pw)
+    assert owner.post(f"/api/admin/people/{aid}", json={"disabled": True}).status_code == 200
+    assert not accounts.authenticate("anna", pw)
+    oid = next(p["id"] for p in owner.get("/api/admin/people").json()["people"] if p["username"] == "owner")
+    assert owner.post(f"/api/admin/people/{oid}", json={"disabled": True}).status_code == 400
+    s = owner.put("/api/admin/signup", json={"question": "Which street?", "answer": " Mulberry  Street "}).json()
+    assert s == {"question": "Which street?", "answer": "Mulberry Street", "open": True}
+    assert owner.put("/api/admin/signup", json={"question": "Which street?", "answer": ""}).json()["open"] is False
+
+
+def test_invited_people_skip_the_trial():
+    owner = client_for("owner", "owner")
+    code = owner.post("/api/invitations", json={"note": "Tom"}).json()["link"].rsplit("/", 1)[1]
+    c = TestClient(app)
+    me = c.post(f"/api/invitations/{code}", json={"username": "tom", "name": "Tom", "password": "a long password"}).json()
+    assert me["quota"]["kind"] == "daily"
 
 
 def test_feedback_says_who_sent_it(monkeypatch, tmp_path):

@@ -67,13 +67,18 @@ export const SIGNED_OUT = "theo:signed-out";
 const post = (url: string, body: unknown) =>
   fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-/** The signed-in user. auth is false when Theo runs without sign-in (`theo serve --no-auth`). */
+/** What a reader may still ask: on the trial, free questions in all; once approved, a day's. */
+export type Quota = { kind: "none" | "trial" | "daily"; used: number; limit: number | null };
+
+/** The signed-in user. auth is false when Theo runs without sign-in (`theo serve --no-auth`).
+ *  waiting (the owner's only): people waiting for approval. */
 export type Me = {
   username: string;
   name: string;
   role: "owner" | "friend";
-  quota: { used: number; limit: number | null };
+  quota: Quota;
   auth: boolean;
+  waiting?: number;
 };
 
 export async function getMe(): Promise<Me> {
@@ -94,6 +99,66 @@ export async function checkInvitation(token: string): Promise<void> {
 
 export async function acceptInvitation(token: string, username: string, name: string, password: string): Promise<Me> {
   return json(await post(`/api/invitations/${encodeURIComponent(token)}`, { username, name, password }));
+}
+
+/** Whether anyone may sign up, and the question they must answer. */
+export async function getSignup(): Promise<{ open: boolean; question: string; trial: number }> {
+  return json(await fetch("/api/signup"));
+}
+
+export async function signUp(email: string, name: string, password: string, answer: string): Promise<Me> {
+  return json(await post("/api/signup", { email, name, password, answer }));
+}
+
+/** An account on the admin page. waiting: used up its free questions, waiting for approval;
+ *  asked: the titles of its latest conversations (on the trial). */
+export type Person = {
+  id: number;
+  username: string;
+  name: string;
+  role: "owner" | "friend";
+  status: "trial" | "approved";
+  disabled: boolean;
+  created: string;
+  last_seen: string | null;
+  daily_limit: number | null;
+  default_limit: number | null;
+  today: number;
+  total: number;
+  cost_30d: number;
+  waiting: boolean;
+  asked?: string[];
+};
+
+export async function getPeople(): Promise<{ people: Person[]; trial_questions: number }> {
+  return json(await fetch("/api/admin/people"));
+}
+
+export async function changePerson(
+  id: number,
+  change: { approved?: boolean; disabled?: boolean; limit?: number; default_limit?: boolean },
+): Promise<void> {
+  await json(await post(`/api/admin/people/${id}`, change));
+}
+
+export async function resetPassword(id: number): Promise<string> {
+  return (await json<{ password: string }>(await post(`/api/admin/people/${id}/password`, {}))).password;
+}
+
+export type SignupSettings = { question: string; answer: string; open: boolean };
+
+export async function getSignupSettings(): Promise<SignupSettings> {
+  return json(await fetch("/api/admin/signup"));
+}
+
+export async function setSignupSettings(question: string, answer: string): Promise<SignupSettings> {
+  return json(
+    await fetch("/api/admin/signup", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, answer }),
+    }),
+  );
 }
 
 /** Owner only: a one-time invitation link. */
@@ -206,7 +271,7 @@ export type MyUsage = {
   questions: number;
   kinds: { label: string; cost: number }[];
   daily: { day: string; cost: number }[];
-  quota: { used: number; limit: number | null };
+  quota: Quota;
 };
 
 /** The signed-in reader's own usage (the owner pays for it). */

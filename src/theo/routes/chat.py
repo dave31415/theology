@@ -77,10 +77,16 @@ async def _one_device(conversation: str | None, but=None) -> None:
 
 
 def _spend(user: User, kind: str) -> None:
-    """Count a question against the user's daily quota, or refuse it."""
-    limit = accounts.daily_limit(user)
-    if limit is not None and accounts.questions_today(user) >= limit:
-        raise HTTPException(429, f"You've reached today's limit of {limit} questions. "
+    """Count a question against the user's quota, or refuse it: on the trial, its free questions
+    in all; once approved, the daily limit."""
+    a = accounts.allowance(user)
+    if a["limit"] is not None and a["used"] >= a["limit"]:
+        if a["kind"] == "trial":
+            who = accounts.owner()
+            raise HTTPException(429, f"You've used your {a['limit']} free questions. "
+                                     f"{who.name if who else 'The owner'} has been asked to approve your account; "
+                                     "you can carry on asking once that's done.")
+        raise HTTPException(429, f"You've reached today's limit of {a['limit']} questions. "
                                  "It resets 24 hours after your earlier questions.")
     if user.id:                                   # not the local owner of `theo serve --no-auth`
         accounts.use_question(user, kind)

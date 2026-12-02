@@ -221,8 +221,21 @@ Other?:
     links (14 days); friends choose a username and password (Argon2). Logins last 30 days and
     renew with use. Roles: owner and friend. Chats, saved conversations and feedback belong to
     their user; conversations from before accounts belong to the owner.
-  - **Quotas:** `THEO_DAILY_QUESTIONS` (default 15) answers, Go deepers and refreshes a day for
-    friends; none for the owner.
+  - **Quotas:** `THEO_DAILY_QUESTIONS` (default 10) answers, Go deepers and refreshes a day for
+    approved friends, or a limit set per person on the admin page; none for the owner.
+  - **Sign-up (2026-12-02):** anyone who answers the sign-up question (the street the church is
+    on; checked in any case, with or without "Street"/"St.") creates an account with their email
+    address as its username. It starts on the trial (`THEO_TRIAL_QUESTIONS`, default 10, counted
+    over all time), then waits for the owner's approval; invited people are approved from the
+    start. Sign-up is closed until the answer is set, on the admin page or with `theo signup`; the
+    answer lives in `data/app.db` (`settings`), never in the repository.
+  - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
+    for approval (with their latest conversation titles), every account with its questions, cost
+    and last visit, approve, disable, a daily limit per person, a new password (shown once), the
+    sign-up question, and the way to invitations and Usage. The sidebar's Admin button counts
+    those waiting.
+  - **About page** (`AboutView.tsx`, wording in `content.ts` `about`): what Theo is and isn't,
+    what it costs, and what it keeps; from the sidebar and the sign-in page.
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
     Westminster text to the owner; friends get the 1647 Westminster text instead
     (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,

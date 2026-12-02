@@ -23,22 +23,27 @@ import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { BibleReader } from "./components/BibleReader";
+import { AdminView } from "./components/AdminView";
+import { AboutView } from "./components/AboutView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
 import { WhatsNewDialog } from "./components/WhatsNew";
 import { MyUsageDialog } from "./components/MyUsageDialog";
-import { useMe } from "./components/Auth";
+import { useMe, useRefreshMe } from "./components/Auth";
 
 // A saved conversation is shown with its own composer, so it can be continued.
 type View =
   | { kind: "chat" }
   | { kind: "saved"; name: string; markdown: string; session: string | null }
   | { kind: "sources" }
-  | { kind: "bible" };
+  | { kind: "bible" }
+  | { kind: "admin" }
+  | { kind: "about" };
 
 export default function App() {
   const me = useMe();
+  const refreshMe = useRefreshMe();
   const [settings, setSettings] = useSettings();
   const [turns, setTurns] = useState<Turn[]>([]);
   const turnsRef = useRef(turns); // the latest turns, for async code
@@ -371,6 +376,11 @@ export default function App() {
           }}
           onOpenSources={() => openPage({ kind: "sources" })}
           onOpenBible={() => openPage({ kind: "bible" })}
+          onOpenAbout={() => openPage({ kind: "about" })}
+          onOpenAdmin={() => {
+            refreshMe();
+            openPage({ kind: "admin" });
+          }}
           onNewChat={newChat}
           onOpenConversation={openConversation}
           onClose={() => setSidebarOpen(false)}
@@ -387,9 +397,13 @@ export default function App() {
                   ? "Sources"
                   : view.kind === "bible"
                     ? "Bible"
-                    : "Theo"}
+                    : view.kind === "admin"
+                      ? "Admin"
+                      : view.kind === "about"
+                        ? "About"
+                        : "Theo"}
             </span>
-            {(view.kind === "sources" || view.kind === "bible") && returnTo && (
+            {(view.kind === "sources" || view.kind === "bible" || view.kind === "admin" || view.kind === "about") && returnTo && (
               <button className="btn" onClick={() => setView(returnTo)}>
                 {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
               </button>
@@ -409,7 +423,19 @@ export default function App() {
               onAsk={askFromReader}
             />
           )}
-          {view.kind === "bible" ? null : view.kind === "sources" ? (
+          {view.kind === "bible" ? null : view.kind === "about" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <AboutView />
+              </div>
+            </section>
+          ) : view.kind === "admin" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <AdminView onInvite={() => setInviteOpen(true)} onUsage={() => setUsageOpen(true)} onChanged={refreshMe} />
+              </div>
+            </section>
+          ) : view.kind === "sources" ? (
             <section className="chat">
               <div className="turns saved">
                 <SourcesView onOpen={openItem} />

@@ -1,5 +1,5 @@
-"""Signing in: login and logout, accepting an invitation, who is signed in, and (for the owner)
-making invitations. Every other endpoint requires a signed-in user (current_user)."""
+"""Signing in: login and logout, signing up, accepting an invitation, who is signed in, and (for
+the owner) making invitations. Every other endpoint requires a signed-in user (current_user)."""
 
 from __future__ import annotations
 
@@ -47,9 +47,11 @@ def owner_only(user: User = Depends(current_user)) -> User:
 
 
 def _me(user: User) -> dict:
-    used, limit = accounts.questions_today(user), accounts.daily_limit(user)
-    return {"username": user.username, "name": user.name, "role": user.role,
-            "quota": {"used": used, "limit": limit}, "auth": not auth_off()}
+    me = {"username": user.username, "name": user.name, "role": user.role,
+          "quota": accounts.allowance(user), "auth": not auth_off()}
+    if user.is_owner and not auth_off():
+        me["waiting"] = sum(p["waiting"] for p in accounts.people())    # for the Admin button
+    return me
 
 
 def _sign_in(response: Response, request: Request, user: User) -> dict:
@@ -67,6 +69,13 @@ class Accept(BaseModel):
     username: str = Field(max_length=200)
     name: str = Field(max_length=200)
     password: str = Field(max_length=500)
+
+
+class SignUp(BaseModel):
+    email: str = Field(max_length=200)
+    name: str = Field(max_length=200)
+    password: str = Field(max_length=500)
+    answer: str = Field(max_length=200)
 
 
 class NewInvite(BaseModel):
@@ -115,6 +124,25 @@ def logout(request: Request, response: Response):
     accounts.logout(request.cookies.get(COOKIE))
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
+
+
+@router.get("/api/signup")
+def signup_open():
+    """Whether anyone may sign up, and the question they must answer (not the answer)."""
+    question, answer = accounts.signup_question()
+    return {"open": bool(answer), "question": question, "trial": accounts.trial_questions()}
+
+
+@router.post("/api/signup")
+def sign_up(req: SignUp, request: Request, response: Response):
+    _check_attempts(request)
+    try:
+        user = accounts.sign_up(req.email, req.name, req.password, req.answer)
+    except AccountError as e:
+        if "answer" in str(e):
+            _failed(request)                  # guesses at the answer count like failed sign-ins
+        raise HTTPException(400, str(e))
+    return _sign_in(response, request, user)
 
 
 @router.get("/api/invitations/{token}")
@@ -167,7 +195,7 @@ def my_costs(days: int = 30, user: User = Depends(current_user)):
     return {"days": r["days"], "cost": mine["cost"], "questions": accounts.questions_in(user, r["days"]),
             "kinds": [{"label": k["label"], "cost": k["cost"]} for k in r["kinds"]],
             "daily": [{"day": d["day"], "cost": d["cost"]} for d in r["daily"]],
-            "quota": {"used": accounts.questions_today(user), "limit": accounts.daily_limit(user)}}
+            "quota": accounts.allowance(user)}
 
 
 @router.get("/api/typical-times")

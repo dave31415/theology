@@ -190,7 +190,13 @@ function TurnView({
             {turn.cached === "all" ? " (from the cache)" : ""}
           </p>
         )}
-        {turn.error && <p className="error">Something went wrong: {turn.error}</p>}
+        {turn.error &&
+          // A quota reached (free questions used, or today's limit) isn't a fault: say it plainly.
+          (/^You've (used|reached)/.test(turn.error) ? (
+            <p className="notice-limit">{turn.error}</p>
+          ) : (
+            <p className="error">Something went wrong: {turn.error}</p>
+          ))}
         {!turn.streaming && !turn.error && turn.text && (
           <AnswerFeedback question={turn.question} answer={turn.versions?.regular ?? turn.text}
                           conversation={turn.conversation ?? null} />

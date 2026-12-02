@@ -8,6 +8,8 @@ export function Sidebar({
   onOpenSettings,
   onOpenSources,
   onOpenBible,
+  onOpenAdmin,
+  onOpenAbout,
   onOpenFeedback,
   onOpenInvite,
   onOpenUsage,
@@ -22,6 +24,8 @@ export function Sidebar({
   onOpenSettings: () => void;
   onOpenSources: () => void;
   onOpenBible: () => void;
+  onOpenAdmin: () => void;
+  onOpenAbout: () => void;
   onOpenFeedback: () => void;
   onOpenInvite: () => void;
   onOpenUsage: () => void;
@@ -69,6 +73,11 @@ export function Sidebar({
             Feedback…
           </button>
           {me.auth && me.role === "owner" && (
+            <button className="btn wide" onClick={onOpenAdmin}>
+              Admin{me.waiting ? <span className="badge" aria-label={`${me.waiting} waiting for approval`}>{me.waiting}</span> : null}
+            </button>
+          )}
+          {me.auth && me.role === "owner" && (
             <button className="btn wide" onClick={onOpenInvite}>
               Invite a friend…
             </button>
@@ -78,6 +87,9 @@ export function Sidebar({
           </button>
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
+          </button>
+          <button className="link-btn sources-link" onClick={onOpenAbout}>
+            About Theo
           </button>
           <button className="link-btn sources-link" onClick={onOpenWhatsNew}>
             What's new

@@ -1,0 +1,283 @@
+// The owner's admin page: who uses Theo (approving people who signed up, daily limits, disabling,
+// password resets), the sign-up question, and the way to invitations and usage.
+import { useCallback, useEffect, useState } from "react";
+import {
+  changePerson,
+  errorText,
+  getPeople,
+  getSignupSettings,
+  resetPassword,
+  setSignupSettings,
+  type Person,
+  type SignupSettings,
+} from "../api";
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago", or the date. */
+export function ago(iso: string | null): string {
+  if (!iso) return "never";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 90) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 30 * 86400) return `${Math.round(s / 86400)} days ago`;
+  return iso.slice(0, 10);
+}
+
+const money = (n: number) => (n < 0.005 ? "–" : `$${n.toFixed(2)}`);
+
+export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => void; onUsage: () => void; onChanged: () => void }) {
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const [trial, setTrial] = useState(10);
+  const [error, setError] = useState<string | null>(null);
+  const [passwords, setPasswords] = useState<Record<number, string>>({});
+
+  const load = useCallback(() => {
+    getPeople()
+      .then((d) => {
+        setPeople(d.people);
+        setTrial(d.trial_questions);
+      })
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+
+  const act = async (p: Person, change: Parameters<typeof changePerson>[1]) => {
+    setError(null);
+    try {
+      await changePerson(p.id, change);
+      load();
+      onChanged(); // the sidebar's count of people waiting
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  const reset = async (p: Person) => {
+    if (!window.confirm(`Give ${p.name} a new password? They'll be signed out everywhere.`)) return;
+    try {
+      const pw = await resetPassword(p.id);
+      setPasswords((x) => ({ ...x, [p.id]: pw }));
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const waiting = people?.filter((p) => p.waiting) ?? [];
+  const status = (p: Person) =>
+    p.disabled
+      ? "Disabled"
+      : p.role === "owner"
+        ? "Owner"
+        : p.waiting
+          ? "Waiting for approval"
+          : p.status === "trial"
+            ? `Trial: ${p.total} of ${trial}`
+            : "Approved";
+
+  return (
+    <div className="admin">
+      <h1 className="admin-title">Admin</h1>
+      {error && <p className="error">{error}</p>}
+      {!people && !error && <p className="muted">Loading…</p>}
+
+      {waiting.length > 0 && (
+        <section className="admin-section">
+          <h2>Waiting for approval</h2>
+          <p className="muted small">They've used their {trial} free questions. Approve them for the daily allowance.</p>
+          {waiting.map((p) => (
+            <div key={p.id} className="admin-card">
+              <div className="admin-card-head">
+                <strong>{p.name}</strong> <span className="muted">{p.username}</span>
+                <span className="muted small"> · joined {ago(p.created)} · {money(p.cost_30d)}</span>
+              </div>
+              {p.asked && p.asked.length > 0 && (
+                <ul className="admin-asked">
+                  {p.asked.map((t, i) => (
+                    <li key={i}>{t}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="admin-actions">
+                <button className="btn primary" onClick={() => act(p, { approved: true })}>
+                  Approve
+                </button>
+                <button className="btn" onClick={() => act(p, { disabled: true })}>
+                  Disable
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {people && (
+        <section className="admin-section">
+          <h2>People</h2>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th className="num">Today</th>
+                  <th className="num">All</th>
+                  <th className="num">30 days</th>
+                  <th>Last seen</th>
+                  <th>Daily limit</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {people.map((p) => (
+                  <tr key={p.id} className={p.disabled ? "disabled" : ""}>
+                    <td>
+                      {p.name}
+                      <div className="muted small">{p.username}</div>
+                    </td>
+                    <td>
+                      <span className={`chip ${p.waiting ? "warn" : ""}`}>{status(p)}</span>
+                    </td>
+                    <td className="num">{p.today}</td>
+                    <td className="num">{p.total}</td>
+                    <td className="num">{money(p.cost_30d)}</td>
+                    <td className="small">{ago(p.last_seen)}</td>
+                    <td>{p.role === "owner" ? <span className="muted">none</span> : <LimitInput person={p} onSave={act} />}</td>
+                    <td className="admin-row-actions">
+                      {p.role !== "owner" && (
+                        <>
+                          {p.status === "trial" && !p.disabled && (
+                            <button className="link-btn small" onClick={() => act(p, { approved: true })}>
+                              Approve
+                            </button>
+                          )}
+                          <button className="link-btn small" onClick={() => act(p, { disabled: !p.disabled })}>
+                            {p.disabled ? "Enable" : "Disable"}
+                          </button>
+                        </>
+                      )}
+                      <button className="link-btn small" onClick={() => reset(p)}>
+                        New password
+                      </button>
+                      {passwords[p.id] && (
+                        <div className="admin-password small">
+                          New password: <code>{passwords[p.id]}</code>
+                          <div className="muted">Give it to them now; it isn't shown again.</div>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <SignupSection />
+
+      <section className="admin-section">
+        <h2>Invitations and usage</h2>
+        <p className="muted small">People you invite skip the free trial: they're approved from the start.</p>
+        <div className="admin-actions">
+          <button className="btn" onClick={onInvite}>
+            Invite someone…
+          </button>
+          <button className="btn" onClick={onUsage}>
+            Usage and costs…
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** A person's daily limit: blank for the default; saved on Enter or leaving the box. */
+function LimitInput({ person, onSave }: { person: Person; onSave: (p: Person, c: { limit?: number; default_limit?: boolean }) => void }) {
+  const [value, setValue] = useState(person.daily_limit == null ? "" : String(person.daily_limit));
+  useEffect(() => setValue(person.daily_limit == null ? "" : String(person.daily_limit)), [person.daily_limit]);
+  const save = () => {
+    const v = value.trim();
+    if (v === (person.daily_limit == null ? "" : String(person.daily_limit))) return;
+    if (v === "") onSave(person, { default_limit: true });
+    else if (/^\d+$/.test(v)) onSave(person, { limit: Number(v) });
+    else setValue(person.daily_limit == null ? "" : String(person.daily_limit));
+  };
+  return (
+    <input
+      className="admin-limit"
+      inputMode="numeric"
+      value={value}
+      placeholder={`${person.default_limit ?? ""} (default)`}
+      aria-label={`Daily limit for ${person.name}`}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={save}
+      onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+    />
+  );
+}
+
+/** The sign-up question and its answer; sign-up is closed while the answer is blank. */
+function SignupSection() {
+  const [s, setS] = useState<SignupSettings | null>(null);
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    getSignupSettings()
+      .then((d) => {
+        setS(d);
+        setQuestion(d.question);
+        setAnswer(d.answer);
+      })
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  const save = async (a: string) => {
+    setError(null);
+    try {
+      const d = await setSignupSettings(question, a);
+      setS(d);
+      setAnswer(d.answer);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1500);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  if (!s) return error ? <p className="error">{error}</p> : null;
+  return (
+    <section className="admin-section">
+      <h2>Sign-up</h2>
+      <p className="muted small">
+        {s.open
+          ? "Sign-up is open: anyone who answers the question can create an account with a few free questions."
+          : "Sign-up is closed: people can join only by invitation. Give the question an answer to open it."}{" "}
+        The answer is checked in any case, with or without "Street", "St." and the like.
+      </p>
+      <form
+        className="admin-signup"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save(answer);
+        }}
+      >
+        <label>
+          Question
+          <input value={question} onChange={(e) => setQuestion(e.target.value)} />
+        </label>
+        <label>
+          Answer
+          <input value={answer} onChange={(e) => setAnswer(e.target.value)} autoComplete="off" />
+        </label>
+        <div className="admin-actions">
+          <button className="btn primary">{saved ? "Saved" : "Save"}</button>
+          {s.open && (
+            <button type="button" className="btn" onClick={() => save("")}>
+              Close sign-up
+            </button>
+          )}
+        </div>
+        {error && <p className="error">{error}</p>}
+      </form>
+    </section>
+  );
+}

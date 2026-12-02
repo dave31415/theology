@@ -1,10 +1,17 @@
-// Signing in: the sign-in page, the page an invitation link opens, and the gate that shows one
-// of them, or the app once someone is signed in.
+// Signing in: the sign-in page, the sign-up page, the page an invitation link opens, and the
+// gate that shows one of them, or the app once someone is signed in.
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { acceptInvitation, checkInvitation, getMe, login, logout, SIGNED_OUT, type Me } from "../api";
+import { acceptInvitation, checkInvitation, getMe, getSignup, login, logout, signUp, SIGNED_OUT, type Me } from "../api";
 import { content } from "../content";
+import { AboutView } from "./AboutView";
 
 const MeContext = createContext<Me | null>(null);
+const RefreshMeContext = createContext<() => void>(() => {});
+
+/** Fetch the signed-in user again (after something that changes it, like approving someone). */
+export function useRefreshMe(): () => void {
+  return useContext(RefreshMeContext);
+}
 
 /** The signed-in user (inside AuthGate). */
 export function useMe(): Me {
@@ -56,8 +63,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
       />
     );
   if (token && !me) return <InvitePage token={token} onDone={signedIn} />;
-  if (!me) return <SignInPage onDone={signedIn} />;
-  return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
+  if (!me) return <SignInPage onDone={signedIn} />;   // with a link to sign up, when that's open
+  return (
+    <RefreshMeContext.Provider value={() => getMe().then(setMe).catch(() => {})}>
+      <MeContext.Provider value={me}>{children}</MeContext.Provider>
+    </RefreshMeContext.Provider>
+  );
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -108,15 +119,35 @@ function useSubmit(action: () => Promise<Me>, onDone: (m: Me) => void) {
   return { error, busy, submit };
 }
 
+type Signup = { open: boolean; question: string; trial: number };
+
 function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [signup, setSignup] = useState<Signup | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [about, setAbout] = useState(false);
   const { error, busy, submit } = useSubmit(() => login(username, password), onDone);
+  useEffect(() => {
+    getSignup().then(setSignup).catch(() => {});
+  }, []);
+  if (about)
+    return (
+      <main className="auth auth-about">
+        <div className="about-card">
+          <AboutView />
+          <button className="btn primary wide" onClick={() => setAbout(false)}>
+            Back to sign in
+          </button>
+        </div>
+      </main>
+    );
+  if (joining && signup?.open) return <SignUpPage signup={signup} onDone={onDone} onBack={() => setJoining(false)} />;
   return (
     <Card title="Sign in">
       <form onSubmit={submit} className="auth-form">
         <label>
-          Username
+          Email or username
           <input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
         </label>
         <label>
@@ -128,7 +159,71 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
         <button className="btn primary wide" disabled={busy || !username || !password}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
-        <p className="muted small">Theo is by invitation. Ask the person who invited you if you've lost your password.</p>
+        {signup?.open ? (
+          <>
+            <button type="button" className="btn wide" onClick={() => setJoining(true)}>
+              New here? Create an account
+            </button>
+            <p className="muted small">Forgotten your password? Ask the person who runs Theo to reset it.</p>
+          </>
+        ) : (
+          <p className="muted small">Theo is by invitation. Ask the person who invited you if you've lost your password.</p>
+        )}
+        <button type="button" className="link-btn small" onClick={() => setAbout(true)}>
+          What is Theo?
+        </button>
+      </form>
+    </Card>
+  );
+}
+
+/** Signing up: the church's question keeps sign-up to the congregation; the account starts with
+ *  a few free questions, then waits for the owner's approval. */
+function SignUpPage({ signup, onDone, onBack }: { signup: Signup; onDone: (m: Me) => void; onBack: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const [answer, setAnswer] = useState("");
+  const { error, busy, submit } = useSubmit(() => {
+    if (password !== again) return Promise.reject(new Error("The two passwords don't match."));
+    return signUp(email, name, password, answer);
+  }, onDone);
+  return (
+    <Card title="Create an account">
+      <form onSubmit={submit} className="auth-form">
+        <p className="muted small">
+          You can ask {signup.trial} questions straight away. After that, your account is checked and approved, and
+          you get a daily allowance.
+        </p>
+        <label>
+          Your name
+          <input autoFocus autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label>
+          Email address <span className="muted small">(you sign in with it)</span>
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label>
+          Password <span className="muted small">(at least 10 characters)</span>
+          <input type="password" autoComplete="new-password" value={password}
+                 onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        <label>
+          Password again
+          <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+        </label>
+        <label>
+          {signup.question}
+          <input autoComplete="off" value={answer} onChange={(e) => setAnswer(e.target.value)} />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button className="btn primary wide" disabled={busy || !name || !email || !password || !answer}>
+          {busy ? "Creating your account…" : "Create account"}
+        </button>
+        <button type="button" className="btn wide" onClick={onBack}>
+          I already have an account
+        </button>
       </form>
     </Card>
   );

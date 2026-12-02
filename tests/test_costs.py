@@ -104,7 +104,7 @@ def test_a_reader_sees_only_their_own_usage(monkeypatch):
     c.post("/api/login", json={"username": "anna", "password": "a long password"})
     mine = c.get("/api/costs?days=7").json()
     assert mine["cost"] == pytest.approx(0.40) and mine["questions"] == 1
-    assert mine["quota"] == {"used": 1, "limit": 15}
+    assert mine["quota"] == {"kind": "daily", "used": 1, "limit": 10}
     assert [k["label"] for k in mine["kinds"]] == ["Answers"] and len(mine["daily"]) == 1
     assert "users" not in mine                                    # nobody else's figures
 

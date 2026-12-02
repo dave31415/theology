@@ -75,7 +75,8 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Read testers' feedback** | `deploy/feedback.sh` | Copies the Feedback-button messages and study mode's improvement notes from the server into `improvements/server/` (not in git) and shows what's new since last time. |
 | **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
 | **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Usage…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
-| **Manage accounts** | `deploy/theo.sh user list` | Any `theo` command, run inside the server's app: `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `usage`. |
+| **Manage accounts** | **Admin** in the sidebar | Approve people who signed up, set daily limits, disable accounts, give new passwords, and set the sign-up question. |
+| | `deploy/theo.sh user list` | Or any `theo` command, run inside the server's app: `user approve NAME`, `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `signup` (asks for the sign-up answer; `--close` closes sign-up), `usage`. |
 
 A change that adds a book touches both: deploy the code, then push the library.
 
