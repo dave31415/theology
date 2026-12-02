@@ -112,7 +112,7 @@ def user_list():
 
 
 @user_app.command("approve")
-def user_approve(username: str, limit: int = typer.Option(None, "--limit", help="Questions a day (default: THEO_DAILY_QUESTIONS)")):
+def user_approve(username: str, limit: int = typer.Option(None, "--limit", help="Questions a day (default: the admin page's Questions a day)")):
     """Approve someone who signed up: from their free trial to the daily limit."""
     from theo import accounts
     try:
@@ -151,12 +151,11 @@ def user_disable(username: str, enable: bool = typer.Option(False, "--enable", h
 
 @app.command("invite")
 def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
-           url: str = typer.Option(None, "--url", help="Theo's address (default: THEO_PUBLIC_URL, else localhost)")):
+           url: str = typer.Option(None, "--url", help="Theo's address (default: the admin page's Site address, else localhost)")):
     """Make an invitation link for a friend (valid for 14 days, usable once)."""
-    import os
     from theo import accounts
     token = accounts.invite("friend", note)
-    base = (url or os.environ.get("THEO_PUBLIC_URL") or "http://127.0.0.1:8000").rstrip("/")
+    base = (url or accounts.site_url() or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/join/{token}")
 
 

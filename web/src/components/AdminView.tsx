@@ -4,14 +4,17 @@ import { useCallback, useEffect, useState } from "react";
 import {
   changePerson,
   errorText,
+  getAdminSettings,
   getAllFeedback,
   getAuthEvents,
   getPeople,
   getSignupSettings,
   resetPassword,
+  putAdminSettings,
   setFeedbackDone,
   setSignupSettings,
   type AdminFeedback,
+  type AdminSettings,
   type AuthEvent,
   type Person,
   type SignupSettings,
@@ -180,6 +183,8 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
       <FeedbackSection />
 
       <SignupSection />
+
+      <SettingsSection onSaved={load} />
 
       <EventsSection />
 
@@ -384,6 +389,84 @@ function EventsSection() {
           )}
         </>
       )}
+    </section>
+  );
+}
+
+/** Limits and the site's address: everything about Theo the owner may change while it runs
+ *  (kept in app.db, never in environment variables). */
+function SettingsSection({ onSaved }: { onSaved: () => void }) {
+  const [s, setS] = useState<AdminSettings | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [site, setSite] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const show = (d: AdminSettings) => {
+    setS(d);
+    setValues(Object.fromEntries(d.limits.map((l) => [l.key, String(l.value)])));
+    setSite(d.site_url);
+  };
+  useEffect(() => {
+    getAdminSettings()
+      .then((d) => {
+        // the first visit fills in the site's address from this browser (for `theo invite`)
+        if (!d.site_url) return putAdminSettings({ site_url: window.location.origin });
+        return d;
+      })
+      .then(show)
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  if (!s) return error ? <p className="error">{error}</p> : null;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const limits: Record<string, number> = {};
+    for (const l of s.limits) {
+      const v = values[l.key]?.trim();
+      if (!/^\d+$/.test(v ?? "")) return setError(`${l.label}: a whole number, please.`);
+      limits[l.key] = Number(v);
+    }
+    try {
+      show(await putAdminSettings({ limits, site_url: site }));
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1500);
+      onSaved(); // the people table shows the default daily limit
+    } catch (err) {
+      setError(errorText(err));
+    }
+  };
+  return (
+    <section className="admin-section">
+      <h2>Settings</h2>
+      <p className="muted small">Limits for everyone, and Theo's address. Changes take effect straight away.</p>
+      <form className="admin-settings" onSubmit={save}>
+        {s.limits.map((l) => (
+          <label key={l.key} className="admin-setting">
+            <span className="admin-setting-name">{l.label}</span>
+            <input
+              className="admin-limit"
+              inputMode="numeric"
+              value={values[l.key] ?? ""}
+              onChange={(e) => setValues((v) => ({ ...v, [l.key]: e.target.value }))}
+            />
+            <span className="muted small admin-setting-help">
+              {l.help}
+              {l.value !== l.default && ` (Default ${l.default}.)`}
+            </span>
+          </label>
+        ))}
+        <label className="admin-setting">
+          <span className="admin-setting-name">Site address</span>
+          <input className="admin-site" value={site} onChange={(e) => setSite(e.target.value)} placeholder="https://…" />
+          <span className="muted small admin-setting-help">
+            For invitation links made with <code>theo invite</code>; filled in from your browser.
+          </span>
+        </label>
+        <div className="admin-actions">
+          <button className="btn primary">{saved ? "Saved" : "Save settings"}</button>
+        </div>
+        {error && <p className="error">{error}</p>}
+      </form>
     </section>
   );
 }

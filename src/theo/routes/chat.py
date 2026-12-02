@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import os
 import re
 
 import anyio
@@ -56,10 +55,9 @@ def _session(sid: str, user: User):
 
 
 def _room() -> None:
-    """Refuse a new answer while THEO_MAX_ACTIVE (default 5) are running, so the server's memory
-    is never overcommitted."""
-    limit = int(os.environ.get("THEO_MAX_ACTIVE", "5"))
-    if sessions.active() >= limit:
+    """Refuse a new answer while as many are running as the admin page allows (Answers at once),
+    so the server's memory is never overcommitted."""
+    if sessions.active() >= accounts.limit("max_active"):
         raise HTTPException(503, "Theo is busy answering other questions. Please try again in a minute.")
 
 

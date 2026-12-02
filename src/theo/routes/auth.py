@@ -209,9 +209,10 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
         token = accounts.invite(req.role, req.note)
     except AccountError as e:
         raise HTTPException(400, str(e))
-    base = os.environ.get("THEO_PUBLIC_URL") or str(request.base_url).rstrip("/")
+    # the browser builds the link from its own address (path); link is for anything else
+    base = accounts.site_url() or str(request.base_url).rstrip("/")
     friend = User(-1, "", "", req.role)
-    return {"link": f"{base}/join/{token}", "days": accounts.INVITE_DAYS,
+    return {"link": f"{base}/join/{token}", "path": f"/join/{token}", "days": accounts.INVITE_DAYS,
             "daily_questions": accounts.daily_limit(friend)}
 
 

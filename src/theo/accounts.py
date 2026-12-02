@@ -6,9 +6,9 @@ rebuilds. Roles:
   owner    runs Theo: sees every work, has no quota, can invite and approve people
   friend   everyone else: sees the works their licences allow others to see, has a quota
 
-A friend's status is "trial" (signed up: THEO_TRIAL_QUESTIONS free questions in all, then they
+A friend's status is "trial" (signed up: the admin page's Free questions in all, then they
 wait for the owner's approval) or "approved" (invited, or approved: a daily quota, the owner's
-choice per person or THEO_DAILY_QUESTIONS). Sign-up is open only once the owner has set the
+choice per person or the admin page's Questions a day). Sign-up is open only once the owner has set the
 answer to the sign-up question (a question only the church would know); the answer is kept in
 the settings table here, never in the repository.
 
@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import secrets
 import sqlite3
@@ -198,7 +197,7 @@ def set_status(user_id: int, status: str) -> None:
 
 
 def set_limit(user_id: int, limit: int | None) -> None:
-    """Questions a day for this person once approved (None: the default, THEO_DAILY_QUESTIONS)."""
+    """Questions a day for this person once approved (None: the default, the admin page's Questions a day)."""
     if limit is not None and not 0 <= limit <= 1000:
         raise AccountError("A daily limit is between 0 and 1000 questions.")
     with connect() as db:
@@ -299,8 +298,57 @@ def set_setting(key: str, value: str) -> None:
 
 def signup_question() -> tuple[str, str]:
     """(question, answer); sign-up is open only when there is an answer."""
-    return (setting("signup_question") or DEFAULT_QUESTION,
-            setting("signup_answer") or os.environ.get("THEO_SIGNUP_ANSWER", ""))
+    return setting("signup_question") or DEFAULT_QUESTION, setting("signup_answer")
+
+
+# Limits the owner sets on the admin page (Settings), kept in the settings table; these are the
+# defaults, ranges and wording. Never environment variables: one place to see and change them.
+LIMITS: dict[str, dict] = {
+    "daily_questions": {
+        "default": 10, "min": 0, "max": 1000, "label": "Questions a day",
+        "help": "For each approved reader, unless set for them under People. You have no limit."},
+    "trial_questions": {
+        "default": 10, "min": 0, "max": 1000, "label": "Free questions",
+        "help": "What someone who signs up may ask before you approve them."},
+    "lookups_per_day": {
+        "default": 50, "min": 0, "max": 10000, "label": "Bible-reader lookups a day",
+        "help": "Passages found from a description (\"the prodigal son\"), for each reader. Cheap, not free."},
+    "max_active": {
+        "default": 5, "min": 1, "max": 50, "label": "Answers at once",
+        "help": "Answers written at the same moment; more get \"Theo is busy\". Each takes up to about "
+                "0.5 GB of memory: about 4 on a 4 GB server, 8 on 8 GB."},
+}
+
+
+def limit(key: str) -> int:
+    """A limit's current value (LIMITS)."""
+    spec = LIMITS[key]
+    try:
+        return int(setting(key) or spec["default"])
+    except ValueError:
+        return spec["default"]
+
+
+def set_limits(values: dict[str, int]) -> None:
+    for key, value in values.items():
+        spec = LIMITS.get(key)
+        if not spec:
+            raise AccountError(f"There's no setting {key!r}.")
+        if not spec["min"] <= int(value) <= spec["max"]:
+            raise AccountError(f"{spec['label']} must be between {spec['min']} and {spec['max']}.")
+    for key, value in values.items():
+        set_setting(key, str(int(value)))
+
+
+def limits() -> list[dict]:
+    """Every limit with its value, for the admin page."""
+    return [{"key": k, **spec, "value": limit(k)} for k, spec in LIMITS.items()]
+
+
+def site_url() -> str:
+    """Theo's own address, for invitation links made outside a browser (`theo invite`); set on the
+    admin page (filled in from the browser the first time the owner opens it)."""
+    return setting("site_url").rstrip("/")
 
 
 def _plain(answer: str) -> str:
@@ -451,15 +499,15 @@ def chat_users() -> dict[str, int]:
 
 def trial_questions() -> int:
     """Free questions for someone who signed up, before the owner approves them."""
-    return int(os.environ.get("THEO_TRIAL_QUESTIONS", "10"))
+    return limit("trial_questions")
 
 
 def daily_limit(user: User) -> int | None:
-    """Questions a day once approved (None: no limit): the person's own limit, or else
-    THEO_DAILY_QUESTIONS (default 10). The owner has none."""
+    """Questions a day once approved (None: no limit): the person's own limit, or else the
+    default set on the admin page. The owner has none."""
     if user.is_owner:
         return None
-    return user.own_limit if user.own_limit is not None else int(os.environ.get("THEO_DAILY_QUESTIONS", "10"))
+    return user.own_limit if user.own_limit is not None else limit("daily_questions")
 
 
 def allowance(user: User) -> dict:

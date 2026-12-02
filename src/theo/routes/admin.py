@@ -105,6 +105,31 @@ def feedback_done(feedback_id: int, req: Done):
     return {"ok": True}
 
 
+class Settings(BaseModel):
+    limits: dict[str, int] = {}
+    site_url: str | None = Field(default=None, max_length=200)
+
+
+@router.get("/settings")
+def settings():
+    """What the owner may change while Theo runs: the limits, and the site's address."""
+    return {"limits": accounts.limits(), "site_url": accounts.site_url()}
+
+
+@router.put("/settings")
+def set_settings(req: Settings):
+    try:
+        accounts.set_limits(req.limits)
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    if req.site_url is not None:
+        url = req.site_url.strip().rstrip("/")
+        if url and not url.startswith(("http://", "https://")):
+            raise HTTPException(400, "The site address starts with https:// (or http://).")
+        accounts.set_setting("site_url", url)
+    return settings()
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

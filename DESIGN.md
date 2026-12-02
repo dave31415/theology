@@ -825,7 +825,7 @@ Cost and context (see `theo usage`, FRONTEND.md, and
     (often thousands of words per answer).
   - Prompt caching bills resent turns at about a tenth of the price, but only while the cache is
     warm (about 5 minutes). A reader pausing to read, or a chat suspended after 10 minutes
-    (`THEO_SUSPEND_MINUTES`) and restarted from its transcript, pays full price for the whole
+    (`config.SUSPEND_MINUTES`) and restarted from its transcript, pays full price for the whole
     history again.
   - Claude Code auto-compacts only near the context limit; it bounds the size, not the cost,
     and each compaction is itself a large call.
@@ -849,7 +849,7 @@ Cost and context (see `theo usage`, FRONTEND.md, and
   - precompute the example questions;
   - in Phase C, include the works a user may see in the cache key.
 - **Terse summaries** make an extra session-title request; turn it off.
-- **Study mode on Sonnet** (`THEO_MODEL`): compare a few answers side by side before switching.
+- **Study mode on Sonnet** (`config.MODEL`): compare a few answers side by side before switching.
 
 Small bugs and chores
 - **`st read <work-id>` crashes** (e.g. `st read berkhof`). It should show the outline, as

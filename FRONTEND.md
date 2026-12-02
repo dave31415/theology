@@ -182,7 +182,7 @@ Other?:
   - This follows `docs/Adaptive_Context_Management_Proposal_v2.pdf`: behaviour over
     self-report, and full history plus prompt caching as the baseline to beat.
   - **The agent's self-report** (a hidden `<theo-usage>` block) is an optional experiment, off
-    by default (`THEO_USAGE_REPORT=1` turns it on).
+    by default (`usage.REPORT = True` turns it on).
     - Comparison on 2 questions × 2 runs each way, 2026-11-29: no clear effect on length, cost
       or sources cited; differences were within run-to-run noise.
     - The Sabbath runs with the report cited fewer sources (4–5 against 7–8). Watch this if it
@@ -201,8 +201,8 @@ Other?:
       and selected verses asked about in the chat the reader was opened from. The reference
       box goes through `/api/bible/find`: a reference read forgivingly (`st.bible.resolve`:
       "john 3 16", misspelt books by edit distance), else a description ("the prodigal son")
-      asked of a small model (`theo/lookup.py`, `THEO_LOOKUP_MODEL`, at most
-      `THEO_LOOKUPS_PER_DAY` per reader, cost logged as `lookup`), whose reference is checked
+      asked of a small model (`theo/lookup.py`, `config.LOOKUP_MODEL`, at most
+      the admin page's lookups a day per reader, cost logged as `lookup`), whose reference is checked
       before the reader goes there. It stays mounted
       once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
@@ -222,14 +222,21 @@ Other?:
     links (14 days); friends choose a username and password (Argon2). Logins last 30 days and
     renew with use. Roles: owner and friend. Chats, saved conversations and feedback belong to
     their user; conversations from before accounts belong to the owner.
-  - **Quotas:** `THEO_DAILY_QUESTIONS` (default 10) answers, Go deepers and refreshes a day for
+  - **Quotas:** the admin page's Questions a day (default 10) answers, Go deepers and refreshes a day for
     approved friends, or a limit set per person on the admin page; none for the owner.
   - **Sign-up (2026-12-02):** anyone who answers the sign-up question (the street the church is
     on; checked in any case, with or without "Street"/"St.") creates an account with their email
-    address as its username. It starts on the trial (`THEO_TRIAL_QUESTIONS`, default 10, counted
+    address as its username. It starts on the trial (the admin page's Free questions, default 10, counted
     over all time), then waits for the owner's approval; invited people are approved from the
     start. Sign-up is closed until the answer is set, on the admin page or with `theo signup`; the
     answer lives in `data/app.db` (`settings`), never in the repository.
+  - **Settings without environment variables (2026-12-02):** anything that is state lives in
+    `app.db` and is set on the admin page (Settings: the limits in `accounts.LIMITS`, the site's
+    address for `theo invite`; the sign-up question). Fixed choices (models, the idle timeout) are
+    constants in `src/theo/config.py`. The environment holds only secrets (API keys), `ST_DATA`,
+    what `theo serve` passes to its own reloading process (`THEO_PORT`, `THEO_AUTH`,
+    `THEO_CACHE`), what each chat's Claude Code process is given (`ST_HIDE`, `THEO_SETTINGS`,
+    `ANTHROPIC_BASE_URL`), and two developer switches (`THEO_UPSTREAM`, `THEO_LLM_LOG`).
   - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
     for approval (with their latest conversation titles), every account with its questions, cost
     and last visit, approve, disable, a daily limit per person, a new password (shown once), the

@@ -595,3 +595,9 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .feedback-rating { font-weight: 600; font-size: 0.8125rem; }
 .feedback-context summary { cursor: pointer; color: var(--muted); }
 .feedback-context p { margin: 6px 0 0; white-space: pre-wrap; }
+.admin-settings { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+.admin-setting { display: grid; grid-template-columns: 13em 8em 1fr; gap: 4px 12px; align-items: baseline; font-size: 0.875rem; }
+.admin-setting-name { font-weight: 600; }
+.admin-site { grid-column: 2 / 4; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 0.875rem; }
+.admin-setting .admin-site + .admin-setting-help { grid-column: 2 / 4; }
+@media (max-width: 640px) { .admin-setting { grid-template-columns: 1fr 7em; } .admin-setting-help, .admin-site { grid-column: 1 / 3; } }

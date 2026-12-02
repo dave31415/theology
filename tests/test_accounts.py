@@ -116,7 +116,7 @@ def test_saved_conversations_are_private(monkeypatch, tmp_path):
 
 
 def test_daily_quota(monkeypatch):
-    monkeypatch.setenv("THEO_DAILY_QUESTIONS", "1")
+    accounts.set_limits({"daily_questions": 1})
     anna = client_for("anna")
     user = accounts.authenticate("anna", "correct horse battery")
     accounts.use_question(user, "answer")
@@ -136,7 +136,7 @@ def test_signup_answer_is_forgiving():
 
 
 def test_signup_trial_then_approval(monkeypatch):
-    monkeypatch.setenv("THEO_TRIAL_QUESTIONS", "2")
+    accounts.set_limits({"trial_questions": 2})
     c = TestClient(app)
     new = {"email": "Ruth@Example.com", "name": "Ruth", "password": "a long password", "answer": "mulberry st"}
     assert c.get("/api/signup").json()["open"] is False
@@ -209,7 +209,7 @@ def test_feedback_says_who_sent_it(monkeypatch, tmp_path):
 
 def test_too_many_answers_at_once(monkeypatch):
     from theo.routes import chat
-    monkeypatch.setenv("THEO_MAX_ACTIVE", "1")
+    accounts.set_limits({"max_active": 1})
     anna = client_for("anna")
     busy = anna.post("/api/sessions", json={}).json()["id"]
     chat.sessions.get(busy).busy = True                       # one answer already running
@@ -353,3 +353,20 @@ def test_a_new_account_starts_from_the_defaults():
     new = {"email": "new@example.com", "name": "New", "password": "a long password", "answer": "mulberry"}
     me = c.post("/api/signup", json=new).json()
     assert me["prefs"] is None and me["adopt_browser"] is False      # not the browser's last reader's
+
+
+def test_admin_settings():
+    owner, anna = client_for("owner", "owner"), client_for("anna")
+    got = owner.get("/api/admin/settings").json()
+    assert {x["key"]: x["value"] for x in got["limits"]} == {
+        "daily_questions": 10, "trial_questions": 10, "lookups_per_day": 50, "max_active": 5}
+    assert got["site_url"] == "" and anna.get("/api/admin/settings").status_code == 403
+    got = owner.put("/api/admin/settings", json={"limits": {"daily_questions": 7},
+                                                 "site_url": "https://theo.example.org/"}).json()
+    assert got["site_url"] == "https://theo.example.org"
+    assert anna.get("/api/me").json()["quota"]["limit"] == 7
+    assert owner.put("/api/admin/settings", json={"limits": {"max_active": 0}}).status_code == 400
+    assert owner.put("/api/admin/settings", json={"limits": {"nonsense": 3}}).status_code == 400
+    assert owner.put("/api/admin/settings", json={"site_url": "theo.example.org"}).status_code == 400
+    link = owner.post("/api/invitations", json={"note": "x"}).json()
+    assert link["link"].startswith("https://theo.example.org/join/") and link["path"].startswith("/join/")

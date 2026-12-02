@@ -8,8 +8,8 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
 - A server: Ubuntu 24.04 with **4 GB of memory or more**, 40 GB of disk. Turn on the provider's
   backups. Memory has a fixed ceiling: about 0.5 GB per answer being written (its Claude Code
-  process and `st` commands; the vectors are shared) plus about 0.5 GB, and `THEO_MAX_ACTIVE`
-  caps the answers at once (4 suits 4 GB, 8 suits 8 GB). Idle chats' processes are shut down
+  process and `st` commands; the vectors are shared) plus about 0.5 GB, and **Answers at once**
+  on the admin page caps them (4 suits 4 GB, 8 suits 8 GB; the default is 5). Idle chats' processes are shut down
   after 10 minutes and resume from their transcript.
 - A domain name you control, for an address like `theo.example.com`.
 - An Anthropic API key, ideally in its own Console workspace with a monthly spending limit.
@@ -99,4 +99,4 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
 Friends see every work whose licence allows it (`serve_to_others` in `catalog.yaml`); the owner's
 own copies of copyrighted works stay with the owner, and the 1647 Westminster text stands in for
 the PCA's. Friends get plain-language answers without technical details, and
-`THEO_DAILY_QUESTIONS` questions a day (default 15).
+the admin page's **Questions a day** (default 10).

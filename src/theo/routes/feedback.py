@@ -1,14 +1,12 @@
 """Feedback from readers: general messages (the Feedback dialog) and notes on one answer (the row
 under each answer: helpful or not, and comments). Each is stored in data/app.db (table feedback),
-so readers can see what they sent, and appended to improvements/feedback.md (THEO_FEEDBACK_FILE on
-a server) for triage in dev mode (`deploy/feedback.sh`)."""
+so readers can see what they sent, and appended to a Markdown file for triage in dev mode: improvements/feedback.md here, feedback.md in
+the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
-import os
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -22,8 +20,8 @@ router = APIRouter(dependencies=[Depends(current_user)])
 
 FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "problem": "something went wrong",
                   "content": "wrong or missing content", "other": "other"}
-FEEDBACK_FILE = Path(os.environ["THEO_FEEDBACK_FILE"]) if os.environ.get("THEO_FEEDBACK_FILE") \
-    else ROOT / "improvements" / "feedback.md"     # on a server: THEO_FEEDBACK_FILE on the data volume
+# in the repository's improvements/ when working here; in the data folder (the volume) on a server
+FEEDBACK_FILE = ROOT / "improvements" / "feedback.md" if paths.DATA == ROOT / "data" else paths.DATA / "feedback.md"
 # How useful an answer was, 1-5 ("up"/"down" were the first, short-lived scale).
 RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somewhat useful",
            "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}

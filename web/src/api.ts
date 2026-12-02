@@ -192,6 +192,24 @@ export async function getAuthEvents(days = 30): Promise<{ days: number; events: 
   return json(await fetch(`/api/admin/events?days=${days}`));
 }
 
+/** A limit the owner sets on the admin page (src/theo/accounts.py LIMITS). */
+export type Limit = { key: string; label: string; help: string; value: number; default: number; min: number; max: number };
+export type AdminSettings = { limits: Limit[]; site_url: string };
+
+export async function getAdminSettings(): Promise<AdminSettings> {
+  return json(await fetch("/api/admin/settings"));
+}
+
+export async function putAdminSettings(change: { limits?: Record<string, number>; site_url?: string }): Promise<AdminSettings> {
+  return json(
+    await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(change),
+    }),
+  );
+}
+
 export type SignupSettings = { question: string; answer: string; open: boolean };
 
 export async function getSignupSettings(): Promise<SignupSettings> {
@@ -209,7 +227,9 @@ export async function setSignupSettings(question: string, answer: string): Promi
 }
 
 /** Owner only: a one-time invitation link. */
-export async function createInvitation(note: string): Promise<{ link: string; days: number; daily_questions: number | null }> {
+export async function createInvitation(
+  note: string,
+): Promise<{ link: string; path: string; days: number; daily_questions: number | null }> {
   return json(await post("/api/invitations", { note }));
 }
 

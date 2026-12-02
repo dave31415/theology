@@ -15,10 +15,9 @@ from collections import defaultdict, deque
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import llmproxy
+from theo import accounts, config, llmproxy
 
-MODEL = os.environ.get("THEO_LOOKUP_MODEL", "claude-haiku-5-5")
-PER_DAY = int(os.environ.get("THEO_LOOKUPS_PER_DAY", "50"))   # per reader; they're cheap, not free
+MODEL = config.LOOKUP_MODEL
 
 PROMPT = """You find Bible passages for a Bible reader's "go to" box. The reader typed something
 that isn't a plain reference: a description of a passage ("the prodigal son", "where Jesus walks
@@ -36,7 +35,7 @@ def allowed(user_id: int) -> bool:
     q, now = _used[user_id], time.time()
     while q and q[0] < now - 86400:
         q.popleft()
-    if len(q) >= PER_DAY:
+    if len(q) >= accounts.limit("lookups_per_day"):          # per reader: cheap, not free
         return False
     q.append(now)
     return True
