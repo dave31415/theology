@@ -143,7 +143,7 @@ Other?:
   - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
   - **Answers** (`settings/Answers.tsx`):
     - **Answers centre on** (Reformed, my own tradition, balanced Christianity).
-    - **Bible** (KJV, the default, or BSB): the version answers quote when they bring in a verse
+    - **Bible preference** (KJV, the default, or BSB): the version answers quote when they bring in a verse
       (fixed wording in `study/reader.yaml` `bibles`; authors' and confessions' quotations stay in
       their own Bible) and the one the Bible reader opens in (`BibleContext`; the reader has its
       own KJV/BSB switch). Verses the BSB leaves out (Acts 8:37…) are shown from the KJV with a

@@ -72,7 +72,7 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
       </fieldset>
 
       <fieldset>
-        <legend>Bible</legend>
+        <legend>Bible preference</legend>
         {BIBLES.map((b) => (
           <label key={b.id} className="choice">
             <input type="radio" name="bible" checked={a.bible === b.id} onChange={() => setAnswer({ bible: b.id })} />
