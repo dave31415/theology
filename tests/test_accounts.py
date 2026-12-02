@@ -331,3 +331,25 @@ def test_admin_sees_feedback_and_marks_it_handled():
     got = owner.get("/api/admin/feedback").json()
     assert got["items"][0]["done"] and got["open"] == 0
     assert owner.post("/api/admin/feedback/99999", json={"done": True}).status_code == 404
+
+
+def test_answer_settings_belong_to_the_account():
+    anna, owner = client_for("anna"), client_for("owner", "owner")
+    accounts.set_setting("prefs_since", "9999-01-01")                 # these accounts predate the move
+    me = anna.get("/api/me").json()
+    assert me["prefs"] is None and me["adopt_browser"] is True      # an account from before: adopts
+    mine = {"answer": {"shelves": ["sermons"], "bible": "bsb"}, "profile": {"audience": "pastor", "tradition": "", "lens": "own"}}
+    assert anna.put("/api/prefs", json=mine).status_code == 200
+    assert anna.get("/api/me").json()["prefs"] == mine
+    assert "adopt_browser" not in anna.get("/api/me").json()
+    assert owner.get("/api/me").json()["prefs"] is None              # someone else's are their own
+    big = {"answer": {"shelves": ["x" * 5000]}, "profile": {}}
+    assert anna.put("/api/prefs", json=big).status_code == 400
+
+
+def test_a_new_account_starts_from_the_defaults():
+    accounts.set_setting("signup_answer", "Mulberry Street")
+    c = TestClient(app)
+    new = {"email": "new@example.com", "name": "New", "password": "a long password", "answer": "mulberry"}
+    me = c.post("/api/signup", json=new).json()
+    assert me["prefs"] is None and me["adopt_browser"] is False      # not the browser's last reader's

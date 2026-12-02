@@ -19,6 +19,7 @@ as SHA-256 hashes, so a copy of the database can't be used to sign in.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import secrets
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS questions (
 );
 CREATE INDEX IF NOT EXISTS questions_user ON questions(user_id, at);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS prefs (user_id INTEGER PRIMARY KEY, value TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS auth_events (
   at TEXT NOT NULL, kind TEXT NOT NULL, address TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '',
   detail TEXT NOT NULL DEFAULT ''
@@ -107,6 +109,9 @@ def connect() -> sqlite3.Connection:
     if "status" not in columns:                                       # added 2026-12: sign-up
         db.execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'")
         db.execute("ALTER TABLE users ADD COLUMN daily_limit INTEGER")
+    # when answer settings moved from the browser to the account (2026-12): an older account
+    # takes its browser's settings once (adopts_browser_prefs); a newer one starts from the defaults
+    db.execute("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)", (_now().isoformat(),))
     return db
 
 
@@ -326,6 +331,43 @@ def sign_up(email: str, name: str, password: str, answer: str) -> User:
         if "taken" in str(e):
             raise AccountError("There's already an account with that email address. Sign in instead.") from None
         raise
+
+
+# ---------------------------------------------------------------------- answer settings
+
+# What answers are shaped by (Settings › Answers and About you), kept with the account so they
+# follow the reader to any device and aren't shared by people using one browser. Display settings
+# (theme, text size…) stay in the browser.
+PREF_KEYS = ("answer", "profile")
+PREFS_MAX = 4000                         # bytes of JSON: a few choices, never free text
+
+
+def prefs(user_id: int) -> dict | None:
+    """This reader's saved answer settings, or None if they haven't any yet."""
+    with connect() as db:
+        row = db.execute("SELECT value FROM prefs WHERE user_id=?", (user_id,)).fetchone()
+    return json.loads(row["value"]) if row else None
+
+
+def set_prefs(user_id: int, value: dict) -> None:
+    kept = {k: value[k] for k in PREF_KEYS if isinstance(value.get(k), dict)}
+    text = json.dumps(kept, ensure_ascii=False)
+    if len(text.encode()) > PREFS_MAX:
+        raise AccountError("Those settings are too large.")
+    with connect() as db:
+        db.execute("INSERT INTO prefs VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET value=excluded.value, "
+                   "updated=excluded.updated", (user_id, text, _now().isoformat()))
+
+
+def adopts_browser_prefs(user_id: int) -> bool:
+    """An account from before answer settings moved to the server, with none saved yet: it takes
+    the ones its browser has (once). A newer account starts from the defaults."""
+    with connect() as db:
+        if db.execute("SELECT 1 FROM prefs WHERE user_id=?", (user_id,)).fetchone():
+            return False
+        row = db.execute("SELECT created FROM users WHERE id=?", (user_id,)).fetchone()
+        since = db.execute("SELECT value FROM settings WHERE key='prefs_since'").fetchone()
+    return bool(row is None or (since and row["created"] < since["value"]))   # None: no-auth's owner
 
 
 # ---------------------------------------------------------------------- sign-up and sign-in events

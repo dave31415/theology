@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { linkScripture, setBooks } from "../scripture";
 import { countItems, splitAnswer } from "../sections";
 import { readable } from "../passage";
-import { fromStored } from "../settings";
+import { DEFAULTS, fromStored, withAccount } from "../settings";
 import { formatPicked, questionAbout } from "../reading";
 
 describe("linkScripture", () => {
@@ -149,5 +149,26 @@ describe("formatPicked", () => {
   it("writes the question", () => {
     expect(questionAbout("John 3:16", "")).toBe("What does John 3:16 mean?");
     expect(questionAbout("John 3:16", " Who is 'the world'? ")).toBe("John 3:16: Who is 'the world'?");
+  });
+});
+
+describe("withAccount", () => {
+  const local = fromStored(
+    JSON.stringify({ fontSize: "large", answer: { bible: "bsb", shelves: ["sermons"] }, profile: { audience: "pastor" } }),
+  );
+  it("keeps the browser's display settings and takes the account's answer settings", () => {
+    const s = withAccount(local, { answer: { shelves: [], bible: "kjv" }, profile: { audience: "student", tradition: "", lens: "own" } }, false);
+    expect(s.fontSize).toBe("large");
+    expect(s.answer.bible).toBe("kjv");
+    expect(s.profile.audience).toBe("student");
+  });
+  it("gives a new account the defaults, not the last reader's", () => {
+    const s = withAccount(local, null, false);
+    expect(s.fontSize).toBe("large");
+    expect(s.answer).toEqual(DEFAULTS.answer);
+    expect(s.profile).toEqual(DEFAULTS.profile);
+  });
+  it("lets an older account adopt what this browser had", () => {
+    expect(withAccount(local, null, true).profile.audience).toBe("pastor");
   });
 });

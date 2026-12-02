@@ -8,6 +8,7 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-02",
     items: [
       "A new commentary on Isaiah: George Adam Smith's The Book of Isaiah (1888–90), shown in the Bible reader beside the chapters it discusses. He wrote as a critical scholar, taking Isaiah 40–66 as written during the exile.",
+      "Your answer settings (the Bible, the shelves you favour, and About you) now belong to your account: they follow you to any device, and someone else signing in on the same computer starts with their own.",
       "You can now create an account yourself from the sign-in page, by answering a question about the church. New accounts get a few free questions straight away, then a daily allowance once approved.",
       "A new About page (in the menu, and on the sign-in page) explains what Theo is and isn't, what it costs to run, and what it keeps.",
       "The daily allowance is now 10 questions.",

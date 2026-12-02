@@ -44,7 +44,7 @@ type View =
 export default function App() {
   const me = useMe();
   const refreshMe = useRefreshMe();
-  const [settings, setSettings] = useSettings();
+  const [settings, setSettings] = useSettings(me);
   const [turns, setTurns] = useState<Turn[]>([]);
   const turnsRef = useRef(turns); // the latest turns, for async code
   turnsRef.current = turns;

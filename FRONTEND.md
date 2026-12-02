@@ -137,7 +137,8 @@ Other?:
     `theo cache clear`.
   - Phase C: the key must also include which works the user may see, so a shared cache never serves
     owner-only text to others.
-- **Settings (done, stored per browser until accounts):** one dialog
+- **Settings (done; display settings per browser, answer settings with the account since
+  2026-12-02, `/api/prefs`, `withAccount` in `settings.ts`):** one dialog
   (`web/src/components/SettingsDialog.tsx`), sections down the side; on a phone, a list of sections
   that each open with a Back button. Changes apply as they're made.
   - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
@@ -203,7 +204,7 @@ Other?:
       asked of a small model (`theo/lookup.py`, `THEO_LOOKUP_MODEL`, at most
       `THEO_LOOKUPS_PER_DAY` per reader, cost logged as `lookup`), whose reference is checked
       before the reader goes there. It stays mounted
-      once opened and remembers its place per browser (`reading.ts`); "Open in the reader" in the
+      once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
@@ -255,7 +256,7 @@ Other?:
     checked against Claude Code's own figure for a real answer (identical). Prices live in
     `costs.PRICES` and must follow Anthropic's.
   - **Still to do from the original B and C:** a dev role, typed in-process tools instead of
-    Bash, per-user preferences on the server (they stay per browser), and a privacy page.
+    Bash, and a privacy page.
 - **D. Later:**
   - Personal Mode (nothing stored);
   - encrypted history: each user gets a data key, wrapped by an Argon2 key derived from their

@@ -51,6 +51,10 @@ def _me(user: User) -> dict:
           "quota": accounts.allowance(user), "auth": not auth_off()}
     if user.is_owner and not auth_off():
         me["waiting"] = sum(p["waiting"] for p in accounts.people())    # for the Admin button
+    # answer settings: the account's, or None (then adopt_browser: take the browser's, once)
+    me["prefs"] = accounts.prefs(user.id)
+    if me["prefs"] is None:
+        me["adopt_browser"] = accounts.adopts_browser_prefs(user.id)
     return me
 
 
@@ -58,6 +62,21 @@ def _sign_in(response: Response, request: Request, user: User) -> dict:
     response.set_cookie(COOKIE, accounts.login(user), max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
                         samesite="lax", secure=request.url.scheme == "https", path="/")
     return _me(user)
+
+
+class Prefs(BaseModel):
+    answer: dict
+    profile: dict
+
+
+@router.put("/api/prefs")
+def save_prefs(req: Prefs, user: User = Depends(current_user)):
+    """The reader's answer settings (Settings › Answers and About you), kept with the account."""
+    try:
+        accounts.set_prefs(user.id, req.model_dump())
+    except AccountError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
 
 
 class Login(BaseModel):

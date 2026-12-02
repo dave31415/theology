@@ -1,5 +1,5 @@
 // Thin client for the Theo API (src/theo/api.py). The UI only renders what comes back.
-import type { Audience, ChatPrefs } from "./settings";
+import type { AnswerPrefs, Audience, ChatPrefs, Profile } from "./settings";
 
 export type ReadPassage = { id: string; line: string };
 
@@ -79,7 +79,23 @@ export type Me = {
   quota: Quota;
   auth: boolean;
   waiting?: number;
+  /** The account's answer settings; null until first saved (then adopt_browser: an account from
+   *  before they moved to the server takes this browser's, once). */
+  prefs?: AccountPrefs | null;
+  adopt_browser?: boolean;
 };
+
+export type AccountPrefs = { answer: AnswerPrefs; profile: Profile };
+
+export async function savePrefs(prefs: AccountPrefs): Promise<void> {
+  await json(
+    await fetch("/api/prefs", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(prefs),
+    }),
+  );
+}
 
 export async function getMe(): Promise<Me> {
   return json(await fetch("/api/me"));

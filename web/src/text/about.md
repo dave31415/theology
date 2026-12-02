@@ -2,51 +2,47 @@
 
 ## What Theo is
 
-Theo is a study tool for questions in theology. It answers from a library of texts, not
-from memory: Scripture; the Westminster Confession and Catechisms in the PCA's text; other
-confessions and creeds; the systematic theologies of Calvin, Hodge, Berkhof, Bavinck and
-others; commentaries; Spurgeon's sermons; and shelves of church history and practical
-divinity.
+Theo is a research tool for questions in theology. It answers from a library of texts:
+Scripture; the Westminster Confession and Catechisms (PCA text) and other confessions; the
+systematic theologies of Calvin, Hodge, Berkhof, Bavinck and others; commentaries;
+Spurgeon's sermons; and shelves of church history and practical divinity. The library is
+Reformed, from the perspective of the PCA's standards, with other traditions there to be
+compared fairly.
 
-Every answer cites its sources, and you can open each one and read the passage for
-yourself. The library is Reformed, from the perspective of the PCA's standards, with other
-traditions (Lutheran, Baptist, Anglican, Catholic and more) there to be compared fairly.
-
+Every answer cites its sources, and you can open each one and read the passage yourself.
 There is also a Bible reader, where you can read freely, see the commentaries and sermons
 on a chapter, and ask Theo about the verses you select.
 
 ## What it isn't
 
-It isn't a general chatbot or a ChatGPT clone. Ask it about theology, Scripture, the
-confessions and church history; it isn't meant for anything else.
+It isn't a general chatbot like ChatGPT. A chatbot answers from memory: often well on
+common questions, but it can't reliably draw on the sources that careful theology needs.
+Theo searches and reads its library first. That makes its answers more thorough and
+better cited, but slower: a minute is common. It is meant for theology, Scripture, the
+confessions and church history, not for anything else.
 
-It isn't a pastor, an elder or a teacher, and it doesn't replace your own reading of
-Scripture or the counsel of your church. It can be wrong: that is why it shows its
-sources, so you can check them.
+Nor is it a pastor, an elder or a teacher, or a substitute for your own reading of
+Scripture and the counsel of your church. It can be wrong; that is why it shows its
+sources.
 
 ## Getting good answers
 
-Ask the way you would ask a well-read friend: "What is justification?", "How do Calvin and
-Hodge differ on…?", "What does the Shorter Catechism say about prayer?". Ask a follow-up
-to go further, or "Go deeper" for a longer answer that reads more widely.
+Ask the way you would ask a well-read friend: "What is justification?", "How do Calvin
+and Hodge differ on…?", "What does the Shorter Catechism say about prayer?". Ask a
+follow-up to go further, or "Go deeper" for a longer answer that reads more widely.
 
-## What it costs, and why there are limits
+## What it costs
 
-Each answer is written by an AI model that reads through the library first, and that costs
-real money: usually between 25 and 60 cents a question. For now Theo is paid for
-personally, as a gift to the church, which is why there are a few free questions at first
-and a daily allowance after that.
-
-If many people come to use it often, it will need some way of paying for itself, such as a
-small charge for heavier use. Nothing like that exists yet; if it ever does, you'll be
-told first.
+Each answer costs real money, usually 25 to 60 cents. For now Theo is paid for personally,
+as a gift to the church: hence a few free questions at first, then a daily allowance. If
+many people come to use it often, it will need a way to pay for itself, such as a small
+charge for heavier use. Nothing like that exists yet, and you'll be told first if it does.
 
 ## Your account and your questions
 
-Theo keeps your name, your email address (which you sign in with) and your conversations,
-so you can return to them. Your questions and answers are private to you and the person
-who runs Theo, who can see stored conversations in order to look after it. They aren't
-shared with anyone else or used for anything but running Theo.
+Theo keeps your name, your email address and your conversations, so you can return to
+them. They are private to you and the person who runs Theo, who can see stored
+conversations in order to look after it, and they are used for nothing else. A fully
+private mode, where only you can see your conversations, is planned.
 
-To have your account and conversations deleted, use Feedback in the menu, or ask the
-person who runs Theo.
+To have your account and conversations deleted, use Feedback in the menu.
