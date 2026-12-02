@@ -46,7 +46,8 @@ export function BibleReader({
 }) {
   const preferred = useContext(BibleContext);
   const saved = useRef(loadPlace());
-  const [version, setVersion] = useState<Bible>(saved.current?.version ?? preferred);
+  // Each visit opens in the Bible chosen in Settings; the KJV/BSB switch lasts until a reload.
+  const [version, setVersion] = useState<Bible>(preferred);
   const versionRef = useRef(version);
   const [outline, setOutline] = useState<OutlineBook[]>([]);
   const [chapters, setChapters] = useState<Chapter[]>([]);

@@ -54,7 +54,8 @@ export function questionAbout(reference: string, question: string): string {
   return q ? `${reference}: ${q}` : `What does ${reference} mean?`;
 }
 
-/** Where the reader was, kept per browser so it reopens there after a reload. */
+/** Where the reader was, kept per browser so it reopens there after a reload. (The Bible it was
+ *  in is kept too, but a visit opens in the one chosen in Settings.) */
 export type Place = { ref: string; version: Bible };
 const PLACE = "theo.reader";
 

@@ -8,7 +8,7 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-02",
     items: [
       "Read the Bible: a new button under New chat opens the whole Bible to read, scrolling freely from chapter to chapter and book to book. Tap the chapter name at the top to choose a book and chapter (tick Choose a verse too to pick a verse as well), or type a reference such as \"rom 8:28\" (spelling slips like \"jhon 3 16\" are fine), or describe a passage, such as \"the prodigal son\". When it has to guess, it says which passage it chose, with a Not it? link to try again. Tap verses to select them and ask Theo about them. Each chapter lists the commentaries and sermons on it, and the reader keeps your place when you close it and come back.",
-      "Choose your Bible preference in Settings › Answers: the King James Version, or the Berean Standard Bible in modern English. Answers quote it when they bring in a verse, and the Bible reader opens in it, with a KJV/BSB switch at the top. Quotations from the authors and the confessions stay in the Bible they used.",
+      "Choose your Bible preference in Settings › Answers: the King James Version, or the Berean Standard Bible in modern English. Answers quote it when they bring in a verse, and the Bible reader opens in it each time, with a KJV/BSB switch at the top. Quotations from the authors and the confessions stay in the Bible they used.",
       "Where the Berean Standard Bible leaves out a verse that the King James has (such as Acts 8:37), the Bible reader shows it from the King James with a note that the earliest manuscripts lack it.",
     ],
   },
