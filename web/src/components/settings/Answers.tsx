@@ -64,7 +64,11 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
             ))}
           </select>
         )}
-        <p className="muted small soon">Not used yet: answers are Reformed for now. You can always ask about another tradition in your question.</p>
+        <p className="muted small">
+          Theo was built from a Reformed perspective, and its library is strongest there. Another choice shifts
+          the emphasis, not the substance, and Theo will say when the library is thin on a tradition. You can
+          always ask about another tradition in your question.
+        </p>
       </fieldset>
 
       <fieldset>

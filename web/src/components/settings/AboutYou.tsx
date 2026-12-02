@@ -7,9 +7,9 @@ export function AboutYou({ settings, onSettings }: { settings: Settings; onSetti
   const set = (x: Partial<Profile>) => onSettings({ profile: { ...p, ...x } });
   return (
     <>
-      <p className="muted small soon">
-        Theo doesn't use this yet. Soon it will shape answers to you: how they're explained, and what they
-        take for granted.
+      <p className="muted small">
+        This shapes how answers are explained to you and what they take for granted. It changes the tone, not
+        what the sources say.
       </p>
       <fieldset>
         <legend>Which describes you best?</legend>

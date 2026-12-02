@@ -14,6 +14,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, field_validator
 
 from st import catalog
+from theo import reader
 
 # shelf ID -> how the agent is told the reader favours it (catalog.yaml `shelves:`)
 SHELVES = {s.id: s.prompt for s in catalog.shelves()}
@@ -21,6 +22,10 @@ SHELVES = {s.id: s.prompt for s in catalog.shelves()}
 
 class Prefs(BaseModel):
     shelves: list[str] = Field(default_factory=list)
+    # Settings › About you and Answers: choices among the fixed wording in study/reader.yaml
+    audience: str = reader.DEFAULT_AUDIENCE
+    tradition: str = ""
+    lens: str = reader.DEFAULT_LENS
 
     @field_validator("shelves")
     @classmethod
@@ -28,11 +33,29 @@ class Prefs(BaseModel):
         out = [s for s in dict.fromkeys(v) if s in SHELVES]
         return out
 
+    # an unknown choice (an older or newer page) means the default, never an error
+    @field_validator("audience")
+    @classmethod
+    def known_audience(cls, v: str) -> str:
+        return v if v in reader.audiences() else reader.DEFAULT_AUDIENCE
+
+    @field_validator("tradition")
+    @classmethod
+    def known_tradition(cls, v: str) -> str:
+        return v if v in reader.traditions() else ""
+
+    @field_validator("lens")
+    @classmethod
+    def known_lens(cls, v: str) -> str:
+        return v if v in reader.lenses() else reader.DEFAULT_LENS
+
 
 def prompt_addition(p: Prefs | None) -> str:
-    """The text appended to the system prompt for a chat, or "" when nothing is set."""
+    """The text appended to the system prompt for a chat, or "" when nothing is set: the reader
+    section (theo.reader), then favoured shelves."""
     if p is None:
         return ""
+    who = reader.section(p.audience, p.tradition, p.lens)
     parts = []
     if p.shelves:
         names = "; ".join(SHELVES[s] for s in p.shelves)
@@ -40,6 +63,5 @@ def prompt_addition(p: Prefs | None) -> str:
                      "question, search them as well and draw on them where they help. This adds "
                      "to the \"Which shelf leads\" table and the weight of sources; it doesn't "
                      "replace them.")
-    if not parts:
-        return ""
-    return "# The reader's preferences\n\n" + "\n\n".join(parts)
+    prefs = "# The reader's preferences\n\n" + "\n\n".join(parts) if parts else ""
+    return "\n\n".join(x for x in (who, prefs) if x)

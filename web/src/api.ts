@@ -1,5 +1,5 @@
 // Thin client for the Theo API (src/theo/api.py). The UI only renders what comes back.
-import type { AnswerPrefs } from "./settings";
+import type { Audience, ChatPrefs } from "./settings";
 
 export type ReadPassage = { id: string; line: string };
 
@@ -101,7 +101,7 @@ export async function createInvitation(note: string): Promise<{ link: string; da
 }
 
 /** A new chat; with resume (a saved conversation's session ID) it continues that conversation. */
-export async function newSession(resume?: string | null, prefs?: AnswerPrefs): Promise<string> {
+export async function newSession(resume?: string | null, prefs?: ChatPrefs): Promise<string> {
   const r = await fetch("/api/sessions", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -121,12 +121,12 @@ export async function goDeeper(sid: string, question: string, onEvent: (e: Agent
 }
 
 /** A terse version of an answer's main text; `unverified` lists citations not in the original. */
-export async function summarize(text: string): Promise<{ text: string; unverified: string[] }> {
+export async function summarize(text: string, audience: Audience = ""): Promise<{ text: string; unverified: string[] }> {
   return json(
     await fetch("/api/summarize", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, audience }),
     }),
   );
 }

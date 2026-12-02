@@ -141,9 +141,14 @@ Other?:
   (`web/src/components/SettingsDialog.tsx`), sections down the side; on a phone, a list of sections
   that each open with a Back button. Changes apply as they're made.
   - **About you** (`settings/AboutYou.tsx`): which describes you best, and church background.
-    Stored only, not used yet: they're for adapting answers to the reader (DESIGN.md).
   - **Answers** (`settings/Answers.tsx`):
-    - **Answers centre on** (Reformed, my own tradition, balanced Christianity): stored only, not used yet.
+    - **Answers centre on** (Reformed, my own tradition, balanced Christianity).
+  - **The reader section:** audience, church background and lens are sent when a chat starts and
+    pick fixed wording from `study/reader.yaml`, put together by `src/theo/reader.py` and added after
+    the study prompt. The defaults add nothing. They are leanings and tone shifts, not different
+    answers: study/CLAUDE.md (Perspective) says how the agent uses them, and keeps Reformed as the
+    default lens. The audience also gives the Terse summarizer a line (a child's summary stays
+    simple).
     - **Favoured shelves** go to the agent: `src/theo/prefs.py` appends them to the study prompt
       when a chat starts. They add to the study rules and never relax them.
   - **No free text in Settings:** every setting is a fixed choice, so each piece of prompt wording

@@ -6,11 +6,11 @@ export type FontSize = "small" | "medium" | "large";
 /** Which version of an answer is shown first. */
 export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";
-/** Sent to the server when a chat starts (src/theo/prefs.py). */
+/** Favoured shelves (Settings › Answers). */
 export type AnswerPrefs = { shelves: string[] };
 
-/** Who the reader is and what answers should centre on (Settings › About you, and the lens in
- *  Answers). Stored here only for now: not yet sent to the server or used in answers. */
+/** Who the reader is and what answers lean towards (Settings › About you, and the lens in
+ *  Answers). Stored per browser; sent when a chat starts (chatPrefs). */
 // "other" adds nothing to the prompt: answers are written as for the default reader
 export type Audience = "" | "child" | "young" | "christian" | "student" | "pastor" | "exploring" | "other";
 export type Lens = "reformed" | "own" | "balanced";
@@ -60,6 +60,14 @@ export type Settings = {
 };
 
 const KEY = "theo.settings";
+/** What a new chat is started with (src/theo/prefs.py): favoured shelves and the reader's
+ *  choices, which pick fixed wording for the prompt (study/reader.yaml). */
+export type ChatPrefs = AnswerPrefs & Pick<Profile, "audience" | "tradition" | "lens">;
+export function chatPrefs(s: Settings): ChatPrefs {
+  const { audience, tradition, lens } = s.profile;
+  return { ...s.answer, audience, tradition, lens };
+}
+
 export const DEFAULTS: Settings = {
   theme: "system",
   fontSize: "medium",

@@ -129,6 +129,47 @@ def test_prefs_prompt():
     assert "weight of sources" in text                  # favouring adds to the rules, never replaces
 
 
+def test_reader_section():
+    from theo.prefs import Prefs, prompt_addition
+    from theo.reader import section, summary_note
+    # the defaults, and choices that mean the default, add nothing: the prompt is the study prompt
+    assert section() == "" and prompt_addition(Prefs()) == ""
+    assert section(tradition="presbyterian", lens="own") == ""        # own tradition = Reformed
+    assert section(audience="other", tradition="unsure") == ""
+    assert section(lens="own") == ""                                    # no tradition: the default
+    # a Catholic student, Reformed lens: the student paragraph, attributed claims, a background note
+    t = section("student", "catholic", "reformed")
+    assert t.startswith("# The reader") and "studies theology" in t
+    assert "Attribute doctrinal claims" in t and "background is Roman Catholic" in t
+    # a Lutheran's own lens names the Book of Concord; no background note (it's their own)
+    t = section("christian", "lutheran", "own")
+    assert "lens: Lutheran" in t and "Book of Concord" in t and "background" not in t
+    # balanced: attributes every view itself, so no separate voice or background lines
+    t = section("exploring", "catholic", "balanced")
+    assert "Balanced Christianity" in t and "isn't a Christian" in t and "background" not in t
+    assert "Attribute doctrinal claims" in section(tradition="non-christian")
+    assert "child" in summary_note("child") and summary_note("student") == ""
+    # unknown choices (an older or newer page) fall back to the defaults
+    p = Prefs(audience="nope", tradition="nope", lens="nope")
+    assert (p.audience, p.tradition, p.lens) == ("christian", "", "reformed")
+    assert prompt_addition(Prefs(audience="young", shelves=["sermons"])).index("# The reader") == 0
+
+
+def test_reader_choices_match_the_web_settings():
+    """The ids in study/reader.yaml are the ones the Settings page offers (web/src/settings.ts)."""
+    import re
+    from pathlib import Path
+
+    from theo.reader import wording
+    ts = (Path(__file__).parents[1] / "web" / "src" / "settings.ts").read_text()
+    block = lambda name: ts[ts.index(f"export const {name}"):].split("];")[0]
+    ids = lambda name: set(re.findall(r'id: "([^"]+)"', block(name)))
+    w = wording()
+    assert ids("AUDIENCES") == set(w["audiences"])
+    assert ids("TRADITIONS") == set(w["traditions"])
+    assert set(re.findall(r'"(\w+)"', ts.split("export type Lens =")[1].split(";")[0])) == set(w["lenses"])
+
+
 def test_new_session_takes_prefs():
     from theo.api import sessions
     c = TestClient(app)

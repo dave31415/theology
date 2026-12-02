@@ -19,7 +19,7 @@ import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
-import { SourcesContext, useSettings } from "./settings";
+import { chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -62,7 +62,7 @@ export default function App() {
   // Server chats opened by resuming one; the server can't refresh their answers (yet).
   const resumed = useRef(new Set<string>());
   const openSession = async (resume: string | null) => {
-    const id = await newSession(resume, settings.answer);
+    const id = await newSession(resume, chatPrefs(settings));
     if (resume) resumed.current.add(id);
     return id;
   };
@@ -159,7 +159,7 @@ export default function App() {
           session.current = await openSession(conversation.current);
         } catch {
           conversation.current = null;
-          session.current = await newSession(null, settings.answer);
+          session.current = await newSession(null, chatPrefs(settings));
           setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
         }
         await sendMessage(session.current, text, apply);
@@ -188,7 +188,7 @@ export default function App() {
     updateTurn(gen, idx, (t) => ({ ...t, working: "terse" }));
     try {
       const parts = splitAnswer(regular);
-      const r = await summarize(parts.main);
+      const r = await summarize(parts.main, settings.profile.audience);
       const terse = r.text + (parts.sources ? `\n\n**Sources**\n${parts.sources}` : "");
       updateTurn(gen, idx, (t) => ({
         ...t,

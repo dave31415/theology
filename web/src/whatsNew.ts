@@ -7,7 +7,8 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
-      "Display and answer preferences are now together under one Settings button, with a new About you section. Theo doesn't use About you or the choice of tradition yet; they're there for answers that adapt to you.",
+      "Display and answer preferences are now together under one Settings button, with a new About you section.",
+      "Answers adapt to you: in Settings, say who you are (a young person, a student, exploring the faith…) and what answers should lean towards (Reformed theology, your own tradition, or Christianity broadly). It changes the tone and emphasis, not what the sources say.",
       "The Other instructions box is gone; ask for anything special (simpler words, the Greek) in your question instead.",
       "Under each answer you can rate how useful it was, from 1 to 5, and add comments; you'll see what you wrote, and the Feedback dialog lists everything you've sent.",
       "While Theo writes, the page stays put so you can read from the top; a Latest button jumps to the newest text.",
