@@ -766,6 +766,111 @@ works:
   - path: commentaries/Calvin_Commentary-on-Isaiah_Vol-4.xml
     url: https://ccel.org/ccel/c/calvin/calcom16.xml
     sha256: 14f5e0b5fb890e04a18d0907e3d9303d3bc7a5f91bc6958d13ee7fbe5dcb683c
+- id: smith_isaiah1
+  kind: work
+  author: George Adam Smith
+  title: 'The Book of Isaiah, vol. 1'
+  cite:
+    abbr: 'Isaiah'
+  display: 'George Adam Smith, The Book of Isaiah, vol. 1 (chapters 1–39; The Expositor''s Bible, 1888)'
+  year: 1888
+  tradition: 'Free Church of Scotland; higher-critical (takes Isaiah 40–66 as written in the exile)'
+  category: commentaries
+  tags:
+  - presbyterian
+  - scottish
+  - 19th-century
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    retitle:
+      # Smith's chapters are essays on passages he names under each heading, not Isaiah's own
+      # chapters: the passage goes in brackets, so st.index.passages files them under it
+      "Chapter I. The Argument of the Lord and its Conclusion.": "Chapter I. The Argument of the Lord and its Conclusion (Isaiah 1)"
+      "Chapter II. The Three Jerusalems.": "Chapter II. The Three Jerusalems (Isaiah 2–4)"
+      "Chapter III. The Vineyard of the Lord.": "Chapter III. The Vineyard of the Lord (Isaiah 5; Isaiah 9:8–10:4)"
+      "Chapter IV. Isaiah's Call and Consecration.": "Chapter IV. Isaiah's Call and Consecration (Isaiah 6)"
+      "Chapter VI. King and Messiah; People and Church.": "Chapter VI. King and Messiah; People and Church (Isaiah 7–8; Isaiah 9:1–7)"
+      "Chapter VIII. God's Commonplace.": "Chapter VIII. God's Commonplace (Isaiah 28)"
+      "Chapter IX. Atheism of Force and Atheism of Fear.": "Chapter IX. Atheism of Force and Atheism of Fear (Isaiah 10:5–34)"
+      "Chapter X. The Spirit of God in Man and the Animals.": "Chapter X. The Spirit of God in Man and the Animals (Isaiah 11–12)"
+      "Chapter XI. Drifting to Egypt.": "Chapter XI. Drifting to Egypt (Isaiah 20; Isaiah 21:1–10; Isaiah 38–39)"
+      "Chapter XII. Ariel, Ariel.": "Chapter XII. Ariel, Ariel (Isaiah 29)"
+      "Chapter XIII. Politics and Faith.": "Chapter XIII. Politics and Faith (Isaiah 30)"
+      "Chapter XIV. Three Truths About God.": "Chapter XIV. Three Truths About God (Isaiah 31)"
+      "Chapter XV. A Man: Character and the Capacity to Discriminate Character.": "Chapter XV. A Man: Character and the Capacity to Discriminate Character (Isaiah 32:1–8)"
+      "Chapter XVI. Isaiah to Women.": "Chapter XVI. Isaiah to Women (Isaiah 32:9–20)"
+      "Chapter XVII. Isaiah to the Foreign Nations.": "Chapter XVII. Isaiah to the Foreign Nations (Isaiah 14:24–32; Isaiah 15–21; Isaiah 23)"
+      "Chapter XVIII. Tyre; or, the Mercenary Spirit.": "Chapter XVIII. Tyre; or, the Mercenary Spirit (Isaiah 23)"
+      "Chapter XIX. At the Lowest Ebb.": "Chapter XIX. At the Lowest Ebb (Isaiah 1; Isaiah 22)"
+      "Chapter XX. The Turn of the Tide: Moral Effects of Forgiveness.": "Chapter XX. The Turn of the Tide: Moral Effects of Forgiveness (Isaiah 22; Isaiah 33)"
+      "Chapter XXI. Our God a Consuming Fire.": "Chapter XXI. Our God a Consuming Fire (Isaiah 33)"
+      "Chapter XXII. The Rabshakeh; or, Last Temptations of Faith.": "Chapter XXII. The Rabshakeh; or, Last Temptations of Faith (Isaiah 36)"
+      "Chapter XXIII. This is the Victory.... Our Faith.": "Chapter XXIII. This is the Victory.... Our Faith (Isaiah 37)"
+      "Chapter XXV. An Old Testament Believer's Sick-bed; or, the Difference Christ has Made.": "Chapter XXV. An Old Testament Believer's Sick-bed; or, the Difference Christ has Made (Isaiah 38–39)"
+      "Chapter XXVII. Babylon and Lucifer.": "Chapter XXVII. Babylon and Lucifer (Isaiah 13:2–14:23)"
+      "Chapter XXVIII. The Effect of Sin on Our Material Surroundings.": "Chapter XXVIII. The Effect of Sin on Our Material Surroundings (Isaiah 24)"
+      "Chapter XXIX. God's Poor.": "Chapter XXIX. God's Poor (Isaiah 25–27)"
+      "Chapter XXX. The Resurrection.": "Chapter XXX. The Resurrection (Isaiah 26:14–19; Isaiah 25:6–9)"
+  files:
+  - path: commentaries/Smith_The-Book-of-Isaiah_Vol-1.xml
+    url: https://ccel.org/ccel/s/smith_ga/expositorisa1.xml
+    sha256: a464f1047de41078f887246295a2ec79b0911cecf14e893a9087b0ad72dc6646
+- id: smith_isaiah2
+  kind: work
+  author: George Adam Smith
+  title: 'The Book of Isaiah, vol. 2'
+  cite:
+    abbr: 'Isaiah'
+  display: 'George Adam Smith, The Book of Isaiah, vol. 2 (chapters 40–66; The Expositor''s Bible, 1890)'
+  year: 1890
+  tradition: 'Free Church of Scotland; higher-critical (takes Isaiah 40–66 as written in the exile)'
+  category: commentaries
+  tags:
+  - presbyterian
+  - scottish
+  - 19th-century
+  pages: printed
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Section]
+    retitle:
+      # Smith's chapters are essays on passages he names under each heading, not Isaiah's own
+      # chapters: the passage goes in brackets, so st.index.passages files them under it
+      "Chapter V. The Prologue: The Four Herald Voices. Isaiah xl. 1-11.": "Chapter V. The Prologue: The Four Herald Voices (Isaiah 40:1–11)"
+      "Chapter VI. God: A Sacrament. Isaiah xl. 12-31.": "Chapter VI. God: A Sacrament (Isaiah 40:12–31)"
+      "Chapter VII. God: An Argument from History. Isaiah xli.": "Chapter VII. God: An Argument from History (Isaiah 41)"
+      "Chapter VIII. The Passion of God. Isaiah xlii. 13-17.": "Chapter VIII. The Passion of God (Isaiah 42:13–17)"
+      "Chapter IX. Four Points of a True Religion. Isaiah xliii.-xlviii.": "Chapter IX. Four Points of a True Religion (Isaiah 43–48)"
+      "Chapter X. Cyrus. Isaiah xli. 2, 25; xliv. 28-xlv. 13; xlvi. 11; xlviii. 14, 15.": "Chapter X. Cyrus (Isaiah 41:2, 25; Isaiah 44:28–45:13; Isaiah 46:11; Isaiah 48:14–15)"
+      "Chapter XI. Bearing or Borne. Isaiah xlvi.": "Chapter XI. Bearing or Borne (Isaiah 46)"
+      "Chapter XII. Babylon. Isaiah xlvii.": "Chapter XII. Babylon (Isaiah 47)"
+      "Chapter XIII. The Call to Go Forth. Isaiah xlviii.": "Chapter XIII. The Call to Go Forth (Isaiah 48)"
+      # an overview of all of 40–66: no passage, or it would come up for every verse there
+      "Chapter XIV. The Righteousness of Israel and the Righteousness of God. Isaiah xl.-lxvi.": "Chapter XIV. The Righteousness of Israel and the Righteousness of God"
+      "Chapter XV. One God, One People. Isaiah xli. 8-20, xlii.-xliii.": "Chapter XV. One God, One People (Isaiah 41:8–20; Isaiah 42–43)"
+      "Chapter XVI. The Servant of the Lord. Isaiah xli. 8-20; xlii. 1-7, 18 ff; xliii. 5-10; xlix. 1-9; l. 4-10; lii. 13-liii.": "Chapter XVI. The Servant of the Lord (Isaiah 41:8–20; Isaiah 42:1–7, 18–25; Isaiah 43:5–10; Isaiah 49:1–9; Isaiah 50:4–10; Isaiah 52:13–53:12)"
+      "Chapter XVIII. The Service of God and Man. Isaiah xlii. 1-7.": "Chapter XVIII. The Service of God and Man (Isaiah 42:1–7)"
+      "Chapter XIX. Prophet and Martyr. Isaiah xlix. 1-9; l. 4-11.": "Chapter XIX. Prophet and Martyr (Isaiah 49:1–9; Isaiah 50:4–11)"
+      "Chapter XX. The Suffering Servant. Isaiah lii. 13-liii.": "Chapter XX. The Suffering Servant (Isaiah 52:13–53:12)"
+      "Chapter XXI. Doubts in the Way. Isaiah xlix.-lii. 12.": "Chapter XXI. Doubts in the Way (Isaiah 49:1–52:12)"
+      "Chapter XXII. On the Eve of Return. Isaiah liv.-lvi. 8.": "Chapter XXII. On the Eve of Return (Isaiah 54:1–56:8)"
+      "Chapter XXIII. The Rekindling of the Civic Conscience. Isaiah lvi. 9-lix.": "Chapter XXIII. The Rekindling of the Civic Conscience (Isaiah 56:9–59:21)"
+      "Chapter XXIV. Salvation in Sight. Isaiah lx.-lxiii. 7.": "Chapter XXIV. Salvation in Sight (Isaiah 60:1–63:7)"
+      "Chapter XXV. A Last Intercession and the Judgement. Isaiah lxiii. 7-lxvi.": "Chapter XXV. A Last Intercession and the Judgement (Isaiah 63:7–66:24)"
+  files:
+  - path: commentaries/Smith_The-Book-of-Isaiah_Vol-2.xml
+    url: https://ccel.org/ccel/s/smith_ga/expositorisa2.xml
+    sha256: 284d42fbc9813cf06cb88e72362aea9c0cd08ea09e47776707541b8bc0998a80
 - id: calvin_jeremiah1
   kind: work
   author: John Calvin
