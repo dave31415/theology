@@ -97,3 +97,8 @@ Appended by study mode; triaged in dev mode.
 **What happened:** st verse failed on a semicolon list containing '1 Cor. 6:17' (parsed as '1 Cor: 6:17'), though it worked alone
 **Suggestion:** Fix multi-reference parsing so abbreviations with periods survive splitting on ';'
 **Evidence:** union with Christ; st verse "John 15:5; 1 Cor. 6:17; Gal. 2:20"
+
+### 2026-12-02 · data-problem · fixed (reindexed; push-data.sh now refuses stale vectors)
+**What happened:** Vectors out of date: st topic refused to run and search fell back to keyword only
+**Suggestion:** Run uv run st index; maybe warn at session start
+**Evidence:** Rom 3:25 propitiation question; st topic nature-of-atonement
