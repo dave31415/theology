@@ -179,6 +179,10 @@ def test_passage_index():
     assert passages._roman("VIII") == 8 and passages._roman("xiv") == 14
     assert passages._book("Commentary on Romans") == "Romans"
     assert passages._book("First Peter") == "I Peter" and passages._book("Chapter 8") is None
+    assert passages._book("A Commentary on the Epistle to the Ephesians") == "Ephesians"
+    assert passages._book("Epistle to the Ephesians") == "Ephesians"
+    assert passages.CHAPTER.match("Chapter III. The Nature and Design of Paul’s Commission")
+    assert not passages.CHAPTER.match("Chapter 3 and its sources")
 
 
 def test_commentary_endpoint():

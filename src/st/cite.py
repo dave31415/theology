@@ -23,7 +23,7 @@ from st.errors import NotFound
 from st.model import strip_markers
 
 _CAT = catalog.entries()
-SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
+SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("name")}   # else the author's surname
 BOOK_ABBR = {w: e.cite["abbr"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
 PDF_PAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "pdf"}
 UNPAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "none"}

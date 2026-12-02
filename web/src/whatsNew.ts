@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "New in the library: Schaff's Creeds of Christendom volumes 2 and 3 (the Catholic, Orthodox, Lutheran and other Protestant confessions in their own words), Watson's Body of Divinity, Owen's Death of Death, Ryle's Holiness, and the commentaries of Jamieson-Fausset-Brown (whole Bible), Barnes (New Testament) and Hodge (Ephesians).",
       "Under each answer you can rate how useful it was, from 1 to 5, and add comments; you'll see what you wrote, and the Feedback dialog lists everything you've sent.",
       "While Theo writes, the page stays put so you can read from the top; a Latest button jumps to the newest text.",
       "A clock runs while Theo works, with how long answers usually take, and each answer says how long it took.",

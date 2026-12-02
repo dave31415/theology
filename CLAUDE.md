@@ -36,12 +36,13 @@ Other traditions in the library are there to be compared fairly, not dismissed:
     - `church_order/`: the 1645 Westminster Form of Government and Directory for Worship. These are
       historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
   - `theology/`:
-    - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*;
-    - `monographs/`: Edwards, *Freedom of the Will*.
+    - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
+      Watson's *Body of Divinity*;
+    - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death*.
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
-  - `commentaries/`: Calvin's commentaries (45 vols) and Matthew Henry on the whole Bible, from
-    CCEL, split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
+  - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,
+    Barnes on the NT and Hodge on Ephesians, from CCEL, split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
     are added through `catalog.yaml` (`ingest: {importer: ccel, commentary: true}`).
   - `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
     CCEL classics each (ThML).
