@@ -7,6 +7,8 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "The Formula of Concord (the Lutheran confession) is now split into its articles, so answers can point to the right one, such as its article on the Lord's Supper.",
+      "More of the sources listed under an answer open when you click them, and answers no longer begin with a stray title.",
       "More from outside the Reformed tradition: Aquinas's Summa Theologica, Luther's Large Catechism, Wesley's sermons and his notes on the whole Bible, the works of Arminius, and a new Church Fathers shelf starting with Hilary of Poitiers and John of Damascus.",
       "Display and answer preferences are now together under one Settings button, with a new About you section.",
       "Answers adapt to you: in Settings, say who you are (a young person, a student, exploring the faith…) and what answers should lean towards (Reformed theology, your own tradition, or Christianity broadly). It changes the tone and emphasis, not what the sources say.",

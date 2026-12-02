@@ -34,6 +34,10 @@ def test_link_sources_only_links_matching_bullets():
     assert "- Something the agent wrote by hand" in out
     assert f"  - [Hodge, *Systematic Theology* \\[vol. 3\\] — Justification]({NODE_LINK}hodge.x)" in out
     assert out.startswith("Justification is an act")
+    # a bullet retyped with straight quotes and a hyphen still finds its node
+    retyped = link_sources("- *The WSC* - Q. 96. What is the Lord's Supper?",
+                           {"wsc.q96": "*The WSC* — Q. 96. What is the Lord’s Supper?"})
+    assert retyped.endswith(f"]({NODE_LINK}wsc.q96)")
 
 
 def test_activity_labels():

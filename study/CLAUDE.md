@@ -184,6 +184,7 @@ question, say so and don't stretch.
    or `st find` output.
 7. **Note where traditions differ** when it matters. Don't take sides.
 8. **Be brief by default.** Give 1–3 paragraphs with citations, noting where the authors divide.
+   Begin with the answer itself: no title, and no `#` heading repeating the question.
    End with a **Sources** list. Make it by running `uv run st sources <node-id> <node-id> …`
    on the nodes you relied on, and paste its bullets in unchanged, one per line under a
    `**Sources**` heading. Never list bare node IDs. Then **Beyond your library** when rule 2 calls
