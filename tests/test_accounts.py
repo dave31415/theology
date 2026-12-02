@@ -149,6 +149,12 @@ def test_signup_trial_then_approval(monkeypatch):
     me = c.post("/api/signup", json=new).json()
     assert me["username"] == "ruth@example.com" and me["quota"] == {"kind": "trial", "used": 0, "limit": 2}
     assert c.post("/api/signup", json=new).status_code == 400            # the address is taken
+    c.post("/api/login", json={"username": "nobody", "password": "x" * 12})
+    kinds = [(e["kind"], e["detail"]) for e in accounts.events()]
+    assert ("signup_failed", "wrong answer: \u201cElm\u201d") in kinds and ("signup", "") in kinds
+    assert ("signup_failed", "email already has an account") in kinds
+    assert ("signup_failed", "sign-up closed") in kinds and ("login_failed", "no such account") in kinds
+    assert all("password" not in e["detail"] or e["detail"] == "wrong password" for e in accounts.events())
 
     owner = client_for("owner", "owner")
     ruth = accounts.authenticate("ruth@example.com", "a long password")

@@ -78,6 +78,13 @@ def reset_password(user_id: int):
     return {"password": password}
 
 
+@router.get("/events")
+def events(days: int = 30):
+    """Sign-ups and sign-in problems (failed sign-ups with the reason, failed sign-ins, refused
+    invitation codes, addresses blocked for too many failures), newest first."""
+    return {"days": days, "events": accounts.events(max(1, min(days, accounts.EVENT_DAYS)))}
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

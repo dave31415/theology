@@ -61,6 +61,11 @@ CREATE TABLE IF NOT EXISTS questions (
 );
 CREATE INDEX IF NOT EXISTS questions_user ON questions(user_id, at);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS auth_events (
+  at TEXT NOT NULL, kind TEXT NOT NULL, address TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS auth_events_at ON auth_events(at);
 """
 
 
@@ -321,6 +326,36 @@ def sign_up(email: str, name: str, password: str, answer: str) -> User:
         if "taken" in str(e):
             raise AccountError("There's already an account with that email address. Sign in instead.") from None
         raise
+
+
+# ---------------------------------------------------------------------- sign-up and sign-in events
+
+# What the admin page shows of sign-ups and sign-in problems; kept for EVENT_DAYS. Never a password.
+EVENT_KINDS = {
+    "signup": "Signed up",
+    "signup_failed": "Sign-up refused",
+    "login_failed": "Sign-in failed",
+    "invite_failed": "Invitation code refused",
+    "blocked": "Too many failures: blocked for a while",
+}
+EVENT_DAYS = 90
+
+
+def record_event(kind: str, address: str = "", who: str = "", detail: str = "") -> None:
+    """Log a sign-up, a refused sign-up (detail: why, and a wrong answer as given), a failed
+    sign-in or invitation code, or an address blocked for too many failures."""
+    with connect() as db:
+        db.execute("DELETE FROM auth_events WHERE at < ?", ((_now() - timedelta(days=EVENT_DAYS)).isoformat(),))
+        db.execute("INSERT INTO auth_events VALUES (?,?,?,?,?)",
+                   (_now().isoformat(), kind, address[:64], who.strip()[:200], detail[:300]))
+
+
+def events(days: int = 30, most: int = 200) -> list[dict]:
+    """The latest sign-up and sign-in events, newest first."""
+    since = (_now() - timedelta(days=days)).isoformat()
+    with connect() as db:
+        rows = db.execute("SELECT * FROM auth_events WHERE at > ? ORDER BY at DESC LIMIT ?", (since, most)).fetchall()
+    return [dict(r) | {"label": EVENT_KINDS.get(r["kind"], r["kind"])} for r in rows]
 
 
 # ---------------------------------------------------------------------- logins

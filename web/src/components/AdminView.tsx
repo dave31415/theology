@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import {
   changePerson,
   errorText,
+  getAuthEvents,
   getPeople,
   getSignupSettings,
   resetPassword,
   setSignupSettings,
+  type AuthEvent,
   type Person,
   type SignupSettings,
 } from "../api";
@@ -174,6 +176,8 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
 
       <SignupSection />
 
+      <EventsSection />
+
       <section className="admin-section">
         <h2>Invitations and usage</h2>
         <p className="muted small">People you invite skip the free trial: they're approved from the start.</p>
@@ -212,6 +216,74 @@ function LimitInput({ person, onSave }: { person: Person; onSave: (p: Person, c:
       onBlur={save}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
     />
+  );
+}
+
+/** Sign-ups and sign-in problems over the last 30 days: who, from where, and why it failed. */
+function EventsSection() {
+  const [events, setEvents] = useState<AuthEvent[] | null>(null);
+  const [problemsOnly, setProblemsOnly] = useState(false);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    getAuthEvents(30)
+      .then((d) => setEvents(d.events))
+      .catch(() => setEvents([]));
+  }, []);
+  if (!events) return null;
+  const shown = problemsOnly ? events.filter((e) => e.kind !== "signup") : events;
+  const failed = events.filter((e) => e.kind !== "signup").length;
+  const signups = events.length - failed;
+  const rows = all ? shown : shown.slice(0, 15);
+  return (
+    <section className="admin-section">
+      <h2>Sign-ups and sign-in problems</h2>
+      <p className="muted small">
+        Last 30 days: {signups} sign-up{signups === 1 ? "" : "s"}, {failed} refused or failed attempt
+        {failed === 1 ? "" : "s"}. An address is blocked for a while after repeated failures.
+      </p>
+      {events.length === 0 ? (
+        <p className="muted small">Nothing yet.</p>
+      ) : (
+        <>
+          <label className="small admin-filter">
+            <input type="checkbox" checked={problemsOnly} onChange={(e) => setProblemsOnly(e.target.checked)} /> Problems only
+          </label>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>What</th>
+                  <th>Who</th>
+                  <th>Why</th>
+                  <th>From</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((e, i) => (
+                  <tr key={i}>
+                    <td className="small" title={e.at}>
+                      {ago(e.at)}
+                    </td>
+                    <td>
+                      <span className={`chip ${e.kind === "signup" ? "" : "warn"}`}>{e.label}</span>
+                    </td>
+                    <td className="small">{e.who || <span className="muted">–</span>}</td>
+                    <td className="small">{e.detail || <span className="muted">–</span>}</td>
+                    <td className="small muted">{e.address}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {shown.length > rows.length && (
+            <button className="link-btn small" onClick={() => setAll(true)}>
+              Show all {shown.length}
+            </button>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

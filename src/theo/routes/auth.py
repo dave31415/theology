@@ -96,11 +96,15 @@ def _client(request: Request) -> str:
     return request.client.host if request.client else "?"
 
 
-def _check_attempts(request: Request) -> None:
-    """Refuse after MAX_FAILURES failed sign-ins or invitation codes from one address in WINDOW."""
-    who = _client(request)
-    _failures[who] = [t for t in _failures[who] if t > time.time() - WINDOW]
-    if len(_failures[who]) >= MAX_FAILURES:
+def _check_attempts(request: Request, who: str = "") -> None:
+    """Refuse after MAX_FAILURES failed sign-ins, sign-ups or invitation codes from one address in
+    WINDOW (and log the first refusal of each run, for the admin page)."""
+    address = _client(request)
+    _failures[address] = [t for t in _failures[address] if t > time.time() - WINDOW]
+    if len(_failures[address]) >= MAX_FAILURES:
+        if len(_failures[address]) == MAX_FAILURES:
+            accounts.record_event("blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
+            _failures[address].append(time.time())       # log a block once, not each refused try
         raise HTTPException(429, "Too many failed attempts. Try again in a few minutes.")
 
 
@@ -110,10 +114,13 @@ def _failed(request: Request) -> None:
 
 @router.post("/api/login")
 def login(req: Login, request: Request, response: Response):
-    _check_attempts(request)
+    _check_attempts(request, req.username)
     user = accounts.authenticate(req.username, req.password)
     if not user:
         _failed(request)
+        known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people())
+        accounts.record_event("login_failed", _client(request), req.username,
+                              "wrong password" if known else "no such account")
         raise HTTPException(401, "That username and password don't match.")
     _failures.pop(_client(request), None)
     return _sign_in(response, request, user)
@@ -135,13 +142,22 @@ def signup_open():
 
 @router.post("/api/signup")
 def sign_up(req: SignUp, request: Request, response: Response):
-    _check_attempts(request)
+    who = f"{' '.join(req.name.split())} <{req.email.strip()}>"
+    _check_attempts(request, who)
     try:
         user = accounts.sign_up(req.email, req.name, req.password, req.answer)
     except AccountError as e:
-        if "answer" in str(e):
+        msg = str(e)
+        wrong = "isn't the answer" in msg
+        if wrong:
             _failed(request)                  # guesses at the answer count like failed sign-ins
-        raise HTTPException(400, str(e))
+        reason = (f"wrong answer: \u201c{req.answer.strip()[:80]}\u201d" if wrong
+                  else "sign-up closed" if "isn't open" in msg
+                  else "email already has an account" if "already" in msg
+                  else msg)
+        accounts.record_event("signup_failed", _client(request), who, reason)
+        raise HTTPException(400, msg)
+    accounts.record_event("signup", _client(request), who)
     return _sign_in(response, request, user)
 
 
@@ -150,6 +166,7 @@ def invitation(token: str, request: Request):
     _check_attempts(request)
     if not accounts.invitation(token):
         _failed(request)
+        accounts.record_event("invite_failed", _client(request), "", "expired, used or unknown code")
         raise HTTPException(404, "This invitation has expired or has already been used.")
     return {"ok": True}
 

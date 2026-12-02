@@ -583,3 +583,4 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .admin-signup { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
 .admin-signup label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
 .admin-signup input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: max(16px, 0.9375rem); }
+.admin-filter { display: inline-flex; gap: 6px; align-items: center; margin: 2px 0 8px; }

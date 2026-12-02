@@ -232,8 +232,10 @@ Other?:
   - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
     for approval (with their latest conversation titles), every account with its questions, cost
     and last visit, approve, disable, a daily limit per person, a new password (shown once), the
-    sign-up question, and the way to invitations and Usage. The sidebar's Admin button counts
-    those waiting.
+    sign-up question, a log of sign-ups and sign-in problems (refused sign-ups with the reason
+    and a wrong answer as typed, failed sign-ins, refused invitation codes, blocked addresses;
+    `auth_events`, kept 90 days, never a password), and the way to invitations and Usage. The
+    sidebar's Admin button counts those waiting.
   - **About page** (`AboutView.tsx`, wording in `content.ts` `about`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA

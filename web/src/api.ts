@@ -145,6 +145,13 @@ export async function resetPassword(id: number): Promise<string> {
   return (await json<{ password: string }>(await post(`/api/admin/people/${id}/password`, {}))).password;
 }
 
+/** A sign-up or sign-in event for the admin page (never a password). */
+export type AuthEvent = { at: string; kind: string; label: string; address: string; who: string; detail: string };
+
+export async function getAuthEvents(days = 30): Promise<{ days: number; events: AuthEvent[] }> {
+  return json(await fetch(`/api/admin/events?days=${days}`));
+}
+
 export type SignupSettings = { question: string; answer: string; open: boolean };
 
 export async function getSignupSettings(): Promise<SignupSettings> {
