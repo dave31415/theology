@@ -11,7 +11,6 @@ export function Sidebar({
   onOpenAdmin,
   onOpenAbout,
   onOpenFeedback,
-  onOpenInvite,
   onOpenUsage,
   onOpenWhatsNew,
   onNewChat,
@@ -27,7 +26,6 @@ export function Sidebar({
   onOpenAdmin: () => void;
   onOpenAbout: () => void;
   onOpenFeedback: () => void;
-  onOpenInvite: () => void;
   onOpenUsage: () => void;
   onOpenWhatsNew: () => void;
   onNewChat: () => void;
@@ -77,14 +75,12 @@ export function Sidebar({
               Admin{me.waiting ? <span className="badge" aria-label={`${me.waiting} waiting for approval`}>{me.waiting}</span> : null}
             </button>
           )}
-          {me.auth && me.role === "owner" && (
-            <button className="btn wide" onClick={onOpenInvite}>
-              Invite a friend…
+          {/* the owner's invitations and usage are on the admin page (none without sign-in) */}
+          {!(me.auth && me.role === "owner") && (
+            <button className="btn wide" onClick={onOpenUsage}>
+              {me.role === "owner" ? "Usage…" : "Your usage…"}
             </button>
           )}
-          <button className="btn wide" onClick={onOpenUsage}>
-            {me.role === "owner" ? "Usage…" : "Your usage…"}
-          </button>
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
           </button>

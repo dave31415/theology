@@ -49,7 +49,7 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
    docker compose exec -it theo uv run theo user add YOUR_USERNAME --name "Your Name" --owner
    ```
 
-   Open `https://theo.example.com` and sign in. **Invite a friend…** in the sidebar makes an
+   Open `https://theo.example.com` and sign in. **Admin › Invite someone…** in the sidebar makes an
    invitation link to send them (one use, valid for 14 days).
 
    **If DNS isn't working yet**, start Theo alone (`docker compose up -d --build theo`), so Caddy
@@ -74,7 +74,7 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
 | **Read testers' feedback** | `deploy/feedback.sh` | Copies the Feedback-button messages and study mode's improvement notes from the server into `improvements/server/` (not in git) and shows what's new since last time. |
 | **Watch the log** | `deploy/logs.sh` | Follows Theo's log live; Ctrl-C stops watching, Theo keeps running. |
-| **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Usage…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
+| **See what it costs** | `deploy/theo.sh costs --days 30` | API cost by person, purpose, model and day (also **Admin › Usage and costs…** in the sidebar). The bill itself is on the Anthropic Console's Usage and Cost pages for Theo's workspace. |
 | **Manage accounts** | **Admin** in the sidebar | Approve people who signed up, set daily limits, disable accounts, give new passwords, and set the sign-up question. |
 | | `deploy/theo.sh user list` | Or any `theo` command, run inside the server's app: `user approve NAME`, `user add NAME --name "Full Name"`, `user password NAME`, `user disable NAME` (`--enable` to undo), `invite --note "Ben"`, `signup` (asks for the sign-up answer; `--close` closes sign-up), `usage`. |
 

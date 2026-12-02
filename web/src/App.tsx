@@ -358,10 +358,6 @@ export default function App() {
             setSidebarOpen(false);
             setSettingsOpen(true);
           }}
-          onOpenInvite={() => {
-            setSidebarOpen(false);
-            setInviteOpen(true);
-          }}
           onOpenUsage={() => {
             setSidebarOpen(false);
             setUsageOpen(true);
