@@ -7,7 +7,7 @@ export type FontSize = "small" | "medium" | "large";
 export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";
 /** Sent to the server when a chat starts (src/theo/prefs.py). */
-export type AnswerPrefs = { shelves: string[]; notes: string };
+export type AnswerPrefs = { shelves: string[] };
 
 /** Who the reader is and what answers should centre on (Settings › About you, and the lens in
  *  Answers). Stored here only for now: not yet sent to the server or used in answers. */
@@ -64,7 +64,7 @@ export const DEFAULTS: Settings = {
   theme: "system",
   fontSize: "medium",
   details: false,
-  answer: { shelves: [], notes: "" },
+  answer: { shelves: [] },
   length: "regular",
   sources: "collapsed",
   profile: { audience: "christian", tradition: "", lens: "reformed" },
@@ -78,7 +78,8 @@ export function fromStored(raw: string | null): Settings {
   if (!raw) return DEFAULTS;
   try {
     const saved = JSON.parse(raw);
-    const { length: oldLength, ...answer } = saved.answer ?? {}; // length used to live in answer
+    // length used to live in answer; free-text instructions (notes) are no longer kept or sent
+    const { length: oldLength, notes: _notes, ...answer } = saved.answer ?? {};
     return {
       ...DEFAULTS,
       ...saved,

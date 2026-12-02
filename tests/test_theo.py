@@ -125,7 +125,7 @@ def test_prefs_prompt():
     p = Prefs(shelves=["sermons", "nonsense", "sermons"], notes="  Give the\nGreek  ", length="terse")
     assert p.shelves == ["sermons"] and not hasattr(p, "length")   # length is no longer sent
     text = prompt_addition(p)
-    assert "sermons (Spurgeon)" in text and "Give the Greek" in text
+    assert "sermons (Spurgeon)" in text and "Greek" not in text    # free-text notes are ignored
     assert "weight of sources" in text                  # favouring adds to the rules, never replaces
 
 
@@ -134,7 +134,8 @@ def test_new_session_takes_prefs():
     c = TestClient(app)
     sid = c.post("/api/sessions", json={"prefs": {"shelves": ["history"]}}).json()["id"]
     assert sessions.get(sid).prefs.shelves == ["history"]
-    assert c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).status_code == 422
+    sid = c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).json()["id"]   # old clients
+    assert not hasattr(sessions.get(sid).prefs, "notes")
     assert [s["id"] for s in c.get("/api/shelves").json()][0] == "standards"
 
 

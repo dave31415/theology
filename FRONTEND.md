@@ -144,8 +144,11 @@ Other?:
     Stored only, not used yet: they're for adapting answers to the reader (DESIGN.md).
   - **Answers** (`settings/Answers.tsx`):
     - **Answers centre on** (Reformed, my own tradition, balanced Christianity): stored only, not used yet.
-    - **Favoured shelves** and **other instructions** go to the agent: `src/theo/prefs.py` appends
-      them to the study prompt when a chat starts. They add to the study rules and never relax them.
+    - **Favoured shelves** go to the agent: `src/theo/prefs.py` appends them to the study prompt
+      when a chat starts. They add to the study rules and never relax them.
+  - **No free text in Settings:** every setting is a fixed choice, so each piece of prompt wording
+    is known and can be reviewed and tested. Readers ask for anything else in their question. (The
+    "Other instructions" box was removed for this; "Other" in About you adds nothing.)
     - Which answer length shows first.
   - **Display** (`settings/Display.tsx`): theme, text size, the Sources list (collapsed, expanded or
     hidden) and, for the owner, technical details. None of it reaches the agent.

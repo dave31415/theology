@@ -66,7 +66,8 @@ describe("fromStored", () => {
   it("fills defaults and migrates the old length setting", () => {
     expect(fromStored(null).theme).toBe("system");
     const s = fromStored(JSON.stringify({ theme: "dark", answer: { length: "terse", notes: "short" } }));
-    expect([s.theme, s.length, s.answer.notes, s.answer.shelves]).toEqual(["dark", "terse", "short", []]);
+    expect([s.theme, s.length, s.answer.shelves]).toEqual(["dark", "terse", []]);
+    expect(s.answer).not.toHaveProperty("notes"); // the old free-text instructions are dropped
     expect(fromStored("not json").theme).toBe("system");
   });
   it("gives settings saved before About you a default profile, and keeps a saved one", () => {

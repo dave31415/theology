@@ -8,7 +8,7 @@ const LENGTHS: { id: Length; label: string; hint: string }[] = [
   { id: "terse", label: "Terse", hint: "A one-paragraph summary of the regular answer" },
 ];
 
-/** Settings › Answers. Length is display (which tab shows first); shelves and notes go to the agent
+/** Settings › Answers. Length is display (which tab shows first); favoured shelves go to the agent
  *  when a chat starts; the lens isn't used yet. */
 export function Answers({ settings, onSettings }: { settings: Settings; onSettings: (s: Partial<Settings>) => void }) {
   const [shelves, setShelves] = useState<Shelf[]>([]);
@@ -93,18 +93,6 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
           ))}
         </div>
         <p className="muted small">{content.shelvesNote}</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Other instructions</legend>
-        <textarea
-          aria-label="Other instructions"
-          value={a.notes}
-          maxLength={600}
-          rows={3}
-          placeholder="e.g. Explain technical terms. Give the Greek or Hebrew where it matters."
-          onChange={(e) => setAnswer({ notes: e.target.value })}
-        />
       </fieldset>
     </>
   );
