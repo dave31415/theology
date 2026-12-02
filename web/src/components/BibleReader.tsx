@@ -443,8 +443,8 @@ export function BibleReader({
             // a quick explanation in the side panel; the full answer is a click away there
             asked.current += 1;
             onOpen(explainTarget(selRef, question, asked.current));
+            // the verses stay chosen, beside their explanation; Clear unchooses them
             setQuestion("");
-            setPicked({});
           }}
         >
           <div className="reader-ask-head">
