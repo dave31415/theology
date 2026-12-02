@@ -108,6 +108,8 @@ def connect() -> sqlite3.Connection:
     if "status" not in columns:                                       # added 2026-12: sign-up
         db.execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'")
         db.execute("ALTER TABLE users ADD COLUMN daily_limit INTEGER")
+    if "approved_at" not in columns:                                  # added 2026-12: approval starts the day afresh
+        db.execute("ALTER TABLE users ADD COLUMN approved_at TEXT")
     # when answer settings moved from the browser to the account (2026-12): an older account
     # takes its browser's settings once (adopts_browser_prefs); a newer one starts from the defaults
     db.execute("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)", (_now().isoformat(),))
@@ -191,8 +193,11 @@ def set_status(user_id: int, status: str) -> None:
     """Approve someone ("approved"), or put them back on the trial ("trial")."""
     if status not in STATUSES:
         raise AccountError(f"Unknown status {status!r}")
+    # approving starts the daily allowance afresh: free questions don't count against the first day
+    approved_at = _now().isoformat() if status == "approved" else None
     with connect() as db:
-        if not db.execute("UPDATE users SET status=? WHERE id=?", (status, user_id)).rowcount:
+        if not db.execute("UPDATE users SET status=?, approved_at=? WHERE id=?",
+                          (status, approved_at, user_id)).rowcount:
             raise AccountError(f"No user {user_id}")
 
 
@@ -512,12 +517,13 @@ def daily_limit(user: User) -> int | None:
 
 def allowance(user: User) -> dict:
     """What the user may still ask: {"kind": "none" | "trial" | "daily", "used", "limit"}. On the
-    trial, questions are counted over all time; once approved, over the last 24 hours."""
+    trial, questions are counted over all time; once approved, over the last 24 hours, but not
+    from before the approval (the free questions don't use up the first day)."""
     if user.is_owner:
         return {"kind": "none", "used": questions_today(user), "limit": None}
     if user.status == "trial":
         return {"kind": "trial", "used": questions_in(user, 36500), "limit": trial_questions()}
-    return {"kind": "daily", "used": questions_today(user), "limit": daily_limit(user)}
+    return {"kind": "daily", "used": _questions_toward_today(user), "limit": daily_limit(user)}
 
 
 def people() -> list[dict]:
@@ -536,6 +542,18 @@ def people() -> list[dict]:
 
 def questions_today(user: User) -> int:
     return questions_in(user, 1)
+
+
+def _questions_toward_today(user: User) -> int:
+    """Questions in the last 24 hours since the account was approved (all of them, for an account
+    approved from the start)."""
+    since = (_now() - timedelta(days=1)).isoformat()
+    with connect() as db:
+        row = db.execute("SELECT approved_at FROM users WHERE id=?", (user.id,)).fetchone()
+        if row and row["approved_at"] and row["approved_at"] > since:
+            since = row["approved_at"]
+        return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
+                          (user.id, since)).fetchone()[0]
 
 
 def questions_in(user: User, days: int) -> int:

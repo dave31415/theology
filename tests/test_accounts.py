@@ -170,7 +170,7 @@ def test_signup_trial_then_approval(monkeypatch):
     assert c.get("/api/admin/people").status_code == 403                 # the owner's only
 
     assert owner.post(f"/api/admin/people/{row['id']}", json={"approved": True, "limit": 3}).status_code == 200
-    assert c.get("/api/me").json()["quota"] == {"kind": "daily", "used": 2, "limit": 3}
+    assert c.get("/api/me").json()["quota"] == {"kind": "daily", "used": 0, "limit": 3}   # a fresh day
     assert owner.post(f"/api/admin/people/{row['id']}", json={"default_limit": True}).status_code == 200
     assert c.get("/api/me").json()["quota"]["limit"] == 10
     assert owner.get("/api/me").json()["waiting"] == 0
@@ -370,3 +370,29 @@ def test_admin_settings():
     assert owner.put("/api/admin/settings", json={"site_url": "theo.example.org"}).status_code == 400
     link = owner.post("/api/invitations", json={"note": "x"}).json()
     assert link["link"].startswith("https://theo.example.org/join/") and link["path"].startswith("/join/")
+
+
+def test_each_question_counts_until_the_limit():
+    """The check every answer, Go deeper and refresh goes through (chat._spend), run directly:
+    it counts each question, then refuses, on the trial and once approved."""
+    from fastapi import HTTPException
+    from theo.routes.chat import _spend
+    accounts.create_user("owner", "David", "a long password", "owner")
+    accounts.set_limits({"trial_questions": 3, "daily_questions": 2})
+    ruth = accounts.create_user("ruth@example.com", "Ruth", "a long password", status="trial")
+    for kind in ("answer", "deeper", "refresh"):
+        _spend(ruth, kind)
+    assert accounts.allowance(ruth) == {"kind": "trial", "used": 3, "limit": 3}
+    with pytest.raises(HTTPException) as refused:
+        _spend(ruth, "answer")
+    assert refused.value.status_code == 429 and "3 free questions" in refused.value.detail
+    assert accounts.allowance(ruth)["used"] == 3                     # a refusal isn't counted
+    accounts.set_status(ruth.id, "approved")
+    ruth = accounts.authenticate("ruth@example.com", "a long password")
+    assert accounts.allowance(ruth) == {"kind": "daily", "used": 0, "limit": 2}   # approval starts afresh
+    _spend(ruth, "answer")
+    _spend(ruth, "answer")
+    with pytest.raises(HTTPException) as refused:
+        _spend(ruth, "answer")
+    assert "today's limit of 2" in refused.value.detail
+    assert accounts.questions_in(ruth, 1) == 5                       # all still on record
