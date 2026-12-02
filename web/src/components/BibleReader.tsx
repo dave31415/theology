@@ -2,7 +2,7 @@
 // reader nears either end), a book › chapter › verse picker and a box for typing a reference, and
 // verses that can be selected to ask Theo about them. It stays mounted while the reader is
 // elsewhere, and remembers its place per browser (reading.ts), so closing it loses nothing.
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { OnThisPassage, versesOf, type Chapter } from "./BibleView";
 import {
@@ -252,8 +252,14 @@ export function BibleReader({
   }, [active, picker, current]);
 
   const ords: Record<string, number> = Object.fromEntries(outline.map((b) => [b.name, b.ord]));
-  const toggle = (c: Chapter, n: number, text: string) => {
-    if (window.getSelection()?.toString()) return; // selecting text to copy, not a verse
+  // A click selects a verse; dragging selects text to copy instead. A small wobble during a click
+  // still counts as a click (it would otherwise select a digit or two and the click be lost).
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const toggle = (e: MouseEvent, c: Chapter, n: number, text: string) => {
+    const d = down.current;
+    if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return; // a drag: selecting text
+    if (window.getSelection()?.toString()) window.getSelection()?.removeAllRanges();
+    if (e.detail > 1) return; // the second click of a double-click: one click, not on and off
     const key = verseKey(c.book, c.chapter, n);
     setPicked((p) => {
       const q = { ...p };
@@ -356,7 +362,8 @@ export function BibleReader({
                       key={v.n}
                       data-v={key}
                       className={`verse ${c.highlight.includes(v.n) ? "hl" : ""} ${picked[key] ? "picked" : ""} ${v.omitted ? "omitted" : ""}`}
-                      onClick={() => toggle(c, v.n, v.text)}
+                      onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+                      onClick={(e) => toggle(e, c, v.n, v.text)}
                     >
                       <sup className="vnum">{v.n}</sup>{" "}
                       {v.omitted ? (

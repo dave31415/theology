@@ -489,6 +489,7 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .reader-scroll .verse { font-size: 1.0625rem; line-height: 1.7; cursor: pointer; scroll-margin-top: 12px; }
 .reader-scroll .verse:hover { background: var(--surface-2); }
 .verses .verse.picked { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.reader-scroll .vnum { user-select: none; -webkit-user-select: none; }
 .verse.picked .vnum { color: var(--accent); font-weight: 600; }
 .reader-edge { text-align: center; font-style: italic; margin: 24px auto; }
 .reader-tip { text-align: center; font-family: var(--sans); margin-top: 20px; }
