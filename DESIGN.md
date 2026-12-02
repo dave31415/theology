@@ -1024,7 +1024,8 @@ refactors after them are checked.
   defined once, under `shelves:` in `catalog.yaml`; `query.CATEGORY_ORDER`, the library page and
   `prefs.SHELVES` read them. `st catalog --check` flags a category on no shelf.
 - The client's subject-specific wording (welcome text, example questions, the preferences note)
-  is in `web/src/content.ts`. Kept in the client rather than served by an `/api/app` endpoint,
+  is in `web/src/content.ts`, with the longer passages (About, welcome, example questions, the
+  invitation message) as Markdown files in `web/src/text/`, imported with `?raw`. Kept in the client rather than served by an `/api/app` endpoint,
   which would add a fetch and a loading state for no gain.
 
 **Step 5. Citation styles by name** *(done 2026-11-30)*
