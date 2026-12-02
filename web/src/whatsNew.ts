@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Saved conversations without a title of their own are named from the first question without cutting a word in half, and without openers like \"Briefly:\".",
       "Under each answer, Settings used (closed until you open it) shows the settings it was answered with: who you said you are, your church background and what answers centre on. Saved conversations keep them for each question.",
       "The Formula of Concord (the Lutheran confession) is now split into its articles, so answers can point to the right one, such as its article on the Lord's Supper.",
       "More of the sources listed under an answer open when you click them, and answers no longer begin with a stray title.",

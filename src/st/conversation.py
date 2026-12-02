@@ -130,11 +130,32 @@ def _source(node_id: str) -> str:
         return f"`{node_id}`"
 
 
+SMALL = {"a", "an", "and", "the", "of", "to", "in", "on", "for", "or", "with", "by", "about", "what", "how"}
+
+
+def short_title(question: str, limit: int = 50) -> str:
+    """A title from the first question, for a conversation Claude Code gave none: without a
+    leading instruction ('Briefly:', 'In one short paragraph:'), cut at a word, with '…'."""
+    q = " ".join(question.split())
+    if m := re.match(r"([A-Za-z][A-Za-z ,']{0,40}):\s+(\S.*)", q):    # 'Briefly: …' (not 'Rom 8:28')
+        if len(m.group(1).split()) <= 5:
+            q = m.group(2)
+    q = q[:1].upper() + q[1:]
+    if len(q) <= limit:
+        return q
+    if m := re.match(r"(.{12,%d}?[?!])\s" % limit, q):          # the first question, if it fits
+        return m.group(1)
+    words = q[:limit + 1].split()[:-1] or [q[:limit]]      # drop the word the limit cut
+    while len(words) > 1 and words[-1].lower().strip(",;:") in SMALL:
+        words.pop()
+    return " ".join(words).rstrip(",;:.-—") + "…"
+
+
 def render(title: str | None, turns: list[dict], settings: list | None = None) -> str:
     """settings: per turn, the reader's settings it was answered with ([[name, value], ...]) or
     None; shown after Passages read."""
     date = _local_date(turns[0]["time"])
-    out = [f"# {title or turns[0]['q'][:60]}", "", f"*{date}*", ""]
+    out = [f"# {title or short_title(turns[0]['q'])}", "", f"*{date}*", ""]
     for i, t in enumerate(turns):
         q = t["q"].strip()
         if "\n" in q or len(q) > 120:

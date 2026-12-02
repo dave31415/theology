@@ -378,3 +378,15 @@ def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
     assert md.index("A child, with a parent") < md.index("And faith?") < md.index("A pastor or teacher")
     monkeypatch.delenv("THEO_SETTINGS")          # terminal study mode: nothing to show
     assert "Settings used" not in C.render(None, [{"q": "Q", "answer": ["A"], "read": [], "time": None}])
+
+
+def test_short_titles():
+    """A conversation Claude Code gave no title is named from its first question, cut at a word."""
+    from st.conversation import short_title as t
+    assert t("Briefly: what do our standards say about the extent of the atonement, and does anyone "
+             "in the library disagree?") == "What do our standards say about the extent…"
+    assert t("Briefly: how should I fight a besetting sin? Use whatever in the library helps.") == \
+        "How should I fight a besetting sin?"
+    assert t("What is Rom. 8:28 about? And how do Calvin and Henry differ on it?") == "What is Rom. 8:28 about?"
+    assert t("Who made me?") == "Who made me?"
+    assert all(len(t("word " * 40)) <= 51 for _ in [0])
