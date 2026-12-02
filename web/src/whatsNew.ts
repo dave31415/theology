@@ -5,6 +5,13 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-02",
+    items: [
+      "Choose your Bible in Settings › Answers: the King James Version, or the Berean Standard Bible in modern English. Answers quote it when they bring in a verse, and the Bible reader opens in it, with a KJV/BSB switch at the top. Quotations from the authors and the confessions stay in the Bible they used.",
+      "Where the Berean Standard Bible leaves out a verse that the King James has (such as Acts 8:37), the Bible reader shows it from the King James with a note that the earliest manuscripts lack it.",
+    ],
+  },
+  {
     date: "2026-12-01",
     items: [
       "Fixes: the Vatican Council's decrees are no longer labelled as an Orthodox confession; a list of Bible references across several books (John 15:5; 1 Cor. 6:17) is looked up correctly; and when a book isn't available to you, Theo says so instead of searching for it.",

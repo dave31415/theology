@@ -15,7 +15,7 @@ import yaml
 
 from st.paths import ROOT
 
-DEFAULT_AUDIENCE, DEFAULT_LENS = "christian", "reformed"
+DEFAULT_AUDIENCE, DEFAULT_LENS, DEFAULT_BIBLE = "christian", "reformed", "kjv"
 
 
 @lru_cache(maxsize=1)
@@ -35,6 +35,10 @@ def lenses() -> set[str]:
     return set(wording()["lenses"])
 
 
+def bibles() -> set[str]:
+    return set(wording()["bibles"])
+
+
 def _lens(lens: str, tradition: dict | None) -> tuple[str, str]:
     """→ (which lens answers really lean towards: reformed, balanced or own, and its text).
     'My own tradition' with no tradition that has standards falls back to the default."""
@@ -46,7 +50,8 @@ def _lens(lens: str, tradition: dict | None) -> tuple[str, str]:
     return "reformed", ""
 
 
-def section(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = DEFAULT_LENS) -> str:
+def section(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = DEFAULT_LENS,
+            bible: str = DEFAULT_BIBLE) -> str:
     """The '# The reader' text for these settings, or "" when they add nothing."""
     w = wording()
     parts = [w["audiences"].get(audience, w["audiences"][DEFAULT_AUDIENCE]).get("text", "").strip()]
@@ -60,11 +65,13 @@ def section(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = D
             parts.append(w["voice"]["outside"].strip())
         if real and not inside:
             parts.append(w["voice"]["background"].format(**t).strip())
+    parts.append((w["bibles"].get(bible) or {}).get("text", "").strip())
     parts = [p for p in parts if p]
     return "# The reader\n\n" + "\n\n".join(parts) if parts else ""
 
 
-def describe(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = DEFAULT_LENS) -> list[list[str]]:
+def describe(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = DEFAULT_LENS,
+             bible: str = DEFAULT_BIBLE) -> list[list[str]]:
     """The settings as the reader chose them, in the Settings page's own words, for Settings used
     under each answer: [[name, value], ...]. 'My own tradition' says when answers fell back to
     Reformed theology (a background whose standards answers can't centre on)."""
@@ -79,7 +86,8 @@ def describe(audience: str = DEFAULT_AUDIENCE, tradition: str = "", lens: str = 
                                                 f", so {w['lenses'][DEFAULT_LENS]['label']}")
     return [["About you", a["label"]],
             ["Church background", t["label"] if t else "Not set"],
-            ["Answers centre on", lens_label]]
+            ["Answers centre on", lens_label],
+            ["Bible", (w["bibles"].get(bible) or w["bibles"][DEFAULT_BIBLE])["label"]]]
 
 
 def summary_note(audience: str) -> str:

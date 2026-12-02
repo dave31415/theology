@@ -6,8 +6,14 @@ export type FontSize = "small" | "medium" | "large";
 /** Which version of an answer is shown first. */
 export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";
-/** Favoured shelves (Settings › Answers). */
-export type AnswerPrefs = { shelves: string[] };
+/** The Bible answers quote verses from, and the Bible reader opens in (study/reader.yaml bibles). */
+export type Bible = "kjv" | "bsb";
+export const BIBLES: { id: Bible; label: string; hint: string }[] = [
+  { id: "kjv", label: "King James Version", hint: "The Bible of the older authors and the Westminster proof texts" },
+  { id: "bsb", label: "Berean Standard Bible", hint: "Modern English" },
+];
+/** Favoured shelves and the reader's Bible (Settings › Answers). */
+export type AnswerPrefs = { shelves: string[]; bible: Bible };
 
 /** Who the reader is and what answers lean towards (Settings › About you, and the lens in
  *  Answers). Stored per browser; sent when a chat starts (chatPrefs). */
@@ -72,7 +78,7 @@ export const DEFAULTS: Settings = {
   theme: "system",
   fontSize: "medium",
   details: false,
-  answer: { shelves: [] },
+  answer: { shelves: [], bible: "kjv" },
   length: "regular",
   sources: "collapsed",
   profile: { audience: "christian", tradition: "", lens: "reformed" },
@@ -80,6 +86,8 @@ export const DEFAULTS: Settings = {
 
 /** How answers show their Sources section. */
 export const SourcesContext = createContext<SourcesMode>("collapsed");
+/** The Bible the reader opens chapters in. */
+export const BibleContext = createContext<Bible>("kjv");
 
 /** Settings as stored by any earlier version, with defaults for anything missing. */
 export function fromStored(raw: string | null): Settings {
@@ -91,7 +99,7 @@ export function fromStored(raw: string | null): Settings {
     return {
       ...DEFAULTS,
       ...saved,
-      answer: { ...DEFAULTS.answer, ...answer },
+      answer: { ...DEFAULTS.answer, ...answer, bible: answer.bible === "bsb" ? "bsb" : "kjv" },
       // a blank audience was saved by the first Settings build, before it had a default
       profile: { ...DEFAULTS.profile, ...saved.profile, audience: saved.profile?.audience || DEFAULTS.profile.audience },
       length: saved.length ?? (oldLength === "terse" ? "terse" : "regular"),

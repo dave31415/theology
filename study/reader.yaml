@@ -123,3 +123,21 @@ voice:
   background: >-
     The reader's own background is {name}. Where the answer differs from {name} teaching, note it
     briefly and fairly, without arguing the reader out of it.
+
+# The reader's Bible (Settings › Answers): the version answers quote when they bring in a verse
+# themselves. Authors' quotations always stay in the author's own Bible.
+bibles:
+  kjv:         # the default: study/CLAUDE.md (Scripture) already cites the KJV
+    label: "King James Version"
+    text: ""
+  bsb:
+    label: "Berean Standard Bible"
+    text: >-
+      **This reader's Bible: the Berean Standard Bible (BSB).** When you quote a verse yourself,
+      look it up in the BSB (`uv run st verse "…" -v bsb`) and cite it as `Rom. 3:24 (BSB)`. This
+      changes only Scripture you bring in: quotations from an author, a confession or a catechism
+      stay exactly as written, in that author's Bible, and when you discuss a verse an author
+      argues from, keep the author's wording. When an argument turns on a word the BSB renders
+      differently (Rom. 3:25 "atoning sacrifice", where the KJV and the Reformed writers have
+      "propitiation"), show both and the Greek or Hebrew. If the BSB leaves a verse out (Acts 8:37,
+      1 John 5:7's Trinitarian clause), quote the KJV and say the BSB omits it.

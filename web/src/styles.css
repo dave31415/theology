@@ -456,3 +456,8 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .my-feedback li { border-top: 1px solid var(--border); padding-top: 8px; font-size: 0.9375rem; }
 .af-scale { display: inline-flex; gap: 4px; }
 .af-scale .af-btn { min-width: 28px; font-variant-numeric: tabular-nums; font-size: 0.875rem; }
+
+/* Bible reader: KJV / BSB switch, and verses the chosen Bible leaves out (shown from the KJV) */
+.bible-versions { float: right; display: inline-flex; gap: 8px; font-weight: normal; }
+.bible-versions .link-btn.active { font-weight: 600; text-decoration: none; color: var(--text); }
+.verse.omitted { opacity: 0.8; font-style: italic; }

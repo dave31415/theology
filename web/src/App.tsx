@@ -19,7 +19,7 @@ import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
-import { chatPrefs, SourcesContext, useSettings } from "./settings";
+import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -315,6 +315,7 @@ export default function App() {
 
   return (
     <SourcesContext.Provider value={settings.sources}>
+    <BibleContext.Provider value={settings.answer.bible}>
       <div className={`app ${panel.passage || panel.bible || panel.commentary ? "with-panel" : ""}`}>
         <Sidebar
           open={sidebarOpen}
@@ -415,6 +416,7 @@ export default function App() {
           }
         />
       </div>
+    </BibleContext.Provider>
     </SourcesContext.Provider>
   );
 }

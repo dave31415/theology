@@ -1,6 +1,7 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
 // across books, and what the library has on the passage (commentaries and sermons).
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { BIBLES, BibleContext, type Bible } from "../settings";
 
 type Chapter = {
   ref: string;
@@ -8,6 +9,7 @@ type Chapter = {
   chapter: number;
   version: string;
   verses: { n: number; text: string }[];
+  omitted?: { n: number; kjv: string }[]; // verses this Bible leaves out, with the KJV text
   highlight: number[];
   prev: string | null;
   next: string | null;
@@ -82,6 +84,9 @@ export function BibleView({
   onOpen: (t: string) => void;
 }) {
   const [ref, setRef] = useState(reference);
+  const preferred = useContext(BibleContext);
+  const [version, setVersion] = useState<Bible>(preferred);
+  useEffect(() => setVersion(preferred), [preferred]);
   const [data, setData] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,7 +99,7 @@ export function BibleView({
     let live = true;
     setError(null);
     setLoading(true);
-    fetch(`/api/bible?ref=${encodeURIComponent(ref)}&version=kjv`)
+    fetch(`/api/bible?ref=${encodeURIComponent(ref)}&version=${version}`)
       .then(async (r) => {
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? r.statusText);
         return r.json();
@@ -110,7 +115,7 @@ export function BibleView({
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref]);
+  }, [ref, version]);
 
   // Show the highlighted verses (or the top of a chapter reached by paging). When the section
   // is resized (another section opens beside it), re-centre them, unless the reader has scrolled.
@@ -152,6 +157,14 @@ export function BibleView({
     return () => window.removeEventListener("keydown", onKey);
   }, [data, loading, active]);
 
+  const label = (b: Bible) => b.toUpperCase();
+  const verses = data
+    ? [
+        ...data.verses.map((v) => ({ n: v.n, text: v.text, omitted: false })),
+        ...(data.omitted ?? []).map((v) => ({ n: v.n, text: v.kjv, omitted: true })),
+      ].sort((a, b) => a.n - b.n)
+    : [];
+
   const nav = data && (
     <div className="bible-nav">
       <button className="btn" disabled={!data.prev || loading} onClick={() => data.prev && setRef(data.prev)}>
@@ -172,6 +185,19 @@ export function BibleView({
           {nav}
           <h3 className="bible-title">
             {data.book} {data.chapter}
+            <span className="bible-versions" role="group" aria-label="Bible">
+              {BIBLES.map((b) => (
+                <button
+                  key={b.id}
+                  className={`link-btn small ${version === b.id ? "active" : ""}`}
+                  aria-pressed={version === b.id}
+                  title={b.label}
+                  onClick={() => setVersion(b.id)}
+                >
+                  {label(b.id)}
+                </button>
+              ))}
+            </span>
           </h3>
           <OnThisPassage
             passage={
@@ -182,9 +208,19 @@ export function BibleView({
             onOpen={onOpen}
           />
           <div className="verses">
-            {data.verses.map((v) => (
-              <p key={v.n} className={`verse ${data.highlight.includes(v.n) ? "hl" : ""}`}>
-                <sup className="vnum">{v.n}</sup> {v.text}
+            {verses.map((v) => (
+              <p key={v.n} className={`verse ${data.highlight.includes(v.n) ? "hl" : ""} ${v.omitted ? "omitted" : ""}`}>
+                <sup className="vnum">{v.n}</sup>{" "}
+                {v.omitted ? (
+                  <>
+                    <span className="muted small">
+                      Not in the {label(version)}: the earliest manuscripts lack this verse. In the KJV:
+                    </span>{" "}
+                    {v.text}
+                  </>
+                ) : (
+                  v.text
+                )}
               </p>
             ))}
           </div>

@@ -340,7 +340,7 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
                                                      "(default kjv,asv,bsb)"),
           max_verses: int = typer.Option(40, "--max-verses", "-m")):
     """Look up a Bible passage in one or more public-domain versions."""
-    from st.bible import LXX, VERSIONS, lxx_psalm, parse
+    from st.bible import LXX, VERSIONS, lxx_psalm, omitted, parse
     labels = {v: lab for v, _, lab, _ in VERSIONS}
     try:
         refs = parse(ref)
@@ -359,18 +359,21 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
                 if c1 != r.ch1:
                     note = f" *(LXX Ps {c1}; verse numbers may be offset by the title)*"
             rows = Q.verses(db, rr, v)
+            gaps = omitted(db, rr, v)
+            left_out = "".join(f"\n  - *The {labels[v]} leaves out {c}:{n} (the earliest manuscripts lack it). "
+                               f"KJV: {t}*" for c, n, t in gaps)
             if not rows:
-                typer.echo(f"- {labels[v]}: (not in this version)")
+                typer.echo(f"- {labels[v]}: (not in this version)" if not gaps else f"- {labels[v]}:{left_out}")
                 continue
             more = len(rows) > max_verses
             rows = rows[:max_verses]
             if len(rows) == 1:
-                typer.echo(f"- {labels[v]}{note}: {rows[0]['text']}")
+                typer.echo(f"- {labels[v]}{note}: {rows[0]['text']}{left_out}")
             else:
                 multi = rows[0]["chapter"] != rows[-1]["chapter"]
                 body = " ".join((f"[{x['chapter']}:{x['verse']}] " if multi else f"[{x['verse']}] ") + x["text"]
                                 for x in rows)
-                typer.echo(f"- {labels[v]}{note}: {body}" + (" … [more verses; use -m]" if more else ""))
+                typer.echo(f"- {labels[v]}{note}: {body}" + (" … [more verses; use -m]" if more else "") + left_out)
         typer.echo("")
 
 

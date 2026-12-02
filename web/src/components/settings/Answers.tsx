@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { content } from "../../content";
 import { listShelves, type Shelf } from "../../api";
-import { NOT_A_TRADITION, TRADITIONS, type Lens, type Length, type Settings } from "../../settings";
+import { BIBLES, NOT_A_TRADITION, TRADITIONS, type Lens, type Length, type Settings } from "../../settings";
 
 const LENGTHS: { id: Length; label: string; hint: string }[] = [
   { id: "regular", label: "Regular", hint: "One to three paragraphs (the default)" },
@@ -68,6 +68,22 @@ export function Answers({ settings, onSettings }: { settings: Settings; onSettin
           Theo was built from a Reformed perspective, and its library is strongest there. Another choice shifts
           the emphasis, not the substance, and Theo will say when the library is thin on a tradition. You can
           always ask about another tradition in your question.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bible</legend>
+        {BIBLES.map((b) => (
+          <label key={b.id} className="choice">
+            <input type="radio" name="bible" checked={a.bible === b.id} onChange={() => setAnswer({ bible: b.id })} />
+            <span>
+              {b.label} <span className="muted small">— {b.hint}</span>
+            </span>
+          </label>
+        ))}
+        <p className="muted small">
+          The version answers quote when they bring in a verse, and the one the Bible reader opens in. Quotations
+          from the authors and the confessions stay in the Bible they used.
         </p>
       </fieldset>
 

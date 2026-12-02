@@ -80,6 +80,11 @@ describe("fromStored", () => {
     expect([s.profile.audience, s.profile.tradition, s.profile.lens]).toEqual(["student", "catholic", "reformed"]);
     expect(fromStored(JSON.stringify({ profile: { audience: "" } })).profile.audience).toBe("christian");
   });
+  it("defaults the Bible to the KJV, keeps the BSB, and ignores anything else", () => {
+    expect(fromStored(JSON.stringify({ answer: { shelves: ["history"] } })).answer).toEqual({ shelves: ["history"], bible: "kjv" });
+    expect(fromStored(JSON.stringify({ answer: { bible: "bsb" } })).answer.bible).toBe("bsb");
+    expect(fromStored(JSON.stringify({ answer: { bible: "niv" } })).answer.bible).toBe("kjv");
+  });
 });
 
 import { duration } from "../components/Chat";
