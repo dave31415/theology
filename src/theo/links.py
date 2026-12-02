@@ -37,16 +37,24 @@ def read_ids(commands: list[str]) -> list[str]:
     return out
 
 
+def _key(line: str) -> str:
+    """A source line for matching: the agent sometimes retypes a bullet instead of pasting it,
+    with straight quotes for curly ones, a hyphen for a dash or the emphasis stars dropped."""
+    t = line.strip().translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                                              "\u2013": "-", "\u2014": "-", "*": None, "_": None}))
+    return " ".join(t.split()).casefold()
+
+
 def link_sources(answer: str, lines: dict[str, str]) -> str:
     """Make each bullet `- <source line>` in answer a link to its node.
 
     lines maps a node ID to its source line (as `st sources` prints it). A bullet that matches
     no line is left as it is."""
-    by_line = {line.strip(): nid for nid, line in lines.items()}
+    by_line = {_key(line): nid for nid, line in lines.items()}
 
     def sub(m: re.Match) -> str:
         text = m.group(2).strip()
-        nid = by_line.get(text)
+        nid = by_line.get(_key(text))
         if not nid:
             return m.group(0)
         label = text.replace("[", "\\[").replace("]", "\\]")

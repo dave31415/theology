@@ -40,6 +40,6 @@ export const content = {
     "After that, sign in at {site}. You get {questions} questions a day for now.\n\n" +
     "There's a Feedback button in the menu; please use it!\n\n" +
     "It's private between us friends, but not yet confidential: I can see stored conversations.",
-  /** Under the favoured-shelves checkboxes in Answer preferences. */
+  /** Under the favoured-shelves checkboxes in Settings › Answers. */
   shelvesNote: "Scripture and the Westminster Standards still come first; these shelves are searched as well.",
 };

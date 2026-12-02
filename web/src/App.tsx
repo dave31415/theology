@@ -19,11 +19,10 @@ import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
-import { SourcesContext, useSettings } from "./settings";
-import { DisplayDialog } from "./components/DisplayDialog";
+import { chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
-import { PrefsDialog } from "./components/PrefsDialog";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { InviteDialog } from "./components/InviteDialog";
 import { UsageDialog } from "./components/UsageDialog";
 import { WhatsNewDialog } from "./components/WhatsNew";
@@ -50,8 +49,7 @@ export default function App() {
   const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
   const openItem = useCallback((target: string) => setPanel((p) => openInPanel(p, target)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
-  const [displayOpen, setDisplayOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
@@ -64,7 +62,7 @@ export default function App() {
   // Server chats opened by resuming one; the server can't refresh their answers (yet).
   const resumed = useRef(new Set<string>());
   const openSession = async (resume: string | null) => {
-    const id = await newSession(resume, settings.answer);
+    const id = await newSession(resume, chatPrefs(settings));
     if (resume) resumed.current.add(id);
     return id;
   };
@@ -122,6 +120,7 @@ export default function App() {
         t.timing = e.timing ?? null;
         t.conversation = e.conversation ?? t.conversation ?? null;
         t.cached = e.cached;
+        t.settings = e.settings ?? t.settings ?? null;
       }
       return [...ts.slice(0, -1), t];
     });
@@ -161,7 +160,7 @@ export default function App() {
           session.current = await openSession(conversation.current);
         } catch {
           conversation.current = null;
-          session.current = await newSession(null, settings.answer);
+          session.current = await newSession(null, chatPrefs(settings));
           setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
         }
         await sendMessage(session.current, text, apply);
@@ -190,7 +189,7 @@ export default function App() {
     updateTurn(gen, idx, (t) => ({ ...t, working: "terse" }));
     try {
       const parts = splitAnswer(regular);
-      const r = await summarize(parts.main);
+      const r = await summarize(parts.main, settings.profile.audience);
       const terse = r.text + (parts.sources ? `\n\n**Sources**\n${parts.sources}` : "");
       updateTurn(gen, idx, (t) => ({
         ...t,
@@ -321,13 +320,9 @@ export default function App() {
           open={sidebarOpen}
           conversations={conversations}
           current={view.kind === "saved" ? view.name : null}
-          onOpenPrefs={() => {
+          onOpenSettings={() => {
             setSidebarOpen(false);
-            setPrefsOpen(true);
-          }}
-          onOpenDisplay={() => {
-            setSidebarOpen(false);
-            setDisplayOpen(true);
+            setSettingsOpen(true);
           }}
           onOpenInvite={() => {
             setSidebarOpen(false);
@@ -400,8 +395,7 @@ export default function App() {
           )}
         </main>
         {(panel.passage || panel.bible || panel.commentary) && <SidePanel state={panel} onChange={setPanel} onOpen={openItem} />}
-        <PrefsDialog open={prefsOpen} settings={settings} onSettings={setSettings} onClose={() => setPrefsOpen(false)} />
-        <DisplayDialog open={displayOpen} settings={settings} onSettings={setSettings} onClose={() => setDisplayOpen(false)} />
+        <SettingsDialog open={settingsOpen} settings={settings} onSettings={setSettings} onClose={() => setSettingsOpen(false)} />
         <InviteDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
         <WhatsNewDialog open={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
         {me.role === "owner" ? (

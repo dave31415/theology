@@ -19,6 +19,7 @@ titles ("BOOK FIRST", "Chapter 3.", "Lecture IV.", "IX. …") to give readable I
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,8 +33,9 @@ FRONT = re.compile(r"^(preface|prefatory|dedication|translator|editor|advertisem
 ORDINAL = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
            "eighth": 8, "ninth": 9, "tenth": 10}
 NUMBERED = re.compile(
-    r"^(?:(book|part|chapter|lecture|section|sermon|article|discourse|essay|letter|period|division|"
-    r"lect\.|ch\.|chap\.)\s+)?"
+    # 'Question. 2 - …' (the Summa's form) as well as 'Question 2'
+    r"^(?:(book|part|chapter|lecture|section|sermon|article|question|discourse|essay|letter|period|"
+    r"division|lect\.|ch\.|chap\.)\.?\s+)?"
     r"([ivxlc]+|\d+|" + "|".join(ORDINAL) + r")\b[.:—–-]?\s*(.*)$", re.I)
 DIVS = [f"div{i}" for i in range(1, 7)]
 BLOCK = {"p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "dl", "pre", "verse"}
@@ -53,6 +55,10 @@ class Spec:
     file_level: str | None = None          # default "Top": one Markdown file per top-level division
     tags: list[str] = field(default_factory=list)
     skip: list[str] = field(default_factory=list)   # extra div titles (regexes) to skip
+    retitle: dict[str, str] = field(default_factory=dict)  # CCEL div title → the edition's own heading
+    # CCEL div title → a regex for the rows of its parallel-column table that start a new section
+    # (the Formula of Concord in Schaff: Latin | English, articles headed by capitals rows)
+    split_table: dict[str, str] = field(default_factory=dict)
     note: str = ""
     commentary: bool = False               # split at CCEL <div class="Commentary"> passages
 
@@ -64,6 +70,59 @@ def _tidy(s: str) -> str:
         words = s.lower().split()
         s = " ".join(w if (i and w in small) else w.capitalize() for i, w in enumerate(words))
     return s.rstrip(" .")
+
+
+def _split_table(el, heading: str) -> None:
+    """Turn a division's parallel-column table into sections, in place: rows whose last (English)
+    cell matches `heading` start a new child division; every other row's last cell becomes text in
+    the current one. Other columns (the Latin) are dropped. Page breaks from the first table on
+    (between the tables or inside them) move with the text, so pages stay right."""
+    tables = list(el.iter("table"))
+    if not tables:
+        return
+    tag = f"div{int(el.tag[3:]) + 1}"
+    lead: list = []                            # text before the first heading stays in the division
+    sections: list = []
+    seen_pages: set[str] = set()
+    started = False
+    for x in list(el.iter("table", "tr", "pb")):
+        if x is tables[0]:
+            started = True
+        if not started or x.tag == "table":
+            continue
+        put = sections[-1].append if sections else lead.append
+        if x.tag == "pb":
+            if x.get("n") and x.get("n") not in seen_pages:
+                seen_pages.add(x.get("n"))
+                put(etree.Element("pb", n=x.get("n")))
+            if x.getparent() is not None:
+                x.getparent().remove(x)
+            continue
+        cells = [c for c in x if isinstance(c.tag, str) and c.tag in ("td", "th")]
+        if not cells:
+            continue
+        cell = cells[-1]
+        text = " ".join("".join(cell.itertext()).split())
+        if not text:
+            continue
+        if re.fullmatch(heading, text):
+            sections.append(etree.Element(tag, title=text.rstrip(",;: ")))
+            continue
+        blocks = [c for c in cell if isinstance(c.tag, str) and c.tag in BLOCK]
+        if blocks:
+            for b in blocks:
+                put(copy.deepcopy(b))
+        else:
+            para = etree.Element("p")
+            para.text = cell.text
+            for c in cell:
+                para.append(copy.deepcopy(c))
+            put(para)
+    for table in tables:
+        if table.getparent() is not None:
+            table.getparent().remove(table)
+    for x in lead + sections:
+        el.append(x)
 
 
 def _number(title: str) -> tuple[str, str, int | None, str]:
@@ -132,7 +191,7 @@ class Builder:
 
     # ---- tree
     PREFIX = {"Book": "b", "Part": "pt", "Chapter": "ch", "Lecture": "l", "Section": "s", "Sermon": "sermon",
-              "Article": "a", "Discourse": "d", "Essay": "e", "Letter": "letter", "Period": "period",
+              "Article": "a", "Question": "q", "Discourse": "d", "Essay": "e", "Letter": "letter", "Period": "period",
               "Division": "div"}
 
     def _seg(self, label: str, val: int | None, i: int, used: set[str]) -> str:
@@ -147,6 +206,7 @@ class Builder:
 
     def div(self, el, parent: Node, depth: int, i: int, used: set[str]) -> Node | None:
         raw = (el.get("title") or "").strip()
+        raw = self.spec.retitle.get(raw, raw)
         if not raw or SKIP.match(raw) or any(re.search(p, raw, re.I) for p in self.spec.skip):
             # a page break inside a skipped division still moves the page on
             for pb in el.iter("pb"):
@@ -157,6 +217,8 @@ class Builder:
             label, num, val, rest = "", "", None, raw
         else:
             label, num, val, rest = _number(raw)
+        if raw in self.spec.split_table:
+            _split_table(el, self.spec.split_table[raw])
         levels = self.spec.levels
         level = label or (levels[depth - 1] if depth - 1 < len(levels) else "Section")
         self._raw = raw
@@ -295,7 +357,7 @@ class Builder:
         used: set[str] = set()
         tops = [c for c in body if isinstance(c.tag, str) and c.tag in DIVS]
         # a single wrapping div1 ("Of the Mortification of Sin in Believers") is the work itself
-        kept = [c for c in tops if not SKIP.match((c.get("title") or "").strip())]
+        kept = [c for c in tops if not SKIP.match(s.retitle.get(t := (c.get("title") or "").strip(), t))]
         if len(kept) == 1 and any(isinstance(g.tag, str) and g.tag in DIVS for g in kept[0]):
             tops = [g for g in kept[0] if isinstance(g.tag, str) and g.tag in DIVS]
         for k, c in enumerate(tops, 1):

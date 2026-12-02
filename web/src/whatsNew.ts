@@ -7,6 +7,15 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-01",
     items: [
+      "Saved conversations without a title of their own are named from the first question without cutting a word in half, and without openers like \"Briefly:\".",
+      "Under each answer, Settings used (closed until you open it) shows the settings it was answered with: who you said you are, your church background and what answers centre on. Saved conversations keep them for each question.",
+      "The Formula of Concord (the Lutheran confession) is now split into its articles, so answers can point to the right one, such as its article on the Lord's Supper.",
+      "More of the sources listed under an answer open when you click them, and answers no longer begin with a stray title.",
+      "More from outside the Reformed tradition: Aquinas's Summa Theologica, Luther's Large Catechism, Wesley's sermons and his notes on the whole Bible, the works of Arminius, and a new Church Fathers shelf starting with Hilary of Poitiers and John of Damascus.",
+      "Display and answer preferences are now together under one Settings button, with a new About you section.",
+      "Answers adapt to you: in Settings, say who you are (a young person, a student, exploring the faith…) and what answers should lean towards (Reformed theology, your own tradition, or Christianity broadly). It changes the tone and emphasis, not what the sources say.",
+      "The Other instructions box is gone; ask for anything special (simpler words, the Greek) in your question instead.",
+      "New in the library: Schaff's Creeds of Christendom volumes 2 and 3 (the Catholic, Orthodox, Lutheran and other Protestant confessions in their own words), Watson's Body of Divinity, Owen's Death of Death, Ryle's Holiness, and the commentaries of Jamieson-Fausset-Brown (whole Bible), Barnes (New Testament) and Hodge (Ephesians).",
       "Under each answer you can rate how useful it was, from 1 to 5, and add comments; you'll see what you wrote, and the Feedback dialog lists everything you've sent.",
       "While Theo writes, the page stays put so you can read from the top; a Latest button jumps to the newest text.",
       "A clock runs while Theo works, with how long answers usually take, and each answer says how long it took.",

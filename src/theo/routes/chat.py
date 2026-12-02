@@ -40,6 +40,7 @@ class Deeper(BaseModel):
 
 class Summarize(BaseModel):
     text: str = Field(max_length=60_000)
+    audience: str = ""        # Settings › About you; picks a fixed line for the summarizer, if any
 
 
 class Refresh(BaseModel):
@@ -166,7 +167,7 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
 async def summarize(req: Summarize, user: User = Depends(current_user)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
-    return await summarizer.summarize(req.text, user_id=user.id)
+    return await summarizer.summarize(req.text, user_id=user.id, audience=req.audience)
 
 
 @router.post("/api/sessions/{sid}/refresh")

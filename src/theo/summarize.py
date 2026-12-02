@@ -15,7 +15,7 @@ import tempfile
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import llmproxy
+from theo import llmproxy, reader
 
 
 MODEL = os.environ.get("THEO_SUMMARY_MODEL", "claude-haiku-5-5")
@@ -34,11 +34,12 @@ Rules:
 - Output only the paragraph: no heading, no preamble, no Sources list."""
 
 
-def _options(key: str) -> ClaudeAgentOptions:
+def _options(key: str, audience: str = "") -> ClaudeAgentOptions:
     port = os.environ.get("THEO_PORT", "8000")
+    note = reader.summary_note(audience)          # e.g. a child's summary stays in a child's words
     return ClaudeAgentOptions(
         model=MODEL,
-        system_prompt=PROMPT,
+        system_prompt=PROMPT + (f"\n- {note}" if note else ""),
         tools=[],
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
@@ -55,13 +56,13 @@ def unverified(summary: str, original: str) -> list[str]:
     return [c for c in CITATION.findall(summary) if norm(c) not in have]
 
 
-async def summarize(text: str, user_id: int | None = None) -> dict:
+async def summarize(text: str, user_id: int | None = None, audience: str = "") -> dict:
     """{"text": the summary, "unverified": citations not found in the original}."""
     parts: list[str] = []
     # a pass-through path for this call alone, so its cost is logged against the reader
     key = llmproxy.register(secrets.token_hex(16), user_id=user_id, chat=None, kind="summary")
     try:
-        async for msg in query(prompt=text, options=_options(key)):
+        async for msg in query(prompt=text, options=_options(key, audience)):
             if isinstance(msg, AssistantMessage):
                 parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
     finally:

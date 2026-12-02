@@ -40,6 +40,9 @@ shelves:
 - id: apologetics
   prompt: apologetics
   categories: [{id: apologetics, name: Apologetics}]
+- id: fathers
+  prompt: the Church Fathers
+  categories: [{id: fathers, name: Church Fathers}]
 - id: history
   prompt: church history
   categories: [{id: history, name: Church history}]
@@ -1926,6 +1929,456 @@ works:
     url: https://ccel.org/ccel/s/spurgeon/comment.xml
     sha256: 34f9646f054bf936d1d4225c40c5c5a5a93b3250a714989dcf8b68f00096a6c6
     was: ministry/spurgeon_commenting.xml
+- id: schaff_creeds2
+  kind: work
+  author: Philip Schaff
+  title: 'The Creeds of Christendom, vol. 2: The Greek and Latin Creeds'
+  cite:
+    abbr: Creeds II
+  display: 'Philip Schaff, The Creeds of Christendom, vol. 2: The Greek and Latin Creeds (1877)'
+  year: 1877
+  tradition: German Reformed (Mercersburg)
+  category: history
+  tags:
+  - 19th-century
+  - ecumenical
+  - ancient
+  - catholic
+  - orthodox
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section, Subsection]
+  files:
+  - path: history/Schaff_The-Creeds-of-Christendom_Vol-2.xml
+    url: https://ccel.org/ccel/s/schaff/creeds2.xml
+    sha256: 412c952ff096d7e09a1f2d9e838e9652f0fedcbf7e8d6f3999c27e69ab69091e
+- id: schaff_creeds3
+  kind: work
+  author: Philip Schaff
+  title: 'The Creeds of Christendom, vol. 3: The Evangelical Protestant Creeds'
+  cite:
+    abbr: Creeds III
+  display: 'Philip Schaff, The Creeds of Christendom, vol. 3: The Evangelical Protestant Creeds (1877)'
+  year: 1877
+  tradition: German Reformed (Mercersburg)
+  category: history
+  tags:
+  - 19th-century
+  - reformation
+  - lutheran
+  - reformed
+  - anglican
+  - methodist
+  - baptist
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section, Subsection]
+    retitle:
+      # CCEL files Part First (the Lutheran creeds) under its scan of the table of contents
+      Original Table of Contents: Part First. The Creeds of the Evangelical Lutheran Church
+    split_table:
+      # one parallel Latin | English table in CCEL; split at its capitals headings (CONCERNING
+      # ORIGINAL SIN., OF FREE WILL.…), keeping the English
+      "The Formula of Concord. A.D. 1576 (1584)": "(?![IVXL]+\\.\\s)[A-Z][A-Z ,.;:'\u2019-]{3,}"
+  files:
+  - path: history/Schaff_The-Creeds-of-Christendom_Vol-3.xml
+    url: https://ccel.org/ccel/s/schaff/creeds3.xml
+    sha256: 756adf1ddd466d237221c76b99d25d55cab7e83d08914f28a289c3b90dccddf3
+- id: watson_divinity
+  kind: work
+  author: Thomas Watson
+  title: A Body of Divinity
+  cite:
+    abbr: Body of Divinity
+  display: Thomas Watson, A Body of Divinity (1692)
+  year: 1692
+  tradition: English Puritan
+  category: theology/systematic
+  tags:
+  - reformed
+  - puritan
+  - westminster
+  pages: none
+  page_note: This CCEL edition has no page numbers; cite by division.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter]
+  files:
+  - path: theology/systematic/Watson_A-Body-of-Divinity.xml
+    url: https://ccel.org/ccel/w/watson/divinity.xml
+    sha256: 4d51224997805193f13058ccf5fa84a6652bc41570283956cbcbe1300e1f815a
+- id: owen_death
+  kind: work
+  author: John Owen
+  title: The Death of Death in the Death of Christ
+  cite:
+    abbr: Death of Death
+  display: John Owen, The Death of Death in the Death of Christ (1647)
+  year: 1647
+  tradition: Reformed (Puritan)
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: Print pages of the Goold edition (Works, vol. 10) from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Treatise, Book, Chapter]
+  files:
+  - path: theology/monographs/Owen_The-Death-of-Death-in-the-Death-of-Christ.xml
+    url: https://ccel.org/ccel/o/owen/deathofdeath.xml
+    sha256: c76ae424be0caab02f3e829be21d580cb4c0a93fae0c8a7fe7dc4d5cdddaab22
+- id: ryle_holiness
+  kind: work
+  author: J. C. Ryle
+  title: 'Holiness: Its Nature, Hindrances, Difficulties, and Roots'
+  cite:
+    abbr: Holiness
+  display: 'J. C. Ryle, Holiness: Its Nature, Hindrances, Difficulties, and Roots (1879)'
+  year: 1879
+  tradition: Anglican (Reformed)
+  category: practical
+  tags:
+  - reformed
+  - anglican
+  - 19th-century
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter]
+  files:
+  - path: practical/Ryle_Holiness.xml
+    url: https://ccel.org/ccel/r/ryle/holiness.xml
+    sha256: 20f9c4a6eb9109c5981a37b580376ed02f1bc93ac98dd047ac6d0578ff3521c8
+- id: jfb
+  kind: work
+  author: Robert Jamieson, A. R. Fausset and David Brown
+  title: Commentary Critical and Explanatory on the Whole Bible
+  cite:
+    name: JFB
+    abbr: Commentary
+  display: Robert Jamieson, A. R. Fausset and David Brown, Commentary Critical and Explanatory on the Whole Bible (1871)
+  year: 1871
+  tradition: Reformed (Scottish)
+  category: commentaries
+  tags:
+  - reformed
+  - scottish
+  - 19th-century
+  pages: none
+  page_note: This CCEL edition has no page numbers; cite by passage.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Testament, Book, Chapter]
+    commentary: true
+  files:
+  - path: commentaries/Jamieson-Fausset-Brown_Commentary-on-the-Whole-Bible.xml
+    url: https://ccel.org/ccel/j/jamieson/jfb.xml
+    sha256: ce16900c4795d9bd3dc7f7aaec3fccd395c166d4d9593a14b9aae06869aab9af
+- id: barnes_nt
+  kind: work
+  author: Albert Barnes
+  title: Notes on the New Testament
+  cite:
+    abbr: Notes
+  display: Albert Barnes, Notes on the New Testament (1832–1851)
+  year: 1832
+  tradition: American Presbyterian
+  category: commentaries
+  tags:
+  - reformed
+  - presbyterian
+  - american
+  - 19th-century
+  pages: none
+  page_note: This CCEL edition has no page numbers; cite by passage.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter, Verse]
+  files:
+  - path: commentaries/Barnes_Notes-on-the-New-Testament.xml
+    url: https://ccel.org/ccel/b/barnes/ntnotes.xml
+    sha256: 88fdc365052dd5e037ce7e6d5d797b1a5b3ba8591f62b6b3755a706feb853e05
+- id: hodge_ephesians
+  kind: work
+  author: Charles Hodge
+  title: A Commentary on the Epistle to the Ephesians
+  cite:
+    abbr: Ephesians
+  display: Charles Hodge, A Commentary on the Epistle to the Ephesians (1856)
+  year: 1856
+  tradition: Old Princeton (Reformed)
+  category: commentaries
+  tags:
+  - reformed
+  - presbyterian
+  - old-princeton
+  - 19th-century
+  pages: printed
+  page_note: Print pages from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: commentaries/Hodge_Commentary-on-Ephesians.xml
+    url: https://ccel.org/ccel/h/hodge/ephesians.xml
+    sha256: a25226498c8646bb3b062d0b3e58ccbea7ed9f4b14a04ef9b3728757301c21dc
+- id: luther_large
+  kind: work
+  author: Martin Luther
+  title: 'The Large Catechism'
+  cite:
+    abbr: 'Large Catechism'
+  display: 'Martin Luther, The Large Catechism (1529)'
+  year: 1529
+  tradition: 'Lutheran'
+  category: standards/catechisms
+  tags:
+  - lutheran
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition (the 1921 Triglot translation) has no page numbers; cite by part.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Section]
+  files:
+  - path: standards/catechisms/Luther_The-Large-Catechism.xml
+    url: https://ccel.org/ccel/l/luther/largecatechism.xml
+    sha256: 167b13eae8c49c8b2cb257b579ae1590418a3a28264cceced9f5866d18b67369
+- id: aquinas_summa
+  kind: work
+  author: Thomas Aquinas
+  title: 'Summa Theologica'
+  cite:
+    abbr: 'ST'
+  display: 'Thomas Aquinas, Summa Theologica (1265–1274)'
+  year: 1265
+  tradition: 'Roman Catholic (Thomist)'
+  category: theology/systematic
+  tags:
+  - catholic
+  - medieval
+  - thomist
+  pages: none
+  page_note: 'This CCEL edition (the 1920 Dominican translation) has no page numbers; cite by part, question and article.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Treatise, Question, Article]
+  files:
+  - path: theology/systematic/Aquinas_Summa-Theologica.xml
+    url: https://ccel.org/ccel/a/aquinas/summa.xml
+    sha256: 550eb0b0758f119dfe50346e43072026e8c3070d806d4942025525fb24fb7f5b
+- id: arminius_works1
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 1'
+  cite:
+    abbr: 'Works I'
+  display: 'James Arminius, The Works of James Arminius, vol. 1 (1629 (Nichols, 1825))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-1.xml
+    url: https://ccel.org/ccel/a/arminius/works1.xml
+    sha256: da0332df770c8f65424402402c555552c7a7509f3d56f9cd51b82e47911a2462
+- id: arminius_works2
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 2'
+  cite:
+    abbr: 'Works II'
+  display: 'James Arminius, The Works of James Arminius, vol. 2 (1629 (Nichols, 1828))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-2.xml
+    url: https://ccel.org/ccel/a/arminius/works2.xml
+    sha256: 6700ae859fbc0780def114bef2f319ed4820d4989719c9f84945cd3ea8165917
+- id: arminius_works3
+  kind: work
+  author: James Arminius
+  title: 'The Works of James Arminius, vol. 3'
+  cite:
+    abbr: 'Works III'
+  display: 'James Arminius, The Works of James Arminius, vol. 3 (1629 (Bagnall, 1875))'
+  year: 1629
+  tradition: 'Arminian (Remonstrant)'
+  category: theology/monographs
+  tags:
+  - arminian
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by division.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Arminius_Works_Vol-3.xml
+    url: https://ccel.org/ccel/a/arminius/works3.xml
+    sha256: e8fb3d3ba06ac5ac5ffd3d1061f5f30cc83c7d5a17521e71d6d41036be282f4d
+- id: wesley_sermons
+  kind: work
+  author: John Wesley
+  title: 'Sermons on Several Occasions'
+  cite:
+    abbr: 'Sermons'
+  display: 'John Wesley, Sermons on Several Occasions (1746–1760)'
+  year: 1746
+  tradition: 'Methodist (Wesleyan)'
+  category: practical
+  tags:
+  - methodist
+  - wesleyan
+  - arminian
+  - 18th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by sermon.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Series, Sermon, Section]
+    skip: ['^(Title|Number) Index$']
+  files:
+  - path: practical/Wesley_Sermons-on-Several-Occasions.xml
+    url: https://ccel.org/ccel/w/wesley/sermons.xml
+    sha256: 70f4b1d44754ae01889c52aeeb6a1b6f92b9444d016cef35f4c0b40e33ea375a
+- id: wesley_notes
+  kind: work
+  author: John Wesley
+  title: 'Notes on the Bible'
+  cite:
+    abbr: 'Notes'
+  display: 'John Wesley, Notes on the Bible (1755–1766)'
+  year: 1755
+  tradition: 'Methodist (Wesleyan)'
+  category: commentaries
+  tags:
+  - methodist
+  - wesleyan
+  - arminian
+  - 18th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by passage.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Testament, Book, Chapter, Section]
+  files:
+  - path: commentaries/Wesley_Notes-on-the-Bible.xml
+    url: https://ccel.org/ccel/w/wesley/notes.xml
+    sha256: c4534a8964bb8900256ade116209e2bb114caab6100b098b20bf68b682e3fdce
+- id: npnf2_09
+  kind: work
+  author: Hilary of Poitiers and John of Damascus
+  title: 'Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus'
+  cite:
+    abbr: 'NPNF2 9'
+  display: 'Hilary of Poitiers and John of Damascus, Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus (4th and 8th centuries (tr. 1899))'
+  year: 350
+  tradition: 'Ancient church (Greek and Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  - orthodox
+  pages: printed
+  page_note: 'Print pages of the Schaff and Wace edition (1899) from CCEL page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    retitle:
+      # CCEL files all of Hilary under the volume's title page
+      Title Page: Hilary of Poitiers
+  files:
+  - path: fathers/Schaff_NPNF2-09_Hilary-of-Poitiers_John-of-Damascus.xml
+    url: https://ccel.org/ccel/s/schaff/npnf209.xml
+    sha256: b07e2fac0851444a42d2bbd11d39eb7384c518f6fd79e64b7f7bdc404e8a3cc7
 - id: wcf
   kind: work
   author: Westminster Assembly

@@ -34,6 +34,10 @@ def test_link_sources_only_links_matching_bullets():
     assert "- Something the agent wrote by hand" in out
     assert f"  - [Hodge, *Systematic Theology* \\[vol. 3\\] — Justification]({NODE_LINK}hodge.x)" in out
     assert out.startswith("Justification is an act")
+    # a bullet retyped with straight quotes and a hyphen still finds its node
+    retyped = link_sources("- *The WSC* - Q. 96. What is the Lord's Supper?",
+                           {"wsc.q96": "*The WSC* — Q. 96. What is the Lord’s Supper?"})
+    assert retyped.endswith(f"]({NODE_LINK}wsc.q96)")
 
 
 def test_activity_labels():
@@ -125,8 +129,55 @@ def test_prefs_prompt():
     p = Prefs(shelves=["sermons", "nonsense", "sermons"], notes="  Give the\nGreek  ", length="terse")
     assert p.shelves == ["sermons"] and not hasattr(p, "length")   # length is no longer sent
     text = prompt_addition(p)
-    assert "sermons (Spurgeon)" in text and "Give the Greek" in text
+    assert "sermons (Spurgeon)" in text and "Greek" not in text    # free-text notes are ignored
     assert "weight of sources" in text                  # favouring adds to the rules, never replaces
+
+
+def test_reader_section():
+    from theo.prefs import Prefs, prompt_addition
+    from theo.reader import section, summary_note
+    # the defaults, and choices that mean the default, add nothing: the prompt is the study prompt
+    assert section() == "" and prompt_addition(Prefs()) == ""
+    assert section(tradition="presbyterian", lens="own") == ""        # own tradition = Reformed
+    assert section(audience="other", tradition="unsure") == ""
+    assert section(lens="own") == ""                                    # no tradition: the default
+    # a Catholic student, Reformed lens: the student paragraph, attributed claims, a background note
+    t = section("student", "catholic", "reformed")
+    assert t.startswith("# The reader") and "studies theology" in t
+    assert "Attribute doctrinal claims" in t and "background is Roman Catholic" in t
+    # a Lutheran's own lens names the Book of Concord; no background note (it's their own)
+    t = section("christian", "lutheran", "own")
+    assert "lens: Lutheran" in t and "Book of Concord" in t and "background" not in t
+    # balanced: attributes every view itself, so no separate voice or background lines
+    t = section("exploring", "catholic", "balanced")
+    assert "Balanced Christianity" in t and "isn't a Christian" in t and "background" not in t
+    assert "Attribute doctrinal claims" in section(tradition="non-christian")
+    assert "child" in summary_note("child") and summary_note("student") == ""
+    # unknown choices (an older or newer page) fall back to the defaults
+    p = Prefs(audience="nope", tradition="nope", lens="nope")
+    assert (p.audience, p.tradition, p.lens) == ("christian", "", "reformed")
+    assert prompt_addition(Prefs(audience="young", shelves=["sermons"])).index("# The reader") == 0
+
+
+def test_reader_choices_match_the_web_settings():
+    """The ids in study/reader.yaml are the ones the Settings page offers (web/src/settings.ts)."""
+    import re
+    from pathlib import Path
+
+    from theo.reader import wording
+    ts = (Path(__file__).parents[1] / "web" / "src" / "settings.ts").read_text()
+    block = lambda name: ts[ts.index(f"export const {name}"):].split("];")[0]
+    ids = lambda name: set(re.findall(r'id: "([^"]+)"', block(name)))
+    w = wording()
+    assert ids("AUDIENCES") == set(w["audiences"])
+    assert ids("TRADITIONS") == set(w["traditions"])
+    assert set(re.findall(r'"(\w+)"', ts.split("export type Lens =")[1].split(";")[0])) == set(w["lenses"])
+    # the labels too: they show under each answer, in Settings used
+    labels = lambda name: dict(re.findall(r'id: "([^"]+)", label: "([^"]+)"', block(name)))
+    assert labels("AUDIENCES") == {k: v["label"] for k, v in w["audiences"].items()}
+    assert labels("TRADITIONS") == {k: v["label"] for k, v in w["traditions"].items()}
+    answers = (Path(__file__).parents[1] / "web" / "src" / "components" / "settings" / "Answers.tsx").read_text()
+    assert all(f'"{v["label"]}' in answers for v in w["lenses"].values())
 
 
 def test_new_session_takes_prefs():
@@ -134,7 +185,8 @@ def test_new_session_takes_prefs():
     c = TestClient(app)
     sid = c.post("/api/sessions", json={"prefs": {"shelves": ["history"]}}).json()["id"]
     assert sessions.get(sid).prefs.shelves == ["history"]
-    assert c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).status_code == 422
+    sid = c.post("/api/sessions", json={"prefs": {"notes": "x" * 601}}).json()["id"]   # old clients
+    assert not hasattr(sessions.get(sid).prefs, "notes")
     assert [s["id"] for s in c.get("/api/shelves").json()][0] == "standards"
 
 
@@ -179,6 +231,18 @@ def test_passage_index():
     assert passages._roman("VIII") == 8 and passages._roman("xiv") == 14
     assert passages._book("Commentary on Romans") == "Romans"
     assert passages._book("First Peter") == "I Peter" and passages._book("Chapter 8") is None
+    assert passages._book("A Commentary on the Epistle to the Ephesians") == "Ephesians"
+    assert passages._book("Epistle to the Ephesians") == "Ephesians"
+    assert passages.CHAPTER.match("Chapter III. The Nature and Design of Paul’s Commission")
+    assert not passages.CHAPTER.match("Chapter 3 and its sources")
+    # Wesley's Notes: book headings in his wording, chapters as bare numerals or 'Commentary on…'
+    assert passages._book("NOTES ON ST. PAUL'S FIRST EPISTLE TO THE CORINTHIANS") == "I Corinthians"
+    assert passages._book("NOTES ON THE FIRST BOOK OF MOSES CALLED GENESIS") == "Genesis"
+    assert passages._book("NOTES ON THE GOSPEL ACCORDING TO ST. MATTHEW") == "Matthew"
+    assert passages._book("NOTES ON THE FIRST EPISTLE GENERAL OF ST. PETER") == "I Peter"
+    assert passages.CHAPTER.match("Commentary on Chapter XVI") and passages.BARE.match("III")
+    assert passages._refs("III", None, "Romans", False) == []          # bare numeral: only under a book heading
+    assert [str(r) for r in passages._refs("III", None, "Romans", False, headed=True)] == ["Romans 3"]
 
 
 def test_commentary_endpoint():
@@ -253,3 +317,76 @@ def test_library_is_kept_per_index_build_and_audience():
     library._library_cache.pop(next(k for k in library._library_cache if k[1] == frozenset({"hc"})))
     library.library_data(frozenset({"hc"}))                            # a miss drops older builds' figures
     assert all(k[0] != "an-older-build" for k in library._library_cache)
+
+
+def test_split_table():
+    """A parallel Latin | English table becomes sections at its capitals rows, English only,
+    with page breaks between the tables kept in place (the Formula of Concord in Schaff)."""
+    from lxml import etree
+
+    from st.ingest.thml import _split_table
+    el = etree.fromstring(
+        '<div2 title="F"><p>Intro.</p>'
+        '<table><tr><td>EPITOME</td><td>EPITOME</td></tr><tr><td>Lat 0</td><td>Lead text.</td></tr></table>'
+        '<pb n="10"/>'
+        '<table><tr><td>DE PECCATO</td><td>CONCERNING ORIGINAL SIN.</td></tr>'
+        '<tr><td>I. Lat</td><td>I. We believe.</td></tr></table>'
+        '<pb n="11"/>'
+        '<table><tr><td>DE ARBITRIO</td><td>OF FREE WILL,</td></tr><tr><td>Lat</td><td>II. Also.</td></tr></table>'
+        '</div2>')
+    _split_table(el, r"(?![IVXL]+\.\s)[A-Z][A-Z ,.;:'-]{3,}")
+    kids = [c for c in el if c.tag == "div3"]
+    assert [k.get("title") for k in kids] == ["EPITOME", "CONCERNING ORIGINAL SIN.", "OF FREE WILL"]
+    assert not el.findall(".//table") and "Lat" not in etree.tostring(el, encoding="unicode")
+    assert [c.tag for c in kids[0]] == ["p", "pb"] and kids[1][1].get("n") == "11"   # pages travel along
+    assert el[0].text == "Intro."
+
+
+def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
+    """Each answer records the settings it was asked with, in the Settings page's words: shown
+    under a live answer, and saved per question, so a conversation continued later with other
+    settings keeps the earlier questions' own."""
+    import json
+
+    from st import conversation as C
+    from theo.prefs import Prefs, describe
+    assert describe(None) == [["About you", "A Christian who wants to understand the faith better"],
+                              ["Church background", "Not set"], ["Answers centre on", "Reformed theology"]]
+    rows = dict(describe(Prefs(audience="student", tradition="lutheran", lens="own", shelves=["history"])))
+    assert rows["Answers centre on"] == "My own tradition (Lutheran)"
+    assert rows["Church background"] == "Lutheran" and "More attention to" in rows
+    assert dict(describe(Prefs(tradition="none", lens="own")))["Answers centre on"] == \
+        "My own tradition (No church background), so Reformed theology"
+    assert dict(describe(Prefs(tradition="presbyterian", lens="own")))["Answers centre on"] == \
+        "My own tradition (Presbyterian or Reformed)"
+
+    monkeypatch.setattr(C, "CONV_DIR", tmp_path)
+    monkeypatch.setattr(C, "SESSIONS", tmp_path / ".sessions.json")
+    monkeypatch.setattr(C, "SETTINGS", tmp_path / ".settings.json")
+    t = tmp_path / "t.jsonl"
+    turn = lambda q, a: [{"type": "user", "message": {"content": q}, "timestamp": "2026-12-01T10:00:00Z"},
+                         {"type": "assistant", "message": {"content": [{"type": "text", "text": a}]}}]
+    t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.")))
+    first = describe(Prefs(audience="child"))
+    monkeypatch.setenv("THEO_SETTINGS", json.dumps(first))
+    md = C.save("s1", t).read_text()
+    assert "<details><summary>Settings used</summary>" in md and "- About you: A child, with a parent" in md
+    # continued later, with other settings: the first question keeps its own
+    t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.") + turn("And faith?", "Trust.")))
+    monkeypatch.setenv("THEO_SETTINGS", json.dumps(describe(Prefs(audience="pastor"))))
+    md = C.save("s1", t).read_text()
+    assert md.index("A child, with a parent") < md.index("And faith?") < md.index("A pastor or teacher")
+    monkeypatch.delenv("THEO_SETTINGS")          # terminal study mode: nothing to show
+    assert "Settings used" not in C.render(None, [{"q": "Q", "answer": ["A"], "read": [], "time": None}])
+
+
+def test_short_titles():
+    """A conversation Claude Code gave no title is named from its first question, cut at a word."""
+    from st.conversation import short_title as t
+    assert t("Briefly: what do our standards say about the extent of the atonement, and does anyone "
+             "in the library disagree?") == "What do our standards say about the extent…"
+    assert t("Briefly: how should I fight a besetting sin? Use whatever in the library helps.") == \
+        "How should I fight a besetting sin?"
+    assert t("What is Rom. 8:28 about? And how do Calvin and Henry differ on it?") == "What is Rom. 8:28 about?"
+    assert t("Who made me?") == "Who made me?"
+    assert all(len(t("word " * 40)) <= 51 for _ in [0])

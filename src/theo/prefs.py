@@ -1,8 +1,9 @@
 """Answer preferences: what a reader can ask of every answer, turned into text appended to the
 study prompt for that chat.
 
-The text only adjusts the study rules in study/CLAUDE.md (extra attention to some shelves, the
-reader's own notes). Length isn't here: the agent always writes the regular answer, a terse one
+The text only adjusts the study rules in study/CLAUDE.md (extra attention to some shelves). There
+is no free-text instruction: everything a setting adds is fixed wording, and readers ask for
+anything else in their question. Length isn't here: the agent always writes the regular answer, a terse one
 is summarized from it (theo.summarize), and a thorough one is asked for per answer ("Go deeper"). It never relaxes them: the weight of sources, "which shelf
 leads", and citing every claim still apply. How Sources are displayed is a front-end setting
 and never reaches the agent.
@@ -13,6 +14,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, field_validator
 
 from st import catalog
+from theo import reader
 
 # shelf ID -> how the agent is told the reader favours it (catalog.yaml `shelves:`)
 SHELVES = {s.id: s.prompt for s in catalog.shelves()}
@@ -20,7 +22,10 @@ SHELVES = {s.id: s.prompt for s in catalog.shelves()}
 
 class Prefs(BaseModel):
     shelves: list[str] = Field(default_factory=list)
-    notes: str = Field(default="", max_length=600)
+    # Settings › About you and Answers: choices among the fixed wording in study/reader.yaml
+    audience: str = reader.DEFAULT_AUDIENCE
+    tradition: str = ""
+    lens: str = reader.DEFAULT_LENS
 
     @field_validator("shelves")
     @classmethod
@@ -28,11 +33,38 @@ class Prefs(BaseModel):
         out = [s for s in dict.fromkeys(v) if s in SHELVES]
         return out
 
+    # an unknown choice (an older or newer page) means the default, never an error
+    @field_validator("audience")
+    @classmethod
+    def known_audience(cls, v: str) -> str:
+        return v if v in reader.audiences() else reader.DEFAULT_AUDIENCE
+
+    @field_validator("tradition")
+    @classmethod
+    def known_tradition(cls, v: str) -> str:
+        return v if v in reader.traditions() else ""
+
+    @field_validator("lens")
+    @classmethod
+    def known_lens(cls, v: str) -> str:
+        return v if v in reader.lenses() else reader.DEFAULT_LENS
+
+
+def describe(p: Prefs | None) -> list[list[str]]:
+    """The chat's settings in the Settings page's words, for Settings used under each answer."""
+    p = p or Prefs()
+    rows = reader.describe(p.audience, p.tradition, p.lens)
+    if p.shelves:
+        rows.append(["More attention to", "; ".join(SHELVES[s] for s in p.shelves)])
+    return rows
+
 
 def prompt_addition(p: Prefs | None) -> str:
-    """The text appended to the system prompt for a chat, or "" when nothing is set."""
+    """The text appended to the system prompt for a chat, or "" when nothing is set: the reader
+    section (theo.reader), then favoured shelves."""
     if p is None:
         return ""
+    who = reader.section(p.audience, p.tradition, p.lens)
     parts = []
     if p.shelves:
         names = "; ".join(SHELVES[s] for s in p.shelves)
@@ -40,10 +72,5 @@ def prompt_addition(p: Prefs | None) -> str:
                      "question, search them as well and draw on them where they help. This adds "
                      "to the \"Which shelf leads\" table and the weight of sources; it doesn't "
                      "replace them.")
-    notes = " ".join(p.notes.split())
-    if notes:
-        parts.append("**The reader's own notes on how to answer** (follow them unless they conflict "
-                     f"with the rules above): {notes}")
-    if not parts:
-        return ""
-    return "# The reader's preferences\n\n" + "\n\n".join(parts)
+    prefs = "# The reader's preferences\n\n" + "\n\n".join(parts) if parts else ""
+    return "\n\n".join(x for x in (who, prefs) if x)

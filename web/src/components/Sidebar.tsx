@@ -5,8 +5,7 @@ export function Sidebar({
   open,
   conversations,
   current,
-  onOpenPrefs,
-  onOpenDisplay,
+  onOpenSettings,
   onOpenSources,
   onOpenFeedback,
   onOpenInvite,
@@ -19,8 +18,7 @@ export function Sidebar({
   open: boolean;
   conversations: ConversationSummary[];
   current: string | null;
-  onOpenPrefs: () => void;
-  onOpenDisplay: () => void;
+  onOpenSettings: () => void;
   onOpenSources: () => void;
   onOpenFeedback: () => void;
   onOpenInvite: () => void;
@@ -59,11 +57,8 @@ export function Sidebar({
           ))}
         </ul>
         <div className="settings">
-          <button className="btn wide" onClick={onOpenPrefs}>
-            Answer preferences…
-          </button>
-          <button className="btn wide" onClick={onOpenDisplay}>
-            Display…
+          <button className="btn wide" onClick={onOpenSettings}>
+            Settings…
           </button>
           <button className="btn wide" onClick={onOpenFeedback}>
             Feedback…
