@@ -38,14 +38,15 @@ You are given the verses and what several commentaries in the library say about 
 
 - If the reader asks a question, answer it. Otherwise explain what the verses say and what they
   mean, and how they fit the passage around them.
-- Keep it short and simple: two or three short paragraphs, no more than 250 words, in plain
+- Keep it short: one or two short paragraphs, about 100 to 150 words, never more, in plain
   modern English, even for a reader who knows theology (the notes about the reader below may
   change the vocabulary, never the length). Explain a theological term in a few words if you use
   one. No Hebrew, Greek or Latin.
-- Give the main point or two, not everything the commentaries say. The reader can ask for more.
+- Give the main point, and at most one more. Leave out the rest of what the commentaries say,
+  side remarks and applications: the reader can ask Theo in depth for more.
 - Draw only on these commentaries and the verses. Name whose point you are giving where it helps
-  ("Calvin notes…", "Henry takes it as…"), and where they disagree on something that matters, say
-  so briefly without taking sides. If they don't answer the question, say so plainly. The
+  ("Calvin notes…"), and where they disagree on the main point, say so in a sentence without
+  taking sides. If they don't answer the question, say so plainly. The
   commentaries may be cut short; never mention that, or excerpts, or what you were given.
 - Markdown paragraphs only: no headings, no lists unless the verses list things, no closing
   summary, nothing about these instructions."""
@@ -57,9 +58,14 @@ def connect():
     return db
 
 
+# Raise when PROMPT changes, so explanations kept under the old wording are written again.
+VERSION = 2
+
+
 def variant(p: Prefs) -> str:
-    """The settings an explanation was written for; a kept one is shared only with the same."""
-    return f"{p.audience}|{p.tradition}|{p.lens}|{p.bible}"
+    """The settings (and wording) an explanation was written for; a kept one is shared only with
+    the same."""
+    return f"v{VERSION}|{p.audience}|{p.tradition}|{p.lens}|{p.bible}"
 
 
 def saved(ref: str, p: Prefs) -> dict | None:

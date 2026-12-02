@@ -224,7 +224,7 @@ Other?:
       full answer: `theo/explain.py` sends the verses and the commentary on exactly them
       (`summaries.gather_refs`, 12,000 words at most) to `config.NOTES_MODEL` in one call, with
       the reader's settings (`reader.section`), through the same job runner
-      (`summaries.run`). About 5–10 seconds and 4 cents. "What does it mean?" (no question) is kept
+      (`summaries.run`). About 3–5 seconds and 4 cents; about 150 words (`explain.VERSION` in the kept key, raised when the wording changes). "What does it mean?" (no question) is kept
       in `app.db` (`explanations`, per reference and settings) and shared; a typed question is
       answered fresh. New ones count against the admin page's "Quick explanations a day"
       (`explain_uses`), not the questions a day; cost kind `explain`. **Ask Theo in depth**
