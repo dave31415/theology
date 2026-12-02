@@ -765,6 +765,25 @@ Theo UI
   - Terminal study mode, and the future dev role, keep today's technical voice.
   - Keep the "About Theo" text up to date as features change. It is small and cached with the
     prompt.
+- **All the Bibles in the reader (2026-12-02; not started).** Today the reader switches between
+  KJV and BSB only; the index has 12 Bibles. The Settings preference (what answers quote) stays
+  KJV/BSB: each Bible added there needs its own `study/reader.yaml` wording and a check that
+  answers follow it, and the Greek and Hebrew make no sense as an answer Bible.
+  - **Easy (KJV numbering):** ASV, RV, WEB, Geneva, Statenvertaling, Greek TR and SBLGNT (NT
+    only). Needs a grouped version menu in place of the switch; a version that lacks the current
+    book marked unavailable ("the TR has only the New Testament") instead of failing; the
+    "omitted, shown from the KJV" note only for English Bibles (not KJV English inside the
+    SBLGNT); and the SBLGNT's CC BY credit line.
+  - **Skip missing books when scrolling:** `st.bible.chapter`'s prev/next only look at the next
+    book, so a gap ends the scroll (the LXX here lacks Nehemiah, Esther and Daniel: Ezra has no
+    "next").
+  - **Harder (own numbering): Hebrew WLC and Greek LXX.** The WLC has Malachi 3:19–24 (no
+    Malachi 4), Joel 4, and psalm titles as verse 1; LXX psalms are numbered the Greek way (its
+    Psalm 23 is the KJV's 24; `st.bible.lxx_psalm` maps them but the reader doesn't use it).
+    Switching keeps the numbers, so it lands on the wrong verse, psalm or a missing chapter, and
+    "Commentary and sermons" (English numbering) can point at the wrong verses. Cheap: label
+    them "Hebrew/Greek numbering" and open the chapter's start on a switch. Full: a
+    versification mapping table. The WLC also needs right-to-left layout and a Hebrew font.
 - **Refresh for continued (resumed) conversations**; today it is hidden for them.
 - **Link the Sources bullets in saved conversations:** save the node IDs with the bullets, so
   history can open them as live answers do.
