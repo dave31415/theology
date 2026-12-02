@@ -1939,6 +1939,9 @@ works:
   tags:
   - 19th-century
   - ecumenical
+  - ancient
+  - catholic
+  - orthodox
   pages: printed
   page_note: Print pages from CCEL page breaks.
   licence:
@@ -1965,6 +1968,11 @@ works:
   tags:
   - 19th-century
   - reformation
+  - lutheran
+  - reformed
+  - anglican
+  - methodist
+  - baptist
   pages: printed
   page_note: Print pages from CCEL page breaks.
   licence:

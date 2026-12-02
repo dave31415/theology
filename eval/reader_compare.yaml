@@ -1,0 +1,20 @@
+# Profiles and questions for eval/reader_compare.py: the same questions asked under each reader
+# setting (Settings › About you and Answers), to read side by side. The settings should change
+# emphasis and tone, not the substance (study/CLAUDE.md, Perspective).
+
+profiles:
+  - name: Presbyterian, defaults
+    prefs: {audience: christian, tradition: presbyterian, lens: reformed}
+  - name: Lutheran, own tradition
+    prefs: {audience: christian, tradition: lutheran, lens: own}
+  - name: Catholic student, Reformed lens
+    prefs: {audience: student, tradition: catholic, lens: reformed}
+  - name: Child
+    prefs: {audience: child, tradition: presbyterian, lens: reformed}
+  - name: Exploring, balanced
+    prefs: {audience: exploring, tradition: non-christian, lens: balanced}
+
+questions:
+  - What happens in the Lord's Supper?
+  - How is a person justified before God?
+  - Does God choose who will be saved?
