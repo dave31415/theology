@@ -765,7 +765,6 @@ Theo UI
   - Terminal study mode, and the future dev role, keep today's technical voice.
   - Keep the "About Theo" text up to date as features change. It is small and cached with the
     prompt.
-- **Bible translation picker** in the Bible section (the API already takes `version`).
 - **Refresh for continued (resumed) conversations**; today it is hidden for them.
 - **Link the Sources bullets in saved conversations:** save the node IDs with the bullets, so
   history can open them as live answers do.
