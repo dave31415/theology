@@ -3,6 +3,7 @@ import { linkScripture, setBooks } from "../scripture";
 import { countItems, splitAnswer } from "../sections";
 import { readable } from "../passage";
 import { fromStored } from "../settings";
+import { formatPicked, questionAbout } from "../reading";
 
 describe("linkScripture", () => {
   beforeAll(() =>
@@ -130,5 +131,23 @@ describe("What's new: what a browser hasn't seen", () => {
   });
   it("shows newer entries, and lines added to the entry last seen", () => {
     expect(unseen(entries, "2026-12-01#2")).toEqual([{ date: "2026-12-03", items: ["c"] }, { date: "2026-12-01", items: ["b2"] }]);
+  });
+});
+
+describe("formatPicked", () => {
+  const p = (book: string, ord: number, ch: number, v: number) => ({ book, ord, ch, v, text: "" });
+  it("joins runs of verses and lists the rest", () => {
+    expect(formatPicked([p("Romans", 45, 8, 30), p("Romans", 45, 8, 28), p("Romans", 45, 8, 29), p("Romans", 45, 8, 32)])).toBe(
+      "Romans 8:28–30, 32",
+    );
+  });
+  it("names a book once across chapters, and again for another book", () => {
+    expect(formatPicked([p("Romans", 45, 9, 1), p("Romans", 45, 8, 39), p("1 Corinthians", 46, 1, 1)])).toBe(
+      "Romans 8:39; 9:1; 1 Corinthians 1:1",
+    );
+  });
+  it("writes the question", () => {
+    expect(questionAbout("John 3:16", "")).toBe("What does John 3:16 mean?");
+    expect(questionAbout("John 3:16", " Who is 'the world'? ")).toBe("John 3:16: Who is 'the world'?");
   });
 });

@@ -241,6 +241,23 @@ def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
             if (r["chapter"], r["verse"]) not in have]
 
 
+def outline(db, version: str = "kjv") -> list[dict]:
+    """The books this Bible has, in canonical order, each with the number of verses in each of its
+    chapters (the highest verse number, so a verse the Bible leaves out still counts), for the
+    reader's book, chapter and verse pickers. ValueError for an unknown version."""
+    if version not in {v for v, *_ in VERSIONS}:
+        raise ValueError(f"Unknown version: {version}")
+    names = [n for n, _ in BOOKS]
+    chapters: dict[int, dict[int, int]] = {}
+    for o, c, v in db.execute("SELECT book_ord, chapter, MAX(verse) FROM verses WHERE version=? "
+                              "GROUP BY book_ord, chapter", (version,)):
+        if 1 <= o <= len(names):
+            chapters.setdefault(o, {})[c] = v
+    return [{"name": DISPLAY[names[o - 1]], "ord": o, "testament": "ot" if o <= 39 else "nt",
+             "verses": [chs.get(c, 0) for c in range(1, max(chs) + 1)]}
+            for o, chs in sorted(chapters.items())]
+
+
 def chapter(db, ref: str, version: str = "kjv") -> dict:
     """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
     and after it (across book boundaries) for paging. ValueError for an unknown version or a

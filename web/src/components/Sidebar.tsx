@@ -7,6 +7,7 @@ export function Sidebar({
   current,
   onOpenSettings,
   onOpenSources,
+  onOpenBible,
   onOpenFeedback,
   onOpenInvite,
   onOpenUsage,
@@ -20,6 +21,7 @@ export function Sidebar({
   current: string | null;
   onOpenSettings: () => void;
   onOpenSources: () => void;
+  onOpenBible: () => void;
   onOpenFeedback: () => void;
   onOpenInvite: () => void;
   onOpenUsage: () => void;
@@ -39,6 +41,9 @@ export function Sidebar({
         </div>
         <button className="btn primary wide" onClick={onNewChat}>
           New chat
+        </button>
+        <button className="btn wide" onClick={onOpenBible}>
+          Read the Bible
         </button>
         <h2 className="side-h">Past conversations</h2>
         <ul className="history">

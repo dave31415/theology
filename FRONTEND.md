@@ -194,6 +194,12 @@ Other?:
   - **Bible:**
     - Scripture references are links everywhere;
     - a KJV reader pages by chapter across books;
+    - **Read the Bible** (`BibleReader.tsx`, sidebar): a full page that scrolls freely across
+      chapters and books (chapters load near either end, at most 12 kept), with a book › chapter ›
+      verse picker and a reference box (`/api/bible/outline`), commentary and sermons per chapter,
+      and selected verses asked about in the chat the reader was opened from. It stays mounted
+      once opened and remembers its place per browser (`reading.ts`); "Open in the reader" in the
+      side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**

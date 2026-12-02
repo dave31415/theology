@@ -3,7 +3,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 
-type Chapter = {
+export type Chapter = {
   ref: string;
   book: string;
   chapter: number;
@@ -18,7 +18,7 @@ type Chapter = {
 type OnPassage = { id: string; kind: "commentary" | "sermon"; author: string; work: string; span: string; cite: string; words: number };
 
 /** What the library has on the shown passage (the highlighted verses, or else the chapter). */
-function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
   const [items, setItems] = useState<OnPassage[] | null>(null);
   const [all, setAll] = useState(false);
   useEffect(() => {
@@ -68,6 +68,14 @@ function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: strin
       )}
     </div>
   );
+}
+
+/** A chapter's verses in order, with any this Bible leaves out shown from the KJV (omitted). */
+export function versesOf(data: Chapter): { n: number; text: string; omitted: boolean }[] {
+  return [
+    ...data.verses.map((v) => ({ n: v.n, text: v.text, omitted: false })),
+    ...(data.omitted ?? []).map((v) => ({ n: v.n, text: v.kjv, omitted: true })),
+  ].sort((a, b) => a.n - b.n);
 }
 
 /** A Bible chapter: the verses a reference names are highlighted, and the reader can page
@@ -158,12 +166,7 @@ export function BibleView({
   }, [data, loading, active]);
 
   const label = (b: Bible) => b.toUpperCase();
-  const verses = data
-    ? [
-        ...data.verses.map((v) => ({ n: v.n, text: v.text, omitted: false })),
-        ...(data.omitted ?? []).map((v) => ({ n: v.n, text: v.kjv, omitted: true })),
-      ].sort((a, b) => a.n - b.n)
-    : [];
+  const verses = data ? versesOf(data) : [];
 
   const nav = data && (
     <div className="bible-nav">
@@ -199,6 +202,14 @@ export function BibleView({
               ))}
             </span>
           </h3>
+          <button
+            className="link-btn small open-reader"
+            onClick={() =>
+              onOpen(`read:${data.book} ${data.chapter}${data.highlight.length ? `:${data.highlight[0]}` : ""}`)
+            }
+          >
+            Open in the reader ›
+          </button>
           <OnThisPassage
             passage={
               data.highlight.length

@@ -215,6 +215,17 @@ def test_bible_chapter():
     assert "1 cor" in c.get("/api/bible/books").json()["aliases"]
 
 
+def test_bible_outline():
+    c = TestClient(app)
+    books = c.get("/api/bible/outline").json()
+    first, last = books[0], books[-1]
+    assert (first["name"], first["ord"], first["testament"]) == ("Genesis", 1, "ot")
+    assert (last["name"], last["testament"]) == ("Revelation", "nt")
+    rom = next(b for b in books if b["name"] == "Romans")
+    assert len(rom["verses"]) >= 8 and rom["verses"][7] == 39        # Romans 8 has 39 verses
+    assert c.get("/api/bible/outline", params={"version": "nope"}).status_code == 400
+
+
 def test_passage_index():
     from st.bible import parse
     from st.index import passages

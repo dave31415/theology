@@ -32,6 +32,18 @@ def bible_books():
     return {"aliases": sorted(_ALIASES), "full": sorted(full)}
 
 
+@router.get("/api/bible/outline")
+def bible_outline(version: str = "kjv"):
+    """The books, chapters and verse counts of a Bible, for the reader's pickers (st.bible.outline)."""
+    from st.bible import outline
+    try:
+        return outline(Q.connect(), version)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+
+
 @router.get("/api/bible")
 def bible(ref: str, version: str = "kjv"):
     """The chapter `ref` starts in, for the Bible reader (st.bible.chapter)."""
