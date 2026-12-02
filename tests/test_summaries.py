@@ -85,3 +85,40 @@ def test_new_summaries_a_day(monkeypatch):
     r = c.post("/api/summary", json={"ref": "Romans 9"})
     assert r.status_code == 429 and "1 new summaries today" in r.json()["detail"]
     assert events(c.post("/api/summary", json={"ref": "Romans 8"}))[0]["type"] == "text"   # reading is free
+
+
+# Quick explanations of verses chosen in the reader (theo.explain), through the same job runner.
+
+def test_explaining_verses_is_kept_for_the_same_settings(fake_model):
+    c = TestClient(app)
+    evs = events(c.post("/api/explain", json={"ref": "Romans 8:28", "prefs": {"bible": "kjv"}}))
+    assert evs[-1]["type"] == "done" and evs[-1]["error"] is None
+    assert {s["name"] for s in evs[-1]["sources"]} == {"Calvin", "Henry"}
+    assert "8:28 And we know" in fake_model["prompt"] and "what these verses mean" in fake_model["prompt"]
+    fake_model.clear()
+    again = events(c.post("/api/explain", json={"ref": "Romans 8:28", "prefs": {"bible": "kjv"}}))
+    assert again[0]["text"].startswith("Paul's") and "prompt" not in fake_model           # kept: no call
+    events(c.post("/api/explain", json={"ref": "Romans 8:28", "prefs": {"bible": "kjv", "audience": "child"}}))
+    assert "prompt" in fake_model                                                      # other settings: new
+
+
+def test_a_question_is_answered_fresh(fake_model):
+    c = TestClient(app)
+    for _ in range(2):
+        fake_model.clear()
+        events(c.post("/api/explain", json={"ref": "Romans 8:28", "question": "Does this mean bad things are good?"}))
+        assert "The reader's question: Does this mean" in fake_model["prompt"]
+    assert c.post("/api/explain", json={"ref": "Nowhere 3"}).status_code == 400
+
+
+def test_quick_explanations_have_their_own_allowance(monkeypatch):
+    monkeypatch.setenv("THEO_AUTH", "on")
+    anna = accounts.create_user("anna", "Anna", "a long password")
+    accounts.set_limits({"explains_per_day": 1})
+    c = TestClient(app)
+    c.post("/api/login", json={"username": "anna", "password": "a long password"})
+    assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[-1]["error"] is None
+    r = c.post("/api/explain", json={"ref": "Romans 8:29"})
+    assert r.status_code == 429 and "quick explanations" in r.json()["detail"]
+    assert accounts.allowance(anna)["used"] == 0                     # not a question
+    assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[0]["type"] == "text"   # kept: free

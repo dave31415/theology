@@ -318,6 +318,11 @@ LIMITS: dict[str, dict] = {
     "lookups_per_day": {
         "default": 50, "min": 0, "max": 10000, "label": "Bible-reader lookups a day",
         "help": "Passages found from a description (\"the prodigal son\"), for each reader. Cheap, not free."},
+    "explains_per_day": {
+        "default": 20, "min": 0, "max": 1000, "label": "Quick explanations a day",
+        "help": "Ask Theo on verses chosen in the Bible reader: a short explanation from the commentaries "
+                "(a few cents each). Separate from the questions a day; ones already written for the same "
+                "verses are free."},
     "summaries_per_day": {
         "default": 10, "min": 0, "max": 1000, "label": "New summaries a day",
         "help": "AI summaries of a chapter's commentaries each reader may have written (about 10–15 cents "

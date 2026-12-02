@@ -10,8 +10,9 @@ from pydantic import BaseModel, Field
 
 from st.index import query as Q
 from st.errors import NotReady
-from theo import accounts, summaries
+from theo import accounts, explain, summaries
 from theo.accounts import User
+from theo.prefs import Prefs
 from theo.routes.auth import current_user, hidden_for
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -36,7 +37,8 @@ def summary(ref: str):
         return {"status": "hidden", "book": book, "chapter": chapter}
     if s:
         return {"status": "saved", **s}
-    return {"status": "writing" if (book, chapter) in summaries.jobs else "none", "book": book, "chapter": chapter}
+    return {"status": "writing" if ("summary", book, chapter) in summaries.jobs else "none", "book": book,
+            "chapter": chapter}
 
 
 class Ask(BaseModel):
@@ -54,7 +56,7 @@ async def write(req: Ask, user: User = Depends(current_user)):
     if s:
         events = _once(s)
     else:
-        job = summaries.jobs.get((book, chapter))
+        job = summaries.jobs.get(("summary", book, chapter))
         if not job:
             per_day = accounts.limit("summaries_per_day")
             if not user.is_owner and user.id and summaries.written_today(user.id) >= per_day:
@@ -64,6 +66,41 @@ async def write(req: Ask, user: User = Depends(current_user)):
                 job = summaries.start(Q.connect(hidden_for(user)), book, chapter, user.id or None)
             except NotReady as e:
                 raise HTTPException(503, str(e))
+        events = summaries.follow(job)
+
+    async def stream():
+        async for ev in events:
+            yield json.dumps(ev) + "\n"
+    return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+class Explain(BaseModel):
+    ref: str = Field(max_length=100)
+    question: str = Field("", max_length=500)
+    prefs: Prefs | None = None
+
+
+@router.post("/api/explain")
+async def explain_verses(req: Explain, user: User = Depends(current_user)):
+    """A quick explanation of verses chosen in the reader, as NDJSON (text as it's written, then
+    done with the commentaries it drew on). "What do they mean?" is kept and shared; a new one
+    counts against the reader's quick explanations a day, not their questions."""
+    p = req.prefs or Prefs()
+    ref, question = req.ref.strip(), req.question.strip()
+    s = None if question else explain.saved(ref, p)
+    if s:
+        events = _once(s)
+    else:
+        per_day = accounts.limit("explains_per_day")
+        if not user.is_owner and user.id and explain.written_today(user.id) >= per_day:
+            raise HTTPException(429, f"You've had {per_day} quick explanations today. You can still ask Theo "
+                                     "in depth, or try again tomorrow.")
+        try:
+            job = explain.start(Q.connect(hidden_for(user)), ref, question, p, user.id or None)
+        except ValueError:
+            raise HTTPException(400, f"Not a Bible reference: {ref!r}")
+        except NotReady as e:
+            raise HTTPException(503, str(e))
         events = summaries.follow(job)
 
     async def stream():

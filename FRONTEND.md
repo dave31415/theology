@@ -219,6 +219,16 @@ Other?:
       `DISABLE_PROMPT_CACHING`), as for lookups and conversation titles. The admin page's
       Settings limit new ones per reader a day; its Commentary summaries section lists them,
       with Hide and Write again.
+    - **Ask Theo on chosen verses (2026-12-02)** gives a quick explanation in the side panel's
+      Commentary section (`explain:{ref,question,n}`, `ExplainView` in `SummaryView.tsx`), not a
+      full answer: `theo/explain.py` sends the verses and the commentary on exactly them
+      (`summaries.gather_refs`, 12,000 words at most) to `config.NOTES_MODEL` in one call, with
+      the reader's settings (`reader.section`), through the same job runner
+      (`summaries.run`). About 5–10 seconds and 4 cents. "What does it mean?" (no question) is kept
+      in `app.db` (`explanations`, per reference and settings) and shared; a typed question is
+      answered fresh. New ones count against the admin page's "Quick explanations a day"
+      (`explain_uses`), not the questions a day; cost kind `explain`. **Ask Theo in depth**
+      under it sends the same question to the chat as a full answer.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**
     - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the

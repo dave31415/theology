@@ -359,7 +359,7 @@ def test_admin_settings():
     owner, anna = client_for("owner", "owner"), client_for("anna")
     got = owner.get("/api/admin/settings").json()
     assert {x["key"]: x["value"] for x in got["limits"]} == {
-        "daily_questions": 10, "trial_questions": 10, "lookups_per_day": 50, "summaries_per_day": 10,
+        "daily_questions": 10, "trial_questions": 10, "lookups_per_day": 50, "explains_per_day": 20, "summaries_per_day": 10,
         "max_active": 5}
     assert got["site_url"] == "" and anna.get("/api/admin/settings").status_code == 403
     got = owner.put("/api/admin/settings", json={"limits": {"daily_questions": 7},

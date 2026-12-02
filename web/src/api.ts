@@ -281,6 +281,17 @@ export async function streamSummary(ref: string, onEvent: (e: SummaryEvent) => v
   return streamEvents(`/api/summary`, { ref }, onEvent);
 }
 
+/** A quick explanation of verses chosen in the reader (or an answer to a question about them),
+ *  from the commentaries on them: streamed like a summary. */
+export async function streamExplanation(
+  ref: string,
+  question: string,
+  prefs: ChatPrefs,
+  onEvent: (e: SummaryEvent) => void,
+): Promise<void> {
+  return streamEvents(`/api/explain`, { ref, question, prefs }, onEvent);
+}
+
 export type SavedSummary = {
   book: string;
   chapter: number;

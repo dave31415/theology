@@ -607,3 +607,6 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .summary-writing { font-style: italic; }
 .summary-sources { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
 .summary-preview { white-space: pre-wrap; font-size: 0.875rem; margin: 8px 0 4px; max-height: 24em; overflow: auto; }
+.explain-question { font-style: italic; margin: 0 0 10px; }
+.explain-deeper { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.explain-deeper p { margin: 0 0 8px; }

@@ -86,13 +86,19 @@ def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
     """The commentary on the chapter: (sources, as listed in the reader; the text for the model,
     each commentator's sections together, cut to its share of TOTAL_WORDS)."""
     from st.bible import parse
+    return gather_refs(db, parse(f"{book} {chapter}"), TOTAL_WORDS, MIN_SHARE)
+
+
+def gather_refs(db, refs, total: int, min_share: int) -> tuple[list[dict], str]:
+    """The commentary on these verses (the most specific sections, st.index.passages): (sources;
+    the text for the model, each commentator's sections together, cut to its share of `total`)."""
     from st.index import passages
     from st.index import query as Q
-    items = passages.listing(db, parse(f"{book} {chapter}"), ("commentary",))
+    items = passages.listing(db, refs, ("commentary",))
     by_work: dict[str, list[dict]] = {}
     for i in items:
         by_work.setdefault(i["work_id"], []).append(i)
-    share = max(MIN_SHARE, TOTAL_WORDS // max(1, len(by_work)))
+    share = max(min_share, total // max(1, len(by_work)))
     blocks = []
     for work_items in by_work.values():
         first = work_items[0]
@@ -113,11 +119,16 @@ def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
     return items, "\n\n".join(blocks)
 
 
+def sources_of(items: list[dict]) -> list[dict]:
+    return [{"id": i["id"], "author": i["author"], "name": short_name(i["author"]), "work": i["work"],
+             "span": i["span"]} for i in items]
+
+
 @dataclass
 class Job:
-    """A summary being written: its text so far, for whoever is watching."""
-    book: str
-    chapter: int
+    """Something being written (a chapter summary, a quick explanation): its text so far, for
+    whoever is watching. key: ("summary", book, chapter) or ("explain", …)."""
+    key: tuple
     user_id: int | None
     text: str = ""
     done: bool = False
@@ -130,7 +141,7 @@ class Job:
         self.changed = asyncio.Event()
 
 
-jobs: dict[tuple[str, int], Job] = {}
+jobs: dict[tuple, Job] = {}
 
 
 def written_today(user_id: int) -> int:
@@ -138,32 +149,47 @@ def written_today(user_id: int) -> int:
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     with connect() as db:
         n = db.execute("SELECT count(*) FROM summaries WHERE user_id=? AND created > ?", (user_id, since)).fetchone()[0]
-    return n + sum(1 for j in jobs.values() if j.user_id == user_id and not j.done)
+    return n + sum(1 for j in jobs.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
+
+
+def run(key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str, kind: str,
+        save=None) -> Job:
+    """Write `prompt` (one call, no tools) as a job of its own, or join the one already writing
+    under `key`. save(job): called with the finished text, before anyone is told it's done."""
+    if key in jobs and not jobs[key].done:
+        return jobs[key]
+    job = Job(key, user_id, sources=sources)
+    jobs[key] = job
+    asyncio.get_running_loop().create_task(_write(job, system, prompt, kind, save))
+    return job
 
 
 def start(db, book: str, chapter: int, user_id: int | None) -> Job:
     """The job writing this chapter's summary: the one already running, or a new one."""
-    key = (book, chapter)
+    key = ("summary", book, chapter)
     if key in jobs and not jobs[key].done:
         return jobs[key]
-    job = Job(book, chapter, user_id)
     items, text = gather(db, book, chapter)
-    job.sources = [{"id": i["id"], "author": i["author"], "name": short_name(i["author"]), "work": i["work"],
-                    "span": i["span"]} for i in items]
     if not items:
+        job = Job(key, user_id)
         job.error, job.done = "No commentary in the library is on this chapter yet.", True
         return job
-    jobs[key] = job
-    asyncio.get_running_loop().create_task(_write(job, text))
-    return job
+
+    def save(job: Job) -> None:
+        with connect() as db:
+            db.execute("INSERT OR REPLACE INTO summaries VALUES (?,?,?,?,?,?,?,0)",
+                       (book, chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
+                        datetime.now(timezone.utc).isoformat(), job.user_id))
+    prompt = f"Study notes on {book} {chapter}, from these commentaries:\n\n{text}"
+    return run(key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
 
 
-def _options(key: str) -> ClaudeAgentOptions:
+def _options(key: str, system: str) -> ClaudeAgentOptions:
     import os
     port = os.environ.get("THEO_PORT", "8000")
     return ClaudeAgentOptions(
         model=config.NOTES_MODEL,
-        system_prompt=PROMPT,
+        system_prompt=system,
         tools=[],
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
@@ -178,11 +204,10 @@ def _options(key: str) -> ClaudeAgentOptions:
     )
 
 
-async def _write(job: Job, commentary: str) -> None:
-    key = llmproxy.register(secrets.token_hex(16), user_id=job.user_id, chat=None, kind="notes")
-    prompt = f"Study notes on {job.book} {job.chapter}, from these commentaries:\n\n{commentary}"
+async def _write(job: Job, system: str, prompt: str, kind: str, save) -> None:
+    key = llmproxy.register(secrets.token_hex(16), user_id=job.user_id, chat=None, kind=kind)
     try:
-        async for msg in query(prompt=prompt, options=_options(key)):
+        async for msg in query(prompt=prompt, options=_options(key, system)):
             if isinstance(msg, StreamEvent):
                 ev = msg.event
                 if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
@@ -190,18 +215,17 @@ async def _write(job: Job, commentary: str) -> None:
                     job._wake()
         if not job.text.strip():
             raise RuntimeError("The model wrote nothing.")
-        with connect() as db:
-            db.execute("INSERT OR REPLACE INTO summaries VALUES (?,?,?,?,?,?,?,0)",
-                       (job.book, job.chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
-                        datetime.now(timezone.utc).isoformat(), job.user_id))
+        if save:
+            save(job)
     except Exception as e:                       # tell whoever is watching; nothing is saved
-        job.error = f"The summary couldn't be written ({type(e).__name__}). Please try again."
-        print(f"summary of {job.book} {job.chapter} failed: {e!r}")
+        job.error = f"It couldn't be written ({type(e).__name__}). Please try again."
+        print(f"{job.key} failed: {e!r}")
     finally:
         llmproxy.keys.pop(key, None)
         job.done = True
         job._wake()
-        jobs.pop((job.book, job.chapter), None)
+        if jobs.get(job.key) is job:
+            jobs.pop(job.key)
 
 
 async def follow(job: Job):
