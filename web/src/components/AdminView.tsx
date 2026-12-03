@@ -9,7 +9,6 @@ import {
   getAllFeedback,
   getAllSummaries,
   getPublicPages,
-  unpublish,
   getAuthEvents,
   getPeople,
   getSignupSettings,
@@ -39,7 +38,17 @@ export function ago(iso: string | null): string {
 
 const money = (n: number) => (n < 0.005 ? "–" : `$${n.toFixed(2)}`);
 
-export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => void; onUsage: () => void; onChanged: () => void }) {
+export function AdminView({
+  onInvite,
+  onUsage,
+  onChanged,
+  onOpenLinks,
+}: {
+  onInvite: () => void;
+  onUsage: () => void;
+  onChanged: () => void;
+  onOpenLinks: () => void; // the page listing every public link
+}) {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [trial, setTrial] = useState(10);
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +199,7 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
 
       <SummariesSection />
 
-      <PublicSection />
+      <PublicSection onOpenAll={onOpenLinks} />
 
       <SignupSection />
 
@@ -335,61 +344,48 @@ function FeedbackSection() {
   );
 }
 
-/** Public links people have made to answers: open one, or unpublish it. */
-function PublicSection() {
+/** Public links: how many there are and how often they've been opened, the newest few, and the
+ *  page listing them all (PublicLinksView). */
+function PublicSection({ onOpenAll }: { onOpenAll: () => void }) {
   const [pages, setPages] = useState<PublicPage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
-  const load = useCallback(() => {
+  useEffect(() => {
     getPublicPages()
       .then((d) => setPages(d.pages))
       .catch((e) => setError(errorText(e)));
   }, []);
-  useEffect(load, [load]);
-  const remove = async (p: PublicPage) => {
-    if (!window.confirm(`Unpublish "${p.question}"? The link will stop working.`)) return;
-    try {
-      await unpublish(p.key);
-      load();
-    } catch (e) {
-      setError(errorText(e));
-    }
-  };
   if (!pages) return error ? <p className="error">{error}</p> : null;
-  const rows = all ? pages : pages.slice(0, 10);
+  const views = pages.reduce((n, p) => n + p.views, 0);
+  const people = new Set(pages.map((p) => p.name ?? "someone")).size;
   return (
     <section className="admin-section">
       <h2>Public links</h2>
-      <p className="muted small">
-        Answers people have shared with "Create public link". Anyone with a link can read it; search engines are
-        asked not to list them.
+      <p className="admin-count">
+        <strong>{pages.length}</strong> public link{pages.length === 1 ? "" : "s"}
+        {pages.length > 0 && (
+          <span className="muted">
+            {" "}
+            made by {people} {people === 1 ? "person" : "people"}, opened {views} time{views === 1 ? "" : "s"} in all
+          </span>
+        )}
       </p>
-      {error && <p className="error">{error}</p>}
-      {pages.length === 0 && <p className="muted small">None yet.</p>}
-      {rows.map((p) => (
-        <div key={p.key} className="admin-card">
-          <div className="admin-card-head">
-            <a href={`/pub/${p.key}`} target="_blank" rel="noreferrer">
-              {p.question}
-            </a>
-            <span className="muted small">
-              {" "}
-              · {p.name ?? "someone"} · {p.questions > 1 ? `${p.questions} questions · ` : ""}
-              {ago(p.created)} · opened {p.views} time{p.views === 1 ? "" : "s"}
-            </span>
-          </div>
-          <div className="admin-actions">
-            <button className="link-btn small" onClick={() => remove(p)}>
-              Unpublish
-            </button>
-          </div>
-        </div>
-      ))}
-      {pages.length > rows.length && (
-        <button className="link-btn small" onClick={() => setAll(true)}>
-          Show all {pages.length}
-        </button>
+      {pages.length > 0 && (
+        <ul className="admin-newest">
+          {pages.slice(0, 3).map((p) => (
+            <li key={p.key}>
+              <a href={`/pub/${p.key}`} target="_blank" rel="noreferrer">
+                {p.question}
+              </a>
+              <span className="muted small">
+                {p.questions > 1 ? ` … up to: ${p.last}` : ""} · {ago(p.created)}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
+      <button className="btn" onClick={onOpenAll}>
+        See all public links
+      </button>
     </section>
   );
 }

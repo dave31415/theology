@@ -277,7 +277,7 @@ export async function createPublicLink(conversation: string, question: string, e
   return json<PublicLinkMade & { path: string }>(await post("/api/public", { conversation, question, earlier, extended }));
 }
 
-export type MyPublicPage = PublicPage & { url: string; conversation: string | null; last: string };
+export type MyPublicPage = PublicPage & { url: string; conversation: string | null };
 
 /** The reader's own public links (from one conversation, if given), newest first. */
 export async function getMyPublicPages(conversation?: string): Promise<{ pages: MyPublicPage[] }> {
@@ -314,6 +314,7 @@ export type PublicPage = {
   key: string;
   question: string; // the first question: the page's title
   questions: number; // how many questions it holds
+  last: string; // the last of them: the answer it was made under
   created: string;
   views: number;
   name: string | null;

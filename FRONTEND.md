@@ -241,7 +241,9 @@ Other?:
     (`/api/public/mine?conversation=`, one request per conversation, `existingPublicLink`), so it
     shows whenever the answer does: after the reader, a reload, a restart, and under each answer of
     a conversation reopened from Past conversations. Settings › Public links lists a reader's own,
-    to copy or unpublish. Keys: 8 random letters and digits. The page is rendered on the server
+    to copy or unpublish. The admin page's Public links section gives the count, how often they were
+    opened and the newest three; See all public links opens the full list (`PublicLinksView`,
+    view `links`), with a filter, each page's first and last question, and Unpublish. Keys: 8 random letters and digits. The page is rendered on the server
     (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.
