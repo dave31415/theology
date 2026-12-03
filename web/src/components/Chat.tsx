@@ -6,6 +6,7 @@ import { AnswerFeedback } from "./AnswerFeedback";
 import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
+import { PublicLink } from "./PublicLink";
 import { Markdown } from "./Markdown";
 
 export type Step =
@@ -201,6 +202,14 @@ function TurnView({
           <AnswerFeedback question={turn.question} answer={turn.versions?.regular ?? turn.text}
                           conversation={turn.conversation ?? null} />
         )}
+        {!turn.streaming && !turn.error && turn.text && turn.conversation && (
+          <PublicLink
+            conversation={turn.conversation}
+            question={turn.question}
+            extended={turn.view === "extended"}
+            terse={turn.view === "terse"}
+          />
+        )}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
             <summary>Passages read</summary>
@@ -260,6 +269,7 @@ export function Chat({
   onLength,
   currentSession,
   earlier,
+  savedSession,
   canContinue = true,
 }: {
   turns: Turn[];
@@ -274,6 +284,7 @@ export function Chat({
   onLength: (turn: number, v: Version) => void;
   currentSession: string | null; // Refresh is offered only on turns this server chat answered
   earlier?: string; // a saved conversation being continued, shown above the new turns
+  savedSession?: string | null; // its Claude Code session (to publish from it)
   canContinue?: boolean;
 }) {
   // A fresh draw of example questions each time the welcome screen shows (a new chat).
@@ -315,7 +326,7 @@ export function Chat({
   return (
     <section className="chat">
       <div className={`turns ${earlier ? "saved" : ""}`} ref={scroller}>
-        {earlier && <SavedConversation markdown={earlier} onPassage={onPassage} />}
+        {earlier && <SavedConversation markdown={earlier} conversation={savedSession ?? null} onPassage={onPassage} />}
         {turns.length === 0 && !earlier && (
           <div className="welcome">
             <h1 className="welcome-logo">

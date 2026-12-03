@@ -229,6 +229,22 @@ Other?:
       answered fresh. New ones count against the admin page's "Quick explanations a day"
       (`explain_uses`), not the questions a day; cost kind `explain`. **Ask Theo in depth**
       under it sends the same question to the chat as a full answer.
+  - **Public links (2026-12-02):** "Create public link" under an answer (`PublicLink.tsx`)
+    publishes a snapshot at `/pub/<key>` (`theo/public.py`, `routes/public.py`, table
+    `public_pages`), readable without signing in: the conversation up to and including that
+    answer, or that answer alone (a choice in the confirmation, which lists the questions to check
+    for anything personal). The server reads the turns from the chat's Claude Code transcript
+    (`st.conversation.parse`, as the saved conversations are), never text from the browser, so any
+    answer can be published, even from before a restart; Go deeper's turn is folded into the
+    question it went deeper on (its version is published when it's the one shown). Only the
+    chat's own reader may publish from it. Each answer looks up the link made under it
+    (`/api/public/mine?conversation=`, one request per conversation, `existingPublicLink`), so it
+    shows whenever the answer does: after the reader, a reload, a restart, and under each answer of
+    a conversation reopened from Past conversations. Settings › Public links lists a reader's own,
+    to copy or unpublish. Keys: 8 random letters and digits. The page is rendered on the server
+    (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
+    with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
+    unpublish it; the admin page lists them with how often each was opened.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**
     - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the

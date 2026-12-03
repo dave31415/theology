@@ -1,0 +1,93 @@
+"""Public links (theo.public): what one would hold, making one, a reader's own, unpublishing, and
+the public page."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
+from theo import accounts, public
+from theo.accounts import User
+from theo.routes.auth import current_user
+
+router = APIRouter()
+
+
+def _site(request: Request) -> str:
+    return accounts.site_url() or str(request.base_url).rstrip("/")
+
+
+def _conversation(conversation: str, user: User) -> None:
+    """Only a chat's own reader may publish from it."""
+    from theo.routes.chat import _mine
+    if not conversation or not _mine(conversation, user, accounts.chat_users()):
+        raise HTTPException(404, "No such conversation.")
+
+
+NOT_YET = "This answer can't be found in the conversation yet. Try again in a moment."
+
+
+@router.get("/api/public/preview")
+def preview(conversation: str, question: str, user: User = Depends(current_user)):
+    """The questions a link to this answer would hold, the earlier ones first."""
+    _conversation(conversation, user)
+    turns = public.choose(conversation, question)
+    if not turns:
+        raise HTTPException(409, NOT_YET)
+    return {"questions": [t["question"] for t in turns]}
+
+
+class Share(BaseModel):
+    conversation: str = Field(max_length=100)    # the chat's Claude Code session ID
+    question: str = Field(max_length=5000)       # which answer: the latest asking of this question
+    earlier: bool = True                         # include the conversation's questions before it
+    extended: bool = False                       # its Go deeper version, if it has one
+
+
+@router.post("/api/public")
+def share(req: Share, request: Request, user: User = Depends(current_user)):
+    """Publish the conversation up to this answer, as the server's transcript has it."""
+    _conversation(req.conversation, user)
+    turns = public.choose(req.conversation, req.question, req.earlier, req.extended)
+    if not turns:
+        raise HTTPException(409, NOT_YET)
+    key = public.publish(turns, user.id or None, req.conversation)
+    path = f"/pub/{key}"
+    return {"key": key, "path": path, "url": _site(request) + path}
+
+
+@router.get("/api/public/mine")
+def mine(request: Request, conversation: str | None = None, user: User = Depends(current_user)):
+    """The reader's own public links, newest first (those from one conversation, if given: each
+    answer shows the link made under it)."""
+    site = _site(request)
+    return {"pages": [p | {"url": f"{site}/pub/{p['key']}"}
+                      for p in public.everyone(user.id or None, conversation)]}
+
+
+@router.delete("/api/public/{key}")
+def unpublish(key: str, user: User = Depends(current_user)):
+    """Take a public page down: its maker's, or any of them for the owner."""
+    p = public.get(key)
+    if not p or not (user.is_owner or (user.id and p["user_id"] == user.id)):
+        raise HTTPException(404, "No such public link.")
+    public.unpublish(key)
+    return {"ok": True}
+
+
+NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found · Theo</title></head>
+<body style="font: 18px/1.6 Georgia, serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem">
+<p>This page isn't here: the link may be mistyped, or it was taken down.</p><p><a href="/">Visit Theo</a></p>
+</body></html>"""
+
+
+@router.get("/pub/{key}", include_in_schema=False)
+def page(key: str, request: Request):
+    """The public page: no sign-in. Rendered from the snapshot, so it never changes."""
+    p = public.get(key, count=True)
+    if not p:
+        return HTMLResponse(NOT_FOUND, status_code=404, headers={"X-Robots-Tag": "noindex"})
+    return HTMLResponse(public.page(p, _site(request)),
+                        headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})

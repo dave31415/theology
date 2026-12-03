@@ -1,0 +1,253 @@
+"""Public links: a conversation up to one of its answers, published at /pub/<key> for anyone with
+the link.
+
+"Create public link" under an answer saves a snapshot (data/app.db, table public_pages) of the
+conversation so far: each question and answer up to and including that one (or that one alone, if
+the reader prefers), read from the chat's own transcript on the server (st.conversation.parse,
+what the saved conversations are made from), never text sent by a browser, so nothing can be
+published under Theo's name that Theo didn't write. The transcript outlives restarts, so any
+answer can be published. Go deeper's answer is folded into the question it went deeper on. The
+page is rendered from the snapshot: later changes to Theo don't alter it. It shows no name or
+account. Keys are short and random, so the pages can't be found by counting. Pages are kept out
+of search engines for now (noindex). The person who made a link, or the owner (admin page), can
+unpublish it.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import secrets
+from datetime import datetime, timezone
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+
+from theo import accounts
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS public_pages (
+  key TEXT PRIMARY KEY, question TEXT NOT NULL, answer TEXT NOT NULL, created TEXT NOT NULL,
+  user_id INTEGER, conversation TEXT, views INTEGER NOT NULL DEFAULT 0, turns TEXT
+);
+CREATE INDEX IF NOT EXISTS public_by_user ON public_pages (user_id);
+"""
+# How Theo words Go deeper to the agent (theo.routes.chat.DEEPER): such a turn is the thorough
+# version of the answer before it, not a question of its own.
+DEEPER = "Go deeper on my question: "
+ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"      # no 0/o, 1/l/i: easy to read out or retype
+KEY = re.compile(rf"^[{ALPHABET}]{{8}}$")
+
+
+def connect():
+    db = accounts.connect()
+    db.executescript(SCHEMA)
+    if "turns" not in {r[1] for r in db.execute("PRAGMA table_info(public_pages)")}:   # before threads
+        db.execute("ALTER TABLE public_pages ADD COLUMN turns TEXT")
+    return db
+
+
+# ---- the conversation, from its transcript
+
+def transcript(session_id: str) -> Path | None:
+    """Claude Code's transcript of a chat (~/.claude/projects/<folder>/<session>.jsonl)."""
+    if not re.fullmatch(r"[\w-]+", session_id or ""):
+        return None
+    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    return next(home.glob(f"projects/*/{session_id}.jsonl"), None)
+
+
+def thread(session_id: str) -> list[dict]:
+    """The chat's answered questions in order: [{question, answer, deeper (or None)}]."""
+    from st.conversation import parse
+    path = transcript(session_id)
+    if not path:
+        return []
+    out: list[dict] = []
+    for t in parse(path)[1]:
+        answer = "\n\n".join(t["answer"]).strip()
+        if not answer:
+            continue                                  # stopped, or failed
+        if t["q"].startswith(DEEPER) and out:
+            out[-1]["deeper"] = answer
+        else:
+            out.append({"question": t["q"].strip(), "answer": answer, "deeper": None})
+    return out
+
+
+def choose(session_id: str, question: str, earlier: bool = True, extended: bool = False) -> list[dict] | None:
+    """The turns to publish for the answer to `question` (its latest asking): those before it too,
+    unless not `earlier`; Go deeper's version of that answer if `extended`. None if not found."""
+    turns = thread(session_id)
+    i = next((i for i in range(len(turns) - 1, -1, -1) if turns[i]["question"] == question.strip()), None)
+    if i is None:
+        return None
+    last = turns[i]
+    chosen = [{"question": t["question"], "answer": t["answer"]} for t in (turns[:i] if earlier else [])]
+    chosen.append({"question": last["question"],
+                   "answer": last["deeper"] if extended and last["deeper"] else last["answer"]})
+    return chosen
+
+
+def _new_key(db) -> str:
+    while True:
+        k = "".join(secrets.choice(ALPHABET) for _ in range(8))
+        if not db.execute("SELECT 1 FROM public_pages WHERE key=?", (k,)).fetchone():
+            return k
+
+
+def publish(turns: list[dict], user_id: int | None, conversation: str | None) -> str:
+    """The key of the public page for these turns: the one this reader already made for the same,
+    or a new one. Its title is the first question."""
+    data = json.dumps(turns, ensure_ascii=False)
+    with connect() as db:
+        row = db.execute("SELECT key FROM public_pages WHERE turns=? AND user_id IS ?", (data, user_id)).fetchone()
+        if row:
+            return row["key"]
+        k = _new_key(db)
+        db.execute("INSERT INTO public_pages (key, question, answer, created, user_id, conversation, turns) "
+                   "VALUES (?,?,?,?,?,?,?)",
+                   (k, turns[0]["question"], turns[-1]["answer"],
+                    datetime.now(timezone.utc).isoformat(timespec="seconds"), user_id, conversation, data))
+    return k
+
+
+def turns_of(p: dict) -> list[dict]:
+    return json.loads(p["turns"]) if p.get("turns") else [{"question": p["question"], "answer": p["answer"]}]
+
+
+def get(key: str, count: bool = False) -> dict | None:
+    if not KEY.match(key):
+        return None
+    with connect() as db:
+        row = db.execute("SELECT * FROM public_pages WHERE key=?", (key,)).fetchone()
+        if row and count:
+            db.execute("UPDATE public_pages SET views = views + 1 WHERE key=?", (key,))
+    return dict(row) if row else None
+
+
+def unpublish(key: str) -> bool:
+    with connect() as db:
+        return db.execute("DELETE FROM public_pages WHERE key=?", (key,)).rowcount > 0
+
+
+def everyone(user_id: int | None = None, conversation: str | None = None) -> list[dict]:
+    """Every public page (or this reader's, or one conversation's), newest first, with who made it,
+    how many questions it holds and the last of them (the answer it was made under)."""
+    where, args = [], []
+    if user_id is not None:
+        where.append("p.user_id = ?")
+        args.append(user_id)
+    if conversation is not None:
+        where.append("p.conversation = ?")
+        args.append(conversation)
+    with connect() as db:
+        rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
+                                     p.turns, p.answer, u.name
+                              FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
+                              {"WHERE " + " AND ".join(where) if where else ""}
+                              ORDER BY p.created DESC, p.rowid DESC""", args).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        turns = turns_of(d)
+        d.pop("turns"), d.pop("answer")
+        d["questions"], d["last"] = len(turns), turns[-1]["question"]
+        out.append(d)
+    return out
+
+
+# ---- the page
+
+_md = MarkdownIt("commonmark", {"html": False}).enable("table")   # the model's HTML is shown as text
+_INNER_LINK = re.compile(r"\[((?:\\.|[^\]\\])*)\]\(#[^)]*\)")      # [Hodge …](#node:…): app-only
+
+
+def _plain_links(markdown: str) -> str:
+    """Links into the app's side panel become their text: a visitor can't open the library."""
+    return _INNER_LINK.sub(lambda m: re.sub(r"\\(.)", r"\1", m.group(1)), markdown)
+
+
+def _description(answer: str, n: int = 200) -> str:
+    text = re.sub(r"[#*_`>\[\]]|\(#[^)]*\)", "", _plain_links(answer))
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
+
+
+def _date(iso: str) -> str:
+    d = datetime.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
+
+
+def page(p: dict, site: str) -> str:
+    """The public page for a snapshot: standalone HTML, styled to match Theo."""
+    q, e = p["question"], html.escape
+    url = f"{site}/pub/{p['key']}" if site else f"/pub/{p['key']}"
+    home = site or "/"
+    turns = turns_of(p)
+    parts = []
+    for i, t in enumerate(turns):
+        if i:                                     # a follow-up: its question, then its answer
+            parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
+        parts.append(f'<div class="answer">\n{_md.render(_plain_links(t["answer"]))}</div>')
+    body = "\n".join(parts)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{e(q)} · Theo</title>
+<meta name="description" content="{e(_description(turns[0]['answer']))}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Theo">
+<meta property="og:title" content="{e(q)}">
+<meta property="og:description" content="{e(_description(turns[0]['answer']))}">
+<meta property="og:url" content="{e(url)}">
+<meta name="twitter:card" content="summary">
+<style>
+:root {{ --bg: #fbf8f3; --text: #2b2622; --muted: #7a6f66; --accent: #8a2c2c; --border: #e6ddd2; }}
+@media (prefers-color-scheme: dark) {{
+  :root {{ --bg: #1d1a18; --text: #ece6df; --muted: #a79d93; --accent: #d98a7e; --border: #3a3430; }}
+}}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; background: var(--bg); color: var(--text);
+  font: 18px/1.65 Georgia, "Iowan Old Style", "Times New Roman", serif; }}
+main {{ max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }}
+header {{ margin-bottom: 2rem; }}
+.brand {{ display: inline-flex; align-items: center; gap: 8px; color: var(--accent); text-decoration: none;
+  font-weight: 600; font-size: 1.5rem; line-height: 1; }}
+.brand-mark {{ width: 2.27em; height: 1.14em; background: var(--accent);
+  -webkit-mask: url("/book-mark.png") center / contain no-repeat; mask: url("/book-mark.png") center / contain no-repeat; }}
+h1 {{ font-size: 1.6rem; line-height: 1.3; margin: 0 0 1.5rem; }}
+h2.q {{ font-size: 1.4rem; line-height: 1.3; margin: 2.5rem 0 1.25rem; padding-top: 1.75rem;
+  border-top: 1px solid var(--border); }}
+.answer h1, .answer h2, .answer h3 {{ font-size: 1.15rem; margin: 1.6rem 0 .5rem; }}
+a {{ color: var(--accent); }}
+blockquote {{ margin: 1rem 0; padding: 0 1rem; border-left: 3px solid var(--border); color: var(--muted); }}
+table {{ border-collapse: collapse; font-size: .9rem; }} td, th {{ border: 1px solid var(--border); padding: .3rem .5rem; }}
+.note {{ font: 14px/1.5 system-ui, sans-serif; color: var(--muted); }}
+footer {{ margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }}
+footer p {{ margin: .4rem 0; }}
+footer .about {{ margin-top: 1.5rem; color: var(--accent); font-size: 16px; }}
+footer .visit {{ font-size: 19px; margin-top: .9rem; }}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="{e(home)}" aria-label="Theo"><span class="brand-mark" aria-hidden="true"></span>Theo</a></header>
+<h1>{e(q)}</h1>
+{body}
+<footer class="note">
+<p>Answered by Theo on {_date(p['created'])}.</p>
+<p class="about">Theo is a study tool that answers questions from a library of Scripture, the Reformed
+confessions and catechisms, and historic Christian writers. Its answers are written by AI from that
+library: check the sources.</p>
+<p class="visit"><a href="{e(home)}">Visit Theo</a></p>
+</footer>
+</main>
+</body>
+</html>
+"""

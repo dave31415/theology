@@ -452,6 +452,7 @@ export default function App() {
               onLength={changeLength}
               currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
               earlier={view.kind === "saved" ? view.markdown : undefined}
+              savedSession={view.kind === "saved" ? view.session : null}
               canContinue={view.kind === "chat" || view.session !== null}
             />
           )}

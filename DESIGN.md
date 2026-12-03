@@ -751,6 +751,11 @@ Commentaries (goal: at least two or three commentaries on every passage)
   commentaries, to steer the next batches.
 
 Theo UI
+- **Public links and search engines (added 2026-12-02).** Public answer pages (`/pub/<key>`,
+  `theo/public.py`) are kept out of search engines for now (`noindex`, in the page and the
+  `X-Robots-Tag` header). Decide later whether to let them be indexed: it would bring visitors,
+  but it means AI-written theology publicly under Theo's name that the owner hasn't read. Options
+  include indexing only pages the owner has approved on the admin page, and a sitemap of those.
 - **Answers for regular users stay in the app's terms, not the internals.**
   - Example (2026-11-29): asked "Does this app currently have a page which shows all the
     sources?", the agent said it can only run `uv run st` commands, that reading `web/src` and

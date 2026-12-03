@@ -8,6 +8,8 @@ import {
   getAdminSettings,
   getAllFeedback,
   getAllSummaries,
+  getPublicPages,
+  unpublish,
   getAuthEvents,
   getPeople,
   getSignupSettings,
@@ -17,6 +19,7 @@ import {
   setSignupSettings,
   type AdminFeedback,
   type AdminSettings,
+  type PublicPage,
   type SavedSummary,
   type AuthEvent,
   type Person,
@@ -187,6 +190,8 @@ export function AdminView({ onInvite, onUsage, onChanged }: { onInvite: () => vo
 
       <SummariesSection />
 
+      <PublicSection />
+
       <SignupSection />
 
       <SettingsSection onSaved={load} />
@@ -324,6 +329,65 @@ function FeedbackSection() {
       {shown.length > rows.length && (
         <button className="link-btn small" onClick={() => setAll(true)}>
           Show all {shown.length}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Public links people have made to answers: open one, or unpublish it. */
+function PublicSection() {
+  const [pages, setPages] = useState<PublicPage[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  const load = useCallback(() => {
+    getPublicPages()
+      .then((d) => setPages(d.pages))
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+  const remove = async (p: PublicPage) => {
+    if (!window.confirm(`Unpublish "${p.question}"? The link will stop working.`)) return;
+    try {
+      await unpublish(p.key);
+      load();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  if (!pages) return error ? <p className="error">{error}</p> : null;
+  const rows = all ? pages : pages.slice(0, 10);
+  return (
+    <section className="admin-section">
+      <h2>Public links</h2>
+      <p className="muted small">
+        Answers people have shared with "Create public link". Anyone with a link can read it; search engines are
+        asked not to list them.
+      </p>
+      {error && <p className="error">{error}</p>}
+      {pages.length === 0 && <p className="muted small">None yet.</p>}
+      {rows.map((p) => (
+        <div key={p.key} className="admin-card">
+          <div className="admin-card-head">
+            <a href={`/pub/${p.key}`} target="_blank" rel="noreferrer">
+              {p.question}
+            </a>
+            <span className="muted small">
+              {" "}
+              · {p.name ?? "someone"} · {p.questions > 1 ? `${p.questions} questions · ` : ""}
+              {ago(p.created)} · opened {p.views} time{p.views === 1 ? "" : "s"}
+            </span>
+          </div>
+          <div className="admin-actions">
+            <button className="link-btn small" onClick={() => remove(p)}>
+              Unpublish
+            </button>
+          </div>
+        </div>
+      ))}
+      {pages.length > rows.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          Show all {pages.length}
         </button>
       )}
     </section>

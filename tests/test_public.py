@@ -1,0 +1,98 @@
+"""Public links (theo.public): a conversation up to one answer, at /pub/<key>, readable without
+signing in, built from the chat's transcript."""
+
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from theo import accounts, public
+from theo.api import app
+
+SID = "11111111-2222-3333-4444-555555555555"
+FIRST = """Justification is God's act of declaring a sinner righteous. <script>alert(1)</script>
+
+## Sources
+
+- [Westminster Confession 11.1](#node:wcf.11.1)
+"""
+
+
+def line(kind, content):
+    return json.dumps({"type": kind, "message": {"content": content}, "timestamp": "2026-12-02T20:00:00Z"})
+
+
+def transcript(path, turns):
+    """A Claude Code transcript: each (question, answer) as a user and an assistant message."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(line("user", q) + "\n" + line("assistant", [{"type": "text", "text": a}])
+                              for q, a in turns) + "\n")
+
+
+@pytest.fixture(autouse=True)
+def setup(monkeypatch, tmp_path):
+    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    transcript(tmp_path / "claude" / "projects" / "study" / f"{SID}.jsonl", [
+        ("What is justification?", FIRST),
+        ("And sanctification?", "Sanctification is God's work of making us holy."),
+        ("Go deeper on my question: \"And sanctification?\". Give it a thorough look…", "The thorough version."),
+        ("Is it ever finished?", "Not in this life (WCF 13.2)."),
+    ])
+
+
+def share(c, question, **kw):
+    return c.post("/api/public", json={"conversation": SID, "question": question, **kw})
+
+
+def test_the_conversation_up_to_an_answer():
+    c = TestClient(app)                                         # the local owner (no sign-in)
+    assert c.get("/api/public/preview", params={"conversation": SID, "question": "Is it ever finished?"}).json() == \
+        {"questions": ["What is justification?", "And sanctification?", "Is it ever finished?"]}
+    r = share(c, "And sanctification?").json()
+    assert public.KEY.match(r["key"]) and r["url"].endswith(f"/pub/{r['key']}")
+    assert share(c, "And sanctification?").json()["key"] == r["key"]          # the same: the same link
+    page = TestClient(app).get(r["path"])
+    assert page.status_code == 200 and page.headers["x-robots-tag"] == "noindex"
+    t = page.text
+    assert "<h1>What is justification?</h1>" in t and '<h2 class="q">And sanctification?</h2>' in t
+    assert "making us holy" in t and "Is it ever finished" not in t            # nothing after it
+    assert "<li>Westminster Confession 11.1</li>" in t and "#node:" not in t   # app links: plain text
+    assert "<script>alert" not in t and "&lt;script&gt;" in t                    # the model's HTML: text
+    assert 'property="og:title" content="What is justification?"' in t
+
+
+def test_just_the_one_answer_or_its_go_deeper_version():
+    c = TestClient(app)
+    t = TestClient(app).get(share(c, "And sanctification?", earlier=False, extended=True).json()["path"]).text
+    assert "<h1>And sanctification?</h1>" in t and "The thorough version." in t
+    assert "declaring a sinner" not in t and "Go deeper on my question" not in t
+    assert share(c, "Never asked").status_code == 409
+
+
+def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
+    monkeypatch.setenv("THEO_AUTH", "on")
+    accounts.create_user("owner", "Owner", "owner password", role="owner")
+    anna = accounts.create_user("anna", "Anna", "a long password")
+    accounts.create_user("ruth", "Ruth", "ruth's password")
+    accounts.record_chat(SID, anna)
+    clients = {}
+    for name, pw in (("owner", "owner password"), ("anna", "a long password"), ("ruth", "ruth's password")):
+        clients[name] = TestClient(app)
+        clients[name].post("/api/login", json={"username": name, "password": pw})
+    assert share(clients["ruth"], "What is justification?").status_code == 404     # not her chat
+    key = share(clients["anna"], "Is it ever finished?").json()["key"]
+    assert TestClient(app).get(f"/pub/{key}").status_code == 200                    # no sign-in needed
+    mine = clients["anna"].get("/api/public/mine").json()["pages"]
+    assert [(p["key"], p["questions"], p["last"]) for p in mine] == [(key, 3, "Is it ever finished?")]
+    assert mine[0]["url"].endswith(key)
+    assert clients["anna"].get("/api/public/mine", params={"conversation": SID}).json()["pages"][0]["key"] == key
+    assert clients["anna"].get("/api/public/mine", params={"conversation": "other"}).json()["pages"] == []
+    assert clients["ruth"].get("/api/public/mine").json()["pages"] == []
+    assert [p["name"] for p in clients["owner"].get("/api/admin/public").json()["pages"]] == ["Anna"]
+    assert clients["ruth"].delete(f"/api/public/{key}").status_code == 404
+    assert clients["anna"].delete(f"/api/public/{key}").status_code == 200
+    assert TestClient(app).get(f"/pub/{key}").status_code == 404
+    key = share(clients["anna"], "What is justification?").json()["key"]
+    assert clients["owner"].delete(f"/api/public/{key}").status_code == 200        # the owner may
+    assert TestClient(app).get("/pub/NOT-A-KEY").status_code == 404
