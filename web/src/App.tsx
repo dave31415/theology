@@ -251,7 +251,9 @@ export default function App() {
     try {
       await goDeeper(sid, t.question, apply);
       // The server counted it as another question in this chat (Refresh indexes).
-      answered.current[sid] = (answered.current[sid] ?? 0) + 1;
+      const deeperIdx = answered.current[sid] ?? 0;
+      answered.current[sid] = deeperIdx + 1;
+      updateTurn(gen, i, (x) => (x.server ? { ...x, server: { ...x.server, deeperIdx } } : x));
     } catch (err) {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {

@@ -610,3 +610,11 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .explain-question { font-style: italic; margin: 0 0 10px; }
 .explain-deeper { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 .explain-deeper p { margin: 0 0 8px; }
+/* Create public link, under an answer */
+.public-link { margin: 6px 0 4px; }
+.public-confirm { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); max-width: 40rem; }
+.public-confirm p { margin: 0 0 8px; }
+.public-question { font-style: italic; }
+.public-actions { display: inline-flex; gap: 12px; align-items: center; margin-left: 10px; }
+.public-confirm .public-actions { margin-left: 0; }
+.public-made a { word-break: break-all; color: var(--accent); }

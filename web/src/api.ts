@@ -264,6 +264,21 @@ export async function summarize(text: string, audience: Audience = ""): Promise<
   );
 }
 
+/** A public link to one of a chat's answers (the server publishes what it recorded for that turn). */
+export async function createPublicLink(sid: string, turn: number, question: string) {
+  return json<{ key: string; path: string; url: string }>(await post(`/api/sessions/${sid}/public`, { turn, question }));
+}
+
+export async function unpublish(key: string) {
+  await json(await fetch(`/api/public/${key}`, { method: "DELETE" }));
+}
+
+export type PublicPage = { key: string; question: string; created: string; views: number; name: string | null };
+
+export async function getPublicPages(): Promise<{ pages: PublicPage[] }> {
+  return json(await fetch("/api/admin/public"));
+}
+
 /** Answers turn `turn` again without the cache, in a new chat (its id arrives as a "session" event). */
 export async function refreshTurn(sid: string, turn: number, question: string, onEvent: (e: AgentEvent) => void) {
   return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent);

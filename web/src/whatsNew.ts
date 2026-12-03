@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-02",
     items: [
+      "Under an answer, \"Create public link\" makes a page anyone can read, to share the question and answer with others. Your name isn't shown, and you can unpublish it.",
       "In the Bible reader, Ask Theo on verses you've chosen now gives a short, simple explanation in a few seconds, drawn from the commentaries. \"Ask Theo in depth\" under it gives the full answer as before. Quick explanations have their own daily allowance, separate from your questions.",
       "In the Bible reader, under a chapter's commentaries, \"AI summary of the commentaries\" gives short, plain study notes drawn from them, like a study Bible's, naming whose point each note is. The first time it takes up to half a minute; after that it's there for everyone.",
       "A new commentary on Isaiah: George Adam Smith's The Book of Isaiah (1888–90), shown in the Bible reader beside the chapters it discusses. He wrote as a critical scholar, taking Isaiah 40–66 as written during the exile.",

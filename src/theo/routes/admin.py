@@ -154,6 +154,13 @@ def summary_change(req: SummaryChange):
     return {"ok": True}
 
 
+@router.get("/public")
+def public_list():
+    """Every public link, newest first, with who made it and how often it was opened."""
+    from theo import public
+    return {"pages": public.everyone()}
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

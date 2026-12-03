@@ -154,6 +154,9 @@ class Session:
         self.suspended = False     # its process was shut down while idle; restart it from the transcript
         self.last_used = time.monotonic()
         self.questions: list[str] = []
+        # Finished answers by turn index (as in self.questions), with the question as the reader
+        # asked it: what "Create public link" may publish (theo.public), never text from a browser.
+        self.answers: dict[int, dict] = {}
         self.busy = False          # claimed by the API before a reply starts streaming
         self.interrupted = False   # Stop was pressed during the current turn
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
@@ -196,13 +199,18 @@ class Session:
                 pass
         self.dirty = False
 
-    async def ask(self, text: str, refresh: bool = False, kind: str = "answer"):
+    async def ask(self, text: str, refresh: bool = False, kind: str = "answer", shown: str | None = None):
         """refresh: skip the response cache for this turn (fresh answers replace the cached ones).
-        kind: what the turn is for, in the cost log (answer, deeper, refresh, restore)."""
+        kind: what the turn is for, in the cost log (answer, deeper, refresh, restore).
+        shown: the question as the reader sees it, when `text` wraps it (Go deeper)."""
         llmproxy.keys.get(self.key, {})["kind"] = kind
         async with self.lock:
             try:
+                idx = len(self.questions)
                 async for ev in self._ask(text, refresh):
+                    if ev.get("type") == "done" and not ev.get("error") and ev.get("answer"):
+                        self.answers[idx] = {"question": shown or text, "answer": ev["answer"],
+                                             "kind": kind}
                     yield ev
             finally:
                 self.busy = False

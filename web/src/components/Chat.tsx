@@ -6,6 +6,7 @@ import { AnswerFeedback } from "./AnswerFeedback";
 import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
+import { PublicLink } from "./PublicLink";
 import { Markdown } from "./Markdown";
 
 export type Step =
@@ -25,7 +26,8 @@ export type Turn = {
   started?: number; // when the current answer (or Go deeper) was asked for, Date.now()
   conversation?: string | null; // the saved conversation this answer belongs to (for feedback)
   cached?: Cached;
-  server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
+  server?: { sid: string; idx: number; deeperIdx?: number }; // the server chat that answered it, and
+  // its index there (and Go deeper's, a question of its own there)
   // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
   // thorough follow-up ("Go deeper"). `text` is whichever is shown.
   versions?: Partial<Record<Version, string>>;
@@ -200,6 +202,14 @@ function TurnView({
         {!turn.streaming && !turn.error && turn.text && (
           <AnswerFeedback question={turn.question} answer={turn.versions?.regular ?? turn.text}
                           conversation={turn.conversation ?? null} />
+        )}
+        {!turn.streaming && !turn.error && turn.text && turn.server && (
+          <PublicLink
+            sid={turn.server.sid}
+            idx={turn.view === "extended" && turn.server.deeperIdx != null ? turn.server.deeperIdx : turn.server.idx}
+            question={turn.question}
+            terse={turn.view === "terse"}
+          />
         )}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
