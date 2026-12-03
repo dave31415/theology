@@ -618,3 +618,9 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .public-actions { display: inline-flex; gap: 12px; align-items: center; margin-left: 10px; }
 .public-confirm .public-actions { margin-left: 0; }
 .public-made a { word-break: break-all; color: var(--accent); }
+.public-questions { margin: 0 0 8px; padding-left: 1.4em; font-style: italic; }
+.public-questions li.left-out { opacity: 0.4; text-decoration: line-through; }
+.public-earlier { display: block; margin: 0 0 10px; }
+.my-public { list-style: none; padding: 0; margin: 0; }
+.my-public li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.my-public .public-actions { margin-left: 0; display: flex; margin-top: 2px; }

@@ -264,16 +264,35 @@ export async function summarize(text: string, audience: Audience = ""): Promise<
   );
 }
 
-/** A public link to one of a chat's answers (the server publishes what it recorded for that turn). */
-export async function createPublicLink(sid: string, turn: number, question: string) {
-  return json<{ key: string; path: string; url: string }>(await post(`/api/sessions/${sid}/public`, { turn, question }));
+export type PublicLinkMade = { key: string; url: string };
+
+/** The questions a public link to this answer would hold (the conversation's earlier ones first). */
+export async function previewPublicLink(conversation: string, question: string) {
+  const q = new URLSearchParams({ conversation, question });
+  return json<{ questions: string[] }>(await fetch(`/api/public/preview?${q}`));
+}
+
+/** A public link to the conversation up to this answer (or just it), as the server's transcript has it. */
+export async function createPublicLink(conversation: string, question: string, earlier: boolean, extended: boolean) {
+  return json<PublicLinkMade & { path: string }>(await post("/api/public", { conversation, question, earlier, extended }));
+}
+
+export async function getMyPublicPages(): Promise<{ pages: (PublicPage & { url: string })[] }> {
+  return json(await fetch("/api/public/mine"));
 }
 
 export async function unpublish(key: string) {
   await json(await fetch(`/api/public/${key}`, { method: "DELETE" }));
 }
 
-export type PublicPage = { key: string; question: string; created: string; views: number; name: string | null };
+export type PublicPage = {
+  key: string;
+  question: string; // the first question: the page's title
+  questions: number; // how many questions it holds
+  created: string;
+  views: number;
+  name: string | null;
+};
 
 export async function getPublicPages(): Promise<{ pages: PublicPage[] }> {
   return json(await fetch("/api/admin/public"));

@@ -1,4 +1,5 @@
-"""Public links (theo.public): making one from an answer, unpublishing it, and the public page."""
+"""Public links (theo.public): what one would hold, making one, a reader's own, unpublishing, and
+the public page."""
 
 from __future__ import annotations
 
@@ -13,27 +14,54 @@ from theo.routes.auth import current_user
 router = APIRouter()
 
 
-class Share(BaseModel):
-    turn: int                                  # the answer's index in the chat (as for Refresh)
-    question: str = Field(max_length=5000)     # must match that turn, so a stale page can't publish another
-
-
 def _site(request: Request) -> str:
     return accounts.site_url() or str(request.base_url).rstrip("/")
 
 
-@router.post("/api/sessions/{sid}/public")
-def share(sid: str, req: Share, request: Request, user: User = Depends(current_user)):
-    """Publish one of this chat's answers: the question and answer as the server recorded them."""
-    from theo.routes.chat import _session
-    s = _session(sid, user)
-    a = s.answers.get(req.turn)
-    if not a or a["question"] != req.question:
-        raise HTTPException(409, "This answer can't be published any more (Theo was restarted since it "
-                                 "was written). Ask the question again to publish it.")
-    key = public.publish(a["question"], a["answer"], user.id or None, s.conversation)
+def _conversation(conversation: str, user: User) -> None:
+    """Only a chat's own reader may publish from it."""
+    from theo.routes.chat import _mine
+    if not conversation or not _mine(conversation, user, accounts.chat_users()):
+        raise HTTPException(404, "No such conversation.")
+
+
+NOT_YET = "This answer can't be found in the conversation yet. Try again in a moment."
+
+
+@router.get("/api/public/preview")
+def preview(conversation: str, question: str, user: User = Depends(current_user)):
+    """The questions a link to this answer would hold, the earlier ones first."""
+    _conversation(conversation, user)
+    turns = public.choose(conversation, question)
+    if not turns:
+        raise HTTPException(409, NOT_YET)
+    return {"questions": [t["question"] for t in turns]}
+
+
+class Share(BaseModel):
+    conversation: str = Field(max_length=100)    # the chat's Claude Code session ID
+    question: str = Field(max_length=5000)       # which answer: the latest asking of this question
+    earlier: bool = True                         # include the conversation's questions before it
+    extended: bool = False                       # its Go deeper version, if it has one
+
+
+@router.post("/api/public")
+def share(req: Share, request: Request, user: User = Depends(current_user)):
+    """Publish the conversation up to this answer, as the server's transcript has it."""
+    _conversation(req.conversation, user)
+    turns = public.choose(req.conversation, req.question, req.earlier, req.extended)
+    if not turns:
+        raise HTTPException(409, NOT_YET)
+    key = public.publish(turns, user.id or None, req.conversation)
     path = f"/pub/{key}"
     return {"key": key, "path": path, "url": _site(request) + path}
+
+
+@router.get("/api/public/mine")
+def mine(request: Request, user: User = Depends(current_user)):
+    """The reader's own public links, newest first."""
+    site = _site(request)
+    return {"pages": [p | {"url": f"{site}/pub/{p['key']}"} for p in public.everyone(user.id or None)]}
 
 
 @router.delete("/api/public/{key}")

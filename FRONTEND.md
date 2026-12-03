@@ -229,12 +229,17 @@ Other?:
       answered fresh. New ones count against the admin page's "Quick explanations a day"
       (`explain_uses`), not the questions a day; cost kind `explain`. **Ask Theo in depth**
       under it sends the same question to the chat as a full answer.
-  - **Public links (2026-12-02):** "Create public link" under an answer (`PublicLink.tsx`),
-    after a look at the question, publishes a snapshot at `/pub/<key>` (`theo/public.py`,
-    `routes/public.py`, table `public_pages`), readable without signing in. The server publishes
-    the answer it recorded for that turn (`Session.answers`, by index as for Refresh; Go deeper's
-    has its own index), never text from the browser, so an answer from before a restart can't be
-    published. Keys: 8 random letters and digits. The page is rendered on the server
+  - **Public links (2026-12-02):** "Create public link" under an answer (`PublicLink.tsx`)
+    publishes a snapshot at `/pub/<key>` (`theo/public.py`, `routes/public.py`, table
+    `public_pages`), readable without signing in: the conversation up to and including that
+    answer, or that answer alone (a choice in the confirmation, which lists the questions to check
+    for anything personal). The server reads the turns from the chat's Claude Code transcript
+    (`st.conversation.parse`, as the saved conversations are), never text from the browser, so any
+    answer can be published, even from before a restart; Go deeper's turn is folded into the
+    question it went deeper on (its version is published when it's the one shown). Only the
+    chat's own reader may publish from it. The link made is kept on the turn while the chat is
+    open; Settings › Public links lists a reader's own (`/api/public/mine`), to copy or
+    unpublish. Keys: 8 random letters and digits. The page is rendered on the server
     (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.

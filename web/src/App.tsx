@@ -251,9 +251,7 @@ export default function App() {
     try {
       await goDeeper(sid, t.question, apply);
       // The server counted it as another question in this chat (Refresh indexes).
-      const deeperIdx = answered.current[sid] ?? 0;
-      answered.current[sid] = deeperIdx + 1;
-      updateTurn(gen, i, (x) => (x.server ? { ...x, server: { ...x.server, deeperIdx } } : x));
+      answered.current[sid] = (answered.current[sid] ?? 0) + 1;
     } catch (err) {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {
@@ -452,6 +450,9 @@ export default function App() {
               // refresh couldn't replay them (see /api/sessions/{id}/refresh).
               onRefresh={view.kind === "saved" ? null : refresh}
               onLength={changeLength}
+              onPublic={(i, link) =>
+                updateTurn(generation.current, i, (t) => ({ ...t, publicLink: link ?? undefined }))
+              }
               currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
               earlier={view.kind === "saved" ? view.markdown : undefined}
               canContinue={view.kind === "chat" || view.session !== null}

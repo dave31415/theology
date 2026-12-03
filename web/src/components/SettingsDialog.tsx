@@ -3,13 +3,15 @@ import { DEFAULTS, type Settings } from "../settings";
 import { AboutYou } from "./settings/AboutYou";
 import { Answers } from "./settings/Answers";
 import { Display } from "./settings/Display";
+import { PublicLinks } from "./settings/PublicLinks";
 
-export type SettingsSection = "about" | "answers" | "display";
+export type SettingsSection = "about" | "answers" | "display" | "public";
 
 const SECTIONS: { id: SettingsSection; label: string; applies: string }[] = [
   { id: "about", label: "About you", applies: "Applies to new chats." },
   { id: "answers", label: "Answers", applies: "Applies to new chats, except how answers are first shown." },
   { id: "display", label: "Display", applies: "Applies at once." },
+  { id: "public", label: "Public links", applies: "Pages you've shared with \"Create public link\". Anyone with a link can read it." },
 ];
 const TAB_KEY = "theo.settingsSection";
 
@@ -112,6 +114,7 @@ export function SettingsDialog({
           {tab === "about" && <AboutYou settings={settings} onSettings={onSettings} />}
           {tab === "answers" && <Answers settings={settings} onSettings={onSettings} />}
           {tab === "display" && <Display settings={settings} onSettings={onSettings} />}
+          {tab === "public" && open && <PublicLinks />}
         </section>
       </form>
     </dialog>

@@ -164,8 +164,7 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     _room()
     _spend(user, "deeper")
     s.busy = True
-    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper",
-                                    shown=req.question.strip()[:500]), user), s.interrupt)
+    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user), s.interrupt)
 
 
 @router.post("/api/summarize")

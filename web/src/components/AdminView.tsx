@@ -374,7 +374,8 @@ function PublicSection() {
             </a>
             <span className="muted small">
               {" "}
-              · {p.name ?? "someone"} · {ago(p.created)} · opened {p.views} time{p.views === 1 ? "" : "s"}
+              · {p.name ?? "someone"} · {p.questions > 1 ? `${p.questions} questions · ` : ""}
+              {ago(p.created)} · opened {p.views} time{p.views === 1 ? "" : "s"}
             </span>
           </div>
           <div className="admin-actions">
