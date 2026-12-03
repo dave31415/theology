@@ -1,0 +1,8 @@
+{"id": "mb94c78", "friendly_id": "Abu Ghosh", "lonlat": "35.107541,31.807420", "precision": {"description": "point in modern settlement", "meters": 250, "radius_geometry_id": "g723914", "type": "settlement"}}
+{"id": "m7539ea", "friendly_id": "Artas", "lonlat": "35.186111,31.689167", "precision": {"description": "point in modern settlement", "meters": 250, "radius_geometry_id": "gc7b17e", "type": "settlement"}}
+{"id": "md414e6", "friendly_id": "El Qubeibeh", "lonlat": "35.136850,31.839933", "precision": {"description": "point in modern settlement", "meters": 250, "radius_geometry_id": "gb79592", "type": "settlement"}}
+{"id": "m77574e", "friendly_id": "Emmaus Nicopolis", "lonlat": "34.989458,31.839300", "precision": {"description": "point in visible remains", "meters": 5, "type": "visible"}}
+{"id": "m66c5b8", "friendly_id": "Jerusalem", "lonlat": "35.234167,31.776667", "precision": {"description": "point in modern settlement", "meters": 250, "radius_geometry_id": "gd974ad", "type": "settlement"}}
+{"id": "mbc6d8b", "friendly_id": "Khirbet Khamasa", "lonlat": "35.108160,31.706390", "precision": {"description": "50 m", "meters": 50, "radius_geometry_id": "g5b7905", "type": "distance"}}
+{"id": "mec5201", "friendly_id": "Philippi", "lonlat": "24.284576,41.012072", "precision": {"description": "point in visible remains", "meters": 5, "type": "visible"}}
+{"id": "m639fec", "friendly_id": "Qalunya", "lonlat": "35.164190,31.792890", "precision": {"description": "point in recent settlement", "meters": 250, "radius_geometry_id": "g05b253", "type": "settlement"}}

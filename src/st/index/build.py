@@ -144,6 +144,8 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
     db.execute("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')")
     stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
+    from st.index import places
+    stats["places"] = {"rows": places.build(db)}          # places in the Bible, for maps
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
     db.execute("ANALYZE")                 # statistics, so the query planner picks the indexes

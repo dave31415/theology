@@ -101,6 +101,45 @@ def commentary(ref: str, user: User = Depends(current_user)):
         return []                                  # an index built before the passages table
 
 
+@router.get("/api/places")
+def places_in(ref: str):
+    """The places named in a passage, for the reader's map (st.index.places)."""
+    from st.bible import parse
+    from st.index import places
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        rows = places.for_refs(Q.connect(), refs)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        rows = []                                  # an index built before the places table
+    for p in rows:
+        p["certainty"] = places.certainty(p["score"])
+    return {"places": rows, "credit": places.CREDIT}
+
+
+@router.get("/api/place/{place_id}")
+def place(place_id: str, user: User = Depends(current_user)):
+    """One place: where it is thought to be, the other proposals, every verse naming it and its
+    Bible dictionary entries."""
+    from st.index import places
+    try:
+        p = places.get(Q.connect(hidden_for(user)), place_id)
+    except (NotReady, sqlite3.OperationalError):
+        p = None
+    if not p:
+        raise HTTPException(404, f"No place {place_id!r}")
+    p["certainty"] = places.certainty(p["score"])
+    for a in p["alternatives"]:
+        a["certainty"] = places.certainty(a["score"])
+    p["refs"] = [places.ref_text(*r) for r in p["refs"]]
+    p["credit"] = places.CREDIT
+    return p
+
+
 def _coverage(book_ords: list[int]) -> str:
     """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
     names = [DISPLAY[n] for n, _ in BOOKS]

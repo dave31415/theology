@@ -275,6 +275,8 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st find "phrase" -i NODE_OR_WORK_OR_all [-n 5]` | The paragraphs inside a section, or a whole work, that contain a phrase or words, each with its page and citation. Use it to search within long lectures and chapters, to check a quote, or to get the page of a sentence. |
 | `uv run st near NODE` | Parent and neighbouring sections |
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
+| `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). |
+| `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 
