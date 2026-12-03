@@ -60,7 +60,13 @@ def alternatives_note(hidden: frozenset[str]) -> str:
     pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
              if e.alternative_to in hidden and wid not in hidden]
     replaced = {a for a, _ in pairs}
-    missing = [catalog.work(w).display for w in sorted(hidden - replaced) if catalog.entries().get(w)]
+    entries = catalog.entries()
+    # A work hidden only as a duplicate of one this chat sees (the owner's 1647 Westminster texts,
+    # beside the PCA's) isn't missing: listing it would tell the agent the Westminster Standards
+    # aren't here at all.
+    duplicates = {w for w in hidden if entries.get(w) and entries[w].alternative_to
+                  and entries[w].alternative_to not in hidden}
+    missing = [catalog.work(w).display for w in sorted(hidden - replaced - duplicates) if entries.get(w)]
     if not pairs and not missing:
         return ""
     out = ["# Texts in this library"]
