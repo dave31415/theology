@@ -18,6 +18,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vols. 1–3 (the history of the creeds; the Greek and Latin creeds; the Protestant creeds)** | starter |
 | `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
+| `geo/` | OpenBible.info's Bible Geocoding Data (CC BY 4.0): every place the Bible names, with its verses and proposed modern sites, for maps (`st places`, the reader's Map) | support files, not a work |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
 ## The books added in bold

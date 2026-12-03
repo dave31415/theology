@@ -59,6 +59,9 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
             typer.echo(f"bibles: {s['verses']:,} verses")
         elif wid == "passages":
             typer.echo(f"passages: {s['rows']:,} commentary sections and sermons indexed by passage")
+        elif wid == "places":
+            typer.echo(f"places: {s['rows']:,} places in the Bible" if s["rows"] else
+                       "places: none (st fetch downloads them)")
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
@@ -431,6 +434,65 @@ def bibles():
     from st.bible import DEFAULT, VERSIONS
     for v, _, lab, note in VERSIONS:
         typer.echo(f"- **{v}** — {lab}{' (default)' if v in DEFAULT else ''}: {note}")
+
+
+def _where(p: dict) -> str:
+    from st.index.places import certainty
+    if p["lon"] is None:
+        return "not located"
+    c = certainty(p["score"])
+    site = f" at {p['site']}" if p["site"] and p["site"] != p["name"] else ""
+    return f"{c}{site} ({p['lat']:.3f}, {p['lon']:.3f})"
+
+
+@app.command()
+def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"')):
+    """Places named in a passage, with where each is thought to be and how certain that is
+    (OpenBible.info). Use the IDs with `st place`, or in a ```map block in an answer."""
+    from st.bible import parse
+    from st.index import places as P
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    rows = P.for_refs(Q.connect(), refs)
+    if not rows:
+        typer.echo(f"No places are named in {ref}.")
+        return
+    for p in rows:
+        vs = ", ".join(f"{c}:{v}" for c, v in p["here"][:6]) + (" …" if len(p["here"]) > 6 else "")
+        typer.echo(f"- `{p['id']}` {p['name']} ({p['kind']}) — {_where(p)} · v. {vs}")
+    typer.echo(f"\n{P.CREDIT}")
+
+
+@app.command()
+def place(name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
+    """One place: where it is thought to be, the other proposals, the verses that name it and
+    its entries in the Bible dictionaries."""
+    from st.index import places as P
+    db = Q.connect()
+    p = P.get(db, name)
+    if not p:
+        found = P.search(db, name)
+        if len(found) != 1 and not (found and found[0]["name"].lower() == name.lower()
+                                    and (len(found) == 1 or found[1]["name"].lower() != name.lower())):
+            if not found:
+                raise SystemExit(f"No place called {name!r}.")
+            typer.echo(f"Several places match {name!r}:")
+            for f in found:
+                typer.echo(f"- `{f['id']}` {f['name']} ({f['kind']}, {f['verses']} verses) — {_where(f)}")
+            return
+        p = P.get(db, found[0]["id"])
+    typer.echo(f"# {p['name']} (`{p['id']}`, {p['kind']})\n")
+    typer.echo(f"Location: {_where(p)}" + (f", to about {p['precision_m']:,} m" if p["precision_m"] else ""))
+    for a in p["alternatives"]:
+        typer.echo(f"- also proposed: {a['site']} ({P.certainty(a['score'])}; {a['lat']:.3f}, {a['lon']:.3f})")
+    refs = [P.ref_text(*r) for r in p["refs"]]
+    typer.echo(f"\nNamed in {len(refs)} verse{'s' if len(refs) != 1 else ''}: " + "; ".join(refs[:40])
+               + (f"; … ({len(refs) - 40} more)" if len(refs) > 40 else ""))
+    if p["dictionary"]:
+        typer.echo("\nDictionary entries: " + ", ".join(f"`{d['id']}`" for d in p["dictionary"]))
+    typer.echo(f"\n{P.CREDIT}")
 
 
 LOG_KINDS = ["slow-lookup", "user-unhappy", "author-missed", "tool-gap", "repeated-procedure", "data-problem"]

@@ -352,7 +352,7 @@ export default function App() {
   return (
     <SourcesContext.Provider value={settings.sources}>
     <BibleContext.Provider value={settings.answer.bible}>
-      <div className={`app ${panel.passage || panel.bible || panel.commentary ? "with-panel" : ""}`}>
+      <div className={`app ${panel.passage || panel.bible || panel.commentary || panel.map ? "with-panel" : ""}`}>
         <Sidebar
           open={sidebarOpen}
           conversations={conversations}
@@ -477,7 +477,7 @@ export default function App() {
             />
           )}
         </main>
-        {(panel.passage || panel.bible || panel.commentary) && (
+        {(panel.passage || panel.bible || panel.commentary || panel.map) && (
           <SidePanel
             state={panel}
             onChange={setPanel}

@@ -60,7 +60,12 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search` and `bibles`. Run `uv run st --help`.
+  `sources`, `verse`, `bible-search`, `bibles`, `places` and `place`. Run `uv run st --help`.
+- `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
+  `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
+  puts it in the `places` tables (`src/st/index/places.py`). The reader's Map
+  (`web/src/components/MapView.tsx`, Leaflet) draws on `web/public/maps/biblical-world.json`,
+  Natural Earth coastlines built by `web/scripts/basemap.py`. Credit OpenBible.info on every map.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite

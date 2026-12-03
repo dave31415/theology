@@ -3235,3 +3235,18 @@ support_files:
   url: https://raw.githubusercontent.com/reformed-standards/compendium/c2f698ed3deaa50687b6dc1b14b4dbf71cb44fd8/LICENSE
   sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
   note: Apache-2.0 licence of the Reformed Standards compendium
+# Places in the Bible, for maps (st.index.places): OpenBible.info's Bible Geocoding Data,
+# CC BY 4.0 (credit "OpenBible.info" wherever a map is shown). Its coordinates partly come from
+# OpenStreetMap (ODbL), credited the same way.
+- path: geo/OpenBible_Ancient-Places.jsonl
+  url: https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/ancient.jsonl
+  sha256: b8187aa4737e8517ccc090f765d2be11da4c548cd2a59d3cdcb62e952cb8c0f2
+  note: Every place named in the Bible, its verses and its proposed identifications (OpenBible.info, CC BY 4.0)
+- path: geo/OpenBible_Modern-Locations.jsonl
+  url: https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/modern.jsonl
+  sha256: da731f6e110bac4ea66a9f037a0a31cfb11c4f1efc1206aa9e109092b2c60087
+  note: The modern sites those identifications point to, with coordinates (OpenBible.info, CC BY 4.0)
+- path: geo/OpenBible_LICENSE.txt
+  url: https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/license.txt
+  sha256: f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f
+  note: CC BY 4.0 licence of the OpenBible.info geocoding data

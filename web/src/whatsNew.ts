@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-03",
+    items: [
+      "Maps in the Bible reader: \"Map\" beside each chapter shows every place it names. Places whose location is uncertain are shown as uncertain. Choose a place to see the other sites proposed for it, every verse that names it and its Bible dictionary entries.",
+    ],
+  },
+  {
     date: "2026-12-02",
     items: [
       "Under an answer, \"Create public link\" makes a page anyone can read, to share the conversation so far (or just that answer) with others. Your name isn't shown. Settings › Public links lists the ones you've made, to copy or unpublish.",

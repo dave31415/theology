@@ -401,6 +401,9 @@ export function BibleReader({
                 >
                   {open ? "Hide commentary and sermons" : "Commentary and sermons"}
                 </button>
+                <button className="link-btn small reader-notes" onClick={() => onOpen(`map:${ck}`)}>
+                  Map
+                </button>
               </h2>
               {open && <OnThisPassage passage={ck} onOpen={onOpen} />}
               <div className="verses">
