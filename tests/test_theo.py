@@ -452,6 +452,17 @@ def test_reader_note_names_works_not_here():
     assert alternatives_note(frozenset()) == ""
 
 
+def test_owner_is_not_told_the_westminster_standards_are_missing():
+    """The owner sees the PCA's Westminster texts, so the 1647 ones are hidden as duplicates. They
+    must not be listed as "not in this library at all": the agent took that to mean the Westminster
+    Standards weren't there, and answered "What does WSC 33 say?" without them."""
+    from st import licence
+    from theo.agent import alternatives_note
+    hidden = frozenset(licence.hidden(True))
+    assert {"wcf1647", "wsc1647", "wlc1647"} <= hidden
+    assert "Westminster" not in alternatives_note(hidden)
+
+
 def test_reader_bible():
     """The BSB setting adds fixed wording to the prompt and a Settings used row; the KJV default
     adds nothing; an unknown Bible (an older or newer page) means the KJV."""
