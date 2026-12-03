@@ -37,6 +37,9 @@ shelves:
 - id: reference
   prompt: the reference works
   categories: [{id: reference, name: Reference}]
+- id: background
+  prompt: biblical background (history, geography, customs and archaeology)
+  categories: [{id: background, name: Biblical background}]
 - id: apologetics
   prompt: apologetics
   categories: [{id: apologetics, name: Apologetics}]
@@ -1786,6 +1789,198 @@ works:
     url: https://ccel.org/ccel/h/hitchcock/bible_names.xml
     sha256: 43390f72248bb3687cc69598b4dc6fd80dc6e406225eed3cd05e66594386d836
     was: reference/hitchcock_bible_names.xml
+- id: smith_dict
+  kind: work
+  author: William Smith
+  title: 'Smith''s Bible Dictionary'
+  cite:
+    abbr: 'Bible Dict.'
+  display: 'William Smith, Smith''s Bible Dictionary (1863)'
+  year: 1863
+  tradition: Anglican
+  category: reference
+  tags:
+  - 19th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by entry.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Letter, Entry]
+  files:
+  - path: reference/Smith_Bible-Dictionary.xml
+    url: https://ccel.org/ccel/smith_w/bibledict.xml
+    sha256: f0aa85b544f70384e24715dcb172ea0b687f8d5646994335e84c8dc44e5aca43
+- id: josephus
+  kind: work
+  author: Flavius Josephus
+  title: 'The Complete Works (tr. William Whiston)'
+  cite:
+    name: Josephus
+    abbr: 'Works'
+  display: 'Flavius Josephus, The Complete Works, tr. William Whiston (1st century; tr. 1737)'
+  year: 94
+  tradition: Jewish (first-century)
+  category: background
+  tags:
+  - ancient
+  - jewish
+  - history
+  pages: none
+  page_note: 'Whiston''s translation; this CCEL edition has no page numbers. Cite by work, book and chapter (Antiquities 18.3).'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Work, Book, Chapter]
+    retitle:
+      # CCEL repeats the work's name in each book's title
+      PREFACE: Preface
+      BOOK 1: Book I
+      'Antiquities of the Jews -- Preface': Preface
+      'Antiquities of the Jews - Book I': Book I
+      'Antiquities of the Jews - Book II': Book II
+      'Antiquities of the Jews - Book III': Book III
+      'Antiquities of the Jews - Book IV': Book IV
+      'Antiquities of the Jews - Book V': Book V
+      'Antiquities of the Jews - Book VI': Book VI
+      'Antiquities of the Jews - Book VII': Book VII
+      'Antiquities of the Jews - Book VIII': Book VIII
+      'Antiquities of the Jews - Book IX': Book IX
+      'Antiquities of the Jews - Book X': Book X
+      'Antiquities of the Jews - Book XI': Book XI
+      'Antiquities of the Jews - Book XII': Book XII
+      'Antiquities of the Jews - Book XIII': Book XIII
+      'Antiquities of the Jews - Book XIV': Book XIV
+      'Antiquities of the Jews - Book XV': Book XV
+      'Antiquities of the Jews - Book XVI': Book XVI
+      'Antiquities of the Jews - Book XVII': Book XVII
+      'Antiquities of the Jews - Book XVIII': Book XVIII
+      'Antiquities of the Jews - Book XIX': Book XIX
+      'Antiquities of the Jews - Book XX': Book XX
+      'The Wars Of The Jews - Book I': Book I
+      'The Wars Of The Jews - Book II': Book II
+      'The Wars Of The Jews - Book III': Book III
+      'The Wars Of The Jews - Book IV': Book IV
+      'The Wars Of The Jews - Book V': Book V
+      'The Wars Of The Jews - Book VI': Book VI
+      'The Wars Of The Jews - Book VII': Book VII
+  files:
+  - path: background/Josephus_Complete-Works.xml
+    url: https://ccel.org/ccel/josephus/complete.xml
+    sha256: b7cff7c4a88f7a9b0daf293696f38a66964d81d0e87802a18be0f3a50f1548a3
+- id: edersheim_life
+  kind: work
+  author: Alfred Edersheim
+  title: 'The Life and Times of Jesus the Messiah'
+  cite:
+    abbr: 'Life and Times'
+  display: 'Alfred Edersheim, The Life and Times of Jesus the Messiah (1883)'
+  year: 1883
+  tradition: Anglican (Hebrew Christian)
+  category: background
+  tags:
+  - jewish-background
+  - gospels
+  - 19th-century
+  pages: none
+  page_note: 'This CCEL edition marks the page only at the start of each chapter; cite by book and chapter.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Chapter]
+  files:
+  - path: background/Edersheim_Life-and-Times-of-Jesus-the-Messiah.xml
+    url: https://ccel.org/ccel/edersheim/lifetimes.xml
+    sha256: aa20f33d57f0f1d780886840c2d1ac523bb7004e9ff7f7f23a536c5c56150334
+- id: edersheim_sketches
+  kind: work
+  author: Alfred Edersheim
+  title: 'Sketches of Jewish Social Life in the Days of Christ'
+  cite:
+    abbr: 'Sketches'
+  display: 'Alfred Edersheim, Sketches of Jewish Social Life in the Days of Christ (1876)'
+  year: 1876
+  tradition: Anglican (Hebrew Christian)
+  category: background
+  tags:
+  - jewish-background
+  - 19th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by chapter.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+  files:
+  - path: background/Edersheim_Sketches-of-Jewish-Social-Life.xml
+    url: https://ccel.org/ccel/edersheim/sketches.xml
+    sha256: bf8915f65ddee60eb8950e77c85283ee8afe7dd5fd270ec88dd373f3569eea49
+- id: edersheim_temple
+  kind: work
+  author: Alfred Edersheim
+  title: 'The Temple: Its Ministry and Services'
+  cite:
+    abbr: 'The Temple'
+  display: 'Alfred Edersheim, The Temple: Its Ministry and Services (1874)'
+  year: 1874
+  tradition: Anglican (Hebrew Christian)
+  category: background
+  tags:
+  - jewish-background
+  - worship
+  - 19th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by chapter.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+  files:
+  - path: background/Edersheim_The-Temple.xml
+    url: https://ccel.org/ccel/edersheim/temple.xml
+    sha256: 2a37899c6430ac2403d953ce1e9e6c30884b58d15086848bc378123ef125a18d
+- id: ramsay_paul
+  kind: work
+  author: W. M. Ramsay
+  title: 'St. Paul the Traveller and the Roman Citizen'
+  cite:
+    abbr: 'St. Paul the Traveller'
+  display: 'W. M. Ramsay, St. Paul the Traveller and the Roman Citizen (1895)'
+  year: 1895
+  tradition: Scottish (Free Church)
+  category: background
+  tags:
+  - archaeology
+  - acts
+  - 19th-century
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by chapter.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+  files:
+  - path: background/Ramsay_St-Paul-the-Traveller.xml
+    url: https://ccel.org/ccel/ramsay/paul_roman.xml
+    sha256: 438c4c58fa2f1415edc9a87e6e11fc7834baf8db6871ff25bebd9cbda13331e3
 - id: bavinck_revelation
   kind: work
   author: Herman Bavinck
@@ -2461,6 +2656,34 @@ works:
   - path: commentaries/Wesley_Notes-on-the-Bible.xml
     url: https://ccel.org/ccel/w/wesley/notes.xml
     sha256: c4534a8964bb8900256ade116209e2bb114caab6100b098b20bf68b682e3fdce
+- id: npnf2_01
+  kind: work
+  author: Eusebius of Caesarea
+  title: 'Nicene and Post-Nicene Fathers, Series II, vol. 1: Eusebius: Church History, Life of Constantine'
+  cite:
+    name: Eusebius
+    abbr: 'NPNF2 1'
+  display: 'Eusebius of Caesarea, Nicene and Post-Nicene Fathers, Series II, vol. 1: Church History, Life of Constantine (c. 325 (tr. 1890))'
+  year: 325
+  tradition: Ancient church (Greek)
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  - history
+  pages: printed
+  page_note: 'Print pages of the Schaff and Wace edition (1890) from CCEL page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+  files:
+  - path: fathers/Schaff_NPNF2-01_Eusebius.xml
+    url: https://ccel.org/ccel/schaff/npnf201.xml
+    sha256: da92679dcdd452c10dab212ee4168be1d37f89f758dae8301821a96d49a261c9
 - id: npnf2_09
   kind: work
   author: Hilary of Poitiers and John of Damascus

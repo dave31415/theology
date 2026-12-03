@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-03",
+    items: [
+      "New books on biblical background: Josephus, Edersheim (The Life and Times of Jesus the Messiah, Jewish Social Life, The Temple) and Ramsay on Paul's travels, plus Smith's Bible Dictionary and Eusebius's Church History. Questions about biblical history, places and customs now draw on them.",
+    ],
+  },
+  {
     date: "2026-12-02",
     items: [
       "Under an answer, \"Create public link\" makes a page anyone can read, to share the conversation so far (or just that answer) with others. Your name isn't shown. Settings › Public links lists the ones you've made, to copy or unpublish.",
