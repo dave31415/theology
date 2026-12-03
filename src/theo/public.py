@@ -135,8 +135,11 @@ def page(p: dict, site: str) -> str:
 body {{ margin: 0; background: var(--bg); color: var(--text);
   font: 18px/1.65 Georgia, "Iowan Old Style", "Times New Roman", serif; }}
 main {{ max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }}
-header {{ display: flex; align-items: center; gap: .5rem; margin-bottom: 2rem; }}
-header a {{ color: var(--accent); text-decoration: none; font-weight: bold; font-size: 1.25rem; }}
+header {{ margin-bottom: 2rem; }}
+.brand {{ display: inline-flex; align-items: center; gap: 8px; color: var(--accent); text-decoration: none;
+  font-weight: 600; font-size: 1.5rem; line-height: 1; }}
+.brand-mark {{ width: 2.27em; height: 1.14em; background: var(--accent);
+  -webkit-mask: url("/book-mark.png") center / contain no-repeat; mask: url("/book-mark.png") center / contain no-repeat; }}
 h1 {{ font-size: 1.6rem; line-height: 1.3; margin: 0 0 1.5rem; }}
 .answer h1, .answer h2, .answer h3 {{ font-size: 1.15rem; margin: 1.6rem 0 .5rem; }}
 a {{ color: var(--accent); }}
@@ -145,20 +148,23 @@ table {{ border-collapse: collapse; font-size: .9rem; }} td, th {{ border: 1px s
 .note {{ font: 14px/1.5 system-ui, sans-serif; color: var(--muted); }}
 footer {{ margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }}
 footer p {{ margin: .4rem 0; }}
+footer .about {{ margin-top: 1.5rem; color: var(--accent); font-size: 16px; }}
+footer .visit {{ font-size: 16px; margin-top: .9rem; }}
 </style>
 </head>
 <body>
 <main>
-<header><a href="{e(home)}">Theo</a></header>
+<header><a class="brand" href="{e(home)}" aria-label="Theo"><span class="brand-mark" aria-hidden="true"></span>Theo</a></header>
 <h1>{e(q)}</h1>
 <div class="answer">
 {body}
 </div>
 <footer class="note">
-<p>Answered by Theo on {_date(p['created'])}. Theo is a study tool that answers questions from a library
-of Scripture, the Reformed confessions and catechisms, and historic Christian writers. Its answers
-are written by AI from that library: check the sources.</p>
-<p><a href="{e(home)}">Visit Theo</a></p>
+<p>Answered by Theo on {_date(p['created'])}.</p>
+<p class="about">Theo is a study tool that answers questions from a library of Scripture, the Reformed
+confessions and catechisms, and historic Christian writers. Its answers are written by AI from that
+library: check the sources.</p>
+<p class="visit"><a href="{e(home)}">Visit Theo</a></p>
 </footer>
 </main>
 </body>
