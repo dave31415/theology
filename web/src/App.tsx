@@ -25,6 +25,7 @@ import { SourcesView } from "./components/SourcesView";
 import { BibleReader } from "./components/BibleReader";
 import { questionAbout } from "./reading";
 import { AdminView } from "./components/AdminView";
+import { PublicLinksView } from "./components/PublicLinksView";
 import { AboutView } from "./components/AboutView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { InviteDialog } from "./components/InviteDialog";
@@ -40,6 +41,7 @@ type View =
   | { kind: "sources" }
   | { kind: "bible" }
   | { kind: "admin" }
+  | { kind: "links" } // every public link (the owner's, from the admin page)
   | { kind: "about" };
 
 export default function App() {
@@ -396,6 +398,8 @@ export default function App() {
                     ? "Bible"
                     : view.kind === "admin"
                       ? "Admin"
+                      : view.kind === "links"
+                        ? "Public links"
                       : view.kind === "about"
                         ? "About"
                         : "Theo"}
@@ -403,6 +407,11 @@ export default function App() {
             {(view.kind === "sources" || view.kind === "bible" || view.kind === "admin" || view.kind === "about") && returnTo && (
               <button className="btn" onClick={() => setView(returnTo)}>
                 {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
+              </button>
+            )}
+            {view.kind === "links" && (
+              <button className="btn" onClick={() => setView({ kind: "admin" })}>
+                Back to Admin
               </button>
             )}
             {view.kind !== "chat" && (
@@ -427,7 +436,18 @@ export default function App() {
           ) : view.kind === "admin" ? (
             <section className="chat">
               <div className="turns saved">
-                <AdminView onInvite={() => setInviteOpen(true)} onUsage={() => setUsageOpen(true)} onChanged={refreshMe} />
+                <AdminView
+                  onInvite={() => setInviteOpen(true)}
+                  onUsage={() => setUsageOpen(true)}
+                  onChanged={refreshMe}
+                  onOpenLinks={() => setView({ kind: "links" })}
+                />
+              </div>
+            </section>
+          ) : view.kind === "links" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <PublicLinksView />
               </div>
             </section>
           ) : view.kind === "sources" ? (

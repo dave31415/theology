@@ -45,7 +45,7 @@ export function PublicLinks() {
           </a>
           <span className="muted small">
             {" "}
-            · {p.questions > 1 ? `${p.questions} questions · ` : ""}
+            · {p.questions > 1 ? `${p.questions} questions, up to "${p.last}" · ` : ""}
             {p.created.slice(0, 10)} · opened {p.views} time{p.views === 1 ? "" : "s"}
           </span>
           <span className="public-actions">

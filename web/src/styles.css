@@ -624,3 +624,12 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .my-public { list-style: none; padding: 0; margin: 0; }
 .my-public li { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .my-public .public-actions { margin-left: 0; display: flex; margin-top: 2px; }
+/* Admin › Public links, and the page listing them all */
+.admin-count { margin: 0 0 6px; }
+.admin-newest { margin: 0 0 12px; padding-left: 1.2em; }
+.admin-newest li { margin: 2px 0; }
+.public-filter { width: 100%; max-width: 24rem; margin: 4px 0 12px; padding: 7px 10px; font: inherit; font-size: 0.9rem;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.public-table a, .admin-newest a { color: var(--accent); }
+.public-table td:first-child { max-width: 28rem; }
+.public-table td:nth-child(4), .public-table td:nth-child(5) { text-align: right; }
