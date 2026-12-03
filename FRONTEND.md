@@ -237,9 +237,11 @@ Other?:
     (`st.conversation.parse`, as the saved conversations are), never text from the browser, so any
     answer can be published, even from before a restart; Go deeper's turn is folded into the
     question it went deeper on (its version is published when it's the one shown). Only the
-    chat's own reader may publish from it. The link made is kept on the turn while the chat is
-    open; Settings › Public links lists a reader's own (`/api/public/mine`), to copy or
-    unpublish. Keys: 8 random letters and digits. The page is rendered on the server
+    chat's own reader may publish from it. Each answer looks up the link made under it
+    (`/api/public/mine?conversation=`, one request per conversation, `existingPublicLink`), so it
+    shows whenever the answer does: after the reader, a reload, a restart, and under each answer of
+    a conversation reopened from Past conversations. Settings › Public links lists a reader's own,
+    to copy or unpublish. Keys: 8 random letters and digits. The page is rendered on the server
     (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.

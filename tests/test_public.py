@@ -84,7 +84,10 @@ def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
     key = share(clients["anna"], "Is it ever finished?").json()["key"]
     assert TestClient(app).get(f"/pub/{key}").status_code == 200                    # no sign-in needed
     mine = clients["anna"].get("/api/public/mine").json()["pages"]
-    assert [(p["key"], p["questions"]) for p in mine] == [(key, 3)] and mine[0]["url"].endswith(key)
+    assert [(p["key"], p["questions"], p["last"]) for p in mine] == [(key, 3, "Is it ever finished?")]
+    assert mine[0]["url"].endswith(key)
+    assert clients["anna"].get("/api/public/mine", params={"conversation": SID}).json()["pages"][0]["key"] == key
+    assert clients["anna"].get("/api/public/mine", params={"conversation": "other"}).json()["pages"] == []
     assert clients["ruth"].get("/api/public/mine").json()["pages"] == []
     assert [p["name"] for p in clients["owner"].get("/api/admin/public").json()["pages"]] == ["Anna"]
     assert clients["ruth"].delete(f"/api/public/{key}").status_code == 404

@@ -4,7 +4,7 @@ import { pickExamples } from "../examples";
 import { WhatsNewCard } from "./WhatsNew";
 import { AnswerFeedback } from "./AnswerFeedback";
 import { about, clock, upTo, useTypicalTimes } from "../typical";
-import type { Cached, PublicLinkMade, ReadPassage, Timing } from "../api";
+import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { PublicLink } from "./PublicLink";
 import { Markdown } from "./Markdown";
@@ -25,7 +25,6 @@ export type Turn = {
   timing?: Timing | null;
   started?: number; // when the current answer (or Go deeper) was asked for, Date.now()
   conversation?: string | null; // the saved conversation this answer belongs to (for feedback)
-  publicLink?: PublicLinkMade; // made with "Create public link", kept while the chat is open
   cached?: Cached;
   server?: { sid: string; idx: number }; // the server chat that answered it, and its index there
   // Lengths: the agent writes the regular answer; terse is summarized from it; extended is a
@@ -141,7 +140,6 @@ function TurnView({
   onRefresh,
   onLength,
   canDeeper,
-  onPublic,
 }: {
   turn: Turn;
   details: boolean;
@@ -150,7 +148,6 @@ function TurnView({
   onRefresh: (() => void) | null;
   onLength: (v: Version) => void;
   canDeeper: boolean;
-  onPublic: (link: PublicLinkMade | null) => void;
 }) {
   const last = [...turn.steps].reverse().find((s) => s.kind === "activity");
   return (
@@ -211,8 +208,6 @@ function TurnView({
             question={turn.question}
             extended={turn.view === "extended"}
             terse={turn.view === "terse"}
-            made={turn.publicLink ?? null}
-            onMade={onPublic}
           />
         )}
         {!turn.streaming && turn.read.length > 0 && (
@@ -272,9 +267,9 @@ export function Chat({
   onPassage,
   onRefresh,
   onLength,
-  onPublic,
   currentSession,
   earlier,
+  savedSession,
   canContinue = true,
 }: {
   turns: Turn[];
@@ -287,9 +282,9 @@ export function Chat({
   onPassage: (id: string) => void;
   onRefresh: ((turn: number) => void) | null;
   onLength: (turn: number, v: Version) => void;
-  onPublic: (turn: number, link: PublicLinkMade | null) => void;
   currentSession: string | null; // Refresh is offered only on turns this server chat answered
   earlier?: string; // a saved conversation being continued, shown above the new turns
+  savedSession?: string | null; // its Claude Code session (to publish from it)
   canContinue?: boolean;
 }) {
   // A fresh draw of example questions each time the welcome screen shows (a new chat).
@@ -331,7 +326,7 @@ export function Chat({
   return (
     <section className="chat">
       <div className={`turns ${earlier ? "saved" : ""}`} ref={scroller}>
-        {earlier && <SavedConversation markdown={earlier} onPassage={onPassage} />}
+        {earlier && <SavedConversation markdown={earlier} conversation={savedSession ?? null} onPassage={onPassage} />}
         {turns.length === 0 && !earlier && (
           <div className="welcome">
             <h1 className="welcome-logo">
@@ -360,7 +355,6 @@ export function Chat({
             onPassage={onPassage}
             onRefresh={onRefresh && t.server?.sid === currentSession ? () => onRefresh(i) : null}
             onLength={(v) => onLength(i, v)}
-            onPublic={(link) => onPublic(i, link)}
             canDeeper={i === turns.length - 1 && t.server?.sid === currentSession}
           />
         ))}

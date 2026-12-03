@@ -1,10 +1,19 @@
 // "Create public link" under an answer: after a look at the questions it will hold, a page anyone
 // with the link can read (theo.public), to share. It holds the conversation up to this answer (or
-// this answer alone), as the server's transcript has it, not text from this page. The link made is
-// kept on the turn (`made`), so it's still shown after visiting the Bible reader and coming back;
-// a reader's links are all listed in Settings › Public links.
-import { useState } from "react";
-import { createPublicLink, errorText, previewPublicLink, unpublish, type PublicLinkMade } from "../api";
+// this answer alone), as the server's transcript has it, not text from this page. A link already
+// made under this answer is looked up on the server, so it's shown whenever the answer is: after
+// the Bible reader, a reload, a restart, or in a conversation reopened later. A reader's links are
+// all listed in Settings › Public links.
+import { useEffect, useState } from "react";
+import {
+  createPublicLink,
+  errorText,
+  existingPublicLink,
+  forgetPublicLinks,
+  previewPublicLink,
+  unpublish,
+  type PublicLinkMade,
+} from "../api";
 
 type State =
   | { kind: "idle" }
@@ -18,17 +27,27 @@ export function PublicLink({
   question,
   extended,
   terse,
-  made,
-  onMade,
 }: {
   conversation: string;
   question: string;
   extended: boolean; // showing Go deeper's version: publish that
   terse: boolean; // showing the terse summary: the Regular answer is published
-  made: PublicLinkMade | null;
-  onMade: (link: PublicLinkMade | null) => void;
 }) {
   const [state, setState] = useState<State>({ kind: "idle" });
+  const [made, setMade] = useState<PublicLinkMade | null>(null);
+  const onMade = (link: PublicLinkMade | null) => {
+    forgetPublicLinks(conversation);
+    setMade(link);
+  };
+  useEffect(() => {
+    let live = true;
+    existingPublicLink(conversation, question)
+      .then((link) => live && link && setMade(link))
+      .catch(() => {}); // no link shown: one can be made again (the server gives back the same)
+    return () => {
+      live = false;
+    };
+  }, [conversation, question]);
   const [earlier, setEarlier] = useState(true);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);

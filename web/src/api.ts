@@ -277,12 +277,37 @@ export async function createPublicLink(conversation: string, question: string, e
   return json<PublicLinkMade & { path: string }>(await post("/api/public", { conversation, question, earlier, extended }));
 }
 
-export async function getMyPublicPages(): Promise<{ pages: (PublicPage & { url: string })[] }> {
-  return json(await fetch("/api/public/mine"));
+export type MyPublicPage = PublicPage & { url: string; conversation: string | null; last: string };
+
+/** The reader's own public links (from one conversation, if given), newest first. */
+export async function getMyPublicPages(conversation?: string): Promise<{ pages: MyPublicPage[] }> {
+  const q = conversation ? `?${new URLSearchParams({ conversation })}` : "";
+  return json(await fetch(`/api/public/mine${q}`));
+}
+
+// One request per conversation, shared by its answers; forgotten when a link is made or removed.
+const byConversation = new Map<string, Promise<MyPublicPage[]>>();
+
+/** The link made under this answer (the newest, if more than one), or null. */
+export async function existingPublicLink(conversation: string, question: string): Promise<PublicLinkMade | null> {
+  let pages = byConversation.get(conversation);
+  if (!pages) {
+    pages = getMyPublicPages(conversation).then((d) => d.pages);
+    pages.catch(() => byConversation.delete(conversation));
+    byConversation.set(conversation, pages);
+  }
+  const p = (await pages).find((x) => x.last === question.trim());
+  return p ? { key: p.key, url: p.url } : null;
+}
+
+export function forgetPublicLinks(conversation?: string) {
+  if (conversation) byConversation.delete(conversation);
+  else byConversation.clear();
 }
 
 export async function unpublish(key: string) {
   await json(await fetch(`/api/public/${key}`, { method: "DELETE" }));
+  forgetPublicLinks();
 }
 
 export type PublicPage = {

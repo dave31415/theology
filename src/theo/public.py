@@ -133,18 +133,28 @@ def unpublish(key: str) -> bool:
         return db.execute("DELETE FROM public_pages WHERE key=?", (key,)).rowcount > 0
 
 
-def everyone(user_id: int | None = None) -> list[dict]:
-    """Every public page (or this reader's), newest first, with who made it and how many questions
-    it holds."""
+def everyone(user_id: int | None = None, conversation: str | None = None) -> list[dict]:
+    """Every public page (or this reader's, or one conversation's), newest first, with who made it,
+    how many questions it holds and the last of them (the answer it was made under)."""
+    where, args = [], []
+    if user_id is not None:
+        where.append("p.user_id = ?")
+        args.append(user_id)
+    if conversation is not None:
+        where.append("p.conversation = ?")
+        args.append(conversation)
     with connect() as db:
-        rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.turns, u.name
+        rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
+                                     p.turns, p.answer, u.name
                               FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
-                              {"WHERE p.user_id = ?" if user_id is not None else ""}
-                              ORDER BY p.created DESC""", (user_id,) if user_id is not None else ()).fetchall()
+                              {"WHERE " + " AND ".join(where) if where else ""}
+                              ORDER BY p.created DESC, p.rowid DESC""", args).fetchall()
     out = []
     for r in rows:
         d = dict(r)
-        d["questions"] = len(json.loads(d.pop("turns"))) if d["turns"] else 1
+        turns = turns_of(d)
+        d.pop("turns"), d.pop("answer")
+        d["questions"], d["last"] = len(turns), turns[-1]["question"]
         out.append(d)
     return out
 

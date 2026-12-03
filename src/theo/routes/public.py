@@ -58,10 +58,12 @@ def share(req: Share, request: Request, user: User = Depends(current_user)):
 
 
 @router.get("/api/public/mine")
-def mine(request: Request, user: User = Depends(current_user)):
-    """The reader's own public links, newest first."""
+def mine(request: Request, conversation: str | None = None, user: User = Depends(current_user)):
+    """The reader's own public links, newest first (those from one conversation, if given: each
+    answer shows the link made under it)."""
     site = _site(request)
-    return {"pages": [p | {"url": f"{site}/pub/{p['key']}"} for p in public.everyone(user.id or None)]}
+    return {"pages": [p | {"url": f"{site}/pub/{p['key']}"}
+                      for p in public.everyone(user.id or None, conversation)]}
 
 
 @router.delete("/api/public/{key}")

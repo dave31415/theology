@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { countItems, splitAnswer } from "../sections";
 import { SourcesContext } from "../settings";
 import { Markdown } from "./Markdown";
+import { PublicLink } from "./PublicLink";
 
 /** An answer as collapsible sections: the answer and Beyond your library open, Sources closed.
  *  An answer with neither extra section (e.g. a clarifying question) is shown plainly. */
@@ -44,18 +45,43 @@ export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: 
 }
 
 /** A saved conversation file: the title, then each turn (separated by ---) as an AnswerView. */
-export function SavedConversation({ markdown, onPassage }: { markdown: string; onPassage: (id: string) => void }) {
+/** The question of a saved turn, as asked: its "## " heading, or the quote under "## Question"
+ *  (conversation.render's form for a long one). */
+export function savedQuestion(turn: string): string {
+  const m = turn.trim().match(/^## (.*)\n/);
+  if (!m) return "";
+  if (m[1] !== "Question") return m[1].trim();
+  const quote = turn.trim().slice(m[0].length).match(/^\s*((?:> ?.*(?:\n|$))+)/);
+  return quote ? quote[1].replace(/^> ?/gm, "").trim() : "";
+}
+
+export function SavedConversation({
+  markdown,
+  conversation,
+  onPassage,
+}: {
+  markdown: string;
+  conversation: string | null; // its Claude Code session, when it can be published from
+  onPassage: (id: string) => void;
+}) {
   // conversation.render separates turns with "---", a blank line and a "## " heading; a rule
   // inside an answer is not a turn break.
   const [title, ...turns] = markdown.split(/\n---\n\n(?=## )/);
   return (
     <div className="md-saved">
       <Markdown text={title} onPassage={onPassage} />
-      {turns.map((t, i) => (
-        <div key={i} className="saved-turn">
-          <AnswerView text={t.trim()} onPassage={onPassage} />
-        </div>
-      ))}
+      {turns.map((t, i) => {
+        const q = savedQuestion(t);
+        return (
+          <div key={i} className="saved-turn">
+            <AnswerView text={t.trim()} onPassage={onPassage} />
+            {/* not under Go deeper's turn: its answer goes with the question before it */}
+            {conversation && q && !q.startsWith("Go deeper on my question") && (
+              <PublicLink conversation={conversation} question={q} extended={false} terse={false} />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

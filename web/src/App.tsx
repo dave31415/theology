@@ -450,11 +450,9 @@ export default function App() {
               // refresh couldn't replay them (see /api/sessions/{id}/refresh).
               onRefresh={view.kind === "saved" ? null : refresh}
               onLength={changeLength}
-              onPublic={(i, link) =>
-                updateTurn(generation.current, i, (t) => ({ ...t, publicLink: link ?? undefined }))
-              }
               currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
               earlier={view.kind === "saved" ? view.markdown : undefined}
+              savedSession={view.kind === "saved" ? view.session : null}
               canContinue={view.kind === "chat" || view.session !== null}
             />
           )}
