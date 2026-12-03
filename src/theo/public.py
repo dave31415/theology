@@ -149,7 +149,7 @@ table {{ border-collapse: collapse; font-size: .9rem; }} td, th {{ border: 1px s
 footer {{ margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }}
 footer p {{ margin: .4rem 0; }}
 footer .about {{ margin-top: 1.5rem; color: var(--accent); font-size: 16px; }}
-footer .visit {{ font-size: 16px; margin-top: .9rem; }}
+footer .visit {{ font-size: 19px; margin-top: .9rem; }}
 </style>
 </head>
 <body>
