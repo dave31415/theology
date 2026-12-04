@@ -250,6 +250,12 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .psection-body[hidden] { display: none; }
 .psection-body > .panel-body { flex: 1 1 auto; min-height: 0; }
 .panel-body .crumbs { margin-bottom: 8px; }
+.passage-nav {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: baseline;
+  margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.875rem;
+}
+.passage-nav .link-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.passage-nav .link-btn:last-child { justify-self: end; }
 @media (prefers-reduced-motion: reduce) { .psection-toggle .chev { transition: none; } }
 
 /* "On this passage" in the Bible reader */

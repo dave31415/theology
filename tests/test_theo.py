@@ -78,6 +78,9 @@ def test_node_endpoint():
     assert d["cite"] == "HC Q. 1 (LD 1)"
     assert "faithful saviour" in d["markdown"].lower()
     assert d["path"][-1]["id"] == "hc.ld1.q1"
+    assert d["path"][0]["id"] == "hc"                      # the work's contents, to go back to
+    assert d["prev"] is None and d["next"]["id"] == "hc.ld1.q2"
+    assert c.get("/api/node/hc.ld1.q2").json()["prev"]["id"] == "hc.ld1.q1"
     assert c.get("/api/node/no.such.node").status_code == 404
 
 

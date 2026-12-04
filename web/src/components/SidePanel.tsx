@@ -185,6 +185,29 @@ function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) 
             Cite as <strong>{passage.cite}</strong>
           </p>
           <Markdown text={readable(passage.markdown)} onPassage={onOpen} />
+          {(passage.prev || passage.next) && (
+            <nav className="passage-nav" aria-label="Previous and next">
+              {passage.prev ? (
+                <button className="link-btn" onClick={() => onOpen(passage.prev!.id)} title={passage.prev.heading}>
+                  ‹ {passage.prev.heading}
+                </button>
+              ) : (
+                <span />
+              )}
+              {passage.path.length > 1 && (
+                <button className="link-btn" onClick={() => onOpen(passage.path[passage.path.length - 2].id)}>
+                  Contents
+                </button>
+              )}
+              {passage.next ? (
+                <button className="link-btn" onClick={() => onOpen(passage.next!.id)} title={passage.next.heading}>
+                  {passage.next.heading} ›
+                </button>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
         </>
       )}
     </div>
