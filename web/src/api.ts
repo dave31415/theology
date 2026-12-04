@@ -35,6 +35,8 @@ export type Passage = {
   words: number;
   markdown: string;
   children: { id: string; heading: string; words: number }[];
+  prev?: { id: string; heading: string } | null; // the passages before and after it, at its level
+  next?: { id: string; heading: string } | null;
 };
 
 /** session: the ID to continue it with, or null if it can't be continued. */

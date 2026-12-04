@@ -206,6 +206,12 @@ def node(node_id: str, user: User = Depends(current_user)):
                     "children": [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]} for c in kids]}
         raise HTTPException(404, f"No such passage: {node_id}")
     path = [{"id": r["id"], "heading": r["heading"]} for r in Q.ancestors(db, node_id)]
+    w = db.execute("SELECT id, title FROM works WHERE id=?", (n["work_id"],)).fetchone()
+    if w and path and path[0]["id"] != w["id"]:   # the work itself, whose page lists its contents
+        path.insert(0, {"id": w["id"], "heading": w["title"]})
+    siblings = Q.children(db, n["parent_id"])
+    i = next((k for k, s in enumerate(siblings) if s["id"] == node_id), None)
+    nav = lambda s: {"id": s["id"], "heading": s["heading"]}  # noqa: E731
     children = [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]}
                 for c in Q.children(db, node_id)]
     return {
@@ -217,4 +223,6 @@ def node(node_id: str, user: User = Depends(current_user)):
         "words": n["total_words"],
         "markdown": node_markdown(db, node_id, max_words=6000, header=False),
         "children": children,
+        "prev": nav(siblings[i - 1]) if i else None,
+        "next": nav(siblings[i + 1]) if i is not None and i + 1 < len(siblings) else None,
     }
