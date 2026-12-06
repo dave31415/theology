@@ -3051,6 +3051,35 @@ works:
   - path: theology/monographs/Owen_Pneumatologia.xml
     url: https://ccel.org/ccel/o/owen/pneum.xml
     sha256: ebbdf6e0de85a876456dc9fa7a2fd9da5e2b58f65a486b82fcc8b147e8b08d9a
+- id: owen_perseverance
+  kind: work
+  author: 'John Owen'
+  title: "The Doctrine of the Saints' Perseverance"
+  cite:
+    abbr: 'Perseverance'
+  display: "John Owen, The Doctrine of the Saints' Perseverance Explained and Confirmed (1654)"
+  year: 1654
+  tradition: 'Reformed (Puritan)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: 'Print pages of the Goold edition (Works, vol. 11), from CCEL page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+    skip: ['^Original title page', '^Title\.$']
+    retitle:
+      xxii: 'Chapter XV. Argument against the doctrine from the sins of believers.'   # CCEL: "doctrime"
+  files:
+  - path: theology/monographs/Owen_Doctrine-of-the-Saints-Perseverance.xml
+    url: https://ccel.org/ccel/o/owen/perseverance.xml
+    sha256: 0d3bc041bdd6f1615b705ef8f336ece29c3636a42c69d04aebd5b231f75157a5
 - id: melanchthon_apology
   kind: work
   author: 'Philip Melanchthon'

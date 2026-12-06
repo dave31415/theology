@@ -123,3 +123,10 @@ Add to this list as they come up (date them).
 - 2026-12-06: the 18-book CCEL batch — translation dates, image-only volumes, `cite.name`, short
   titles for queue matching, `shorttitle` retitles, specific retitle patterns (all folded into the
   steps above).
+- 2026-12-06, Owen, *Perseverance*: front matter (left out of search) is decided by the title's
+  *start* (`FRONT` in thml.py): "Preface…" is front matter, "A preface to the reader" and
+  "Epistle dedicatory" are not. Check `st toc` for `[front_matter]` and retitle (or accept) when
+  a preface is substantive — Owen's 38k-word preface argues the doctrine, so it stays searchable.
+  A book whose chapters are single divisions with no headings inside (Owen) takes `levels:
+  [Chapter]`; long chapters are fine, since search chunks below the node. Re-indexing one book
+  takes a minute or two, not the hour a big batch does.

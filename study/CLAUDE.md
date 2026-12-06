@@ -56,7 +56,10 @@ The library holds:
   *The Doctrine of Justification by Faith* (1677, the classic Reformed treatment of imputed
   righteousness, with chapters on Rom. 3–5 and on James 2); Owen, *Pneumatologia* (1674–93,
   the Holy Spirit: his person, regeneration, sanctification, illumination and Scripture, prayer,
-  the Comforter and spiritual gifts); Kuyper, *The Work of the Holy Spirit* (1888, tr. 1900);
+  the Comforter and spiritual gifts); Owen, *The Doctrine of the Saints' Perseverance* (1654,
+  the Reformed case that true believers cannot finally fall away, argued from God's nature, purposes,
+  covenant and promises and Christ's intercession, against John Goodwin's *Redemption Redeemed*,
+  with the Arminian objections and proof texts answered); Kuyper, *The Work of the Holy Spirit* (1888, tr. 1900);
   Fisher, *The Marrow of Modern Divinity* (1645, with Thomas Boston's notes: law and gospel, the
   covenants, and the Scottish Marrow controversy); Anselm, *Proslogium*, *Monologium* and
   *Cur Deus Homo* (the ontological argument; why God became man, the satisfaction view of the

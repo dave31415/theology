@@ -39,7 +39,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, *Ten Commandments* and *Lord's Prayer*, Aquinas's *Summa Theologica*;
     - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death* and
-      *The Doctrine of Justification by Faith* and *Pneumatologia*; Arminius, *Works*; Kuyper, *The Work
+      *The Doctrine of Justification by Faith*, *Pneumatologia* and *The Saints' Perseverance*; Arminius, *Works*; Kuyper, *The Work
       of the Holy Spirit*; Fisher, *The Marrow of Modern Divinity*; Anselm (*Proslogium*,
       *Monologium*, *Cur Deus Homo*); *The Works of Jonathan Edwards* (2 vols.);
       N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay saved from the web by the owner,

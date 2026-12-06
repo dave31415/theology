@@ -737,7 +737,8 @@ Books recommended in answers (from the "Beyond your library" sections, reviewed 
   *Smalcald Articles*; Augustine (NPNF1 1–3, 5); Athanasius (NPNF2 4); the Seven Councils
   (NPNF2 14); ANF 1; Edwards, *Works* 1–2 (*End of Creation*, *Original Sin*…); Flavel,
   *Method of Grace*; Kuyper, *Work of the Holy Spirit*; Westcott, *Hebrews*. The nightly book
-  queue now marks suggestions that are on CCEL.
+  queue now marks suggestions that are on CCEL. Then, one at a time with the `add-book` skill:
+  Owen, *The Saints' Perseverance*.
 - **Public domain, but only as scans (Internet Archive OCR); needs a scan importer:**
   - Haley, *An Examination of the Alleged Discrepancies of the Bible* (1874;
     `examinationof00hale`);

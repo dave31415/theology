@@ -733,7 +733,7 @@
 - {ccel: owen/display, title: Display of Arminianism, author: John Owen, classic: true}
 - {ccel: owen/justice, title: Dissertation on Divine Justice, author: John Owen, classic: true}
 - {ccel: owen/just, title: Doctrine of Justification by Faith, author: John Owen, have: owen_justification}
-- {ccel: owen/perseverance, title: Doctrine of the Saints' Perseverance Explained and Confirmed, author: John Owen, classic: true}
+- {ccel: owen/perseverance, title: Doctrine of the Saints' Perseverance Explained and Confirmed, author: John Owen, classic: true, have: owen_perseverance}
 - {ccel: owen/pastorspeople, title: Duty of Pastors and People Distinguished, author: John Owen, classic: true}
 - {ccel: owen/eshcol, title: Eshcol; A Cluster of the Fruit of Canaan, author: John Owen, classic: true}
 - {ccel: owen/faith, title: Gospel Grounds and Evidences of the Faith of God's Elect, author: John Owen}
