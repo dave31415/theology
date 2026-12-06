@@ -86,7 +86,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   skips sign-in on this machine. Deploying to a server: `deploy/README.md`; `deploy/local.sh` runs the
   production image locally first (http://localhost:8767).
 
-Development work on this project uses the `/dev` skill.
+Adding a book to the library follows the `add-book` skill (`.claude/skills/add-book/SKILL.md`);
+keep it up to date when a book teaches something new.
 
 **What's new for testers:** when a change is visible to Theo's users, add a line for it to
 `web/src/whatsNew.ts` (newest entry first, today's date) in the same commit: plain language for
