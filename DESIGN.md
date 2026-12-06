@@ -38,11 +38,11 @@ Specific to the books:
 | ID | Work | File | Format | Size | Structure available |
 |---|---|---|---|---|---|
 | `hodge` | Charles Hodge, *Systematic Theology*, 3 vols (1871–73) | `Hodge_Systematic-Theology_Vol-{1,2,3}.pdf` | PDF (CCEL / RenderX) | 2,182 pp, 1.06M words | PDF outline (136/154/108 entries); `§` section numbers in text |
-| `strong` | A. H. Strong, *Systematic Theology* (1907) | `Strong_Systematic-Theology.pdf` | PDF, reflowed ebook | 3,759 pp, 889K words | Shallow outline (30 entries); Part/Chapter/Section headings in text |
+| `strong` | A. H. Strong, *Systematic Theology* (1907) | `Strong_Systematic-Theology_Vol-1…3.html` | Project Gutenberg HTML (from TEI), 3 vols | 819K words | Real headings `<h1>`–`<h6>` (and `div.tei-head` below them); `[pg N]` markers. Until 2026-12-06 a PDF of unrecorded origin |
 | `grudem` | Wayne Grudem, *Systematic Theology* (1994) | `Grudem_Systematic-Theology.pdf` | PDF | 1,123 pp, 671K words | Detailed outline (400 entries); 57 numbered chapters |
 | `berkhof` | Louis Berkhof, *Systematic Theology* (1938/1969) | `Berkhof_Systematic-Theology.xml` | ThML XML (CCEL) | 376K words | Explicit `div1/div2/div3` with titles; no page breaks |
 | `bavinck` | Herman Bavinck, *The Wonderful Works of God* (1909) | `Bavinck_The-Wonderful-Works-of-God.pdf` | PDF, modern edition | 777 pp, 226K words | Outline (26 chapters) |
-| `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_Abstract-of-Systematic-Theology.pdf` | PDF (Ghostscript) | 397 pp, 202K words | No outline; "CHAPTER" headings in text |
+| `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_Abstract-of-Systematic-Theology.xml` | CCEL ThML (generic importer) | 202K words | Chapters as divisions; sections as centred capitals lines (`ingest.sections`). Until 2026-12-06 a PDF of the same transcription |
 
 Total: about 3.4M words, or about 4.5M tokens. That is too much to put in a prompt, so the tool has to search the books first.
 
@@ -119,7 +119,8 @@ file_level: Chapter          # see §5
 
 - **PDFs:** run `pdftotext -layout -f N -l N` page by page (Poppler is already installed), keeping a `(work, volume, pdf_page) → text` record for every page. Read each PDF's outline with `pdftohtml -xml` to get the tree skeleton and the page where each node starts.
 - **Berkhof:** parse the ThML with `lxml`. The `div1 → div2 → div3` nesting *is* the tree. Keep each `title`, and convert the inner markup to plain text. Keep Scripture references, which are tagged `<scripRef>` in ThML.
-- **Boyce:** there is no outline, so split on `CHAPTER [IVXL]+` headings with a regular expression, then check the result by hand against the book's table of contents.
+- **Boyce:** now CCEL's ThML through the generic importer; its chapters are divisions, and `ingest.sections` (a regex) splits each at the centred "II. CAPITALS" lines. (Formerly a PDF split on `CHAPTER [IVXL]+` headings.)
+- **Strong:** Project Gutenberg's HTML (`st.ingest.books.strong`): the tree comes from its headings, read in order, with the printed numbering deciding each level.
 
 ### 4.2 Building the tree
 
@@ -156,7 +157,7 @@ Decision: **cite the printed page where the source carries one, and otherwise ci
 | Strong | Printed (Judson Press 1907, one-volume pagination) | Inline `[pg N]` markers in the text, so exact. |
 | Grudem | PDF page (`pdf p. N`) | This PDF does not carry the printed pagination. |
 | Bavinck | PDF page | The Monergism edition has no page numbers. |
-| Boyce | PDF page | No printed pagination in this PDF. |
+| Boyce | None | CCEL's edition has no page numbers; cite by chapter and section. |
 | Berkhof | None; cite by Part / chapter / lettered section | The ThML has no page breaks. |
 
 ### 4.5 Corpus findings from M1
@@ -164,7 +165,7 @@ Decision: **cite the printed page where the source carries one, and otherwise ci
 - **Bavinck's edition is an AI-assisted modern rendering** (Monergism, 2024; the front matter says AI was used "under careful human oversight"). It is not the 1909 Dutch text or the 1956 Eerdmans translation. Quotations are of this edition's wording, and answers should say so when quoting Bavinck. It is also under copyright, like Grudem.
 - **Grudem's end-of-chapter study aids** (application questions, special terms, bibliography, memory passage, hymn) are a separate child node of `kind = 'apparatus'`, left out of search by default (`st search --all` includes them). The bibliographies cross-reference Hodge, Strong, Berkhof and others by page, which may help build the topic map in M3.
 - **Footnotes.** Grudem's become Markdown footnotes (`[^14]`) at the end of their node; Berkhof's come from the XML. Hodge's footnote text still sits where the PDF page ended, which can break a paragraph at a page boundary. To be fixed if it affects quote verification.
-- **Headings not located** in the text, so the node starts at its page top or is empty: 9 of 468 in Strong and 6 in Grudem (mostly numbered lists printed in columns). Listed by `st ingest`.
+- **Headings not located** in the text, so the node starts at its page top or is empty: 6 in Grudem (mostly numbered lists printed in columns). Listed by `st ingest`.
 
 ---
 

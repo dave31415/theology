@@ -35,7 +35,7 @@ ALSO = {
     "helvetic2": ["creeds/helvetic.htm"], "art39": ["cofe/39articles/index"], "lbcf": ["anonymous/bcf"],
     "creeds": ["creeds/apostles.creed", "creeds/athanasian.creed", "creeds/nicene.creed"],
     "strong": ["strong/theology1", "strong/theology2", "strong/theology3"],
-    "boyce": ["boyce/theology"], "josephus": ["josephus/works"], "aquinas_summa": ["aquinas/summa/home"],
+    "josephus": ["josephus/works"], "aquinas_summa": ["aquinas/summa/home"],
     "spurgeon_mtp": [f"spurgeon/sermons{n:02d}" for n in range(1, 64)],
 }
 

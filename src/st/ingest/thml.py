@@ -62,6 +62,10 @@ class Spec:
     split_table: dict[str, str] = field(default_factory=dict)
     note: str = ""
     commentary: bool = False               # split at CCEL <div class="Commentary"> passages
+    # A regex for paragraphs that start a section inside a division, for books whose sections CCEL
+    # leaves unmarked (Boyce's "II. ALMOST UNIVERSAL BELIEF IN GOD."): group 1 the number (Roman or
+    # Arabic), group 2 the title. The text after one, to the next or the division's end, is its own.
+    sections: str = ""
 
 
 def _tidy(s: str) -> str:
@@ -237,6 +241,9 @@ class Builder:
         paras: list[str] = []
         kids_used: set[str] = set()
         k = 0
+        section_re = re.compile(self.spec.sections) if self.spec.sections else None
+        own: tuple[list[str], list[str]] | None = None    # the division's own text, once a section starts
+        section: Node | None = None                         # the section text goes to
         marker = ""                     # osisRef of the last <scripCom type="Commentary"> seen
         items = list(self._flat(el))
         while items:
@@ -268,9 +275,34 @@ class Builder:
                 if tag in ("h1", "h2", "h3") and not paras and _tidy(self._inline(c, [])) .lower() in \
                         (raw.lower().rstrip(". "), _tidy(raw).lower()):
                     continue                    # the division's own title repeated as a heading
+                m = section_re.fullmatch(" ".join(self._inline(c, []).split())) if section_re else None
+                if m:
+                    if own is None:
+                        own = (paras, notes)
+                    else:
+                        self._set_text(section, paras, notes)
+                    k += 1
+                    num = m.group(1)
+                    val = int(num) if num.isdigit() else roman_to_int(num.upper())
+                    level = self.spec.levels[depth] if depth < len(self.spec.levels) else "Section"
+                    self._raw = ""
+                    child = Node(id=f"{node.id}.{self._seg('Section', val, k, kids_used)}", level=level,
+                                 number=num.upper() if not num.isdigit() else num,
+                                 title=_tidy(m.group(2)), kind=node.kind)
+                    child.page_start = self.page
+                    node.children.append(child)
+                    section = child
+                    paras, notes = [], []
+                    continue
                 t = self._block(c, notes)
                 if t:
                     paras.append(t)
+        if own is not None:                     # the last section's text, then the division's own
+            self._set_text(section, paras, notes)
+            paras, notes = own
+        self._set_text(node, paras, notes)
+
+    def _set_text(self, node: Node, paras: list[str], notes: list[str]) -> None:
         text = "\n\n".join(paras)
         if notes:
             text += "\n\n" + "\n".join(f"[^{j}]: {n}" for j, n in enumerate(notes, 1))

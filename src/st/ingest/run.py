@@ -9,7 +9,7 @@ from functools import partial
 from st.books import write_work
 from st.errors import NotFound
 from st.paths import BOOKS_DIR, ROOT, TEXTS
-BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck", "boyce"]
+BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck"]
 
 
 def _book(wid: str):
@@ -62,7 +62,8 @@ def _from_catalog() -> dict:
         out[wid] = _ccel(wid, e.author, e.title, e.year, e.tradition, e.category,
                          (e.cite or {}).get("abbr", ""), levels=how.get("levels", ["Book", "Chapter", "Section"]),
                          commentary=bool(how.get("commentary")), retitle=how.get("retitle", {}),
-                         skip=how.get("skip", []), split_table=how.get("split_table", {}))
+                         skip=how.get("skip", []), split_table=how.get("split_table", {}),
+                         sections=how.get("sections", ""))
     return out
 
 

@@ -302,7 +302,7 @@ headship"). For a comparison across several authors, use the `research-question`
 
 Page numbers:
 - Hodge and Strong use printed pages (Hodge ±1).
-- Grudem, Bavinck's *Wonderful Works* and Boyce use PDF pages.
+- Grudem and Bavinck's *Wonderful Works* use PDF pages; Boyce has none (cite by chapter and section).
 - Berkhof has none.
 - The CCEL books (Calvin, Owen, Orr…) use the printed pages of the edition CCEL transcribed,
   where it has them. Calvin's *Institutes* pages are odd, so cite it by book and chapter.

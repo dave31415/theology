@@ -130,3 +130,20 @@ Add to this list as they come up (date them).
   A book whose chapters are single divisions with no headings inside (Owen) takes `levels:
   [Chapter]`; long chapters are fine, since search chunks below the node. Re-indexing one book
   takes a minute or two, not the hour a big batch does.
+- 2026-12-06, re-sourcing Strong, Boyce and Wright (every file should have a URL and a checksum
+  that holds; only books the owner bought have none):
+  - **Project Gutenberg** HTML (`/cache/epub/N/pgN-images.html`) is built from TEI: real `<h1>`–`<h6>`
+    headings (and `<div class="tei-head">` below h6), and `[pg N]` page markers, some with a
+    line break inside (`\[pg\s+(\d+)\]`). Gutenberg sometimes regenerates its files; the bucket
+    mirror covers a changed checksum.
+  - **A web page** usually changes on every download (Cloudflare injects a per-request script), so
+    its checksum can't hold. For a WordPress site fetch the post from its REST API instead
+    (`/wp-json/wp/v2/posts?slug=…&_fields=id,date,modified,link,title,content`, saved as .json):
+    byte-identical each time. `web_essay` reads it.
+  - **A CCEL book that marks only chapters**: `ingest.sections` (a regex, number and title groups)
+    starts a section at matching paragraphs (Boyce's "II. CAPITALS" lines).
+  - **Replacing a book's source**: build the new one in memory and compare with the current index
+    (`select id, page_start, page_end, own_words from nodes where work_id=…`) before writing: node IDs
+    must not change (saved answers link to them), and differences in pages or words should be
+    checked against the text, not assumed. Then move the new files aside and `st fetch` them, to
+    prove the URLs and checksums hold.

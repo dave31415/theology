@@ -117,16 +117,23 @@ works:
   - 19th-century
   - 20th-century
   pages: printed
-  page_note: Print-edition page numbers (Judson Press, 1907, one-volume pagination), from inline [pg N] markers.
+  page_note: "Print-edition page numbers (Judson Press, 1907, one-volume pagination), from the [pg N] markers of Project Gutenberg's edition."
   licence:
     status: public-domain
-    terms: public domain (1907); source of this PDF not recorded
+    terms: public domain (1907); Project Gutenberg's edition (ebooks 44035, 44555, 45283)
     send_to: [answering_model, judges]
   files:
-  - path: theology/systematic/Strong_Systematic-Theology.pdf
-    user_supplied: true
-    note: Any PDF of Strong's 1907 one-volume edition with [pg N] markers; the importer expects this file's layout.
-    sha256: b6d8c17c2d1ca1f71ff170b0b7a114a0ca3711394be618e229256c582a8e907d
+  - path: theology/systematic/Strong_Systematic-Theology_Vol-1.html
+    url: https://www.gutenberg.org/cache/epub/44035/pg44035-images.html
+    sha256: 23342053eed80c91f35582f1576c0496af1792a7cc9ef7ced514005b007e465c
+  - path: theology/systematic/Strong_Systematic-Theology_Vol-2.html
+    role: vol2
+    url: https://www.gutenberg.org/cache/epub/44555/pg44555-images.html
+    sha256: 248f5027938c64e1c6a5a73abd187a0a824b2ebb2928231741a3fa83cdd33011
+  - path: theology/systematic/Strong_Systematic-Theology_Vol-3.html
+    role: vol3
+    url: https://www.gutenberg.org/cache/epub/45283/pg45283-images.html
+    sha256: 4a512d54af499e298164758f38aee976901bbe97844453ccb024fa30e56d419e
 - id: grudem
   kind: work
   author: Wayne Grudem
@@ -228,18 +235,24 @@ works:
   - baptist
   - reformed-baptist
   - 19th-century
-  pages: pdf
-  page_note: PDF page numbers; this PDF does not carry the 1887 printed pagination.
+  pages: none
+  page_note: This edition (CCEL) has no page numbers; cite by chapter and section.
   licence:
     status: public-domain
-    terms: public domain (1887); source of this PDF not recorded
+    terms: public domain (1887)
     send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section]
+    # CCEL marks only the chapters; the sections are centred capitals lines ("II. ALMOST UNIVERSAL
+    # BELIEF IN GOD; ITS SOURCES.")
+    sections: "([IVX]+)\\.\\s+([A-Z][A-Z ;,'’-]{6,})\\.?"
+    retitle:
+      'Chapter XVIII: Creation of angels': 'Chapter XVIII: Creation of Angels'
   files:
-  - path: theology/systematic/Boyce_Abstract-of-Systematic-Theology.pdf
-    user_supplied: true
-    note: The importer expects this file's layout.
-    sha256: 3da4640ee3fe7b18e0e46c5572b8a5811e9fdc707b8fe28e2700f8d06fee69a5
-    was: theology/systematic/Boyce_SystematicTheology.pdf
+  - path: theology/systematic/Boyce_Abstract-of-Systematic-Theology.xml
+    url: https://ccel.org/ccel/b/boyce/theology.xml
+    sha256: caae3e79e9bbf10cc4ba78e86482a4481a9738e19ae98fb10048f91be0bbcac3
 - id: calvin_inst
   kind: work
   author: John Calvin
@@ -2764,7 +2777,7 @@ works:
     reproduced on ntwrightpage.com (2016) by permission of the author.'
   licence:
     status: copyrighted
-    terms: © N. T. Wright — saved by the owner from ntwrightpage.com
+    terms: © N. T. Wright — published on ntwrightpage.com by permission; owner-only here
     send_to: [answering_model]
     serve_to_others: false
   ingest:
@@ -2772,10 +2785,12 @@ works:
     top: ['The Early Christian Hope: Modified and Realised', 'Reasons for the Development: From Theology to Story',
           'From Story to Event']
   files:
-  - path: theology/monographs/Wright_Jesus-Resurrection-and-Christian-Origins.mhtml
-    user_supplied: true
-    note: 'The essay page saved from a browser (.mhtml): https://ntwrightpage.com/2016/07/12/jesus-resurrection-and-christian-origins/'
-    sha256: 4ae64c08a64de7b68e7e00e1e3d59f0585ab19b2d195abc9dd20f3ed177d0ed5
+  - path: theology/monographs/Wright_Jesus-Resurrection-and-Christian-Origins.json
+    # The post from the site's WordPress REST API: byte-identical on every download, unlike the
+    # page (https://ntwrightpage.com/2016/07/12/jesus-resurrection-and-christian-origins/), which
+    # its host changes on each request.
+    url: https://ntwrightpage.com/wp-json/wp/v2/posts?slug=jesus-resurrection-and-christian-origins&_fields=id,date,modified,link,title,content
+    sha256: 38d4463742fbbdd00dce5a9b108dffff9c4fdb40fec30feab7fe077c819df7ad
 - id: wesley_sermons
   kind: work
   author: John Wesley

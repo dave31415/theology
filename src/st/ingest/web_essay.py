@@ -1,6 +1,6 @@
 """A single essay saved from a web page (a WordPress post, as HTML or a browser's .mhtml).
 
-The post's body (`entry-content`) becomes the work. A paragraph that is all bold is a heading:
+The post's body (`entry-content`, or the REST API's `content`) becomes the work. A paragraph that is all bold is a heading:
 plain bold is a section, bold italic a subsection of the section before it, unless the catalog
 lists its title under `top`. A bold paragraph longer than a heading (a publication note) and
 anything before the first heading become the work's own text. The paragraphs after a heading
@@ -15,6 +15,7 @@ catalog.yaml: ingest: {importer: web_essay, top: [<heading>, ...]}
 from __future__ import annotations
 
 import email
+import json
 import re
 from email import policy
 from html.parser import HTMLParser
@@ -27,8 +28,14 @@ HEADING_MAX = 80                        # characters; a longer bold paragraph (a
 
 
 def read_html(path: Path) -> str:
-    """The HTML of a saved page: the file itself, or the page inside a browser's .mhtml."""
+    """The HTML of a saved page: the file itself, the page inside a browser's .mhtml, or the post
+    from a WordPress site's REST API (`/wp-json/wp/v2/posts?slug=…`, saved as .json), which, unlike
+    the page itself, comes back byte-identical on every download, so its checksum holds."""
     raw = path.read_bytes()
+    if path.suffix.lower() == ".json":
+        post = json.loads(raw)
+        post = post[0] if isinstance(post, list) else post
+        return f'<div class="entry-content">{post["content"]["rendered"]}</div>'
     if path.suffix.lower() not in (".mhtml", ".mht"):
         return raw.decode("utf-8")
     msg = email.message_from_bytes(raw, policy=policy.default)

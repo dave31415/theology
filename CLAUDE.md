@@ -42,8 +42,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
       *The Doctrine of Justification by Faith*, *Pneumatologia* and *The Saints' Perseverance*; Arminius, *Works*; Kuyper, *The Work
       of the Holy Spirit*; Fisher, *The Marrow of Modern Divinity*; Anselm (*Proslogium*,
       *Monologium*, *Cur Deus Homo*); *The Works of Jonathan Edwards* (2 vols.);
-      N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay saved from the web by the owner,
-      read by `st.ingest.web_essay`; owner-only).
+      N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay from the author's website, read
+      from its WordPress post data by `st.ingest.web_essay`; owner-only).
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
   - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,

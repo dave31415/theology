@@ -63,3 +63,19 @@ def test_reads_a_browser_mhtml(tmp_path):
     f = tmp_path / "essay.mhtml"
     f.write_bytes(msg.as_bytes())
     assert [n.title for n in _build(f).root.children][1] == "Introduction"
+
+
+def test_reads_a_wordpress_rest_post(tmp_path):
+    """The REST API's post (a list of one, as `?slug=` returns it): its content is the body."""
+    import json
+    import re
+    body = re.search(r'<div class="entry-content">(.*?)</div><footer>', PAGE, re.S).group(1)
+    f = tmp_path / "essay.json"
+    f.write_text(json.dumps([{"id": 30, "content": {"rendered": body}}]), encoding="utf-8")
+    assert [n.title for n in _build(f).root.children] == [n.title for n in _build_page(tmp_path).root.children]
+
+
+def _build_page(tmp_path):
+    f = tmp_path / "essay.html"
+    f.write_text(PAGE, encoding="utf-8")
+    return _build(f)
