@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-05",
+    items: [
+      "Two new books: John Owen's The Doctrine of Justification by Faith (1677), the classic Reformed treatment of how we are counted righteous, and William Paley's A View of the Evidences of Christianity (1794), the historical case for the Gospels, including the apparent disagreements between them.",
+    ],
+  },
+  {
     date: "2026-12-04",
     items: [
       "Reading a source (a chapter of a confession, a section of a book): links at the foot of the page go to the previous and next chapters and back to the contents, and the path at the top now starts with the work itself.",

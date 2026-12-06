@@ -51,7 +51,10 @@ The library holds:
     cited by part, question and article.
 - **Monographs** (`theology/monographs`): Edwards, *Freedom of the Will*; Owen, *The Death of
   Death in the Death of Christ* (on the extent of the atonement); Arminius, *Works* (3 volumes,
-  the Arminian case in its founder's words, including his *Declaration of Sentiments*).
+  the Arminian case in its founder's words, including his *Declaration of Sentiments*); Owen,
+  *The Doctrine of Justification by Faith* (1677, the classic Reformed treatment of imputed
+  righteousness, with chapters on Rom. 3–5 and on James 2); N. T. Wright, "Jesus' Resurrection and
+  Christian Origins" (2002, an essay; the owner's copy only).
 - **Confessions:**
   - the WCF (PCA text);
   - the Apostles', Nicene and Athanasian Creeds and the Definition of Chalcedon;
@@ -89,7 +92,9 @@ The library holds:
 - **Apologetics:**
   - Bavinck, *The Philosophy of Revelation* (a genuine 1909 translation);
   - Orr, *The Christian View of God and the World*;
-  - Butler, *The Analogy of Religion*.
+  - Butler, *The Analogy of Religion*;
+  - Paley, *A View of the Evidences of Christianity* (1794): the historical case for the
+    Gospels and the apostles' testimony, with a chapter on the discrepancies between the Gospels.
 - **Church Fathers** (`fathers`): the *Nicene and Post-Nicene Fathers*, Series II, vol. 1:
   Eusebius, *Church History* (the church from the apostles to Constantine) and *Life of
   Constantine*; vol. 9: Hilary
@@ -139,7 +144,7 @@ library dates from before about 1900, and much of what archaeology now knows cam
 Dead Sea Scrolls, 1947; the Tel Dan inscription naming the "house of David", 1993; the Pool of
 Siloam, 2004). When an answer on archaeology or ancient history rests on these books, say when
 they were written, and put later discoveries you know of under "Beyond your library", marked as
-such. Josephus is an ancient historian, not Scripture: say where he is the only source. Note each apologist's method: Butler is
+such. Josephus is an ancient historian, not Scripture: say where he is the only source. Note each apologist's method: Butler and Paley are
 evidentialist, Orr argues from the whole Christian worldview, and Bavinck's *Philosophy of
 Revelation* is the Reformed root of presuppositional thought.
 

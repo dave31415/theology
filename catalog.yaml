@@ -2037,6 +2037,36 @@ works:
     url: https://ccel.org/ccel/b/butler/analogy.xml
     sha256: 1e075db3555e003b2338f7317d9eecb0aaa8e800462f3a41485c95bdb2eff0e7
     was: apologetics/butler_analogy.xml
+- id: paley_evidences
+  kind: work
+  author: William Paley
+  title: A View of the Evidences of Christianity
+  cite:
+    abbr: Evidences
+  display: William Paley, A View of the Evidences of Christianity (1794)
+  year: 1794
+  tradition: Anglican
+  category: apologetics
+  tags:
+  - anglican
+  - 18th-century
+  - evidentialist
+  pages: none
+  page_note: This CCEL edition (London, 1851) has no page numbers; cite by part, proposition and chapter.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Chapter, Section]
+    retitle:
+      'Chapter II.': 'Chapter II. The Morality of the Gospel.'     # CCEL's title is empty
+      'Part II. OF THE AUXILIARY EVIDENCES OF CHRISTIANITY,': 'Part II. Of the Auxiliary Evidences of Christianity.'
+  files:
+  - path: apologetics/Paley_Evidences-of-Christianity.xml
+    url: https://ccel.org/ccel/p/paley/evidence.xml
+    sha256: 69de52108ac86965d15c39dc6218da1eb5ef04266ec27cf84a8429c8783e7817
 - id: orr_view
   kind: work
   author: James Orr
@@ -2330,6 +2360,38 @@ works:
   - path: theology/systematic/Watson_A-Body-of-Divinity.xml
     url: https://ccel.org/ccel/w/watson/divinity.xml
     sha256: 4d51224997805193f13058ccf5fa84a6652bc41570283956cbcbe1300e1f815a
+- id: owen_justification
+  kind: work
+  author: John Owen
+  title: The Doctrine of Justification by Faith
+  cite:
+    abbr: Justification
+  display: John Owen, The Doctrine of Justification by Faith (1677)
+  year: 1677
+  tradition: Reformed (Puritan)
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: Print pages of the Goold edition (Works, vol. 5; Banner of Truth reprint, 1965), from CCEL page breaks.
+  provenance: 'CCEL text of the Goold edition (Banner of Truth reprint, 1965). A previous editor modernized some verb
+    forms (doth → does), and CCEL kept them.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section]
+    skip: ['^The Doctrine of Justification by Faith, through']   # the title page
+    retitle:                      # a leading "1"/"2" would be read as the section's number
+      '1 Corinthians i. 30': 'First Corinthians i. 30'
+      '2 Corinthians v. 21': 'Second Corinthians v. 21'
+  files:
+  - path: theology/monographs/Owen_The-Doctrine-of-Justification-by-Faith.xml
+    url: https://ccel.org/ccel/o/owen/just.xml
+    sha256: 7b5b2a7ee95189a47aaba0364e242d80c09d83d955485761671a78472c86f942
 - id: owen_death
   kind: work
   author: John Owen
