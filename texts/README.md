@@ -10,7 +10,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `bibles/` | KJV, ASV, BSB, Statenvertaling, Greek TR, Hebrew WLC | see `bibles/README.md` |
 | `standards/` | `confessions/`, `catechisms/`, `church_order/`: the Westminster Standards (PCA text) and other Reformed standards, plus **Luther's Large Catechism** | see each README |
 | `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes***, **Watson, *A Body of Divinity***, **Aquinas, *Summa Theologica*** | |
-| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will***, **Owen, *The Death of Death***, **Arminius, *Works* (3 vols.)** | starter |
+| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will***, **Owen, *The Death of Death***, **Arminius, *Works* (3 vols.)**; **N. T. Wright, “Jesus’ Resurrection and Christian Origins”** (an essay, copyrighted, saved by the owner; owner-only) | starter |
 | `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), **Jamieson-Fausset-Brown on the whole Bible**, **Barnes, *Notes on the New Testament***, **Hodge on Ephesians**, **Wesley, *Notes on the Bible***, **George Adam Smith, *The Book of Isaiah*** (2 vols, Expositor's Bible), from CCEL | growing |
 | `reference/` | **Easton's *Illustrated Bible Dictionary***, **Hitchcock's *Bible Names*** | starter |
 | `apologetics/` | **Bavinck, *The Philosophy of Revelation*** (1909, a genuine translation), **Orr, *The Christian View of God and the World***, **Butler, *The Analogy of Religion*** | starter |

@@ -38,7 +38,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `theology/`:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, Aquinas's *Summa Theologica*;
-    - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death*; Arminius, *Works*.
+    - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death*; Arminius, *Works*;
+      N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay saved from the web by the owner,
+      read by `st.ingest.web_essay`; owner-only).
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
   - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,
@@ -70,7 +72,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
   client. Build it with `cd web && npm install && npm run build`, then run `uv run theo serve`
-  (127.0.0.1:8000). For development, run `uv run theo serve --reload` and `npm run dev` in `web/`.
+  (127.0.0.1:8000). For development, `./run` starts both `uv run theo serve --reload --no-auth` and `npm run dev`
+  in `web/` (http://localhost:5173; Ctrl-C stops both; `./run --auth` keeps sign-in).
   Tests: `uv run pytest tests` (they build their own small library from `tests/fixtures/`;
   regenerate it with `uv run python tests/fixtures/make.py`), `uv run ruff check src tests eval`,
   and `npm test` in `web/`. CI runs all three (`.github/workflows/ci.yml`). The agent's API calls go through a local pass-through with a
