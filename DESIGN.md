@@ -725,6 +725,47 @@ theology/                         # dev mode runs here
 
 *Backlog: ideas from the Theo work (2026-11-29/30)*
 
+Books recommended in answers (from the "Beyond your library" sections, reviewed 2026-12-05)
+- Added so far: Owen, *Justification*; Paley, *Evidences*; and, through the background shelf,
+  Josephus and Edersheim.
+- **Public domain, but only as scans (Internet Archive OCR); needs a scan importer:**
+  - Haley, *An Examination of the Alleged Discrepancies of the Bible* (1874;
+    `examinationof00hale`);
+  - Buchanan, *The Doctrine of Justification* (1867; `doctrineofjustif00buch`);
+  - Witsius, *The Economy of the Covenants* (Eng. 1803, 3 vols; `economycovenant01witsgoog`…);
+  - Boston, *A View of the Covenant of Works* (1775; `viewofcovenantof01bost`);
+  - Fisher, *The Marrow of Modern Divinity* (with Boston's notes; `marrowofmoderndi00fish`).
+
+  Haley and Buchanan come first: they are the later printings and should OCR cleanest. Witsius,
+  Boston and the *Marrow* were printed around 1800 or earlier and may have the long s ("ſ", often
+  read as "f").
+  - The importer: OCR text, or the PDF's text layer, to a tree. It would find chapter headings,
+    drop running page headers, rejoin hyphenated words and keep page numbers. Fixes go through
+    `data/corrections.yaml`, with a hand check of each book's outline.
+  - Estimate: about half a day for the importer, then an hour or two per book.
+- **Other public-domain suggestions** (each suggested once; check CCEL first):
+  - Edwards, *The End for Which God Created the World*;
+  - Owen, *Of Temptation* and *Indwelling Sin*;
+  - Augustine, *On the Predestination of the Saints* (NPNF);
+  - Davenant, *Dissertation on the Death of Christ*;
+  - Nevin, *The Mystical Presence*;
+  - Richard Watson, *Theological Institutes*;
+  - Lardner, *Jewish and Heathen Testimonies*;
+  - Spurgeon's *Autobiography*;
+  - the *Book of Concord* (Triglot, 1921: Apology, Smalcald Articles, Solid Declaration;
+    suggested in 4 answers).
+- **Copyrighted; the owner would supply the book, and it would be owner-only:**
+  - Murray, *Redemption Accomplished and Applied* (suggested in 4 answers);
+  - Packer, *Knowing God* (3);
+  - Morris, *The Apostolic Preaching of the Cross*, and Stott, *The Cross of Christ* (2);
+  - Metzger, *Textual Commentary* (2);
+  - Olson, *Arminian Theology* (2);
+  - Baldwin, *Daniel* (TOTC; a DRM-free ePub from Christianbook, about $11).
+
+  An ePub needs an ePub importer.
+- **The PCA's 2007 report on the New Perspective and the Federal Vision** came up in 6 answers. It
+  is free on pcaac.org, but check its terms first, as for the *Book of Church Order*.
+
 Commentaries (goal: at least two or three commentaries on every passage)
 - **Batch B:**
   - Spurgeon, *Treasury of David* (6 vols, Psalms; CCEL `treasury1`–`6`);
