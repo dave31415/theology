@@ -751,6 +751,23 @@ Commentaries (goal: at least two or three commentaries on every passage)
   commentaries, to steer the next batches.
 
 Theo UI
+- **Reading the Bible aloud (added 2026-12-04, parked).** A Play button on each chapter in the
+  reader, highlighting each verse as it is read (from the service's character timings), and
+  carrying on into the next chapter. The browser's own voice is too robotic. The owner has made
+  a voice on ElevenLabs.
+  - Design: audio per chapter (`data/audio/<bible>/<book>/<chapter>.mp3` plus timings), made on
+    the first Play and then served to everyone, or all at once by an `st audio` command. Add
+    speech as a new `send_to` destination in `catalog.yaml`. Leave out the Greek and Hebrew. Use
+    a pronunciation dictionary for names.
+  - Cost per Bible (~4.1M characters, ~70 hours of audio; prices as of 2026-12, to recheck):
+    ElevenLabs API ~$330 (~$900–$1,000 through a monthly plan); OpenAI, Google and Azure
+    ~$60–$125; Inworld ~$21; none of these uses the owner's voice. Free models run locally:
+    Kokoro (Apache 2.0, stock voices) and Chatterbox (MIT, can clone from a short sample; check
+    ElevenLabs's terms first).
+  - Next step if picked up: render the same five chapters (Genesis 1, Psalm 23, John 3, Romans 8,
+    1 Chronicles 1) with ElevenLabs, Kokoro and Chatterbox, and compare them by ear. If no free
+    model is good enough, use ElevenLabs, making each chapter the first time it is played, so
+    the cost follows actual listening.
 - **Public links and search engines (added 2026-12-02).** Public answer pages (`/pub/<key>`,
   `theo/public.py`) are kept out of search engines for now (`noindex`, in the page and the
   `X-Robots-Tag` header). Decide later whether to let them be indexed: it would bring visitors,
@@ -815,6 +832,41 @@ Theo UI
     Theo decides for itself whether to research (simpler for readers, but they lose control and a
     wrong guess is invisible); how much general knowledge a quick answer may use under a non-
     Reformed lens; whether quick answers count against the daily quota.
+
+Retrieval
+- **A RAG layer: considered 2026-12-05 and parked.** RAG here means fetching the top passages
+  before the agent starts and answering from them. Not worth the risk for now. Retrieval is
+  measured as working (§7): reranked paraphrase hit@1 0.78, the expected work in a library-wide
+  top 3 for 0.88 of pairs, and topic hit@10 1.00. The open reports in `improvements/log.md` are
+  works the library lacks (author-missed) and long unsplit sections (slow-lookup), not search
+  failures.
+  - Figures (usage log and `theo costs`, about 30–42 answers): $0.35 and 44.5 s an answer (model
+    36 s, tools 12 s), 6–7 tool calls. Answers with 1–5 calls still cost $0.31, and each extra
+    call adds about 1–2¢. Search listings are about 27% of delivered text but only 17% of it is
+    cited. So retrieval changes could save perhaps 5–10% at most.
+  - Smaller steps, in order of risk (lowest first), if wanted:
+    1. `st topic` also takes every standards node containing the topic's exact phrase. Test:
+       covenant-of-works includes WLC Q. 31/92/93/97 and LBCF 20.1.
+    2. Shorter search listings: ~1–2¢ an answer; check with `eval/retrieval.py`.
+    3. Paragraph-level hits inside long nodes, with `st read` opening around them: for deep
+       comparisons (about 1 in 6 answers, 11+ calls). Aim for 16–20 calls down to ~8–10.
+    4. Prefetch, the real RAG test: give the agent a reranked candidate list up front. Keep it
+       only if it wins on calls, time and cost with no loss in expected sources cited or in a
+       blind side-by-side reading.
+  - Before any of these, build the measuring:
+    - a whole-answer eval: a fixed set of 15–20 questions through the chat API, like
+      `eval/reader_compare.py`, with `--no-cache`, the baseline run twice to see the noise;
+    - the open log reports turned into retrieval test cases with known right answers.
+- **Where answer cost goes: check this first, as it costs nothing to look.** Cache writes look like
+  about half of answer cost: ~970K tokens over ~30 Opus answers, about 32K an answer, against about
+  6K tokens of tool output an answer. The likely cause is the study instructions being stored
+  again after the 5-minute cache expires between questions. Not yet verified. If it holds, the
+  levers are:
+  - a 1-hour cache for the study instructions;
+  - shorter study instructions;
+  - study mode on Sonnet (below).
+
+  Any of these may save more than all the retrieval steps together.
 
 Cost and context (see `theo usage`, FRONTEND.md, and
 `docs/Adaptive_Context_Management_Proposal_v2.pdf`)
