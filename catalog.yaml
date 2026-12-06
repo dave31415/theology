@@ -2866,6 +2866,7 @@ works:
   author: Hilary of Poitiers and John of Damascus
   title: 'Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus'
   cite:
+    name: 'Hilary and John of Damascus'
     abbr: 'NPNF2 9'
   display: 'Hilary of Poitiers and John of Damascus, Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus (4th and 8th centuries (tr. 1899))'
   year: 350
@@ -2976,7 +2977,8 @@ works:
   author: 'Anselm of Canterbury'
   title: 'Proslogium; Monologium; Cur Deus Homo'
   cite:
-    abbr: 'Anselm'
+    name: 'Anselm'
+    abbr: 'Basic Works'
   display: 'Anselm of Canterbury, Proslogium; Monologium; Cur Deus Homo (1077–98 (tr. S. N. Deane, 1903))'
   year: 1098
   tradition: 'Medieval (Latin)'
@@ -3171,6 +3173,7 @@ works:
   author: 'Augustine of Hippo'
   title: 'Nicene and Post-Nicene Fathers, Series I, vol. 1: The Confessions and Letters of St. Augustine'
   cite:
+    name: 'Augustine'
     abbr: 'NPNF1 1'
   display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 1: The Confessions and Letters of St. Augustine (397–430 (tr. 1886))'
   year: 397
@@ -3212,6 +3215,7 @@ works:
   author: 'Augustine of Hippo'
   title: 'Nicene and Post-Nicene Fathers, Series I, vol. 2: City of God and Christian Doctrine'
   cite:
+    name: 'Augustine'
     abbr: 'NPNF1 2'
   display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 2: City of God and Christian Doctrine (397–426 (tr. 1887))'
   year: 413
@@ -3266,6 +3270,7 @@ works:
   author: 'Augustine of Hippo'
   title: 'Nicene and Post-Nicene Fathers, Series I, vol. 3: On the Holy Trinity; Doctrinal and Moral Treatises'
   cite:
+    name: 'Augustine'
     abbr: 'NPNF1 3'
   display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 3: On the Holy Trinity; Doctrinal and Moral Treatises (c. 400–420 (tr. 1887))'
   year: 400
@@ -3293,6 +3298,7 @@ works:
   author: 'Augustine of Hippo'
   title: 'Nicene and Post-Nicene Fathers, Series I, vol. 5: Anti-Pelagian Writings'
   cite:
+    name: 'Augustine'
     abbr: 'NPNF1 5'
   display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 5: Anti-Pelagian Writings (412–429 (tr. 1887))'
   year: 412
@@ -3319,6 +3325,7 @@ works:
   author: 'Athanasius of Alexandria'
   title: 'Nicene and Post-Nicene Fathers, Series II, vol. 4: Athanasius, Select Works and Letters'
   cite:
+    name: 'Athanasius'
     abbr: 'NPNF2 4'
   display: 'Athanasius of Alexandria, Nicene and Post-Nicene Fathers, Series II, vol. 4: Athanasius, Select Works and Letters (c. 318–373 (tr. 1892))'
   year: 318
@@ -3347,6 +3354,7 @@ works:
   author: 'Henry R. Percival (ed.)'
   title: 'Nicene and Post-Nicene Fathers, Series II, vol. 14: The Seven Ecumenical Councils'
   cite:
+    name: 'Percival'
     abbr: 'NPNF2 14'
   display: 'Henry R. Percival (ed.), Nicene and Post-Nicene Fathers, Series II, vol. 14: The Seven Ecumenical Councils (325–787 (ed. 1900))'
   year: 325
@@ -3374,6 +3382,7 @@ works:
   author: 'Alexander Roberts and James Donaldson (eds.)'
   title: 'Ante-Nicene Fathers, vol. 1: The Apostolic Fathers with Justin Martyr and Irenaeus'
   cite:
+    name: 'Roberts and Donaldson'
     abbr: 'ANF 1'
   display: 'Alexander Roberts and James Donaldson (eds.), Ante-Nicene Fathers, vol. 1: The Apostolic Fathers with Justin Martyr and Irenaeus (c. 95–190 (tr. 1885))'
   year: 95
@@ -3452,7 +3461,7 @@ works:
   author: 'Jonathan Edwards'
   title: 'The Works of Jonathan Edwards, vol. 1'
   cite:
-    abbr: 'Edwards, Works 1'
+    abbr: 'Works 1'
   display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 1 (1834 (ed. Edward Hickman))'
   year: 1834
   tradition: 'Reformed (New England)'
@@ -3482,7 +3491,7 @@ works:
   author: 'Jonathan Edwards'
   title: 'The Works of Jonathan Edwards, vol. 2'
   cite:
-    abbr: 'Edwards, Works 2'
+    abbr: 'Works 2'
   display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 2 (1834 (ed. Edward Hickman))'
   year: 1834
   tradition: 'Reformed (New England)'
