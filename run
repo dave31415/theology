@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Run Theo for development: the backend (reloading when Python changes) and the web app's dev
+# server (showing web changes at once), together, and open http://localhost:5173 in the browser.
+# Ctrl-C stops both.
+#
+#   ./run            no sign-in, as the owner (theo serve --no-auth)
+#   ./run --auth     with sign-in, as on the real server
+#   ./run --no-open  without opening the browser
+#   ./run --no-cache ...   any other options go to theo serve
+set -euo pipefail
+cd "$(dirname "$0")"
+
+args=(--reload --no-auth)
+open=(--open)                     # Vite opens the default browser once the page is ready
+while [[ "${1:-}" == "--auth" || "${1:-}" == "--no-open" ]]; do
+  if [[ "$1" == "--auth" ]]; then args=(--reload); else open=(); fi
+  shift
+done
+
+for port in 8000 5173; do
+  if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "Something is already using port $port: is Theo already running in another terminal?" >&2
+    echo "Stop it with Ctrl-C there, or open http://localhost:5173." >&2
+    exit 1
+  fi
+done
+
+if [[ ! -d web/node_modules ]]; then
+  echo "Installing the web app's packages (first run)…"
+  (cd web && npm install)
+fi
+
+pids=()
+stop() {
+  trap - INT TERM EXIT
+  for pid in "${pids[@]}"; do
+    pkill -TERM -P "$pid" 2>/dev/null || true   # uvicorn and vite, under uv and npm
+    kill -TERM "$pid" 2>/dev/null || true
+  done
+  wait 2>/dev/null || true
+}
+trap stop INT TERM EXIT
+
+uv run theo serve "${args[@]}" "$@" &
+pids+=($!)
+(cd web && exec npm run dev -- ${open[@]+"${open[@]}"}) &
+pids+=($!)
+
+echo "Theo: http://localhost:5173  (Ctrl-C stops both)"
+# if either one stops (an error, say), stop the other too; macOS's bash 3.2 has no `wait -n`
+while kill -0 "${pids[0]}" 2>/dev/null && kill -0 "${pids[1]}" 2>/dev/null; do
+  sleep 1
+done
