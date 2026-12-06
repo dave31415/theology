@@ -106,7 +106,8 @@ The library holds:
   and vol. 3 (the Protestant creeds: Augsburg, Luther's Small Catechism, the Formula of Concord,
   the Reformed confessions, the Methodist Articles and later statements). Use vols. 2–3 to give
   Lutheran, Roman Catholic and Orthodox teaching in their own confessions' words.
-- **Practical divinity:** Owen, *Of the Mortification of Sin*; Edwards, *Religious Affections*;
+- **Practical divinity:** Owen, *Of the Mortification of Sin* and *Of Temptation* (on Matt. 26:41,
+  watching that we enter not into temptation); Edwards, *Religious Affections*;
   Ryle, *Holiness*; Wesley, *Sermons on Several Occasions* (the Methodist standard sermons);
   Bunyan, *The Pilgrim's Progress* (1678–84). Bunyan is allegory: use him to show how a truth
   is lived (the burden lost at the Cross, Giant Despair, the River), not to define doctrine, and

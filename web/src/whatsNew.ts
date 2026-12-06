@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-06",
     items: [
+      "A new book: John Owen's Of Temptation (1658), a short practical work on watching against temptation, beside his Mortification of Sin on the practical shelf.",
       "A new book: John Bunyan's The Pilgrim's Progress (1678–84), both parts, on the practical shelf. Answers about the Christian life can now draw on it, from the Slough of Despond to the Celestial City.",
     ],
   },

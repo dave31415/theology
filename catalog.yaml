@@ -2223,6 +2223,42 @@ works:
   - path: practical/Bunyan_The-Pilgrims-Progress.xml
     url: https://ccel.org/ccel/b/bunyan/pilgrim.xml
     sha256: 1ebdfd4db68990f3cb26cb81305f0a32f2eb9ec0faedf33e2ee54414f9414353
+- id: owen_temptation
+  kind: work
+  author: John Owen
+  title: Of Temptation
+  cite:
+    abbr: Temptation
+  display: John Owen, Of Temptation (1658)
+  year: 1658
+  tradition: Reformed (Puritan)
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: Print pages of the Goold edition (Works, vol. 6; Banner of Truth reprint, 1967), from CCEL page breaks.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+    retitle:                # each chapter's opening summary (Goold's), abridged
+      'Chapter I.': 'Chapter I. The words of the text (Matt. xxvi. 41) and their occasion'
+      'Chapter II.': 'Chapter II. What it is to “enter into temptation”'
+      'Chapter III.': 'Chapter III. The doctrine, and its grounds: our Saviour’s direction and promise'
+      'Chapter IV.': 'Chapter IV. Discoveries of the state of a soul entering into temptation'
+      'Chapter V.': 'Chapter V. The best directions to prevent entering into temptation'
+      'Chapter VI.': 'Chapter VI. Of watching that we enter not into temptation: its special seasons'
+      'Chapter VII.': 'Chapter VII. Acts of watchfulness against temptation: watch the heart'
+      'Chapter VIII.': 'Chapter VIII. Keeping the word of Christ’s patience (Rev. iii. 10)'
+      'Chapter IX.': 'Chapter IX. General exhortation to the duty'
+  files:
+  - path: practical/Owen_Of-Temptation.xml
+    url: https://ccel.org/ccel/o/owen/temptation.xml
+    sha256: 6b5231f59965fe7b7d75db2f59919fd5e9aff429d48e65cabb528f393c14a0ab
 - id: edwards_affections
   kind: work
   author: Jonathan Edwards

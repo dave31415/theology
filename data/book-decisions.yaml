@@ -41,3 +41,12 @@
 "Charles Haddon Spurgeon: The Two Adams":
   status: added
   note: Search spurgeon_mtp for it; Spurgeon's sermons are all in the library.
+"John Owen: Exposition of Hebrews":
+  status: backlog
+  note: >-
+    Public domain but not on CCEL; only Internet Archive scans (1790, 1811, 1839 editions; e.g.
+    expositionofepis184001owen…). About seven volumes in Goold's edition: a large job for the scan
+    importer, and it would need splitting by passage like the other commentaries.
+"Presbyterian Church in America: Book of Church Order":
+  status: rejected
+  note: Left out on purpose because of its copyright (CLAUDE.md); answers can point to pcaac.org/bco.
