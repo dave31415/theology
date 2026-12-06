@@ -792,6 +792,16 @@ Commentaries (goal: at least two or three commentaries on every passage)
   commentaries, to steer the next batches.
 
 Theo UI
+- **Maps (built as an experiment 2026-12-03, left out 2026-12-05).** "Map" beside each chapter in
+  the Bible reader showed the places it names, from OpenBible.info's geocoding data (CC BY 4.0).
+  It drew them on Natural Earth coastlines with Leaflet, marked uncertain locations, and gave
+  each place its other proposed sites, verses and dictionary entries.
+  - The owner judged it a lot of added complexity for little return: about 800 lines, a Leaflet
+    dependency, a geo dataset and `places` tables in the index. It was never deployed.
+  - The code is on the `mapping` branch, in commit b34d025 ("Maps (trial)"), with `st places`
+    and `st place`, `src/st/index/places.py`, `MapView.tsx` and `web/scripts/basemap.py`. To
+    revisit, cherry-pick that commit onto main. Its conflicts would be in `whatsNew.ts`,
+    `SidePanel.tsx` and `CLAUDE.md`.
 - **Reading the Bible aloud (added 2026-12-04, parked).** A Play button on each chapter in the
   reader, highlighting each verse as it is read (from the service's character timings), and
   carrying on into the next chapter. The browser's own voice is too robotic. The owner has made
