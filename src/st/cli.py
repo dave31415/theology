@@ -198,7 +198,7 @@ def search(
     category: Optional[str] = typer.Option(None, "--category", "-c",
                                  help="Folder(s) under texts/, comma-separated: theology, theology/systematic, "
                                       "standards, standards/confessions, apologetics, history, practical, "
-                                      "ministry, commentaries, reference — or 'all'. Default: theology "
+                                      "ministry, commentaries, reference, background, fathers — or 'all'. Default: theology "
                                       "(all categories when --tag is given). Ignored with --works/--within."),
     tag: Optional[str] = typer.Option(None, "--tag", "-t", help="Only works with any of these tags (comma-separated)"),
     keyword: bool = typer.Option(False, "--keyword", help="Keyword (BM25) ranking only, without vectors"),

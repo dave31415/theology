@@ -76,12 +76,23 @@ The library holds:
   - Wesley, *Notes on the Bible* (Methodist, 1755–66), by chapter.
   Each is split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
   them by reference.
-- **Reference:** Easton's *Bible Dictionary*; Hitchcock's *Bible Names*.
+- **Reference:** Easton's *Bible Dictionary* (1897); Smith's *Bible Dictionary* (1863, fuller,
+  with longer entries on peoples, places and customs); Hitchcock's *Bible Names*.
+- **Biblical background** (`background`): history, geography, customs and archaeology.
+  - Josephus, *Complete Works* (Whiston's translation): *Antiquities of the Jews*, *The Wars of
+    the Jews*, *Against Apion* and his *Life*; the main ancient source for Jewish history between
+    the Testaments and in the first century;
+  - Edersheim, *The Life and Times of Jesus the Messiah* (1883), *Sketches of Jewish Social Life*
+    (1876) and *The Temple: Its Ministry and Services* (1874): the Jewish world of the Gospels;
+  - Ramsay, *St. Paul the Traveller and the Roman Citizen* (1895): the history, geography and
+    archaeology behind Acts.
 - **Apologetics:**
   - Bavinck, *The Philosophy of Revelation* (a genuine 1909 translation);
   - Orr, *The Christian View of God and the World*;
   - Butler, *The Analogy of Religion*.
-- **Church Fathers** (`fathers`): the *Nicene and Post-Nicene Fathers*, Series II, vol. 9: Hilary
+- **Church Fathers** (`fathers`): the *Nicene and Post-Nicene Fathers*, Series II, vol. 1:
+  Eusebius, *Church History* (the church from the apostles to Constantine) and *Life of
+  Constantine*; vol. 9: Hilary
   of Poitiers (*On the Trinity*, *On the Councils*) and John of Damascus, *Exposition of the
   Orthodox Faith* (the classic Eastern summary of doctrine).
 - **History:** Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation);
@@ -116,13 +127,19 @@ and well indexed.
 | Doctrine ("What is justification?") | standards (Westminster first), theology | commentaries on the key texts; other confessions for comparison |
 | "Is it true? How do we know?" (God's existence, the historical Jesus, miracles, the problem of evil) | **apologetics** | theology (prolegomena), standards (WCF 1) |
 | "What does this passage mean?" | `st commentary "<ref>"` (the commentaries and sermons *on* that passage), then Scripture itself (`st verse`) | theology on the doctrine; reference for words, names and places |
-| A biblical word, name, place or custom | reference | commentaries |
+| A biblical word, name, place or custom | reference | background, commentaries |
+| Biblical history, geography, customs or archaeology ("Who were the Hittites?", "What was the temple like in Jesus' day?") | **background** (`-c background`) | reference, commentaries on the passage |
 | The Christian life: sin, assurance, prayer, affections | **practical** | standards, theology |
 | Pastoral work, preaching, worship practice | **ministry**, `standards/church_order` | theology on the church |
 | "How was this preached?", applying a doctrine or a text | **sermons** (`-c sermons`) | theology for the doctrine, commentaries for the text |
 | "Why did the church decide…?", "Who held…?" | **history** | standards, theology |
 
-The dictionaries are aids, not authorities. Note each apologist's method: Butler is
+The dictionaries are aids, not authorities. **The background books are old:** everything in the
+library dates from before about 1900, and much of what archaeology now knows came later (the
+Dead Sea Scrolls, 1947; the Tel Dan inscription naming the "house of David", 1993; the Pool of
+Siloam, 2004). When an answer on archaeology or ancient history rests on these books, say when
+they were written, and put later discoveries you know of under "Beyond your library", marked as
+such. Josephus is an ancient historian, not Scripture: say where he is the only source. Note each apologist's method: Butler is
 evidentialist, Orr argues from the whole Christian worldview, and Bavinck's *Philosophy of
 Revelation* is the Reformed root of presuppositional thought.
 

@@ -7,7 +7,8 @@ description: Thorough lookup of a question across the whole library (standards, 
 
 1. **Classify the question.** Use the "Which shelf leads" table in CLAUDE.md: doctrine,
    apologetics ("Is it true?"), the meaning of a passage, the Christian life, ministry or
-   worship, or history. That decides which shelf you read first.
+   worship, church history, or biblical background (history, geography, customs and
+   archaeology). That decides which shelf you read first.
 2. **Translate it** into each era's vocabulary. List 3–6 search phrasings:
    - the technical locus name, e.g. "immutability";
    - older wording, e.g. "repentance of God";
