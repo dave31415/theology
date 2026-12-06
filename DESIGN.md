@@ -986,6 +986,9 @@ The categories follow how books are *used*, not only their subject. `texts/READM
 - **Bibles, standards and theology:** described above. Calvin's *Institutes* has joined the systematic theologies, and `theology/monographs/` holds works on a single doctrine.
 - **commentaries:** looked up by verse. Keyword search works for now. The Scripture index (§7) is the natural next step, because commentaries grow fast (Henry vol. 6 alone is 1.2M words).
 - **reference:** Bible dictionaries, with one node per entry (`easton.p.propitiation`).
+- **background** (added 2026-12-02): biblical history, geography, customs and archaeology
+  (Josephus, Edersheim, Ramsay). All from before 1900, so the study rules tell the agent to say
+  when its sources predate the modern discoveries.
 - **apologetics, history, practical, ministry:** "practical" merges devotional writing and ethics, which is how the Puritans' "practical divinity" works.
 - **sermons** (added 2026-11-28): Spurgeon's *New Park Street / Metropolitan Tabernacle Pulpit* from
   spurgeongems.org, one PDF per sermon, read by `src/st/ingest/spurgeon.py`. Tree: Volume › Sermon ›

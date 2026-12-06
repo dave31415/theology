@@ -46,7 +46,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,
     Barnes on the NT, Hodge on Ephesians, Wesley's *Notes* and George Adam Smith on Isaiah, from CCEL, split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
     are added through `catalog.yaml` (`ingest: {importer: ccel, commentary: true}`).
-  - `fathers/`: the Church Fathers (NPNF), starting with Hilary and John of Damascus.
+  - `fathers/`: the Church Fathers (NPNF): Eusebius, Hilary and John of Damascus.
+  - `background/`: biblical history, geography, customs and archaeology (Josephus, Edersheim,
+    Ramsay).
   - `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
     CCEL classics each (ThML).
 - `catalog.yaml` has one entry per work and per Bible: display name, citation style, tags, licence
