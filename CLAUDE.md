@@ -38,7 +38,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `theology/`:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, Aquinas's *Summa Theologica*;
-    - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death*; Arminius, *Works*;
+    - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death* and
+      *The Doctrine of Justification by Faith*; Arminius, *Works*;
       N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay saved from the web by the owner,
       read by `st.ingest.web_essay`; owner-only).
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
