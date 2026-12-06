@@ -29,7 +29,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   the files.
   - `bibles/`: KJV, ASV, BSB, Statenvertaling, Greek TR and Hebrew WLC (JSON), loaded straight into
     the index.
-  - `standards/`:
+  - `standards/` (the confessions include the Lutheran *Apology* and *Smalcald Articles*):
     - `confessions/`: the WCF (PCA text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
       Thirty-Nine Articles, Savoy and the 1689;
     - `catechisms/`: the WSC and WLC (PCA text), Heidelberg, and the Catechism for Young Children;
@@ -37,17 +37,20 @@ Other traditions in the library are there to be compared fairly, not dismissed:
       historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
   - `theology/`:
     - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
-      Watson's *Body of Divinity*, Aquinas's *Summa Theologica*;
+      Watson's *Body of Divinity*, *Ten Commandments* and *Lord's Prayer*, Aquinas's *Summa Theologica*;
     - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death* and
-      *The Doctrine of Justification by Faith*; Arminius, *Works*;
+      *The Doctrine of Justification by Faith* and *Pneumatologia*; Arminius, *Works*; Kuyper, *The Work
+      of the Holy Spirit*; Fisher, *The Marrow of Modern Divinity*; Anselm (*Proslogium*,
+      *Monologium*, *Cur Deus Homo*); *The Works of Jonathan Edwards* (2 vols.);
       N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay saved from the web by the owner,
       read by `st.ingest.web_essay`; owner-only).
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
   - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,
-    Barnes on the NT, Hodge on Ephesians, Wesley's *Notes* and George Adam Smith on Isaiah, from CCEL, split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
+    Barnes on the NT, Hodge on Ephesians, Wesley's *Notes* and George Adam Smith on Isaiah, from CCEL (and Westcott on Hebrews, by chapter), split into sections on a passage (`st commentary`, `st.index.passages`). Commentaries
     are added through `catalog.yaml` (`ingest: {importer: ccel, commentary: true}`).
-  - `fathers/`: the Church Fathers (NPNF): Eusebius, Hilary and John of Damascus.
+  - `fathers/`: the Church Fathers (ANF and NPNF): the Apostolic Fathers, Justin and Irenaeus;
+    Augustine (4 vols.); Athanasius; Eusebius; Hilary and John of Damascus; the Seven Ecumenical Councils.
   - `background/`: biblical history, geography, customs and archaeology (Josephus, Edersheim,
     Ramsay).
   - `reference/`, `apologetics/`, `history/`, `practical/`, `ministry/`: a few
@@ -57,6 +60,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   and checksum. It is the single source of truth for these; `src/st/catalog.py` reads it. Large file
   lists sit in their own manifest under `sources/`. `uv run st fetch` downloads the files. File names
   follow `Author_Title[_Qualifier].ext`: underscores between fields, hyphens within them. `texts/` itself is not in git, except its READMEs.
+  `sources/ccel_titles.yaml` lists every CCEL book, marked with the catalog work that holds it
+  (`uv run python -m st.ccel_titles [--refresh]`): look there for books to add.
 - `data/books/<category>/<work>/` (e.g. `theology/systematic/hodge`) is built by `st ingest` and
   not kept in git. Fix errors in the source texts in `data/corrections.yaml`, never by editing
   `data/books/`. Its layout: each work as Markdown following its own

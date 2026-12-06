@@ -731,33 +731,37 @@ Books recommended in answers (from the "Beyond your library" sections, reviewed 
   answers, ranked by how often each work is suggested. `deploy/feedback.sh` fetches it.
   Decisions go in `data/book-decisions.yaml`. The list below is the first review, done by hand.
 - Added so far: Owen, *Justification*; Paley, *Evidences*; and, through the background shelf,
-  Josephus and Edersheim.
+  Josephus and Edersheim. On 2026-12-06, from a read of CCEL's whole title list
+  (`sources/ccel_titles.yaml`): Owen, *Of Temptation*, *Indwelling Sin* and *Pneumatologia*;
+  Watson, *Ten Commandments* and *Lord's Prayer*; the *Marrow*; Anselm; the *Apology* and
+  *Smalcald Articles*; Augustine (NPNF1 1–3, 5); Athanasius (NPNF2 4); the Seven Councils
+  (NPNF2 14); ANF 1; Edwards, *Works* 1–2 (*End of Creation*, *Original Sin*…); Flavel,
+  *Method of Grace*; Kuyper, *Work of the Holy Spirit*; Westcott, *Hebrews*. The nightly book
+  queue now marks suggestions that are on CCEL.
 - **Public domain, but only as scans (Internet Archive OCR); needs a scan importer:**
   - Haley, *An Examination of the Alleged Discrepancies of the Bible* (1874;
     `examinationof00hale`);
   - Buchanan, *The Doctrine of Justification* (1867; `doctrineofjustif00buch`);
   - Witsius, *The Economy of the Covenants* (Eng. 1803, 3 vols; `economycovenant01witsgoog`…);
   - Boston, *A View of the Covenant of Works* (1775; `viewofcovenantof01bost`);
-  - Fisher, *The Marrow of Modern Divinity* (with Boston's notes; `marrowofmoderndi00fish`).
+  - Owen, *An Exposition of the Epistle to the Hebrews* (Goold's vols. 18–24; 1790/1811/1839
+    scans, `expositionofepis184001owen`…);
+  - Spurgeon, *Treasury of David*, and Pusey, *The Minor Prophets*: on CCEL only as page images.
 
   Haley and Buchanan come first: they are the later printings and should OCR cleanest. Witsius,
-  Boston and the *Marrow* were printed around 1800 or earlier and may have the long s ("ſ", often
+  and Boston were printed around 1800 or earlier and may have the long s ("ſ", often
   read as "f").
   - The importer: OCR text, or the PDF's text layer, to a tree. It would find chapter headings,
     drop running page headers, rejoin hyphenated words and keep page numbers. Fixes go through
     `data/corrections.yaml`, with a hand check of each book's outline.
   - Estimate: about half a day for the importer, then an hour or two per book.
 - **Other public-domain suggestions** (each suggested once; check CCEL first):
-  - Edwards, *The End for Which God Created the World*;
-  - Owen, *Of Temptation* and *Indwelling Sin*;
-  - Augustine, *On the Predestination of the Saints* (NPNF);
   - Davenant, *Dissertation on the Death of Christ*;
   - Nevin, *The Mystical Presence*;
   - Richard Watson, *Theological Institutes*;
   - Lardner, *Jewish and Heathen Testimonies*;
   - Spurgeon's *Autobiography*;
-  - the *Book of Concord* (Triglot, 1921: Apology, Smalcald Articles, Solid Declaration;
-    suggested in 4 answers).
+  - the rest of the *Book of Concord* (the Solid Declaration is in Schaff's *Creeds* vol. 3).
 - **Copyrighted; the owner would supply the book, and it would be owner-only:**
   - Murray, *Redemption Accomplished and Applied* (suggested in 4 answers);
   - Packer, *Knowing God* (3);
@@ -772,7 +776,8 @@ Books recommended in answers (from the "Beyond your library" sections, reviewed 
 
 Commentaries (goal: at least two or three commentaries on every passage)
 - **Batch B:**
-  - Spurgeon, *Treasury of David* (6 vols, Psalms; CCEL `treasury1`–`6`);
+  - Spurgeon, *Treasury of David* (6 vols, Psalms): CCEL has only page images; needs the scan
+    importer or another clean text;
   - Jamieson-Fausset-Brown (whole Bible; CCEL `jamieson/jfb`);
   - Charles Hodge on Ephesians (CCEL `hodge/ephesians`).
 - **Batch C, other voices:**

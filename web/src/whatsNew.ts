@@ -7,6 +7,9 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-06",
     items: [
+      "Augustine and the early church: the Confessions, The City of God, On the Trinity, the Enchiridion and his writings on grace and predestination; Athanasius's On the Incarnation and Against the Arians; the creeds and canons of the seven ecumenical councils; and the Apostolic Fathers, Justin Martyr and Irenaeus.",
+      "More Reformed and Puritan books: Owen's Pneumatologia (on the Holy Spirit) and Indwelling Sin, Thomas Watson's The Ten Commandments and The Lord's Prayer, The Marrow of Modern Divinity, Flavel's The Method of Grace, Kuyper's The Work of the Holy Spirit, and two volumes of Jonathan Edwards's works (including Original Sin, The End for Which God Created the World and A History of the Work of Redemption).",
+      "Also new: Anselm's Cur Deus Homo (why God became man), Westcott on Hebrews, and two Lutheran confessions, Melanchthon's Apology of the Augsburg Confession and Luther's Smalcald Articles, so Lutheran teaching can be given in its own words.",
       "A new book: John Owen's Of Temptation (1658), a short practical work on watching against temptation, beside his Mortification of Sin on the practical shelf.",
       "A new book: John Bunyan's The Pilgrim's Progress (1678–84), both parts, on the practical shelf. Answers about the Christian life can now draw on it, from the Slough of Despond to the Celestial City.",
     ],

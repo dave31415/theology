@@ -8,16 +8,16 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | Folder | Contents | Status |
 |---|---|---|
 | `bibles/` | KJV, ASV, BSB, Statenvertaling, Greek TR, Hebrew WLC | see `bibles/README.md` |
-| `standards/` | `confessions/`, `catechisms/`, `church_order/`: the Westminster Standards (PCA text) and other Reformed standards, plus **Luther's Large Catechism** | see each README |
-| `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes***, **Watson, *A Body of Divinity***, **Aquinas, *Summa Theologica*** | |
-| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will***, **Owen, *The Death of Death***, **Owen, *The Doctrine of Justification by Faith***, **Arminius, *Works* (3 vols.)**; **N. T. Wright, “Jesus’ Resurrection and Christian Origins”** (an essay, copyrighted, saved by the owner; owner-only) | starter |
-| `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), **Jamieson-Fausset-Brown on the whole Bible**, **Barnes, *Notes on the New Testament***, **Hodge on Ephesians**, **Wesley, *Notes on the Bible***, **George Adam Smith, *The Book of Isaiah*** (2 vols, Expositor's Bible), from CCEL | growing |
+| `standards/` | `confessions/`, `catechisms/`, `church_order/`: the Westminster Standards (PCA text) and other Reformed standards, plus **Luther's Large Catechism**, **Melanchthon's *Apology of the Augsburg Confession*** and **Luther's *Smalcald Articles*** | see each README |
+| `theology/systematic/` | Hodge, Strong, Grudem, Berkhof, Bavinck (*Wonderful Works*), Boyce, **Calvin's *Institutes***, **Watson, *A Body of Divinity***, ***The Ten Commandments*** and ***The Lord's Prayer***, **Aquinas, *Summa Theologica*** | |
+| `theology/monographs/` | Works on a single doctrine: **Edwards, *Freedom of the Will***, **Owen, *The Death of Death***, **Owen, *The Doctrine of Justification by Faith***, **Owen, *Pneumatologia***, **Kuyper, *The Work of the Holy Spirit***, **Fisher, *The Marrow of Modern Divinity***, **Anselm, *Proslogium*, *Monologium*, *Cur Deus Homo***, ***The Works of Jonathan Edwards*** (2 vols.), **Arminius, *Works* (3 vols.)**; **N. T. Wright, “Jesus’ Resurrection and Christian Origins”** (an essay, copyrighted, saved by the owner; owner-only) | starter |
+| `commentaries/` | **Calvin's commentaries** (45 vols), **Matthew Henry on the whole Bible** (6 vols), **Jamieson-Fausset-Brown on the whole Bible**, **Barnes, *Notes on the New Testament***, **Hodge on Ephesians**, **Wesley, *Notes on the Bible***, **George Adam Smith, *The Book of Isaiah*** (2 vols, Expositor's Bible), **Westcott, *The Epistle to the Hebrews***, from CCEL | growing |
 | `reference/` | **Easton's *Illustrated Bible Dictionary***, **Smith's *Bible Dictionary***, **Hitchcock's *Bible Names*** | starter |
 | `background/` | Biblical history, geography, customs and archaeology: **Josephus, *Complete Works*** (Whiston), **Edersheim, *The Life and Times of Jesus the Messiah*, *Sketches of Jewish Social Life* and *The Temple***, **Ramsay, *St. Paul the Traveller and the Roman Citizen*** | starter |
 | `apologetics/` | **Bavinck, *The Philosophy of Revelation*** (1909, a genuine translation), **Orr, *The Christian View of God and the World***, **Butler, *The Analogy of Religion***, **Paley, *A View of the Evidences of Christianity*** | starter |
-| `fathers/` | **NPNF Series II vol. 1: Eusebius (*Church History*, *Life of Constantine*)**, **vol. 9: Hilary of Poitiers and John of Damascus** | starter |
+| `fathers/` | **ANF vol. 1: the Apostolic Fathers, Justin Martyr and Irenaeus**; **NPNF Series I vols. 1–3 and 5: Augustine** (*Confessions*, *City of God*, *On Christian Doctrine*, *On the Trinity*, the *Enchiridion*, the anti-Pelagian writings); **NPNF Series II vol. 1: Eusebius (*Church History*, *Life of Constantine*)**, **vol. 4: Athanasius**, **vol. 9: Hilary of Poitiers and John of Damascus**, **vol. 14: the Seven Ecumenical Councils** | starter |
 | `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vols. 1–3 (the history of the creeds; the Greek and Latin creeds; the Protestant creeds)** | starter |
-| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Owen, *Of Temptation***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions***, **Bunyan, *The Pilgrim's Progress*** | starter |
+| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Owen, *Of Temptation***, **Owen, *Indwelling Sin***, **Flavel, *The Method of Grace***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions***, **Bunyan, *The Pilgrim's Progress*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
@@ -45,6 +45,13 @@ clean text turns up (Project Gutenberg may have the Smith).
 
 Luther's *Bondage of the Will* on CCEL is Atherton's 1931 revision of Cole, under US copyright
 until 1 January 2027.
+
+Spurgeon's *Treasury of David* and Pusey's *Minor Prophets* are on CCEL only as page images
+(no text), so they wait for the scan importer.
+
+`sources/ccel_titles.yaml` lists every book on CCEL, marked with the work that holds it when the
+library has one: the place to look for the next book to add (`uv run python -m st.ccel_titles`
+re-marks it; `--refresh` downloads CCEL's index again).
 
 ## Adding a CCEL book
 

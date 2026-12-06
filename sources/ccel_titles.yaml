@@ -1,0 +1,1410 @@
+# Every book on CCEL (https://ccel.org/index/title), marked `have:` with the catalog work
+# that holds it. Made by `uv run python -m st.ccel_titles` (--refresh downloads the index
+# again); a `note:` added by hand is kept. ccel: owen/temptation is
+# https://ccel.org/ccel/owen/temptation.html, and its ThML is …/owen/temptation.xml.
+
+- {ccel: aaberg/hymnsdenmark, title: Hymns and Hymnwriters of Denmark, author: J. C. Aaberg}
+- {ccel: abelard/misfortunes, title: 'Historia Calamitatum: The Story of My Misfortunes', author: Peter Abelard}
+- {ccel: addison/evidences, title: 'Evidences of the Christian Religion, with Additional Discourses . . .', author: Joseph Addison}
+- {ccel: albert/cleaving, title: On Cleaving to God, author: Albert the Great}
+- {ccel: alexander_alexandria/heresy_and_deposition, title: Epistles on the Arian Heresy and the Deposition of Arius, author: Pope Alexander of Alexandria}
+- {ccel: alexander_capp/epistles, title: From the Epistles of Alexander, author: Alexander of Jerusalem}
+- {ccel: alexander_lyc/manichaeans, title: Of the Manichaeans, author: Alexander of Lycopolis}
+- {ccel: alexander_a/canon, title: 'Canon of the Old and New Testaments Ascertained, or The Bible Complete without the Apocrypha and Unwritten Traditions.', author: Archibald Alexander}
+- {ccel: alexander_a/evidences, title: Evidences of the Christian Religion., author: Archibald Alexander}
+- {ccel: alexander_a/outlines, title: Outlines of Moral Science., author: Archibald Alexander}
+- {ccel: alexander_jw/crucible, title: 'Breaking Crucible: and Other Translations of German Hymns', author: James Waddell Alexander}
+- {ccel: dante/comedy-it/formats/divinaco.txt, title: Divine Comedy, author: Dante Alighieri, language: Italian}
+- {ccel: dante/divinecomedy, title: Divine Comedy, author: Dante Alighieri}
+- {ccel: allen_j/peace, title: Way of Peace, author: James Allen}
+- {ccel: allestree/government, title: Government of the Tongue, author: Richard Allestree}
+- {ccel: allestree/oracles, title: 'Lively Oracles Given to Us: or the Christians Birth-right and Duty in the Custody and Use of the Holy Scripture.', author: Richard Allestree}
+- {ccel: alphonsus/volonta, title: Uniformità alla Volontà di Dio, author: St. Alphonsus, language: Italian, classic: true}
+- {ccel: alphonsus/uniformity, title: Uniformity with God's Will, author: St. Alphonsus}
+- {ccel: anatolius/paschal, title: 'Paschal Canon of Anatolius of Alexandria, and Fragments of the Books on Arithmetic', author: St. Anatolius}
+- {ccel: anderson/prayer, title: Prayer Availeth Much, author: T. M. Anderson}
+- {ccel: andrewes/devotions1, title: Devotions of Bishop Andrewes. Vol. I, author: Lancelot Andrewes, classic: true}
+- {ccel: anonymous/bcf, title: 1677/89 London Baptist Confession of Faith, have: lbcf}
+- {ccel: anonymous/acts_xanthippe, title: Acts of Xanthippe and Polyxena}
+- {ccel: anonymous/apocalypse_peter, title: Apocalypse of Peter}
+- {ccel: anonymous/apocalypse_sedrach, title: Apocalypse of Sedrach}
+- {ccel: anonymous/apocalypse_virgin, title: Apocalypse of the Virgin}
+- {ccel: anonymous/apocrypha_nt, title: Apocrypha of the New Testament}
+- {ccel: creeds/apostles.creed, title: Apostles' Creed, have: creeds}
+- {ccel: creeds/athanasian.creed, title: Athanasian Creed, have: creeds}
+- {ccel: anonymous/jasher, title: Book of Jasher Referred to in Joshua and Second Samuel}
+- {ccel: contrib/cn, title: Christian Classics Ethereal Library in Albanian, language: alb}
+- {ccel: contrib/cn, title: Christian Classics Ethereal Library in Chinese}
+- {ccel: creeds/neth-ref-order.txt, title: Church Order of the Netherlands Reformed Churches}
+- {ccel: anonymous/confutatio, title: Confutatio Pontificia}
+- {ccel: anonymous/constitutions, title: Constitutions of the Holy Apostles}
+- {ccel: anonymous/daily_light, title: Daily Light on the Daily Path, classic: true}
+- {ccel: anonymous/decretals, title: Decretals}
+- {ccel: anonymous/liturgies, title: Early Liturgies}
+- {ccel: anonymous/owenelegy, title: 'Elegy Upon the late Learned and Laborious Servant of Christ, John Owen'}
+- {ccel: anonymous/menaion, title: General Menaion or the Book of Services Common to the Festivals of our Lord Jesus of the Holy Virgin and of Different Orders of Saints}
+- {ccel: anonymous/gospel_peter, title: Gospel of Peter}
+- {ccel: anonymous/hebrewot/home, title: Hebrew Old Testament -- Masoretic Text, language: Hebrew}
+- {ccel: anonymous/heidelberg, title: Heidelberg Catechism, have: hc}
+- {ccel: brenton/lxx, title: Holy Bible (Septuagint-English)}
+- {ccel: anonymous/eh1916, title: 'Hymnal [of the Protestant Episcopal Church in the USA]'}
+- {ccel: anonymous/flavel-life/flavlife.txt, title: 'John Flavel, Life'}
+- {ccel: anonymous/treasure, title: Little Treasure of Prayers}
+- {ccel: creeds/neth-ref-liturgy.txt, title: Liturgy of the Netherlands Reformed Churches}
+- {ccel: anonymous/luth_hymnal/index.htm, title: Lutheran Hymnal}
+- {ccel: anonymous/catacombs/, title: 'Martyrs of the Catacombs: A Tale of Ancient Rome'}
+- {ccel: anonymous/memoirs, title: Memoirs of Edessa And Other Ancient Syriac Documents}
+- {ccel: creeds/nicene.creed, title: Nicene Creed, have: creeds}
+- {ccel: anonymous/readplan, title: One-Year Bible Reading Calendar}
+- {ccel: contrib/ru/index_ru.htm, title: Orthodox Russian-Language Classics, language: Russian}
+- {ccel: contrib/ru/Other/index.htm, title: Other Russian-Language Classics, language: Russian}
+- {ccel: anonymous/poorjoseph/, title: Poor Joseph}
+- {ccel: anonymous/remains, title: Remains of the Second and Third Centuries}
+- {ccel: anonymous/scotconf, title: Scottish Confession of Faith (1560), have: scots}
+- {ccel: anonymous/scotpsalter, title: Scottish Psalter and Paraphrases}
+- {ccel: creeds/helvetic.htm, title: Second Helvetic Confession, have: helvetic2}
+- {ccel: anonymous/canonsofdort, title: Synod of Dort, have: dort}
+- {ccel: anonymous/teaching, title: Teaching of the Twelve Apostles}
+- {ccel: anonymous/patriarch_testaments, title: Testaments of the Twelve Patriarchs}
+- {ccel: anonymous/theologia, title: Theologia Germanica, classic: true}
+- {ccel: anonymous/bostonlife, title: Thomas Boston}
+- {ccel: anonymous/vision_paul, title: Vision of Paul}
+- {ccel: anonymous2/cloud, title: Cloud of Unknowing, classic: true}
+- {ccel: bible/asv, title: American Standard Version of the Holy Bible (1901)}
+- {ccel: bible/bibliasacra/index.htm, title: 'Biblia Sacra, Vulgatae Editionis, Sixti V et Clementis VIII'}
+- {ccel: bible/ceb_b, title: 'Cebuano Ang Biblia, Bugna Version'}
+- {ccel: bible/ceb_p, title: 'Cebuano Ang Biblia, Pinadayag Version'}
+- {ccel: bible/bu, title: Holy Bible (Bulgarian), language: Bulgarian}
+- {ccel: bible/sq, title: 'Holy Bible: Albanian Translation', language: alb}
+- {ccel: bible/c1, title: 'Holy Bible: Cebuano Translation'}
+- {ccel: bible/cnt, title: 'Holy Bible: Chinese Union Traditional'}
+- {ccel: bible/hr, title: 'Holy Bible: Croatian Translation', language: Croatian}
+- {ccel: bible/darby, title: 'Holy Bible: Darby Translation'}
+- {ccel: bible/douayr, title: 'Holy Bible: Douay-Rheims'}
+- {ccel: bible/nls, title: 'Holy Bible: Dutch Statenvertaling', language: dut}
+- {ccel: bible/frdarb, title: 'Holy Bible: French Darby Translation', language: French}
+- {ccel: bible/frls, title: 'Holy Bible: French Louis Segond Translation', language: French}
+- {ccel: bible/delut, title: 'Holy Bible: German Luther Translation', language: German}
+- {ccel: bible/gkmod, title: 'Holy Bible: Greek (Modern) Translation', language: gre}
+- {ccel: bible/gntscr, title: 'Holy Bible: Greek New Testament (Scrivener 1894)', language: gre}
+- {ccel: bible/gntste, title: 'Holy Bible: Greek New Testament (Stephanos 1550)', language: gre}
+- {ccel: bible/gntwh, title: 'Holy Bible: Greek New Testament (Wescott-Hort)', language: gre}
+- {ccel: bible/heot, title: 'Holy Bible: Hebrew Old Testament', language: Hebrew}
+- {ccel: bible/hetran, title: 'Holy Bible: Hebrew Transliteration', language: Hebrew}
+- {ccel: bible/hu, title: 'Holy Bible: Hungarian Translation', language: Hungarian}
+- {ccel: bible/idlam, title: 'Holy Bible: Indonesian Translation (Terjemahan Lama)', language: Indonesian}
+- {ccel: bible/it, title: 'Holy Bible: Italian Translation', language: Italian}
+- {ccel: bible/ko, title: 'Holy Bible: Korean Translation', language: Korean}
+- {ccel: bible/vul, title: 'Holy Bible: Latin Vulgate Translation', language: Latin}
+- {ccel: bible/lv, title: 'Holy Bible: Latvian Translation', language: Latvian}
+- {ccel: bible/mi, title: 'Holy Bible: Maori Translation', language: mao}
+- {ccel: bible/pt, title: 'Holy Bible: Portuguese Translation', language: Portuguese}
+- {ccel: bible/ro, title: 'Holy Bible: Romanian Translation', language: Romanian}
+- {ccel: bible/ru, title: 'Holy Bible: Russian Version', language: Russian}
+- {ccel: bible/s1, title: 'Holy Bible: Shuar New Testament'}
+- {ccel: bible/esrv, title: 'Holy Bible: Spanish Reina Valera', language: Spanish}
+- {ccel: bible/essav, title: 'Holy Bible: Spanish Sagradas Escrituras', language: Spanish}
+- {ccel: bible/sw, title: 'Holy Bible: Swahili New Testament', language: macrolanguage}
+- {ccel: bible/sv, title: 'Holy Bible: Swedish Version', language: Swedish}
+- {ccel: bible/tl, title: 'Holy Bible: Tagalog Portion', language: Tagalog}
+- {ccel: bible/uk, title: 'Holy Bible: Ukranian Translation', language: Ukrainian}
+- {ccel: bible/u1, title: 'Holy Bible: Uma New Testament'}
+- {ccel: bible/vi, title: 'Holy Bible: Vietnamese Translation', language: Vietnamese}
+- {ccel: bible/webster, title: 'Holy Bible: Webster''s Bible'}
+- {ccel: bible/weymou, title: 'Holy Bible: Weymouth New Testament'}
+- {ccel: bible/ylt, title: 'Holy Bible: Young''s Literal Translation'}
+- {ccel: bible/phillips, title: J B Phillips Translation of the New Testament}
+- {ccel: bible/kjv, title: King James Version of the Holy Bible}
+- {ccel: bible/gdsp, title: 'New Testament, An American Translation'}
+- {ccel: bible/czech, title: Podle P&#333;vodn&#237;ho Vyd&#225;n&#237; Kralick&#233;ho (Czech Bible of Kralize)}
+- {ccel: bible/sblgnt, title: SBL Greek New Testament, language: gre}
+- {ccel: bible/sblgnt_sym, title: SBL Greek New Testament - With Editorial Symbols, language: gre}
+- {ccel: bible/web, title: World English Bible}
+- {ccel: anselm/devotions, title: Devotions of Saint Anselm Archbishop of Canterbury, author: St. Anselm}
+- {ccel: anselm/devotions, title: Devotions of Saint Anselm Archbishop of Canterbury, author: St. Anselm}
+- {ccel: anselm/basic_works, title: Proslogium; Monologium; An Appendix in Behalf of the Fool by Gaunilon; and Cur Deus Homo, author: St. Anselm, classic: true, have: anselm}
+- {ccel: anselm/meditations, title: St. Anselm's Book of Meditations and Prayers., author: St. Anselm, classic: true}
+- {ccel: archelaus/manes_disputation, title: Acts of the Disputation with the Heresiarch Manes, author: Archelaus}
+- {ccel: aristides/apology, title: Apology of Aristides the Philosopher, author: aristides}
+- {ccel: arndt/true, title: True Christianity, author: Johann Arndt}
+- {ccel: arnobius/against_heathen, title: Seven Books of Arnobius Against the Heathen, author: Arnobius}
+- {ccel: asterius/extant_writings, title: Extant Writings of Asterius Urbanus, author: Asterius Urbanus}
+- {ccel: athanasius/incarnation, title: On the Incarnation of the Word, author: St. Athanasius}
+- {ccel: athenagoras/plea_for_christians, title: Plea for the Christians, author: Athenagoras}
+- {ccel: athenagoras/treatise, title: Treatise of Athenagoras, author: Athenagoras}
+- {ccel: schaff/npnf102.iv, title: City of God, author: St. Augustine, classic: true}
+- {ccel: augustine/confessions, title: 'Confessions and Enchiridion, newly translated and edited by Albert C. Outler', author: St. Augustine, classic: true}
+- {ccel: augustine/confess, title: Confessions of Saint Augustine, author: St. Augustine, classic: true}
+- {ccel: augustine/enchiridion, title: 'Handbook on Faith, Hope, and Love', author: St. Augustine}
+- {ccel: augustine/doctrine, title: 'On Christian Doctrine, in Four Books', author: St. Augustine, classic: true}
+- {ccel: bacon_lw/history, title: History of American Christianity, author: Leonard Woolsey Bacon}
+- {ccel: baird/huguenots, title: History of the Rise of the Huguenots, author: Henry M. Baird}
+- {ccel: baker/holy_wisdom, title: 'Holy Wisdom: or, Directions for the Prayer of Contemplation', author: Augustine Baker, classic: true}
+- {ccel: baker/more, title: Inner Life of Dame Gertrude More, author: Augustine Baker}
+- {ccel: baker_r/germanpulpit, title: 'German Pulpit, Being a Selection of Sermons by the Most Eminent Modern Divines of Germany.', author: Richard Baker (Translator)}
+- {ccel: bangs/alphabetic, title: Alphabetical List of M. E. Preachers, author: Nathan Bangs}
+- {ccel: barclay/quakers, title: Theses Theologicae and An Apology for the True Christian Divinity, author: Robert Barclay}
+- {ccel: schaff/anf01.vi, title: Epistle of Barnabas, author: Barnabas}
+- {ccel: barnes/ntnotes, title: Barnes' New Testament Notes, author: Albert Barnes, have: barnes_nt}
+- {ccel: barnes/epc, title: 'Notes on the New Testament Explanatory and Practical: Ephesians, Philippians, and Colossians', author: Albert Barnes}
+- {ccel: barnes/hebrews, title: 'Notes on the New Testament Explanatory and Practical: Hebrews', author: Albert Barnes}
+- {ccel: barnes/1cor, title: 'Notes on the New Testament Explanatory and Practical: I Corinthians', author: Albert Barnes}
+- {ccel: barnes/2cor, title: 'Notes on the New Testament Explanatory and Practical: II Corinthians and Galatians', author: Albert Barnes}
+- {ccel: barnes/james, title: 'Notes on the New Testament Explanatory and Practical: James, Peter, John, and Jude', author: Albert Barnes}
+- {ccel: barnes/luke, title: 'Notes on the New Testament Explanatory and Practical: Luke and John', author: Albert Barnes}
+- {ccel: barnes/matthew, title: 'Notes on the New Testament Explanatory and Practical: Matthew and Mark', author: Albert Barnes}
+- {ccel: barnes/rev, title: 'Notes on the New Testament Explanatory and Practical: Revelation', author: Albert Barnes}
+- {ccel: barnes/romans, title: 'Notes on the New Testament Explanatory and Practical: Romans', author: Albert Barnes}
+- {ccel: barnes/tttp, title: 'Notes on the New Testament Explanatory and Practical: Thessalonians, Timothy, Titus, and Philemon', author: Albert Barnes}
+- {ccel: barnes/acts, title: 'Notes on the New Testament: Explanatory and Practical: Acts', author: Albert Barnes}
+- {ccel: barnes/job1, title: 'Notes on the Old Testament Explanatory and Practical: Job Vol. 1', author: Albert Barnes}
+- {ccel: bartleman/world, title: 'Around the World By Faith: With Six Weeks In the Holy Land', author: Frank Bartleman}
+- {ccel: bartleman/deity, title: Deity of Christ, author: Frank Bartleman}
+- {ccel: bartleman/dew, title: Distilled Dew, author: Frank Bartleman}
+- {ccel: bartleman/plow, title: 'From Plow to Pulpit: From Maine to California', author: Frank Bartleman}
+- {ccel: bartleman/los, title: How Pentecost Came to Los Angeles, author: Frank Bartleman}
+- {ccel: bartleman/story, title: 'My Story: The Latter Rain', author: Frank Bartleman}
+- {ccel: bartleman/mission, title: 'Two Years Mission Work In Europe: Just Before the World War 1912-14', author: Frank Bartleman}
+- {ccel: bavinck/revelation, title: Philosophy of Revelation, author: Herman Bavinck, have: bavinck_revelation}
+- {ccel: baxter/unconverted, title: Call to the Unconverted to Turn and Live, author: Richard Baxter}
+- {ccel: baxter/causes, title: Causes and Danger of Slighting Christ and His Gospel., author: Richard Baxter}
+- {ccel: baxter/practical, title: Practical Works of Richard Baxter, author: Richard Baxter}
+- {ccel: baxter/pastor, title: Reformed Pastor, author: Richard Baxter, classic: true, have: baxter_pastor}
+- {ccel: baxter/saints_rest, title: Saints' Everlasting Rest, author: Richard Baxter}
+- {ccel: bayly/piety, title: 'Practice of Piety: Directing a Christian How to Walk, that He May Please God.', author: Lewis Bayly, classic: true}
+- {ccel: bede/history, title: Bede's Ecclesiastical History of England, author: The Venerable Bede, classic: true}
+- {ccel: benedict/rule, title: Holy Rule of St. Benedict, author: St. Benedict, classic: true}
+- {ccel: beddome, title: Benjamin Beddome, author: Benjamin Beddome}
+- {ccel: benson/psalmody, title: John Calvin and the Psalmody of the Reformed Churches, author: Louis Fitzgerald Benson}
+- {ccel: bentley/sermons, title: 'Eight Sermons Preach’d at the Honourable Robert Boyle’s Lecture, in the First Year, MDCXCII.', author: Richard Bentley}
+- {ccel: berkhof/newtestament, title: Introduction to the New Testament, author: Louis Berkhof}
+- {ccel: berkhof/summary, title: Summary of Christian Doctrine, author: Louis Berkhof}
+- {ccel: berkhof/systematictheology, title: Systematic Theology, author: Louis Berkhof, have: berkhof}
+- {ccel: bernard/loving_god, title: On Loving God, author: St. Bernard of Clairvaux, classic: true}
+- {ccel: bernard/letters, title: 'Some Letters of Saint Bernard, Abbot of Clairvaux', author: St. Bernard of Clairvaux}
+- {ccel: bernard/st_malachy, title: St. Bernard of Clairvaux's Life of St. Malachy of Armagh, author: St. Bernard of Clairvaux}
+- {ccel: beth/miracles, title: Miracles of Jesus, author: Karl Beth}
+- {ccel: bett/methhymns, title: Hymns of Methodism in their Literary Relations, author: Henry Bett}
+- {ccel: bevan/tersteegen, title: 'Hymns of Ter Steegen, Suso, and Others', author: Frances Bevan}
+- {ccel: bevan/matelda, title: Matelda and the Cloister of Hellfde, author: Frances Bevan}
+- {ccel: bevan/friends, title: 'Three Friends of God: Records from the Lives of John Tauler, Nicholas of Basle, Henry Suso', author: Frances Bevan}
+- {ccel: blois/mirror, title: Mirror for Monks., author: 'Louis of Blois [Ludovicus Blosius]'}
+- {ccel: blois/oratory, title: 'Oratory of the Faithful Soul; or, Devotions to the Most Holy Sacrament, and to Our Blessed Lady.', author: 'Louis of Blois [Ludovicus Blosius]'}
+- {ccel: blois/spiritual, title: Spiritual Works of Louis of Blois, author: 'Louis of Blois [Ludovicus Blosius]'}
+- {ccel: boehme/supersensual, title: Dialogues on the supersensual life, author: Jakob Boehme}
+- {ccel: boehme/waytochrist, title: Way to Christ, author: Jakob Boehme}
+- {ccel: boethius/consolation, title: Consolation of Philosophy, author: Boethius, classic: true}
+- {ccel: boethius/tracts, title: Theological Tractates, author: Boethius}
+- {ccel: boethius/trinity, title: Trinity is One God Not Three Gods, author: Boethius}
+- {ccel: boettner/predest_de, title: Die reformierte Lehre von der Vorherbestimmung, author: Loraine Boettner}
+- {ccel: boettner/predest, title: Reformed Doctrine of Predestination, author: Loraine Boettner}
+- {ccel: bonar/followlamb/, title: 'Follow the Lamb; or, Counsels to Converts', author: Horatius Bonar}
+- {ccel: bonar/peace, title: God's Way of Peace, author: Horatius Bonar}
+- {ccel: bonar/goto/, title: How Shall I Go To God, author: Horatius Bonar}
+- {ccel: bonar/rentveil, title: Rent Veil, author: Horatius Bonar, classic: true}
+- {ccel: bonar/soulwinners/, title: Words to Winners of Souls, author: Horatius Bonar}
+- {ccel: bonaventure/mindsroad, title: Mind's Road to God, author: St. Bonaventure}
+- {ccel: borthwick/hll, title: Hymns from the Land of Luther, author: Jane Borthwick}
+- {ccel: boston/crook, title: Crook in the Lot, author: Thomas Boston, classic: true}
+- {ccel: bounds/essentials, title: Essentials of Prayer, author: Edward M. Bounds}
+- {ccel: bounds/necessity, title: Necessity of Prayer, author: Edward M. Bounds, classic: true}
+- {ccel: bounds/power, title: Power Through Prayer, author: Edward M. Bounds, classic: true}
+- {ccel: bounds/prayingmen, title: Prayer and Praying Men, author: Edward M. Bounds}
+- {ccel: bounds/purpose, title: Purpose in Prayer, author: Edward M. Bounds}
+- {ccel: bounds/reality, title: Reality of Prayer, author: Edward M. Bounds}
+- {ccel: bounds/weapon, title: Weapon of Prayer, author: Edward M. Bounds}
+- {ccel: boyce/theology, title: Abstract of Systematic Theology, author: James P. Boyce, have: boyce}
+- {ccel: bradford/meditations, title: Godly Meditations upon the Lord's Prayer, author: John Bradford}
+- {ccel: bradford/sertract, title: 'Sermons and Tracts by that Worthy Martyr of Christ, John Bradford', author: John Bradford}
+- {ccel: bradford/writings/writings, title: 'Writings of the Rev. John Bradford, Prebendary of St. Paul''s, and Martyr', author: John Bradford}
+- {ccel: vanbraght/mirror, title: Martyrs Mirror, author: Thieleman J. van Braght}
+- {ccel: bramley/carols, title: Christmas Carols New and Old, author: Henry Ramsden Bramley}
+- {ccel: brannan/hstcrcon, title: Historic Creeds and Confessions, author: Rick Brannan}
+- {ccel: brenton/lxx2, title: 'Septuagint LXX: Greek and English [English only]', author: Sir Lancelot Brenton}
+- {ccel: brenton/lxx/htm/i.htm, title: Septuagint Version of the Old Testament with an English Translation, author: Sir Lancelot Brenton}
+- {ccel: browne/morals, title: Christian Morals, author: Sir Thomas Browne}
+- {ccel: browne/religio, title: Religio Medici, author: Sir Thomas Browne, classic: true}
+- {ccel: brownlie/hymnseast, title: Hymns from the East, author: John Brownlie}
+- {ccel: brownlie/officehymns, title: Hymns from the Greek Office Books, author: John Brownlie}
+- {ccel: brownlie/hymnsmorning, title: Hymns from the Morningland, author: John Brownlie}
+- {ccel: brownlie/aposthymns, title: Hymns of the Apostolic Church, author: John Brownlie}
+- {ccel: brownlie/earlyhymns, title: Hymns of the Early Church, author: John Brownlie}
+- {ccel: brownlie/latinhymns, title: 'Hymns of the Early Church: Translations from the Poetry of the Latin Church', author: John Brownlie}
+- {ccel: brownlie/greekhymns, title: Hymns of the Greek Church, author: John Brownlie}
+- {ccel: brownlie/easternhymns, title: Hymns of the Holy Eastern Church, author: John Brownlie}
+- {ccel: brownlie/russianhymns, title: Hymns of the Russian Church, author: John Brownlie}
+- {ccel: brownlie/hyndbrow, title: Indexes to Hymn Translations by John Brownlie, author: John Brownlie}
+- {ccel: bruce/twelve, title: Training of the Twelve, author: A.B. Bruce}
+- {ccel: bullinger/apocalypse, title: Commentary on Revelation, author: E.W. Bullinger}
+- {ccel: bunyan/grace, title: Grace Abounding, author: John Bunyan}
+- {ccel: bunyan/holy_war, title: Holy War, author: John Bunyan}
+- {ccel: bunyan/badman, title: Life and Death of Mr Badman, author: John Bunyan}
+- {ccel: bunyan/miscellaneous, title: Miscellaneous Pieces, author: John Bunyan}
+- {ccel: bunyan/pilgrim, title: Pilgrim's Progress, author: John Bunyan, classic: true, have: bunyan_pilgrim}
+- {ccel: burgon/corruption, title: Causes of the Corruption of the Traditional Text of the Holy Gospels, author: John William Burgon}
+- {ccel: burgon/inspiration, title: 'Inspiration and Interpretation: Seven Sermons Preached Before the University of Oxford: With Preliminary Remarks: Being an Answer to a Volume Enti', author: John William Burgon}
+- {ccel: burgon/mark, title: Last Twelve Verses of the Gospel According to S. Mark Vindicated Against Recent Critical Objectors and Established, author: John William Burgon}
+- {ccel: burgon/revision_revised, title: Revision Revised, author: John William Burgon}
+- {ccel: bushnell/character, title: Character of Jesus forbidding his Possible Classification with Men., author: Horace Bushnell}
+- {ccel: bushnell/christ, title: 'Christ and His Salvation: In Sermons Variously Related Thereto.', author: Horace Bushnell}
+- {ccel: bushnell/nurture, title: Christian Nurture., author: Horace Bushnell}
+- {ccel: bushnell/sermons, title: Sermons for the New Life., author: Horace Bushnell}
+- {ccel: bushnell/vicarious, title: 'Vicarious Sacrifice, Grounded in Principles of Universal Obligation.', author: Horace Bushnell}
+- {ccel: butler/analogy, title: 'Analogy of Religion, Natural and Revealed to the Constitution and Course of Nature to Which Are Added, Two Brief Dissertations', author: Joseph Butler, have: butler_analogy}
+- {ccel: butler/sermons, title: Fifteen Sermons Preached at the Rolls Chapel., author: Joseph Butler}
+- {ccel: caius/fragments, title: Fragments of Caius, author: Caius}
+- {ccel: calvin/commentaries, title: Calvin's Commentaries—Complete, author: John Calvin}
+- {ccel: calvin/institutes, title: Institutes of the Christian Religion, author: John Calvin, classic: true, have: calvin_inst}
+- {ccel: calvin/prayer, title: Of Prayer—A Perpetual Exercise of Faith. The Daily Benefits Derived from It., author: John Calvin, classic: true}
+- {ccel: calvin/chr_life, title: On the Christian Life, author: John Calvin}
+- {ccel: calvin/sermons/, title: Three Volumes of Sermons, author: John Calvin, language: French}
+- {ccel: calvin/treatise_relics, title: Treatise on Relics, author: John Calvin}
+- {ccel: campbell/christianhymns, title: 'Christian Hymn Book: A Compilation of Psalms, Hymns and Spiritual Songs, Original and Selected: Revised and Expanded', author: J.M. Campbell}
+- {ccel: campbell/atonement, title: Nature of the Atonement, author: J.M. Campbell}
+- {ccel: cassian/conferences, title: Conferences of John Cassian, author: John Cassian}
+- {ccel: catherine_g/life, title: Life and Doctrine of Saint Catherine of Genoa, author: St. Catherine of Genoa}
+- {ccel: catherine/dialog, title: Dialog of Catherine of Siena, author: St. Catherine of Siena}
+- {ccel: chadwick/mark, title: 'Expositor''s Bible: The Gospel According to St. Mark', author: George Alexander Chadwick}
+- {ccel: challoner/douayrheims/dr, title: Douay-Rheims Translation Challoner Revision, author: Richard Challoner}
+- {ccel: charles/otpseudepig, title: Apocrypha and Pseudepigrapha of the Old Testament in English, author: R. H. Charles}
+- {ccel: charnock/reconcil, title: Discourse of God's being the Author of Reconciliation, author: Stephen Charnock}
+- {ccel: charnock/efficient_regeneration, title: Discourse of the Efficient of Regeneration, author: Stephen Charnock}
+- {ccel: charnock/nat_regen, title: Discourse of the Nature of Regeneneration, author: Stephen Charnock}
+- {ccel: charnock/instr_regen, title: 'Discourse of the Word, the Instrument of Regeneration', author: Stephen Charnock}
+- {ccel: charnock/cleansing, title: Discourse on the Cleansing Virtue of Christ’s Blood, author: Stephen Charnock}
+- {ccel: charnock/nec_regen, title: Necessity of Regeneration, author: Stephen Charnock}
+- {ccel: chatfield/greeksongs, title: Songs and Hymns of the Earliest Greek Christian Poets, author: Allen W. Chatfield}
+- {ccel: chesterton/thingsconsidered, title: All Things Considered, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/ball_cross, title: Ball and the Cross, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/whitehorse, title: Ballad of the White Horse, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/queertrades, title: Club of Queer Trades, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/defendant, title: Defendant, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/eugenics, title: Eugenics and Other Evils, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/heretics, title: Heretics, author: Gilbert Keith Chesterton, classic: true}
+- {ccel: chesterton/innocencebrown, title: Innocence of Father Brown, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/magic, title: 'Magic: A Fantastic Comedy', author: Gilbert Keith Chesterton}
+- {ccel: chesterton/toomuch, title: Man Who Knew Too Much, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/thursday, title: Man Who Was Thursday, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/manalive, title: Manalive, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/napoleon, title: Napoleon of Notting Hill, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/orthodoxy, title: Orthodoxy, author: Gilbert Keith Chesterton, classic: true}
+- {ccel: chesterton/preexistence, title: 'Pre-Existence of Christ in Scripture, Patristics, and Creed', author: Gilbert Keith Chesterton}
+- {ccel: chesterton/historyengland, title: Short History of England, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/divorce, title: Superstition of Divorce, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/longbow, title: Tales of the Long Bow, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/treesofpride, title: Trees of Pride, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/trifles, title: Tremendous Trifles, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/victorianage, title: Victorian Age in Literature, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/america, title: What I Saw in America, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/rightworld, title: What is Right with the World, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/whatwrong, title: What's Wrong With the World, author: Gilbert Keith Chesterton}
+- {ccel: chesterton/wisdom, title: Wisdom of Father Brown, author: Gilbert Keith Chesterton}
+- {ccel: ccel/midifiles/, title: 200 Midi Files, author: Christian Classics Ethereal Library}
+- {ccel: ccel/eee, title: Eclectic Ethereal Encyclopedia, author: Christian Classics Ethereal Library}
+- {ccel: ccel/encyclopedia, title: Eclectic Ethereal Encyclopedia, author: Christian Classics Ethereal Library}
+- {ccel: chrysostom/comparison/comparison.htm, title: 'Comparison of power, wealth and advantages of the king with the Christian love to wisdom of monastic life', author: St. John Chrysostom, language: Russian}
+- {ccel: chrysostom/theodore/, title: 'Exhortation to Theodore, After His Fall', author: St. John Chrysostom, language: Russian}
+- {ccel: chrysostom/to_those/to_those.htm, title: To those who fight against the monastic life, author: St. John Chrysostom, language: Russian}
+- {ccel: cofe/39articles/index, title: Thirty-Nine Articles of Religion, author: Church of England, have: art39}
+- {ccel: clarke/entire_sanct, title: Entire Sanctification, author: Adam Clarke}
+- {ccel: clarke_s/being, title: 'Discourse Concerning the Being and Attributes of God, the Obligations of Natural Religion, and the Truth and Certainty of the Christian Revelatio', author: Samuel Clarke}
+- {ccel: clarkson/owenfuneral, title: Funeral Sermon on Dr John Owen, author: David Clarkson}
+- {ccel: clement_alex/epistles, title: Epistles of Clement, author: Clement of Alexandria}
+- {ccel: clement_alex/exhortation, title: Exhortation to the Heathen, author: Clement of Alexandria}
+- {ccel: clement_alex/instructor, title: Instructor, author: Clement of Alexandria}
+- {ccel: clement_alex/salvation, title: Salvation of the Rich Man, author: Clement of Alexandria}
+- {ccel: clement_alex/stromata, title: 'Stromata, or Miscellanies', author: Clement of Alexandria}
+- {ccel: clement_rome/homily, title: Ancient Homily. The Second Epistle of Clement, author: St. Clement of Rome}
+- {ccel: clement_rome/first_epistle_to_the_corinthians, title: First Epistle to the Corinthians, author: St. Clement of Rome, classic: true}
+- {ccel: clement_rome/pseudo_literature, title: Pseudo-Clementine Literature, author: St. Clement of Rome}
+- {ccel: clement_rome/virginity, title: Two Epistles Concerning Virginity, author: St. Clement of Rome}
+- {ccel: coleridge/reflection, title: Aids to Reflection, author: S.T. Coleridge, language: Uncoded languages}
+- {ccel: collins/divinesongs, title: Divine Songs and Meditacions, author: An Collins}
+- {ccel: commodianus/instructions, title: Instructions of Commodianus, author: Commodianus}
+- {ccel: conybeare/greekgrammar/htm/i.htm, title: Grammar of Septuagint Greek, author: F.C. Conybeare}
+- {ccel: conybeare/lxxgrammar, title: Grammar of Septuagint Greek, author: F.C. Conybeare}
+- {ccel: conybeare/septuagint/htm/i.htm, title: Selections from the Septuagint, author: F.C. Conybeare}
+- {ccel: cook_fc/exod_ruth, title: 'Bible Commentary: Exodus-Ruth', author: 'Cook, F. C.'}
+- {ccel: cook_fc/1sam, title: 'Bible Commentary: I Samuel-Esther', author: 'Cook, F. C.'}
+- {ccel: cook_fc/provez, title: 'Bible Commentary: Proverbs-Ezekiel', author: 'Cook, F. C.'}
+- {ccel: cook/animals/h/index.htm, title: Scripture Alphabet of Animals, author: Harriet Newell Cook}
+- {ccel: cotton_john/keyes, title: 'Keyes of the Kingdom of Heaven, and Power Thereof, According to the Word of God.', author: John Cotton}
+- {ccel: cowper/works/home, title: Complete Poetical Works, author: William Cowper}
+- {ccel: cowper/guyonpoems, title: Translations from the French of Madame de la Mothe Guion, author: William Cowper}
+- {ccel: cox/germanhymns, title: Hymns From the German, author: Frances Elizabeth Cox}
+- {ccel: cox/sacredhymns, title: Sacred Hymns From the German, author: Frances Elizabeth Cox}
+- {ccel: cranmer/doctrine, title: Necessary Doctrine, author: Thomas Cranmer}
+- {ccel: crosby/indianhymnal, title: Indian Methodist Hymn-Book, author: Thomas Crosby}
+- {ccel: cross_g/theology, title: 'Theology of Schleiermacher: A Condensed Presentation of His Chief Work, “The Christian Faith”', author: George Cross}
+- {ccel: cyprian/epistles, title: Epistles of Cyprian, author: Cyprian}
+- {ccel: cyprian/carthage_council, title: Seventh Council of Carthage under Cyprian, author: Cyprian}
+- {ccel: cyprian/questionable_treatises, title: Treatises Attributed to Cyprian on Questionable Authority, author: Cyprian}
+- {ccel: cyprian/treatises, title: Treatises of Cyprian, author: Cyprian}
+- {ccel: darby/synopsis, title: Synopsis of the Bible, author: J. N. Darby}
+- {ccel: daubney/additions, title: 'Three Additions to Daniel: A Study.', author: W. H. Daubney}
+- {ccel: decaussade/abandonment, title: Abandonment to Divine Providence, author: Jean-Pierre de Caussade, classic: true}
+- {ccel: deane/pseudepig, title: 'Pseudepigrapha: An Account of Certain Apocryphal Sacred Writings of the Jews and Early Christians', author: William J. Deane}
+- {ccel: declan/life, title: Life of St. Declan of Ardmore, author: St. Declan of Ardmore}
+- {ccel: defoe/crusoe, title: Robinson Crusoe, author: Daniel Defoe}
+- {ccel: denney/christ_death, title: Death of Christ, author: James Denney}
+- {ccel: dick_j/acts, title: Lectures on the Acts of the Apostles., author: John Dick}
+- {ccel: dickinson/musicchurch, title: Music in the History of the Western Church, author: Edward Dickinson}
+- {ccel: dionysius/sabellians, title: Against the Sabellians, author: Pseudo-Dionysius}
+- {ccel: dionysius/celestial, title: Celestial Hierarchy, author: Pseudo-Dionysius}
+- {ccel: dionysius/works, title: 'Dionysius the Areopagite, Works (1897)', author: Pseudo-Dionysius, classic: true}
+- {ccel: dionysius/exegetical_fragments, title: Exegetical Fragments of Dionysius, author: Pseudo-Dionysius}
+- {ccel: dionysius/extant_fragments, title: Extant Fragments of Dionysius, author: Pseudo-Dionysius}
+- {ccel: doddridge/evidences, title: Evidences of Christianity Briefly Stated and the New Testament Proved to Be Genuine. In Three Judicious and Excellent Sermons., author: Philip Doddridge}
+- {ccel: doddridge/regen, title: Practical Discourses on Regeneration., author: Philip Doddridge}
+- {ccel: doddridge/rise, title: Rise and Progress of Religion in the Soul Illustrated in A Course of Serious and Practical Addresses Suited to Persons with a Devout, author: Philip Doddridge}
+- {ccel: dods/likechrist, title: How to Become Like Christ, author: Marcus Dods}
+- {ccel: donne/deaths_duel, title: Death's Duel, author: John Donne}
+- {ccel: donne/devotions, title: John Donne's Devotions, author: John Donne, classic: true}
+- {ccel: donne/spital, title: John Donne's Sermon Preached at the Spital, author: John Donne}
+- {ccel: donne/easter, title: 'Sermon Preached to the Lords upon Easter-day, at the Communion', author: John Donne}
+- {ccel: dore/gallery, title: Doré Bible Gallery, author: dore}
+- {ccel: dostoevsky/brothers, title: Brothers Karamazov, author: Fyodor Dostoevsky}
+- {ccel: dostoevsky/crimepunish, title: Crime and Punishment, author: Fyodor Dostoevsky}
+- {ccel: dostoevsky/undernotes, title: Notes from the Underground, author: Fyodor Dostoevsky}
+- {ccel: drummond/bsi, title: Baxter’s Second Innings, author: Henry Drummond}
+- {ccel: drummond/greatest, title: Greatest Thing in the World And Other Addresses, author: Henry Drummond}
+- {ccel: drummond/ideal, title: Ideal Life, author: Henry Drummond}
+- {ccel: drummond/life, title: Life for a Life, author: Henry Drummond}
+- {ccel: drummond/ascent, title: Lowell Lectures on the Ascent of Man, author: Henry Drummond}
+- {ccel: drummond/monkey, title: Monkey who Wouldn’t Kill, author: Henry Drummond}
+- {ccel: drummond/natural_law, title: Natural Law in the Spiritual World, author: Henry Drummond}
+- {ccel: drummond/new_ev, title: New Evangelism and other Papers, author: Henry Drummond}
+- {ccel: drummond/stone_roll, title: Stones Rolled Away and Other Addresses to Young Men, author: Henry Drummond}
+- {ccel: easton/ebd2, title: Easton's Bible Dictionary, author: M. G. Easton, have: easton}
+- {ccel: eckhart/sermons, title: Meister Eckhart's Sermons, author: Johannes Eckhart, classic: true}
+- {ccel: eckhart/mystische, title: 'Meister Eckharts Mystische Schriften: In Unsere Sprache Übertragen von Gustav Landauer.', author: Johannes Eckhart, language: German}
+- {ccel: edersheim/lifetimes, title: Life and Times of Jesus the Messiah, author: Alfred Edersheim, classic: true, have: edersheim_life}
+- {ccel: edersheim/sketches, title: Sketches of Jewish Social Life, author: Alfred Edersheim, classic: true, have: edersheim_sketches}
+- {ccel: edersheim/temple, title: Temple--Its Ministry and Services, author: Alfred Edersheim, classic: true, have: edersheim_temple}
+- {ccel: edmundson/church, title: Church in Rome in the First Century, author: George Edmundson}
+- {ccel: edwards/will, title: Freedom of the Will, author: Jonathan Edwards, classic: true, have: edwards_will}
+- {ccel: edwards/affections, title: Religious Affections, author: Jonathan Edwards, classic: true, have: edwards_affections}
+- {ccel: edwards/sermons, title: Select Sermons, author: Jonathan Edwards, classic: true}
+- {ccel: edwards/treatiseongrace, title: Treatise on Grace, author: Jonathan Edwards}
+- {ccel: edwards/trinity, title: Unpublished Essay on the Trinity, author: Jonathan Edwards, classic: true}
+- {ccel: emmerich/passion, title: Dolorous Passion of Our Lord Jesus Christ., author: Anne Emmerich, classic: true}
+- {ccel: emmerich/lifemary, title: Life of the Blessed Virgin Mary, author: Anne Emmerich}
+- {ccel: encyc_brit/owen_eb, title: Biography of John Owen, author: 'Encyclopaedia
+
+    Britannica'}
+- {ccel: erasmus/against_war, title: Against War, author: Desiderius Erasmus}
+- {ccel: erasmus/colloquies1, title: 'Colloquies of Erasmus, Volume I', author: Desiderius Erasmus}
+- {ccel: erasmus/folly, title: In Praise of Folly, author: Desiderius Erasmus, classic: true}
+- {ccel: eucherius/contempt, title: De Contemptu Mundi, author: St. Eucherius of Lyons, classic: true}
+- {ccel: eucherius/formulae, title: Formulae of St. Eucherius of Lyons, author: St. Eucherius of Lyons, classic: true}
+- {ccel: farrar/clouds, title: 'Gathering Clouds: A Tale of the Days of St. Chrysostom', author: Frederic W. Farrar}
+- {ccel: felix/octavius, title: Octavius of Minucius Felix, author: felix}
+- {ccel: feltoe/dionysius, title: St. Dionysius of Alexandria, author: 'C. L. Feltoe, D.D.'}
+- {ccel: fenelon/existence_god, title: Existence of God, author: François Fénelon}
+- {ccel: fenelon/maxims, title: Maxims of the Saints, author: François Fénelon, classic: true}
+- {ccel: fenelon/progress, title: Spiritual Progress, author: François Fénelon}
+- {ccel: finney/backslide, title: Backslider in Heart, author: Charles G. Finney}
+- {ccel: finney/revivals, title: Lectures on Revivals of Religion, author: Charles G. Finney}
+- {ccel: finney/lectures/, title: Lectures to Professing Christians, author: Charles G. Finney}
+- {ccel: finney/toprofessingchristians, title: Lectures to Professing Christians, author: Charles G. Finney}
+- {ccel: finney/fire/formats/fire.txt, title: Letters on Revival or Revival Fire, author: Charles G. Finney}
+- {ccel: finney/power, title: Power From On High, author: Charles G. Finney}
+- {ccel: finney/sermons, title: Sermons on Gospel Themes, author: Charles G. Finney}
+- {ccel: finney/theology, title: 'Systematic Theology [1878]', author: Charles G. Finney}
+- {ccel: fisher_e/marrow, title: Marrow of Modern Divinity, author: Edward Fisher, have: fisher_marrow}
+- {ccel: fisher/reform/png, title: Reformation, author: George P. Fisher}
+- {ccel: flavel/lovely, title: Christ Altogether Lovely, author: John Flavel}
+- {ccel: flavel/fountain, title: Fountain of Life Opened Up, author: John Flavel}
+- {ccel: flavel/life, title: Life of the late Rev. Mr. John Flavel, author: John Flavel}
+- {ccel: flavel/grace, title: Method of Grace in the Gospel Redemption, author: John Flavel, classic: true, have: flavel_method}
+- {ccel: flavel/pneum, title: 'Pneumatologia: A Treatise of the Soul of Man', author: John Flavel}
+- {ccel: flavel/saintindeed, title: Saint Indeed or the Great Work of a Christian in Keeping the Heart in the Several Conditions of Life, author: John Flavel}
+- {ccel: follette/broken, title: Broken Bread, author: John Follette}
+- {ccel: follette/golden, title: Golden Grain, author: John Follette}
+- {ccel: forsyth/prayer, title: Soul of Prayer, author: P. T. Forsyth}
+- {ccel: forsyth/work, title: Work of Christ, author: P. T. Forsyth}
+- {ccel: fosdick/meaningprayer, title: The Meaning of Prayer, author: H. E. Fosdick}
+- {ccel: fox_g/autobio, title: Autobiography of George Fox, author: George Fox, classic: true}
+- {ccel: foxe/martyrs, title: Foxe's Book of Martyrs, author: John Foxe, classic: true}
+- {ccel: desales/devout_life, title: Introduction to the Devout Life, author: St. Francis of Sales, classic: true}
+- {ccel: desales/love, title: Treatise on the Love of God, author: St. Francis of Sales, classic: true}
+- {ccel: pfeiffer/eckhart1, title: Meister Eckhart Vol. 1, author: Franz Pfeiffer}
+- {ccel: fudge/ourman, title: 'Our Man In Heaven: An Exposition of the Epistle to the Hebrews', author: Edward Fudge}
+- {ccel: fuller/david, title: 'Davids Hainous Sinne, Heartie Repentance, Heavie Punishment.', author: Thomas Fuller}
+- {ccel: fuller/goodthoughts, title: Good Thoughts in Bad Times and Other Papers., author: Thomas Fuller}
+- {ccel: gardner/cell, title: 'Cell of Self-Knowledge: Seven Early English Mystical Treatises', author: Edmund G. Gardner, classic: true}
+- {ccel: garrison/histdisciple, title: 'American Religious Movement: A Brief History of the Disciples of Christ', author: Winfred E. Garrison}
+- {ccel: kelly/gerhardtsong, title: Paul Gerhardt’s “Spiritual Songs”, author: Paul Gerhardt}
+- {ccel: gerson/snares, title: Snares of the Devil., author: John Gerson}
+- {ccel: gibbon/vindication, title: A Vindication of Some Passages in the Fiteenth and Sixteenth Chapters of the History of the Decline and Fall of the Roman Empire, author: Edward Gibbon}
+- {ccel: gibbon/decline, title: History of the Decline and Fall of the Roman Empire, author: Edward Gibbon}
+- {ccel: gill/practical, title: Body of Practical Divinity, author: John Gill}
+- {ccel: gill/doctrinal, title: Doctrinal Divinity, author: John Gill}
+- {ccel: gill/song, title: Exposition of the Book of Solomon's Song, author: John Gill}
+- {ccel: goodwin/greekgrammar/htm/i.htm, title: Greek Grammar, author: William Watson Goodwin}
+- {ccel: gordon/talksjesus, title: Quiet Talks About Jesus, author: S. D. Gordon}
+- {ccel: gordon/talksfollowingchrist, title: Quiet Talks on Following The Christ, author: S. D. Gordon}
+- {ccel: gordon/talksjohn, title: Quiet Talks On John's Gospel, author: S. D. Gordon}
+- {ccel: gordon/talkspower, title: Quiet Talks on Power, author: S. D. Gordon}
+- {ccel: gordon/talksprayer, title: Quiet Talks on Prayer, author: S. D. Gordon}
+- {ccel: gordon/talksservice, title: Quiet Talks on Service, author: S. D. Gordon}
+- {ccel: gordon/talkschrist, title: Quiet Talks On The Crowned Christ of Revelation, author: S. D. Gordon}
+- {ccel: gordon/talkswinners, title: Quiet Talks with World Winners, author: S. D. Gordon}
+- {ccel: gray_jm/cwc, title: Christian Workers' Commentary on the Old and New Testaments, author: James Gray}
+- {ccel: gray_jm/synthetic, title: Synthetic Bible Studies, author: James Gray}
+- {ccel: gregory/life_rule, title: Life of Our Most Holy Father St. Benedict, author: Gregory the Great, classic: true}
+- {ccel: gregory_thau/writings, title: Acknowledged Writings of Gregory Thaumaturgus, author: Gretory Thaumaturgus}
+- {ccel: gregory_thau/dubious_writings, title: Dubious or Spurious Writings of Gregory Thaumaturgus, author: Gretory Thaumaturgus}
+- {ccel: griffin/sufferings, title: Sufferings of Christ, author: George Griffin}
+- {ccel: grimm/greekeng, title: 'Greek-English Lexicon of the New Testament: being Grimm''s Wilke''s Clavis Novi Testament', author: Wilibald Grimm}
+- {ccel: groom/bible, title: Genesis to Revelation Bible Course, author: William M. Groom}
+- {ccel: grotius/truth, title: Truth of the Christian Religion in Six Books by Hugo Grotius. Corrected and Illustrated with Notes by Mr. Le Clerc to which is Added Two Boo, author: Hugo Grotius}
+- {ccel: gurnall/armour, title: Christian in Complete Armour, author: William Gurnall, classic: true}
+- {ccel: guthrie/interest2, title: Christian's Great Interest. In Two Parts., author: William Guthrie, classic: true}
+- {ccel: guyon/auto, title: Autobiography of Madame Guyon, author: Madam Guyon, classic: true}
+- {ccel: guyon/prayer, title: Short and Easy Method of Prayer, author: Madam Guyon, classic: true}
+- {ccel: guyon/prayer_torrents/cache/0002, title: 'Short method of prayer, and Spiritual torrents, tr. by A.W. Marston', author: Madam Guyon}
+- {ccel: guyon/song, title: Song of Songs of Solomon / Explanations and Reflections having Reference to the Interior Life, author: Madam Guyon}
+- {ccel: guyon/spiritual_torrents, title: Spiritual Torrents, author: Madam Guyon}
+- {ccel: habermann/dailyprayers, title: Morning and Evening Prayers for All Days of the Week, author: Johann Habermann}
+- {ccel: handel/messiah, title: Messiah, author: George Frideric Handel}
+- {ccel: harnack/creed, title: Apostles' Creed, author: Adolf Harnack}
+- {ccel: harnack/ignatius, title: Die Zeit des Ignatius und die Chronologie der Antiochenischen Bischöfe bis Tyrannus nach Julius Africanus und den Späteren Historikern. Nebst ein, author: Adolf Harnack, language: German}
+- {ccel: harnack/gospel, title: Essays on the Social Gospel, author: Adolf Harnack}
+- {ccel: harnack/mission, title: Mission and Expansion of Christianity in the First Three Centuries, author: Adolf Harnack}
+- {ccel: harnack/monasticism, title: 'Monasticism: Its Ideals and History and The Confessions of St Augustine', author: Adolf Harnack}
+- {ccel: harnack/origin_nt, title: Origin of the New Testament, author: Adolf Harnack}
+- {ccel: harnack/sokrates, title: 'Sokrates und die alte Kirke: Rede beim Antritt des Rectorates gehalten in de Aula der Königlichen Friedrich-Wilhelms-Universität.', author: Adolf Harnack, language: German}
+- {ccel: harnack/christianity, title: 'What is Christianity? Lectures Delivered in the University of Berlin during the Winter-Term 1899-1900.', author: Adolf Harnack}
+- {ccel: hart, title: Joseph Hart, author: Joseph Hart}
+- {ccel: havergal/keptuse, title: Kept for the Master's Use, author: Frances Ridley Havergal}
+- {ccel: henry/mhc.i, title: 'Matthew Henry''s Commentary on the Whole Bible [Volume Index]', author: Matthew Henry}
+- {ccel: henry/mhcc, title: Matthew Henry's Concise Commentary on the Bible, author: Matthew Henry}
+- {ccel: herbert/temple/PTintro, title: 'Priest to the Temple, or, The Country Parson his Character and Rule of Holy Life', author: George Herbert, classic: true}
+- {ccel: herbert/temple/TempleFrames, title: Temple, author: George Herbert, classic: true}
+- {ccel: hermas/pastor, title: Pastor of Hermas, author: hermas}
+- {ccel: hewitt/gerhardt, title: Paul Gerhardt as a Hymn Writer and his Influence on English Hymnody, author: Theodore Brown Hewitt}
+- {ccel: hilton/ladder, title: Scale (or Ladder) of Perfection, author: Walter Hilton}
+- {ccel: hilton/angels, title: Song of Angels, author: Walter Hilton, classic: true}
+- {ccel: hilton/treatise, title: Treatise Written to a Devout Man, author: Walter Hilton, classic: true}
+- {ccel: hippolytus/fragments, title: Extant Works and Fragments of Hippolytus, author: Hippolytus of Rome}
+- {ccel: hippolytus/refutation, title: Refutation of All Heresies, author: Hippolytus of Rome}
+- {ccel: hitchcock/bible_names, title: Hitchcock's Bible Names Dictionary, author: Roswell D. Hitchcock, have: hitchcock}
+- {ccel: hoadly/acceptance, title: Several Discourses Concerning the Terms of Acceptance with God., author: Benjamin Hoadly}
+- {ccel: hodge/ephesians, title: Commentary on the Epistle to the Ephesians, author: Charles Hodge, have: hodge_ephesians}
+- {ccel: hodge/darwinism, title: 'What is Darwinism?', author: Charles Hodge}
+- {ccel: hooker/just, title: Learned Discourse on Justification, author: Richard Hooker}
+- {ccel: hopkins_samuel/21sermons, title: 'Twenty-one Sermons, on a Variety of Interesting Subjects, Sentimental and Practical.', author: Samuel Hopkins}
+- {ccel: hort/ecclesia, title: 'Christian Ecclesia: A Course of Lectures on the Early History and Early Conceptions of the Ecclesia and One Sermon', author: Fenton John Anthony Hort}
+- {ccel: hort/james1909, title: 'Epistle of St James: Greek Text with Introduction, Commentary as Far as Chapter IV, Verse 7, and Additional Notes', author: Fenton John Anthony Hort}
+- {ccel: hutcheson/cceh, title: Christian Classics Ethereal Hymnary, author: Stephen Hutcheson}
+- {ccel: hutcheson/hyndeh, title: 'Indexes to The Hymnal, 1916', author: Stephen Hutcheson}
+- {ccel: hutton/moravian, title: History of the Moravian Church, author: J. E. Hutton}
+- {ccel: ignatius_antioch/epistle_of_barnabas, title: Epistle of Barnabas, author: Ignatius of Antioch, classic: true}
+- {ccel: ignatius_antioch/epistles_of_ignatius, title: Epistles of Ignatius, author: Ignatius of Antioch, classic: true}
+- {ccel: ignatius_antioch/fragments_of_papias, title: Fragments_of_Papias, author: Ignatius of Antioch, classic: true}
+- {ccel: ignatius_antioch/martyrdom_of_ignatius, title: Martyrdom of Ignatius, author: Ignatius of Antioch, classic: true}
+- {ccel: ignatius/autobiography, title: Autobiography of St. Ignatius, author: St. Ignatius of Loyola}
+- {ccel: ignatius/exercises, title: Spiritual Exercises of St. Ignatius of Loyola, author: St. Ignatius of Loyola, classic: true}
+- {ccel: inge/mysticism, title: Christian Mysticism, author: W. R. Inge}
+- {ccel: inge/light, title: 'Light, Life, and Love', author: W. R. Inge, classic: true}
+- {ccel: inge/outspoken, title: Outspoken Essays, author: W. R. Inge}
+- {ccel: iecm/ojibway, title: Collection of Gospel Songs in Ojibway and English, author: IECMAN}
+- {ccel: irenaeus/against_heresies_i, title: 'Against Heresies: Book I', author: St. Irenaeus, classic: true}
+- {ccel: irenaeus/against_heresies_ii, title: 'Against Heresies: Book II', author: St. Irenaeus, classic: true}
+- {ccel: irenaeus/against_heresies_iii, title: 'Against Heresies: Book III', author: St. Irenaeus, classic: true}
+- {ccel: irenaeus/against_heresies_iv, title: 'Against Heresies: Book IV', author: St. Irenaeus, classic: true}
+- {ccel: irenaeus/against_heresies_v, title: 'Against Heresies: Book V', author: St. Irenaeus, classic: true}
+- {ccel: irenaeus/demonstr, title: Demonstration of the Apostolic Preaching, author: St. Irenaeus}
+- {ccel: irenaeus/fragments_of_the_lost_writings_of_irenaeus, title: Fragments from the Lost Writings of Irenæus, author: St. Irenaeus, classic: true}
+- {ccel: jacob_behmen/dialogues_on_the_supersensual_life, title: Dialogues on the Supersensual Life, author: Jacob Behmen}
+- {ccel: james/varieties, title: Varieties of Religious Experience, author: William James}
+- {ccel: jamieson/jfb, title: Commentary Critical and Explanatory on the Whole Bible, author: Robert Jamieson, have: jfb}
+- {ccel: jenyns/evil, title: Free Inquiry into the Nature and Origin of Evil. In Six Letters to —., author: Soame Jenyns}
+- {ccel: jenyns/internal1799, title: View of the Internal Evidence of the Christian Religion. The Seventh Edition, author: Soame Jenyns}
+- {ccel: jenyns/internal1776, title: View of the Internal Evidence of the Christian Religion. The Third Edition, author: Soame Jenyns}
+- {ccel: damascus/icons, title: St. John of Damascene on Holy Images (Followed by Three Sermons on the Assumption), author: John of Damascus}
+- {ccel: john_cross/ascent, title: Ascent of Mount Carmel, author: St. John of the Cross, classic: true}
+- {ccel: john_cross/dark_night, title: Dark Night of the Soul, author: St. John of the Cross, classic: true}
+- {ccel: john_cross/canticle, title: Spiritual Canticle of the Soul and the Bridegroom Christ, author: St. John of the Cross, classic: true}
+- {ccel: johnson_bw/john, title: 'New Testament Commentary Vol. III: John', author: Barton Warren  Johnson}
+- {ccel: johnson_bw/pnt, title: People's New Testament, author: Barton Warren  Johnson}
+- {ccel: josephus/complete, title: 'Josephus: The Complete Works', author: Flavius Josephus, have: josephus}
+- {ccel: josephus/works, title: Works of Flavius Josephus, author: Flavius Josephus, have: josephus}
+- {ccel: jowett_b/essays, title: 'Epistles of St. Paul to the Thessalonians, Galatians and Romans: Essays and Dissertations', author: Benjamin Jowett}
+- {ccel: jowett_b/scripture, title: 'Scripture and Truth: Dissertations by the Late Benjamin Jowett with Introduction by Lewis Campbell.', author: Benjamin Jowett}
+- {ccel: jowett_b/faith, title: 'Sermons on Faith and Doctrine by the Late Benjamin Jowett, M.A., Master of Balliol College', author: Benjamin Jowett}
+- {ccel: jowett_b/theological, title: Theological Essays of the Late Benjamin Jowett, author: Benjamin Jowett}
+- {ccel: jowett/brooks, title: Brooks by the Traveller's Way, author: John Henry Jowett}
+- {ccel: jowett/epistpeter, title: Epistles of St. Peter, author: John Henry Jowett}
+- {ccel: jowett/friendonroad, title: Friend on the Road and Other Studies in the Gospels, author: John Henry Jowett}
+- {ccel: jowett/passion, title: Passion for Souls, author: John Henry Jowett}
+- {ccel: jowett/calvary, title: School of Calvary, author: John Henry Jowett}
+- {ccel: jowett/silverlining, title: 'Silver Lining: Messages of Hope and Cheer', author: John Henry Jowett}
+- {ccel: jowett/mattermost, title: 'Things That Matter Most: Devotional Papers', author: John Henry Jowett}
+- {ccel: julian/comfort, title: Comfortable Words For Christ's Lovers, author: Julian of Norwich}
+- {ccel: julian/revelations, title: Revelations of Divine Love, author: Julian of Norwich, classic: true}
+- {ccel: juliusafricanus/aristides, title: Epistle to Aristides, author: Julius Africanus}
+- {ccel: juliusafricanus/extant_fragments, title: Extant Fragments of the Five Books of the Chronography of Julius Africanus, author: Julius Africanus}
+- {ccel: justin_martyr/dialog_with_trypho, title: Dialog_with_Trypho, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/discourse_to_the_greeks, title: Discourse to the Greeks, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/first_apology, title: First Apology, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/martyrdom_of_justin_martyr, title: First Apology, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/hortatory_address_to_the_greeks, title: Hortatory Address to the Greeks, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/on_the_resurrection_fragments, title: 'On the Resurrection, Fragments', author: justin_martyr, classic: true}
+- {ccel: justin_martyr/on_the_sole_government_of_god, title: On the Sole Government of God, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/other_fragments, title: Other Fragments from the Lost Writings of Justin, author: justin_martyr, classic: true}
+- {ccel: justin_martyr/second_apology, title: Second Apology, author: justin_martyr, classic: true}
+- {ccel: keble/year, title: Christian Year, author: John Keble, classic: true}
+- {ccel: kierkegaard/untruth, title: Crowd is Untruth, author: Soren Kierkegaard}
+- {ccel: kierkegaard/selections, title: Selections from the Writings of Kierkegaard, author: Soren Kierkegaard, classic: true}
+- {ccel: knox/blast, title: First Blast of the Trumpet Against the Monstrous Regiment of Women., author: John Knox}
+- {ccel: knox/history_reformation, title: History of the Reformation of Religion in Scotland, author: John Knox}
+- {ccel: knox/prayer, title: Treatise on Prayer, author: John Knox}
+- {ccel: knox/works1, title: 'Works of John Knox, Vol. 1 (of 6)', author: John Knox}
+- {ccel: kuyper/ascentofchrist, title: 'Ascent of the Son--The Descent of the Spirit: Kuyper Meditations', author: Abraham Kuyper}
+- {ccel: kuyper/lecture, title: 'Calvinism: Six Stone-lectures', author: Abraham Kuyper}
+- {ccel: kuyper/islam, title: Mystery of Islam, author: Abraham Kuyper}
+- {ccel: kuyper/tafereelen/home, title: Tafereelen uit De Heilige Schrift, author: Abraham Kuyper, language: dut}
+- {ccel: kuyper/near, title: To Be Near Unto God, author: Abraham Kuyper}
+- {ccel: kuyper/holy_spirit, title: Work of the Holy Spirit, author: Abraham Kuyper, have: kuyper_spirit}
+- {ccel: kuyper/greater, title: You Can Do Greater Things Than Christ, author: Abraham Kuyper}
+- {ccel: lagrange/revolt/formats/revolt.txt, title: Luther on the Eve of His Revolt, author: Marie Joseph Lagrange}
+- {ccel: lake/fathers2, title: 'Apostolic Fathers: I Clement, II Clement, Ignatius, Polycarp, Didache, Barnabas, The Shepherd of Hermas, The Martyrdom of Polycarp, The Epistle of Dio', author: Kirsopp Lake, language: gre}
+- {ccel: lardner_n/mosaic, title: Essay on the Mosaic Account of the Creation and Fall of Man., author: Nathaniel Lardner}
+- {ccel: lardner_n/miracles, title: 'Vindication of Three of Our Blessed Saviour’s Miracles: viz. The Raising of Jairus’s daughter, The Widow of Naim’s son, and Lazarus.', author: Nathaniel Lardner}
+- {ccel: latimer/sermons, title: Sermons by Hugh Latimer, author: Hugh Latimer}
+- {ccel: law/doubt, title: AN APPEAL To all that Doubt, author: William Law}
+- {ccel: law/collection, title: COLLECTION OF LETTERS, author: William Law}
+- {ccel: law/errors, title: DEMONSTRATION of the Gross and Fundamental Errors, author: William Law}
+- {ccel: law/grounds, title: Grounds and Reasons of Christian Regeneration., author: William Law}
+- {ccel: law/clergy, title: 'Humble, Affectionate, and Earnest Address to the Clergy', author: William Law}
+- {ccel: law/humbleearnest, title: 'humble, earnest, and affectionate address to the clerg', author: William Law}
+- {ccel: law/justific, title: Of Justification by Faith and Works, author: William Law, classic: true}
+- {ccel: law/apracticaltreat, title: Practical Treatise Upon Christian Perfection, author: William Law}
+- {ccel: law/serious_call, title: Serious Call to a Devout and Holy Life, author: William Law, classic: true}
+- {ccel: law/love2, title: Spirit of Love, author: William Law}
+- {ccel: law/prayer, title: Spirit of Prayer, author: William Law, classic: true}
+- {ccel: law/waytodivine, title: Way to Divine Knowledge, author: William Law}
+- {ccel: lawrence/practice, title: 'Practice of the Presence of God: The Best Rule of Holy Life', author: Brother Lawrence, classic: true}
+- {ccel: leupold/genesis, title: 'Exposition of Genesis: Volumes 1 and 2', author: H. C. Leupold}
+- {ccel: lewis_he/sswales, title: Sweet Singers of Wales, author: Howell Elvet Lewis}
+- {ccel: lightfoot/fathers, title: Apostolic Fathers, author: John Lightfoot}
+- {ccel: lightfoot/talmud, title: From the Talmud and Hebraica, author: John Lightfoot}
+- {ccel: lindsay/early_church, title: Church and the Ministry in the Early Centuries, author: Thomas M. Lindsay}
+- {ccel: longfellow_s/bookhymns, title: Book of Hymns for Public and Private Devotion (fifteenth edition), author: Samuel Longfellow}
+- {ccel: lactantius/institutes, title: Divine Institutes, author: Lactantius}
+- {ccel: lactantius/fragments, title: Fragments of Lactantius, author: Lactantius}
+- {ccel: lactantius/persecutors, title: Of the Manner in Which the Persecutors Died, author: Lactantius}
+- {ccel: lactantius/workmanship, title: 'On the Workmanship of God, or the Formation of Man', author: Lactantius}
+- {ccel: lactantius/anger_of_god, title: Treatise on the Anger of God Addressed to Donatus, author: Lactantius}
+- {ccel: luckock_h/studies, title: Studies in the Book of Common Prayer, author: Herbert  M. Luckock}
+- {ccel: luther/sermons, title: Assorted Sermons By Martin Luther, author: Martin Luther}
+- {ccel: luther/galatians, title: Commentary on St. Paul's Epistle to the Galatians, author: Martin Luther, classic: true}
+- {ccel: luther/christianliberty, title: Concerning Christian Liberty, author: Martin Luther}
+- {ccel: luther/bondage, title: De Servo Arbitrio “On the Enslaved Will” or The Bondage of Will, author: Martin Luther, classic: true}
+- {ccel: luther/stpeter_stjude, title: Epistles of St. Peter and St. Jude Preached and Explained, author: Martin Luther}
+- {ccel: luther/first_prin, title: First Principles of the Reformation or the Ninety-five Theses and the Three Primary Works, author: Martin Luther}
+- {ccel: luther/largecatechism, title: Large Catechism, author: Martin Luther, have: luther_large}
+- {ccel: luther/smallcat, title: 'Luther''s Little Instruction Book: The Small Catechism of Martin Luther', author: Martin Luther, classic: true}
+- {ccel: luther/theses, title: Ninety-five Theses (Latin), author: Martin Luther}
+- {ccel: luther/translating, title: Open Letter on Translating, author: Martin Luther}
+- {ccel: luther/romans_pt, title: Preface to Romans (Portuguese), author: Martin Luther, language: Portuguese}
+- {ccel: luther/prefacetoromans, title: Preface to the Letter of St. Paul to the Romans, author: Martin Luther}
+- {ccel: luther/smalcald, title: Smalcald Articles, author: Martin Luther, have: luther_smalcald}
+- {ccel: luther/tabletalk, title: Table Talk, author: Martin Luther, classic: true}
+- {ccel: luther/good_works, title: Treatise on Good Works, author: Martin Luther}
+- {ccel: macdonald/neighbourhood, title: Annals of a Quiet Neighbourhood, author: George MacDonald}
+- {ccel: macdonald/backofnorth, title: At the Back of the North Wind, author: George MacDonald}
+- {ccel: macdonald/strife, title: Book of Strife in the Form of the Diary of an Old Soul, author: George MacDonald}
+- {ccel: macdonald/purposes_shadows, title: Cross Purposes and The Shadows, author: George MacDonald}
+- {ccel: macdonald/elginbrod, title: David Elginbrod, author: George MacDonald}
+- {ccel: macdonald/dayboy, title: Day Boy and the Night Girl, author: George MacDonald}
+- {ccel: macdonald/donal_grant, title: Donal Grant, author: George MacDonald}
+- {ccel: macdonald/doublestory, title: Double Story, author: George MacDonald}
+- {ccel: macdonald/lady, title: Elect Lady, author: George MacDonald}
+- {ccel: macdonald/heatherandsnow, title: Heather and Snow, author: George MacDonald, language: Uncoded languages}
+- {ccel: macdonald/hope, title: Hope of the Gospel, author: George MacDonald}
+- {ccel: macdonald/princess, title: Light Princess, author: George MacDonald}
+- {ccel: macdonald/lilith, title: Lilith, author: George MacDonald}
+- {ccel: macdonald/miracles, title: Miracles of Our Lord, author: George MacDonald}
+- {ccel: 'macdonald/phantastes:faerie', title: 'Phantastes: A faerie romance for men and women', author: George MacDonald}
+- {ccel: macdonald/phantastes_faerie, title: 'Phantastes: A faerie romance for men and women', author: George MacDonald}
+- {ccel: macdonald/portent, title: Portent and Other Stories, author: George MacDonald}
+- {ccel: macdonald/princesscurdie, title: Princess and Curdie, author: George MacDonald}
+- {ccel: macdonald/princessgoblin, title: Princess and the Goblin, author: George MacDonald}
+- {ccel: macdonald/rfalconer, title: Robert Falconer, author: George MacDonald}
+- {ccel: macdonald/salted, title: Salted With Fire, author: George MacDonald}
+- {ccel: macdonald/saltedfire, title: Salted with Fire, author: George MacDonald}
+- {ccel: macdonald/seaboardparish, title: 'Seaboard Parish, Complete', author: George MacDonald}
+- {ccel: macdonald/sirgibbie, title: Sir Gibbie, author: George MacDonald}
+- {ccel: macdonald/there_back, title: There and Back, author: George MacDonald}
+- {ccel: macdonald/thomaswingfold, title: 'Thomas Wingfold, Curate', author: George MacDonald}
+- {ccel: macdonald/unspoken, title: Unspoken Sermons, author: George MacDonald, classic: true}
+- {ccel: macdonald/vicardaughter, title: Vicar's Daughter, author: George MacDonald}
+- {ccel: maclaren/deut, title: 'Expositions of Holy Scripture: Deuteronomy, Joshua, Judges, Ruth and First Book of Samuel, Second Samuel, First Kings, and Second Kings Chapters', author: Alexander MacLaren}
+- {ccel: maclaren/ezek_matt1, title: 'Expositions of Holy Scripture: Ezekiel, Daniel and the Minor Prophets; and Matthew Chaps. I to VIII', author: Alexander MacLaren}
+- {ccel: maclaren/gen_num, title: 'Expositions of Holy Scripture: Genesis, Exodus, Leviticus and Numbers', author: Alexander MacLaren}
+- {ccel: maclaren/isa_jer, title: 'Expositions of Holy Scripture: Isaiah and Jeremiah', author: Alexander MacLaren}
+- {ccel: maclaren/luke, title: 'Expositions of Holy Scripture: Luke', author: Alexander MacLaren}
+- {ccel: maclaren/mark, title: 'Expositions of Holy Scripture: Mark', author: Alexander MacLaren}
+- {ccel: maclaren/matt2, title: 'Expositions of Holy Scripture: Matthew IX to XVIII', author: Alexander MacLaren}
+- {ccel: maclaren/psalms, title: 'Expositions of Holy Scripture: Psalms', author: Alexander MacLaren}
+- {ccel: maclaren/rom_cor, title: 'Expositions of Holy Scripture: Romans and Corinthians', author: Alexander MacLaren}
+- {ccel: maclaren/iicor_tim, title: 'Expositions of Holy Scripture: Second Corinthians, Galatians, and Philippians Chapters I to End. Colossians, Thessalonians, and First Timothy', author: Alexander MacLaren}
+- {ccel: maclaren/john1, title: 'Expositions of Holy Scripture: St John Ch. I to XIV', author: Alexander MacLaren}
+- {ccel: maclaren/john2, title: 'Expositions of Holy Scripture: St John Chs. XV to XXI', author: Alexander MacLaren}
+- {ccel: maclaren/acts, title: 'Expositions of Holy Scripture: The Acts', author: Alexander MacLaren}
+- {ccel: maclaren/2kings_eccl, title: 'Expositions of the Holy Scriptures: Second Kings from Chap. VIII, and Chronicles, Ezra, and Nehemiah, Esther, Job, Proverbs and Ecclesiastes', author: Alexander MacLaren}
+- {ccel: maclaren/david, title: Life of David, author: Alexander MacLaren}
+- {ccel: maimonides/guide, title: Guide for the Perplexed, author: Moses Maimonides}
+- {ccel: malchion/fragments, title: Epistles and other writings of Malchion, author: Malchion}
+- {ccel: manning/wesleyhymns, title: 'Hymns of Wesley and Watts: Five Papers', author: Bernard L. Manning}
+- {ccel: manning_henry/grounds, title: 'Grounds of Faith: Four Lectures.', author: Henry Edward Manning}
+- {ccel: mansel/limits, title: 'Limits of Religious Thought Examined in Eight Lectures Delivered before the University of Oxford, in the Year MDCCCLVIII., on the Bampton Foundat', author: Henry Longueville Mansel}
+- {ccel: mathetes/epistle_of_mathetes_to_diognetus, title: Introductory Note to the Epistle of Mathetes to Diognetus, author: Mathetes, classic: true}
+- {ccel: mcclure/etheria, title: Pilgrimage of Etheria, author: M. L. McClure}
+- {ccel: mcgarvey/acts, title: Commentary on Acts of the Apostles, author: John William  McGarvey}
+- {ccel: mcgarvey/gospels, title: Four-Fold Gospel, author: John William  McGarvey}
+- {ccel: mead_matthew/almost, title: 'Almost Christian Discovered; or, the False Professor Tried and Cast.', author: Matthew Mead}
+- {ccel: mead_matthew/name, title: 'Name in Heaven, the Truest Ground of Joy, on Luke x. 20. and the Power of Grace in Weaning the Heart from the World, on Psal. cxxxi. 1.', author: Matthew Mead}
+- {ccel: mede/key, title: 'Key to the Apocalypse, Discovered and Demonstarated from the Internal and Inserted Characters of the Visions.', author: Joseph Mede}
+- {ccel: melanchthon/apology, title: Apology of the Augsburg Confession, author: Philipp Melanchthon, have: melanchthon_apology}
+- {ccel: messenger/earlyhymns, title: Christian Hymns of the First Three Centuries, author: Ruth Ellis Messenger}
+- {ccel: methodius/banquet, title: Banquet of the Ten Virgins; or Concerning Chastity, author: Methodius of Olympus}
+- {ccel: methodius/resurrection, title: From the Discourse on the Resurrection, author: Methodius of Olympus}
+- {ccel: methodius/orations, title: Oration Concerning Simeon and Anna On the Day that They Met in the Temple and Other Fragments, author: Methodius of Olympus}
+- {ccel: meyer/guidance, title: Secret of Guidance, author: F. B. Meyer, classic: true}
+- {ccel: meyer/into_holiest, title: Way Into the Holiest, author: F. B. Meyer}
+- {ccel: miller/history, title: Short Papers on Church History, author: Andrew Miller}
+- {ccel: milton/paradiselost, title: Paradise Lost, author: John Milton}
+- {ccel: milton/regained/formats/paradise_regained.txt, title: Paradise Regained, author: John Milton, classic: true}
+- {ccel: moffat/jampetjud, title: 'General Epistles: James, Peter, and Judas', author: James Moffat}
+- {ccel: molinos/guide, title: Spiritual Guide which Disentangles the Soul, author: Miguel de Molinos, classic: true}
+- {ccel: montgomery/sacredpoems, title: Sacred Poems and Hymns, author: James Montgomery}
+- {ccel: moody/anecdotes, title: 'Moody''s Anecdotes and Illustrations: Related in his Revival Work by the Great Evangelist', author: Dwight Lyman Moody}
+- {ccel: more/comfort, title: Dialogue of Comfort Against Tribulation, author: St. Thomas More}
+- {ccel: morris/welshhymns, title: Favourite Welsh Hymns, author: Joseph Morris}
+- {ccel: moule/hebrews, title: Messages From the Epistle of Hebrews, author: Handley Moule}
+- {ccel: moule/brethren, title: To My Younger Brethren, author: Handley Moule}
+- {ccel: murray/surrender, title: Absolute Surrender, author: Andrew Murray, classic: true}
+- {ccel: murray/deeper, title: Deeper Christian Life, author: Andrew Murray, classic: true}
+- {ccel: murray/lords_table, title: Lord's Table, author: Andrew Murray, classic: true}
+- {ccel: murray/indwelling, title: Master's Indwelling, author: Andrew Murray}
+- {ccel: murray/new_life, title: 'New Life: Words of God for Young Disciples', author: Andrew Murray, classic: true}
+- {ccel: murray/obedience, title: School of Obedience, author: Andrew Murray, classic: true}
+- {ccel: murray/true_vine, title: 'True Vine: Meditations for a Month on John 15:1-16', author: Andrew Murray}
+- {ccel: murray/covenants, title: Two Covenants, author: Andrew Murray}
+- {ccel: murray/waiting, title: Waiting On God!, author: Andrew Murray}
+- {ccel: murray/prayer, title: With Christ in the School of Prayer, author: Andrew Murray, classic: true}
+- {ccel: murray/working, title: Working For God!, author: Andrew Murray}
+- {ccel: nave/bible, title: Nave's Topical Bible., author: Orville J. Nave}
+- {ccel: neale/easternhymns, title: Hymns of the Eastern Church, author: John Mason Neale}
+- {ccel: neander_a/life, title: Life of Jesus Christ in Its Historical Connexion and Historical Developement., author: Augustus Neander}
+- {ccel: neander_a/light, title: 'Light in the Dark Places: or, Memorial of Christian Life in the Middle Ages.', author: Augustus Neander}
+- {ccel: neander_a/expo_phil, title: 'Scriptural Expositions of Dr. Augustus Neander: I. The Epistle of Paul to the Philippians, Practically Explained.', author: Augustus Neander}
+- {ccel: neander_a/expo_james, title: 'Scriptural Expositions of Dr. Augustus Neander: II. The Epistle of James, Practically Explained.', author: Augustus Neander}
+- {ccel: neander_a/expo_1john, title: 'Scriptural Expositions of Dr. Augustus Neander: III. The First Epistle of John, Practically Explained.', author: Augustus Neander}
+- {ccel: newell/romans, title: Romans Verse-by-Verse, author: William R. Newell}
+- {ccel: newman/callista, title: 'Callista: a Tale of the Third Century', author: John Henry Newman}
+- {ccel: newman/gerontius, title: Dream of Gerontius, author: John Henry Newman}
+- {ccel: newman/apologia, title: Newman's Apologia Pro Vita Sua, author: John Henry Newman, classic: true}
+- {ccel: newman/tractstimes, title: Tracts for the Times, author: John Henry Newman}
+- {ccel: newton/olneyhymns, title: Olney Hymns, author: John Newton}
+- {ccel: novatian/jewish_meats, title: On the Jewish Meats, author: Novatian}
+- {ccel: novatian/treatise, title: Treatise of Novation Concerning the Trinity, author: Novatian}
+- {ccel: nutter/hymnwriters, title: Hymn Writers of the Church, author: Charles S. Nutter}
+- {ccel: oehler/ot_theol, title: Theology of the Old Testament, author: Gustav F. Oehler}
+- {ccel: oman/grace, title: Grace and Personality, author: John Oman, language: Uncoded languages}
+- {ccel: origen/epistle_john, title: Epistle to Gregory and Origen's Commentary on the Gospel of John, author: Origen}
+- {ccel: origen/against_celsus, title: Origen Against Celsus, author: Origen}
+- {ccel: origen/prayer, title: Origen on Prayer, author: Origen, classic: true}
+- {ccel: origen/commentary_matt, title: Origen's Commentary on the Gospel of Matthew, author: Origen}
+- {ccel: origen/works, title: Works of Origen, author: Origen}
+- {ccel: orrce/lambs, title: 'Food for the Lambs; or, Helps for Young Christians', author: Charles Ebert Orr}
+- {ccel: orrce/holylife, title: How to Live a Holy Life, author: Charles Ebert Orr}
+- {ccel: orr/view, title: Christian View of God and the World, author: James Orr, have: orr_view}
+- {ccel: otto/ideaholy, title: The Idea of the Holy, author: Rudolph Otto}
+- {ccel: owen/trinity, title: Brief Declaration and Vindication of The Doctrine of the Trinity, author: John Owen}
+- {ccel: owen/worship, title: Brief Instruction in the Worship of God, author: John Owen, classic: true}
+- {ccel: owen/deathofdeath, title: Death of Death in the Death of Christ, author: John Owen, classic: true, have: owen_death}
+- {ccel: owen/churchlove, title: 'Discourse concerning Evangelical Love, Church Peace, and Unity', author: John Owen, classic: true}
+- {ccel: owen/liturgies, title: 'Discourse Concerning Liturgies, and their Imposition', author: John Owen, classic: true}
+- {ccel: owen/display, title: Display of Arminianism, author: John Owen, classic: true}
+- {ccel: owen/justice, title: Dissertation on Divine Justice, author: John Owen, classic: true}
+- {ccel: owen/just, title: Doctrine of Justification by Faith, author: John Owen, have: owen_justification}
+- {ccel: owen/perseverance, title: Doctrine of the Saints' Perseverance Explained and Confirmed, author: John Owen, classic: true}
+- {ccel: owen/pastorspeople, title: Duty of Pastors and People Distinguished, author: John Owen, classic: true}
+- {ccel: owen/eshcol, title: Eshcol; A Cluster of the Fruit of Canaan, author: John Owen, classic: true}
+- {ccel: owen/faith, title: Gospel Grounds and Evidences of the Faith of God's Elect, author: John Owen}
+- {ccel: owen/spirituallyminded, title: Grace and Duty of being Spiritually Minded, author: John Owen, classic: true}
+- {ccel: owen/evangelicalchurches, title: 'Inquiry into the Original, Nature, Institution, Power, Order, and Communion of Evangelical Churches', author: John Owen, classic: true}
+- {ccel: owen/glory, title: Meditations and Discourses on the Glory of Christ, author: John Owen, classic: true}
+- {ccel: owen/apostasy, title: Nature and Causes of Apostasy from the Gospel, author: John Owen, classic: true}
+- {ccel: owen/indwellingsin, title: 'Nature, Power, Deceit, and Prevelancy of the Remainders of Indwelling Sin in Believers', author: John Owen, classic: true, have: owen_indwelling}
+- {ccel: owen/communion, title: 'Of Communion with God the Father, Son and Holy Ghost', author: John Owen, classic: true}
+- {ccel: owen/schism, title: Of Schism, author: John Owen, classic: true}
+- {ccel: owen/temptation, title: Of Temptation, author: John Owen, classic: true, have: owen_temptation}
+- {ccel: owen/mort, title: Of the Mortification of Sin in Believers, author: John Owen, classic: true, have: owen_mort}
+- {ccel: owen/pneum, title: Pneumatologia, author: John Owen, classic: true, have: owen_pneuma}
+- {ccel: owen/poema, title: Poema, author: John Owen, classic: true}
+- {ccel: owen/psalm130, title: Practical Exposition upon Psalm CXXX, author: John Owen, classic: true}
+- {ccel: owen/grotius, title: Review of the Annotations of Hugo Grotius, author: John Owen, classic: true}
+- {ccel: owen/discourses, title: Sacramental Discourses, author: John Owen}
+- {ccel: owen/sermons, title: Sermons of John Owen, author: John Owen, classic: true}
+- {ccel: owen/conscience, title: Several Practical Cases of Conscience Resolved, author: John Owen, classic: true}
+- {ccel: owen/sin_grace, title: Treatise of the Dominion of Sin and Grace, author: John Owen, classic: true}
+- {ccel: owen/truthinnocence, title: Truth and Innocence Vindicated, author: John Owen, classic: true}
+- {ccel: owen/catechisms, title: Two Short Catechisms, author: John Owen, classic: true}
+- {ccel: owen/vindicevang, title: 'Vindici&#230; Evangelic&#230; or, the Mystery of the Gospel Vindicated and Socinianism Examined', author: John Owen, classic: true}
+- {ccel: oxford/helps, title: Helps to the Study of the Bible, author: Oxford University Press}
+- {ccel: paley/evidence, title: Evidence of Christianity, author: William Paley, have: paley_evidences}
+- {ccel: paley/paleysnatural, title: 'Paley''s Natural theology, with illustrative notes', author: William Paley}
+- {ccel: palgrave/sacredsong, title: Treasury of Sacred Song, author: Francis T. Palgrave}
+- {ccel: pamphilus/exposition, title: Exposition of the Chapters of the Acts of the Apostles, author: Pamphilus}
+- {ccel: pascal/memorial, title: Memorial, author: Blaise Pascal}
+- {ccel: pascal/pensees, title: Pensées, author: Blaise Pascal, classic: true}
+- {ccel: pascal/provincial, title: Provincial Letters, author: Blaise Pascal}
+- {ccel: pasko/meditation, title: Lenten Meditation, author: Mark Pasko}
+- {ccel: pasko/saints, title: Meditating on Scripture with the Saints, author: Mark Pasko}
+- {ccel: pasko/reflections, title: Reflections on the Christian Faith, author: Mark Pasko}
+- {ccel: patrick/confession, title: Confession of St. Patrick, author: St. Patrick}
+- {ccel: pearse/morefathers, title: Selected Fathers of the Church, author: Roger Pearse}
+- {ccel: penn/quakers, title: Brief Account of the Rise and Progress of the People Called Quakers, author: William Penn}
+- {ccel: penn/primitivechristianity, title: Primitive Christianity, author: William Penn}
+- {ccel: penn/sermon, title: Sermon Preached at the Quaker's Meeting House, author: William Penn}
+- {ccel: peter_alexandria/epistle, title: 'Canonical epistle, with the Commentaries of Theodore Balsamon and John Zonaras', author: Pope Peter of Alexandria}
+- {ccel: phileas/epistle_to_meletius, title: 'Epistle of the Same Phileas of Thmuis to Meletius, Bishop of Lycopolis', author: Phileas}
+- {ccel: phileas/epistle_to_thmuis, title: Fragments of the Epistle of Phileas to the People of Thmuis, author: Phileas}
+- {ccel: philip_allan/pilgrim, title: Way of a Pilgrim, author: Philip Allan}
+- {ccel: philo/works, title: Works of Philo Judaeus, author: Philo}
+- {ccel: pierson/mueller/, title: George Mueller of Bristol And His Witness to a Prayer-Hearing God, author: A. T. Pierson}
+- {ccel: pierus/fragments, title: Fragment of a Work of Pierius on the First Epistle of Paul to the Corinthians, author: Pierus of Alexandria}
+- {ccel: pilcher/passionhymns, title: Passion-Hymns of Iceland, author: C.V. Pilcher}
+- {ccel: pink/antichrist, title: Antichrist, author: A. W. Pink}
+- {ccel: pink/comfort, title: Comfort for Christians, author: A. W. Pink}
+- {ccel: pink/inspiration, title: Divine Inspiration of the Bible, author: A. W. Pink}
+- {ccel: pink/just, title: Doctrine of Justification, author: A. W. Pink}
+- {ccel: pink/godhood, title: Godhood of God, author: A. W. Pink}
+- {ccel: pink/law, title: Law and the Saint, author: A. W. Pink}
+- {ccel: pink/return, title: Redeemer’s Return, author: A. W. Pink}
+- {ccel: pink/sovereignty, title: Sovereignty of God, author: A. W. Pink}
+- {ccel: pink/tithing, title: Tithing, author: A. W. Pink}
+- {ccel: pink/gospels, title: 'Why Four Gospels?', author: A. W. Pink}
+- {ccel: plotinus/enneads, title: Six Enneads, author: Plotinus}
+- {ccel: polycarp/epistle_to_the_philippians, title: Epistle to the Philippians, author: St. Polycarp, classic: true}
+- {ccel: polycarp/martyrdom_of_polycarp, title: Martyrdom of Polycarp, author: St. Polycarp, classic: true}
+- {ccel: potts/prayerearly, title: Prayers of the Early Church, author: J. Manning Potts}
+- {ccel: potts/prayermiddle, title: 'Prayers of the Middle Ages: Light from a Thousand Years', author: J. Manning Potts}
+- {ccel: pressense/early, title: 'Early Years of Christianity: The Apostolic Era.', author: E. de Pressensé}
+- {ccel: prideaux/directions, title: Directions to Church-Wardens for the Faithful Discharge of Their Duty., author: Humphrey Prideaux}
+- {ccel: prudentius/cathimerinon, title: Hymns of Prudentius translated by R. Martin Pope, author: Aurelius Prudentius}
+- {ccel: leightonpullan/earlychristian, title: Early Christian Doctrine, author: Leighton Pullan, language: Uncoded languages}
+- {ccel: pusey/eirenicon, title: Eirenicon, author: Edward  Bouverie  Pusey}
+- {ccel: quadrupani/light, title: Light and Peace, author: Carlo Giuseppe Quadrupani}
+- {ccel: ramsay/letters, title: Letters to the Seven Churches of Asia, author: W.M. Ramsay}
+- {ccel: ramsay/paul_roman, title: St. Paul the Traveler and the Roman Citizen, author: W.M. Ramsay, have: ramsay_paul}
+- {ccel: ramsay/bethlehem, title: 'Was Christ Born in Bethlehem?', author: W.M. Ramsay}
+- {ccel: ray/persuasive, title: 'Persuasive to a Holy Life: from the Happiness Which Attends It Both in This World, and in the World to Come.', author: John Ray}
+- {ccel: reeves/hymnlit, title: Hymn as Literature, author: Jeremiah Bascom Reeves}
+- {ccel: renan/lifeofjesus, title: History of the Origins of Christianity. Book I. Life of Jesus., author: Ernest  Renan}
+- {ccel: renan/apostles, title: History of the Origins of Christianity. Book II. The Apostles., author: Ernest  Renan}
+- {ccel: renan/saintpaul, title: History of the Origins of Christianity. Book III. Saint Paul., author: Ernest  Renan}
+- {ccel: renan/antichrist, title: History of the Origins of Christianity. Book IV. The Antichrist., author: Ernest  Renan}
+- {ccel: renan/gospels, title: History of the Origins of Christianity. Book V. The Gospels., author: Ernest  Renan}
+- {ccel: renan/hadrian_pius, title: History of the Origins of Christianity. Book VI. The Reigns of Hadrian and Antoninus Pius. (A.D. 117-161), author: Ernest  Renan}
+- {ccel: renan/marcus, title: History of the Origins of Christianity. Book VII. Marcus-Aurelius., author: Ernest  Renan}
+- {ccel: richardson/fathers, title: Early Christian Fathers, author: Cyril C. Richardson, classic: true}
+- {ccel: roberts_bh/holiness, title: Holiness Teachings - The Life And Work of B. T. Roberts, author: Benson H. Roberts}
+- {ccel: robertson_at/word, title: Word Pictures in the New Testament, author: A.T. Robertson}
+- {ccel: robertson_at/wp_1cor, title: Word Pictures in the New Testament - 1 Corinthians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_1thes, title: Word Pictures in the New Testament - 1 Thessalonians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_1Tim, title: Word Pictures in the New Testament - 1 Timothy, author: A.T. Robertson}
+- {ccel: robertson_at/wp_2cor, title: Word Pictures in the New Testament - 2 Corinthians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_2thes, title: Word Pictures in the New Testament - 2 Thessalonians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_acts, title: Word Pictures in the New Testament - Acts, author: A.T. Robertson}
+- {ccel: robertson_at/wp_eph, title: Word Pictures in the New Testament - Ephesians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_gal, title: Word Pictures in the New Testament - Galatians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_luke, title: Word Pictures in the New Testament - Luke, author: A.T. Robertson}
+- {ccel: robertson_at/wp_mark, title: Word Pictures in the New Testament - Mark, author: A.T. Robertson}
+- {ccel: robertson_at/wp_matt, title: Word Pictures in the New Testament - Matthew, author: A.T. Robertson}
+- {ccel: robertson_at/wp_phil, title: Word Pictures in the New Testament - Philemon, author: A.T. Robertson}
+- {ccel: robertson_at/wp_philip, title: Word Pictures in the New Testament - Philippians, author: A.T. Robertson}
+- {ccel: robertson_at/wp_romans, title: Word Pictures in the New Testament - Romans, author: A.T. Robertson}
+- {ccel: robertson_at/wp_titus, title: Word Pictures in the New Testament - Titus, author: A.T. Robertson}
+- {ccel: robertson/history, title: 'Sketches of Church History, from AD 33 to the Reformation', author: J. C. Robertson}
+- {ccel: robinson_j/words, title: Words of John Robinson, author: John Robinson}
+- {ccel: rolle/fire, title: Fire of Love, author: Richard Rolle of Hampole}
+- {ccel: rolle/incendium, title: Incendium Amoris, author: Richard Rolle of Hampole, language: Latin, classic: true}
+- {ccel: rolt/dionysius, title: 'Dionysius the Areopagite: On the Divine Names and the Mystical Theology.', author: C.E. Rolt, classic: true}
+- {ccel: rutherford_an/passion, title: Passion of the Scillitan Martyrs, author: rutherford_an}
+- {ccel: rutherford_a/election, title: Lectures on the Doctrine of Election, author: Alexander C. Rutherford}
+- {ccel: rutherford/letters, title: Selection from his Letters, author: Samuel Rutherford, classic: true}
+- {ccel: rutherford/triumph, title: 'Tryal &amp; Triumph of Faith: or An Exposition of the History of Christ''s dispossessing of the daughter of the woman of Canaan.', author: Samuel Rutherford}
+- {ccel: ruysbroeck/adornment, title: Adornment of the Spiritual Marriage, author: St. John of Ruysbroeck}
+- {ccel: ryden/hymnstory, title: Story of Our Hymns, author: Ernest Edwin Ryden}
+- {ccel: ryle/matthew, title: Expository Thoughts on Matthew, author: J.C. Ryle}
+- {ccel: ryle/holiness, title: 'Holiness: Its Nature, Hindrances, Difficulties, and Roots', author: J.C. Ryle, have: ryle_holiness}
+- {ccel: ryle/twobears/, title: 'Two Bears: And Other Addresses to Children', author: J.C. Ryle}
+- {ccel: ryle/upper_room, title: 'Upper Room: Being a Few Truths for the Times', author: J.C. Ryle}
+- {ccel: ephraim/pearl, title: Pearl, author: Ephraim of Syria, classic: true}
+- {ccel: salvian/govt, title: 'On the Government of God: A Treatise Wherein Are Shown by Argument and by Examples Drawn from the Abandoned Society of the Times the Ways of God To', author: Salvian}
+- {ccel: sayers/cathtales, title: Catholic Tales and Christian Songs, author: Dorothy Leigh Sayers, classic: true}
+- {ccel: schaff/dictionarybible, title: A Dictionary of the Bible, author: Philip Schaff}
+- {ccel: schaff/creeds3, title: 'Creeds of Christendom, Volume III. The Creeds of the Evangelical Protestant Churches.', author: Philip Schaff, have: schaff_creeds3}
+- {ccel: schaff/creeds1, title: 'Creeds of Christendom, with a History and Critical notes. Volume I. The History of Creeds.', author: Philip Schaff, have: schaff_creeds1}
+- {ccel: schaff/creeds2, title: 'Creeds of Christendom, with a History and Critical notes. Volume II. The History of Creeds.', author: Philip Schaff, have: schaff_creeds2}
+- {ccel: fathers2/index, title: Early Church Fathers (version 2), author: Philip Schaff, classic: true}
+- {ccel: schaff/hcc1, title: 'History of the Christian Church, Volume I: Apostolic Christianity. A.D. 1-100', author: Philip Schaff}
+- {ccel: schaff/hcc2, title: 'History of the Christian Church, Volume II: Ante-Nicene Christianity. A.D. 100-325', author: Philip Schaff}
+- {ccel: schaff/hcc3, title: 'History of the Christian Church, Volume III: Nicene and Post-Nicene Christianity. A.D. 311-600', author: Philip Schaff}
+- {ccel: schaff/hcc4, title: 'History of the Christian Church, Volume IV: Mediaeval Christianity. A.D. 590-1073', author: Philip Schaff}
+- {ccel: schaff/hcc5, title: 'History of the Christian Church, Volume V: The Middle Ages. A.D. 1049-1294', author: Philip Schaff}
+- {ccel: schaff/hcc6, title: 'History of the Christian Church, Volume VI: The Middle Ages. A.D. 1294-1517', author: Philip Schaff}
+- {ccel: schaff/hcc7, title: 'History of the Christian Church, Volume VII. Modern Christianity. The German Reformation', author: Philip Schaff}
+- {ccel: schaff/hcc8, title: 'History of the Christian Church, Volume VIII: Modern Christianity. The Swiss Reformation', author: Philip Schaff, have: schaff_hcc8}
+- {ccel: schaff/encyc13a, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge [Dictionary edition]', author: Philip Schaff}
+- {ccel: schaff/person, title: 'Person of Christ: The Miracle of History. With a Reply to Strauss and Renan, and a Collection of Testimonies of Unbelievers.', author: Philip Schaff}
+- {ccel: schaff/romance, title: 'Romance of M. Renan, and the Christ of the Gospels. Three Essays by Rev. Dr. Schaff and M. Napoleon Roussel.', author: Philip Schaff}
+- {ccel: schleiermach/religion, title: 'On Religion: Speeches to Its Cultured Despisers', author: Friedrich  Schleiermacher}
+- {ccel: schleiermach/sermons, title: 'Selected Sermons of Schleiermacher: translated by Mary F. Wilson.', author: Friedrich  Schleiermacher}
+- {ccel: schmid/theology, title: Doctrinal Theology, author: Heinrich Schmid}
+- {ccel: schmiedel_paul/johannine_writings, title: Johannine Writings, author: Paul Schmiedel}
+- {ccel: scougal/life, title: Life of God in the Soul of Man, author: Henry Scougal, classic: true}
+- {ccel: kronstadt/christlife, title: 'My Life in Christ, or Moments of Spiritual Serenity and Contemplation, of Reverent Feeling, of Earnest Self-Amendment, and of Peace in God', author: St John of Kronstadt}
+- {ccel: shann/needs, title: Book of Needs of the Holy Orthodox Church, author: G. V. Shann}
+- {ccel: shann/euchology, title: 'Euchology: A Manual of Prayers of the Holy Orthodox Church', author: G. V. Shann}
+- {ccel: shaw_sb/incidents, title: Touching Incidents and Remarkable Answers to Prayer, author: S. B. Shaw}
+- {ccel: sheldon/ihsteps, title: In His Steps, author: C. M. Sheldon, classic: true}
+- {ccel: shepard/sabbath, title: Change of the Sabbath, author: Thomas Shepard}
+- {ccel: shepard/worksthomas, title: The works of Thomas Shepard, author: Thomas Shepard}
+- {ccel: singh/feet, title: At The Master's Feet, author: Sadhu Sundar Singh}
+- {ccel: smith_geo/carey, title: 'Life of William Carey, Shoemaker and Missionary', author: George Smith}
+- {ccel: smith_ga/jeremiah, title: 'Jeremiah: Being the Baird Lecture for 1922', author: George Adam Smith}
+- {ccel: smith_hw/secret, title: Christian's Secret of a Happy Life, author: Hannah Whitall Smith, classic: true}
+- {ccel: smith_hw/comfort, title: God of All Comfort, author: Hannah Whitall Smith, classic: true}
+- {ccel: smith_hw/types, title: Old Testament Types and Teachings, author: Hannah Whitall Smith}
+- {ccel: smith_w/bibledict, title: Smith's Bible Dictionary, author: William Smith, have: smith_dict}
+- {ccel: smyth/grammar/html/toc.htm, title: Greek Grammar, author: Herbert Weir Smyth}
+- {ccel: sokolof/services, title: manual of the OrthXdox Church's divine services. Translated from the Russian, author: Dimitrii Sokolof}
+- {ccel: spurgeon/grace, title: All of Grace, author: C. H. Spurgeon, classic: true}
+- {ccel: spurgeon/comment, title: Commenting and Commentaries, author: C. H. Spurgeon, classic: true, have: spurgeon_comment}
+- {ccel: spurgeon/checkbook, title: Faith's Checkbook, author: C. H. Spurgeon}
+- {ccel: spurgeon/morneve, title: 'Morning and Evening: Daily Readings', author: C. H. Spurgeon}
+- {ccel: spurgeon/catechism, title: Puritan Catechism, author: C. H. Spurgeon}
+- {ccel: spurgeon/proverbs, title: Sermons on Proverbs, author: C. H. Spurgeon}
+- {ccel: spurgeon/till_he_come, title: Till He Come, author: C. H. Spurgeon}
+- {ccel: steele_anne, title: Anne Steele, author: Anne Steele}
+- {ccel: steele_anne, title: Anne Steele, author: Anne Steele}
+- {ccel: steele_anne, title: Anne Steele, author: Anne Steele}
+- {ccel: steele/love, title: Love Enthroned, author: Daniel Steele}
+- {ccel: stowe/religiouspoems, title: Religious Poems, author: Harriet Beecher Stowe, language: Uncoded languages}
+- {ccel: suso/susolife, title: Life of Blessed Henry Suso by Himself., author: Henry Suso}
+- {ccel: suso/wisdom, title: Little Book of Eternal Wisdom, author: Henry Suso}
+- {ccel: swete/greekot, title: Introduction to the Old Testament in Greek. Additional Notes., author: H. B. Swete}
+- {ccel: tatian/diatessaron, title: Diatessaron of Tatian, author: Tatian}
+- {ccel: tatian/greeks, title: Tatian's Address to the Greeks, author: Tatian}
+- {ccel: tauler/following, title: Following of Christ, author: John Tauler}
+- {ccel: tauler/inner_way, title: Inner Way, author: John Tauler}
+- {ccel: tauler/meditations, title: Meditations on the Life and Passion of Our Lord Jesus Christ., author: John Tauler}
+- {ccel: taylor_h/secret/home, title: Hudson Taylor's Spiritual Secret, author: F. Howard Taylor}
+- {ccel: taylor_jh/union, title: Union and Communion, author: J. Hudson Taylor}
+- {ccel: taylor/holy_dying, title: Holy Dying, author: Jeremy Taylor, classic: true}
+- {ccel: taylor/holy_living, title: Holy Living, author: Jeremy Taylor, classic: true}
+- {ccel: taylor_vincent/jesusand, title: Jesus And His Sacrifice, author: Vincent Taylor}
+- {ccel: temple_f/essays, title: 'Essays and Reviews: The Education of the World, Bunsen''s Biblical Researches, On the Study of the Evidences of Christianity; Seances Historiques', author: Frederick Temple}
+- {ccel: teresa/castle2, title: Interior Castle or The Mansions, author: St. Teresa of Avila, classic: true}
+- {ccel: teresa/life, title: 'Life of St. Teresa of Jesus, of The Order of Our Lady of Carmel', author: St. Teresa of Avila, classic: true}
+- {ccel: teresa/way, title: Way of Perfection, author: St. Teresa of Avila, classic: true}
+- {ccel: terrill_jg/redfield, title: Life of John Wesley Redfield, author: J. G. Terrill}
+- {ccel: tertullian/martyras, title: Ad Martyras, author: Tertullian}
+- {ccel: tertullian/nationes, title: Ad Nationes, author: Tertullian}
+- {ccel: tertullian/against_hermogenes, title: Against Hermogenes, author: Tertullian}
+- {ccel: tertullian/against_praxeas, title: Against Praxeas, author: Tertullian}
+- {ccel: tertullian/against_valentinians, title: Against the Valentinians, author: Tertullian}
+- {ccel: tertullian/jews_answer, title: Answer to the Jews, author: Tertullian}
+- {ccel: tertullian/apology, title: Apology, author: Tertullian}
+- {ccel: tertullian/against_all_heresies, title: 'Appendix: Against All Heresies', author: Tertullian}
+- {ccel: tertullian/corona, title: 'Chaplet, or De Corona', author: Tertullian}
+- {ccel: tertullian/persecutione, title: De Fuga in Persecutione, author: Tertullian}
+- {ccel: tertullian/against_marcion, title: Five Books Against Marcion, author: Tertullian}
+- {ccel: tertullian/patience, title: Of Patience, author: Tertullian}
+- {ccel: tertullian/baptism, title: On Baptism, author: Tertullian}
+- {ccel: tertullian/chastity, title: On Exhortation to Chastity, author: Tertullian}
+- {ccel: tertullian/fasting, title: On Fasting, author: Tertullian}
+- {ccel: tertullian/idolatry, title: On Idolatry, author: Tertullian}
+- {ccel: tertullian/modesty, title: On Modesty, author: Tertullian}
+- {ccel: tertullian/monogamy, title: On Monogamy, author: Tertullian}
+- {ccel: tertullian/prayer, title: On Prayer, author: Tertullian}
+- {ccel: tertullian/repentance, title: On Repentance, author: Tertullian}
+- {ccel: tertullian/women_apparel, title: On the Apparel of Women, author: Tertullian}
+- {ccel: tertullian/christ_flesh, title: On the Flesh of Christ, author: Tertullian}
+- {ccel: tertullian/pallium, title: On the Pallium, author: Tertullian}
+- {ccel: tertullian/resurrection_flesh, title: On the Resurrection of the Flesh, author: Tertullian}
+- {ccel: tertullian/virgins, title: On the Veiling of Virgins, author: Tertullian}
+- {ccel: tertullian/perpetua_felicitas, title: Passion of the Holy Martyrs Perpetua and Felicitas, author: Tertullian}
+- {ccel: tertullian/heretics, title: Prescription Against Heretics, author: Tertullian}
+- {ccel: tertullian/scorpiace, title: Scorpiace. Antidote for the Scorpion's Sting, author: Tertullian}
+- {ccel: tertullian/spectaculis, title: 'Shows, or De Spectaculis', author: Tertullian}
+- {ccel: tertullian/souls_testimony, title: Soul's Testimony, author: Tertullian}
+- {ccel: tertullian/wife, title: To His Wife, author: Tertullian}
+- {ccel: tertullian/scapula, title: To Scapula, author: Tertullian}
+- {ccel: tertullian/treatise, title: Treatise on the Soul, author: Tertullian}
+- {ccel: theodotus/excerpts, title: Excerpts of Theodotus, author: Theodotus}
+- {ccel: theognostus/hypotyposes, title: From His Seven Books of Hypotyposes or Outlines, author: Theognostus}
+- {ccel: theonas/epistle_to_lucianus, title: 'Epistle of Theonas, Bishop of Alexandria, to Lucianus, the Cheif Chamberlain', author: Theonas of Alexandria}
+- {ccel: theophilus/autolycus_i, title: Theophilus to Autolycus - Book I, author: Theophilus}
+- {ccel: theophilus/autolycus_ii, title: Theophilus to Autolycus - Book II, author: Theophilus}
+- {ccel: theophilus/autolycus_iii, title: Theophilus to Autolycus - Book III, author: Theophilus}
+- {ccel: therese/poems, title: 'Poems of St. Teresa, Carmelite of Lisieux, known as the ''Little Flower of Jesus''', author: St. Therese of Lisieux, classic: true}
+- {ccel: therese/autobio, title: 'Story of a Soul (l''Histoire d''une Ame): The Autobiography of St. Therese of Lisieux', author: St. Therese of Lisieux, classic: true}
+- {ccel: kempis/founders, title: 'Founders of the New Devotion: Being the Lives of Gerard Groote, Florentius Radewin and Their Followers.', author: Thomas à Kempis}
+- {ccel: kempis/imitation, title: Imitation of Christ, author: Thomas à Kempis, classic: true}
+- {ccel: aquinas/nature_grace, title: 'Nature and Grace: Selections from the Summa Theologica of Thomas Aquinas', author: St. Thomas Aquinas, classic: true}
+- {ccel: aquinas/gentiles, title: Of God and His Creatures, author: St. Thomas Aquinas, classic: true}
+- {ccel: thomson/owenlife, title: Life of Dr Owen, author: Andrew Thomson}
+- {ccel: tischendorf/origins, title: Origin of the Four Gospels, author: Constantin von Tischendorf}
+- {ccel: tischendorf/gospels, title: 'When Were our Gospels Written?', author: Constantin von Tischendorf}
+- {ccel: tolstoy/karenina, title: Anna Karenina, author: Leo Tolstoy}
+- {ccel: tolstoy/confession, title: Confession, author: Leo Tolstoy}
+- {ccel: tolstoy/ivan, title: Death of Ivan Ilych, author: Leo Tolstoy}
+- {ccel: tolstoy/family, title: Family Happiness, author: Leo Tolstoy}
+- {ccel: tolstoy/sergius, title: Father Sergius, author: Leo Tolstoy}
+- {ccel: tolstoy/gospel, title: Gospel In Brief, author: Leo Tolstoy}
+- {ccel: tolstoy/hadij, title: Hadji Murad, author: Leo Tolstoy}
+- {ccel: tolstoy/kreutzer, title: Kreutzer Sonata, author: Leo Tolstoy}
+- {ccel: tolstoy/master, title: Master and Man, author: Leo Tolstoy}
+- {ccel: tolstoy/23_tales, title: Twenty-Three Tales, author: Leo Tolstoy}
+- {ccel: tolstoy/maupassant, title: Works of Guy de Maupassant, author: Leo Tolstoy}
+- {ccel: torreycc/ourtranslated, title: Our Translated Gospels, author: Charles Cutler Torrey}
+- {ccel: torrey/pray, title: How To Pray, author: R. A. Torrey}
+- {ccel: torrey/work_holy_spirit, title: Person and Work of The Holy Spirit, author: R. A. Torrey}
+- {ccel: torrey/revival, title: Revival Addresses, author: R. A. Torrey}
+- {ccel: torrey/ttt, title: Torrey's New Topical Textbook, author: R. A. Torrey}
+- {ccel: traherne/centuries, title: Centuries of Meditations, author: Thomas Traherne, classic: true}
+- {ccel: trench/7churches, title: Epistles to the Seven Churches in Asia., author: Richard Chenevix Trench}
+- {ccel: tulloch/sin, title: Christian Doctrine of Sin, author: John Tulloch}
+- {ccel: tulloch/luther, title: Luther and Other Leaders of the Reformation, author: John Tulloch}
+- {ccel: tulloch/religion, title: 'Religion and Theology: A Sermon for the Times Preached in the Parish Church of crathie, 5th September and in the College Church, St Andrews', author: John Tulloch}
+- {ccel: tulloch/somefacts, title: 'Some Facts of Religion and of Life: Sermons Preached before Her Majesty the Queen in Scotland, 1866-76.', author: John Tulloch}
+- {ccel: tulloch/theism, title: 'Theism: The Witness of Reason and Nature to an All-Wise and Beneficent Creator.', author: John Tulloch}
+- {ccel: ugolino/flowers, title: Little Flowers of St. Francis of Assisi, author: Brother Ugolino, classic: true}
+- {ccel: ullmann/sinlessness, title: 'Sinlessness of Jesus: An Evidence for Christianity.', author: Carl Ullmann}
+- {ccel: underhill/essentials, title: Essentials of Mysticism, author: Evelyn Underhill}
+- {ccel: underhill/life, title: Life of the Spirit and the Life of To-day, author: Evelyn Underhill}
+- {ccel: underhill/mysticism, title: 'Mysticism: A Study in Nature and Development of Spiritual Consciousness', author: Evelyn Underhill, classic: true}
+- {ccel: underhill/practical, title: Practical Mysticism, author: Evelyn Underhill}
+- {ccel: underhill/ruysbroeck, title: Ruysbroeck, author: Evelyn Underhill}
+- {ccel: unknown/kneeling, title: Kneeling Christian, author: Unknown Christian, classic: true}
+- {ccel: upham/maxims, title: Felon's Maxims of the Saints, author: Thomas Cogswell Upham}
+- {ccel: ursinus/catechism, title: 'What is Catechism?', author: Zacharias Ursinus}
+- {ccel: ursinus/gospel, title: What is The Gospel, author: Zacharias Ursinus}
+- {ccel: vandyke/otherwiseman, title: Story of the Other Wise Man, author: Henry Van Dyke}
+- {ccel: vandyke/hymnstoday, title: 'Thy Sea is Great, Our Boats are Small', author: Henry Van Dyke}
+- {ccel: venantius/easter, title: On Easter, author: Venantius}
+- {ccel: victorinus/apocalypse, title: Commentary on the Apocalypse of the Blessed John, author: Victorinus}
+- {ccel: wace/biodict, title: 'Dictionary of Christian Biography and Literature to the End of the Sixth Century A.D., with an Account of the Principal Sects and Heresies.', author: Henry Wace}
+- {ccel: waring/hymns, title: Hymns and Meditations, author: Miss Anna L. Waring}
+- {ccel: watson/contentment, title: 'Art of Divine Contentment: An Exposition of Philippians 4:11', author: Thomas Watson}
+- {ccel: watson/beatitudes, title: 'Beatitudes: An Exposition of Matthew 5:1-12', author: Thomas Watson}
+- {ccel: watson/divinity, title: Body of Divinity, author: Thomas Watson, have: watson_divinity}
+- {ccel: watson/cordial, title: 'Divine Cordial, or, The transcendent priviledge of those that love God and are savingly called ...', author: Thomas Watson}
+- {ccel: watson/prayer, title: Lord's Prayer, author: Thomas Watson, have: watson_prayer}
+- {ccel: watson/commandments, title: Ten Commandments, author: Thomas Watson, have: watson_commandments}
+- {ccel: watts/divsongs, title: Divine and Moral Songs, author: Isaac Watts}
+- {ccel: watts/psalmshymns, title: Psalms and Hymns of Isaac Watts, author: Isaac Watts}
+- {ccel: welch/pulpit_reformation, title: 'Pulpit Of The Reformation, Nos. 1, 2 and 3.', author: John Welch}
+- {ccel: wesley/hymn, title: 'Collection of Hymns, for the Use of the People Called Methodists', author: John Wesley, classic: true}
+- {ccel: wesley/journal, title: Journal of John Wesley, author: John Wesley, classic: true}
+- {ccel: wesley/perfection, title: Plain Account of Christian Perfection, author: John Wesley, classic: true}
+- {ccel: wesley/works, title: Poetical Works of John and Charles Wesley, author: John Wesley}
+- {ccel: wesley/sermons, title: Sermons on Several Occasions, author: John Wesley, have: wesley_sermons}
+- {ccel: wesley/notes, title: Wesley's Notes on the Bible, author: John Wesley, have: wesley_notes}
+- {ccel: west_ce/analogy, title: 'Hobart''s Analysis of Bishop Butler''s Analogy of Religion, Natural and Revealed, to the Constitution and Course of Nature.', author: Charles E. West}
+- {ccel: westcott/epistlehebrews, title: The Epistle to the Hebrews, author: B. F. Westcott, have: westcott_hebrews}
+- {ccel: white/acts, title: Acts of the Apostles, author: Ellen G. White}
+- {ccel: white/desire, title: Desire of Ages, author: Ellen G. White}
+- {ccel: white/controversy, title: Great Controversy, author: Ellen G. White}
+- {ccel: white/steps, title: Steps to Christ, author: Ellen G. White}
+- {ccel: white/prophets, title: Story of Prophets and Kings, author: Ellen G. White}
+- {ccel: whitefield/sermons, title: Selected Sermons of George Whitefield, author: George Whitefield, classic: true}
+- {ccel: whyte/behmen, title: 'Jacob Behmen, An Appreciation', author: Alexander Whyte}
+- {ccel: whyte/pray, title: Lord Teach Us To Pray, author: Alexander Whyte}
+- {ccel: whyte/teresa, title: 'Santa Teresa, An Appreciation', author: Alexander Whyte}
+- {ccel: wigram/greekcon, title: Englishman's Greek Concordance of the New Testament, author: 'Wigram, George'}
+- {ccel: willison/testimony, title: 'Fair and Impartial Testimony...Against the Backslidings, Corruptions, Divisions, and Prevailing Evils...', author: John Willison}
+- {ccel: winkworth/chorales, title: Chorale Book for England, author: Catherine Winkworth}
+- {ccel: winkworth/singers, title: Christian Singers of Germany, author: Catherine Winkworth}
+- {ccel: winkworth/hyndwink, title: Cumulative Indexes to the Hymn Translations of Catherine Winkworth, author: Catherine Winkworth}
+- {ccel: winkworth/tauler, title: History and Life of the Reverend Doctor John Tauler with Twenty-Five of his Sermons, author: Catherine Winkworth}
+- {ccel: winkworth/life, title: 'Lyra Germanica: Second Series: The Christian Life', author: Catherine Winkworth}
+- {ccel: winkworth/lyra, title: 'Lyra Germanica: The Christian Year', author: Catherine Winkworth}
+- {ccel: woolman/journal, title: Journal of John Woolman, author: John Woolman, classic: true}
+- {ccel: wyss/swiss, title: Swiss Family Robinson, author: Johann David Wyss}
+- {ccel: young_e/night, title: Young's Night Thoughts, author: Edward Young}
+- {ccel: young_j/christ, title: 'Christ of History: An Argument Grounded in the Facts of His Life on Earth.', author: John Young}
+- {ccel: zosimus/narrative, title: Narrative of Zosimus, author: zosimus}
+- {ccel: zosimus/testament_abraham, title: Testament of Abraham, author: zosimus}
+- {ccel: anonymous/westminster1, title: Westminster Shorter Catechism, have: wsc}
+- {ccel: anonymous/westminster2, title: Westminster Larger Catechism, have: wlc}
+- {ccel: anonymous/westminster3, title: Westminster Confession of Faith, have: wcf}
+- {ccel: aquinas/catena1, title: Catena Aurea - Gospel of Matthew, author: St. Thomas Aquinas, classic: true}
+- {ccel: aquinas/catena2, title: Catena Aurea - Gospel of Mark, author: St. Thomas Aquinas, classic: true}
+- {ccel: aquinas/summa, title: Summa Theologica, author: St. Thomas Aquinas, classic: true, have: aquinas_summa}
+- {ccel: aquinas/summa/home, title: 'Summa Theologica [HTML edition]', author: St. Thomas Aquinas, classic: true, have: aquinas_summa}
+- {ccel: arminius/works1, title: 'Works of James Arminius, Vol. 1', author: Jacobus Arminius, have: arminius_works1}
+- {ccel: arminius/works2, title: 'Works of James Arminius, Vol. 2', author: Jacobus Arminius, have: arminius_works2}
+- {ccel: arminius/works3, title: 'Works of James Arminius, Vol. 3', author: Jacobus Arminius, have: arminius_works3}
+- {ccel: athanasius/paradise1, title: 'Paradise or Garden of the Holy Fathers: Volume 1', author: St. Athanasius}
+- {ccel: athanasius/paradise2, title: 'Paradise or Garden of the Holy Fathers: Volume 2', author: St. Athanasius}
+- {ccel: bangs/history1, title: History of the Methodist Episcopal Church. Volume I., author: Nathan Bangs}
+- {ccel: bangs/history2, title: History of the Methodist Episcopal Church. Volume II., author: Nathan Bangs}
+- {ccel: bangs/history3, title: History of the Methodist Episcopal Church. Volume III., author: Nathan Bangs}
+- {ccel: bangs/history4, title: History of the Methodist Episcopal Church. Volume IV., author: Nathan Bangs}
+- {ccel: barnes/daniel1, title: 'Notes on the Old Testament Explanatory and Practical: Daniel Vol. 1', author: Albert Barnes}
+- {ccel: barnes/daniel2, title: 'Notes on the Old Testament Explanatory and Practical: Daniel vol. 2', author: Albert Barnes}
+- {ccel: barnes/isaiah1, title: 'Notes on the Old Testament Explanatory and Practical: Isaiah Volume I', author: Albert Barnes}
+- {ccel: barnes/isaiah2, title: 'Notes on the Old Testament Explanatory and Practical: Isaiah Vol. 2', author: Albert Barnes}
+- {ccel: barnes/psalms1, title: 'Notes on the Old Testament Explanatory and Practical: Psalms Vol. 1', author: Albert Barnes}
+- {ccel: barnes/psalms2, title: 'Notes on the Old Testament Explanatory and Practical: Psalms Vol. 2', author: Albert Barnes}
+- {ccel: barnes/psalms3, title: 'Notes on the Old Testament Explanatory and Practical: Psalms Vol. 3', author: Albert Barnes}
+- {ccel: bevan/tersteegen2, title: Hymns of Ter Steegen and Others (Second Series), author: Frances Bevan}
+- {ccel: beveridge_w/thoughts, title: Private Thoughts Upon Religion and a Christian Life; to which is Added the Necessity and Advantage of Frequent Communion. Volume I., author: William Beveridge}
+- {ccel: beveridge_w/thoughts2, title: 'Private Thoughts Upon a Christian Life; or, Necessary Directions for Its Beginning and Progress Upon Earth... Part II.', author: William Beveridge}
+- {ccel: calvin/calcom01, title: Commentary on Genesis - Volume 1, author: John Calvin, have: calvin_genesis1}
+- {ccel: calvin/calcom02, title: Commentary on Genesis - Volume 2, author: John Calvin, have: calvin_genesis2}
+- {ccel: calvin/calcom03, title: Harmony of the Law - Volume 1, author: John Calvin, have: calvin_harmony_law1}
+- {ccel: calvin/calcom04, title: Harmony of the Law - Volume 2, author: John Calvin, have: calvin_harmony_law2}
+- {ccel: calvin/calcom05, title: Harmony of the Law - Volume 3, author: John Calvin, have: calvin_harmony_law3}
+- {ccel: calvin/calcom06, title: Harmony of the Law - Volume 4, author: John Calvin, have: calvin_harmony_law4}
+- {ccel: calvin/calcom07, title: Commentary on Joshua, author: John Calvin, have: calvin_joshua}
+- {ccel: calvin/calcom08, title: Commentary on Psalms - Volume 1, author: John Calvin, have: calvin_psalms1}
+- {ccel: calvin/calcom09, title: Commentary on Psalms - Volume 2, author: John Calvin, have: calvin_psalms2}
+- {ccel: calvin/calcom10, title: Commentary on Psalms - Volume 3, author: John Calvin, have: calvin_psalms3}
+- {ccel: calvin/calcom11, title: Commentary on Psalms - Volume 4, author: John Calvin, have: calvin_psalms4}
+- {ccel: calvin/calcom12, title: Commentary on Psalms - Volume 5, author: John Calvin, have: calvin_psalms5}
+- {ccel: calvin/calcom13, title: Commentary on Isaiah - Volume 1, author: John Calvin, have: calvin_isaiah1}
+- {ccel: calvin/calcom14, title: Commentary on Isaiah - Volume 2, author: John Calvin, have: calvin_isaiah2}
+- {ccel: calvin/calcom15, title: Commentary on Isaiah - Volume 3, author: John Calvin, have: calvin_isaiah3}
+- {ccel: calvin/calcom16, title: Commentary on Isaiah - Volume 4, author: John Calvin, have: calvin_isaiah4}
+- {ccel: calvin/calcom17, title: Commentary on Jeremiah and Lamentations - Volume 1, author: John Calvin, have: calvin_jeremiah1}
+- {ccel: calvin/calcom18, title: Commentary on Jeremiah and Lamentations - Volume 2, author: John Calvin, have: calvin_jeremiah2}
+- {ccel: calvin/calcom19, title: Commentary on Jeremiah and Lamentations - Volume 3, author: John Calvin, have: calvin_jeremiah3}
+- {ccel: calvin/calcom20, title: Commentary on Jeremiah and Lamentations - Volume 4, author: John Calvin, have: calvin_jeremiah4}
+- {ccel: calvin/calcom21, title: Commentary on Jeremiah and Lamentations - Volume 5, author: John Calvin, have: calvin_jeremiah5}
+- {ccel: calvin/calcom22, title: Commentary on Ezekiel - Volume 1, author: John Calvin, have: calvin_ezekiel1}
+- {ccel: calvin/calcom23, title: Commentary on Ezekiel - Volume 2, author: John Calvin, have: calvin_ezekiel2}
+- {ccel: calvin/calcom24, title: Commentary on Daniel - Volume 1, author: John Calvin, have: calvin_daniel1}
+- {ccel: calvin/calcom25, title: Commentary on Daniel - Volume 2, author: John Calvin, have: calvin_daniel2}
+- {ccel: calvin/calcom26, title: Commentary on Hosea, author: John Calvin, have: calvin_hosea}
+- {ccel: calvin/calcom27, title: 'Commentary on Joel, Amos, Obadiah', author: John Calvin, have: calvin_joel_obadiah}
+- {ccel: calvin/calcom28, title: 'Commentary on Jonah, Micah, Nahum', author: John Calvin, have: calvin_jonah_nahum}
+- {ccel: calvin/calcom29, title: 'Commentary on Habakkuk, Zephaniah, Haggai', author: John Calvin, have: calvin_habakkuk_haggai}
+- {ccel: calvin/calcom30, title: 'Commentary on Zechariah, Malachi', author: John Calvin, have: calvin_zechariah_malachi}
+- {ccel: calvin/calcom31, title: 'Commentary on Matthew, Mark, Luke - Volume 1', author: John Calvin, have: calvin_harmony_gospels1}
+- {ccel: calvin/calcom32, title: 'Commentary on Matthew, Mark, Luke - Volume 2', author: John Calvin, have: calvin_harmony_gospels2}
+- {ccel: calvin/calcom33, title: 'Commentary on Matthew, Mark, Luke - Volume 3', author: John Calvin, have: calvin_harmony_gospels3}
+- {ccel: calvin/calcom34, title: Commentary on John - Volume 1, author: John Calvin, have: calvin_john1}
+- {ccel: calvin/calcom35, title: Commentary on John - Volume 2, author: John Calvin, have: calvin_john2}
+- {ccel: calvin/calcom36, title: Commentary on Acts - Volume 1, author: John Calvin, have: calvin_acts1}
+- {ccel: calvin/calcom37, title: Commentary on Acts - Volume 2, author: John Calvin, have: calvin_acts2}
+- {ccel: calvin/calcom38, title: Commentary on Romans, author: John Calvin, have: calvin_romans}
+- {ccel: calvin/calcom39, title: Commentary on Corinthians - Volume 1, author: John Calvin, have: calvin_corinthians1}
+- {ccel: calvin/calcom40, title: Commentary on Corinthians - Volume 2, author: John Calvin, have: calvin_corinthians2}
+- {ccel: calvin/calcom41, title: Commentary on Galatians and Ephesians, author: John Calvin, have: calvin_gal_eph}
+- {ccel: calvin/calcom42, title: 'Commentary on Philippians, Colossians, and Thessalonians', author: John Calvin, have: calvin_phil_col_thess}
+- {ccel: calvin/calcom43, title: 'Commentary on Timothy, Titus, Philemon', author: John Calvin, have: calvin_tim_titus_phlm}
+- {ccel: calvin/calcom44, title: Commentary on Hebrews, author: John Calvin, have: calvin_hebrews}
+- {ccel: calvin/calcom45, title: Commentaries on the Catholic Epistles, author: John Calvin, have: calvin_catholic_epistles}
+- {ccel: calvin/institutio1, title: Institutio Christianae Religionis vol. 1, author: John Calvin, language: Latin}
+- {ccel: calvin/institutio2, title: Institutio Christianae Religionis vol. 2, author: John Calvin, language: Latin}
+- {ccel: cyril/stluke, title: 'Commentary Upon the Gospel of St. Luke: Volume 1', author: St. Cyril of Alexandria}
+- {ccel: cyril/stlukev2, title: 'Commentary Upon the Gospel of St. Luke: Volume 2', author: St. Cyril of Alexandria}
+- {ccel: edwards/works1, title: 'Works of Jonathan Edwards, Volume One', author: Jonathan Edwards, have: edwards_works1}
+- {ccel: edwards/works2, title: 'Works of Jonathan Edwards, Volume Two', author: Jonathan Edwards, have: edwards_works2}
+- {ccel: harnack/dogma1, title: History of Dogma - Volume I, author: Adolf Harnack}
+- {ccel: harnack/dogma2, title: History of Dogma - Volume II, author: Adolf Harnack}
+- {ccel: harnack/dogma3, title: History of Dogma - Volume III, author: Adolf Harnack}
+- {ccel: harnack/dogma4, title: History of Dogma - Volume IV, author: Adolf Harnack}
+- {ccel: harnack/dogma5, title: History of Dogma - Volume V, author: Adolf Harnack}
+- {ccel: harnack/dogma6, title: History of Dogma - Volume VI, author: Adolf Harnack}
+- {ccel: hastings/dict1, title: 'Dictionary of Christ and the Gospels: Volume I', author: James Hastings}
+- {ccel: hastings/dict2, title: 'Dictionary of Christ and the Gospels, Volume 2', author: James Hastings}
+- {ccel: hastings/dictv1, title: 'Dictionary of the Bible Dealing with its Language, Literature, and Contents: Volume 1 (A-Feasts)', author: James Hastings}
+- {ccel: hastings/dictv2, title: 'Dictionary of the Bible Dealing with its Language, Literature, and Contents: Volume 2 (Feign-Kinsman)', author: James Hastings}
+- {ccel: hastings/dictv3, title: 'Dictionary of the Bible Dealing with its Language, Literature, and Contents: Volume 3 (kir-pleiades)', author: James Hastings}
+- {ccel: hastings/dictv4, title: 'Dictionary of the Bible Dealing with its Language, Literature, and Contents: Volume 4 (pleroma-zuzim)', author: James Hastings}
+- {ccel: henry/mhc1, title: Commentary on the Whole Bible Volume I (Genesis to Deuteronomy), author: Matthew Henry, classic: true, have: henry_v1}
+- {ccel: henry/mhc2, title: Commentary on the Whole Bible Volume II (Joshua to Esther), author: Matthew Henry, classic: true, have: henry_v2}
+- {ccel: henry/mhc3, title: Commentary on the Whole Bible Volume III (Job to Song of Solomon), author: Matthew Henry, classic: true, have: henry_v3}
+- {ccel: henry/mhc4, title: Commentary on the Whole Bible Volume IV (Isaiah to Malachi), author: Matthew Henry, classic: true, have: henry_v4}
+- {ccel: henry/mhc5, title: Commentary on the Whole Bible Volume V (Matthew to John), author: Matthew Henry, classic: true, have: henry_v5}
+- {ccel: henry/mhc6, title: Commentary on the Whole Bible Volume VI (Acts to Revelation), author: Matthew Henry, classic: true, have: henry_nt}
+- {ccel: herbermann/cathen01, title: 'Catholic Encyclopedia, Volume 1: Aachen-Assize', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen02, title: 'Catholic Encyclopedia, Volume 2: Assizes-Browne', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen03, title: 'Catholic Encyclopedia, Volume 3: Brownson-Clairvaux', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen04, title: 'Catholic Encyclopedia, Volume 4: Clandestinity-Diocesan Chancery', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen05, title: 'Catholic Encyclopedia, Volume 5: Diocese-Fathers of Mercy', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen06, title: 'Catholic Encyclopedia, Volume 6: Fathers of the Church-Gregory XI', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen07, title: 'Catholic Encyclopedia, Volume 7: Gregory XII-Infallability', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen08, title: 'Catholic Encyclopedia, Volume 8: Infamy-Lapparent', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen09, title: 'Catholic Encyclopedia, Volume 9: Laprade-Mass Liturgy', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen10, title: 'Catholic Encyclopedia, Volume 10: Mass Music-Newman', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen11, title: 'Catholic Encyclopedia, Volume 11: New Mexico-Philip', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen12, title: 'Catholic Encyclopedia, Volume 12: Philip II-Reuss', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen13, title: 'Catholic Encyclopedia, Volume 13: Revelation-Stock', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen14, title: 'Catholic Encyclopedia, Volume 14: Simony-Tournon', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen15, title: 'Catholic Encyclopedia, Volume 15: Tournely-Zwirner', author: Charles G. Herbermann}
+- {ccel: herbermann/cathen16, title: 'Catholic Encyclopedia, Volume 16 [Supplement]', author: Charles G. Herbermann}
+- {ccel: herbert/temple2, title: 'Priest to the Temple, or, The Country Parson his Character and Rule of Holy Life', author: George Herbert, classic: true}
+- {ccel: hodge/theology1, title: Systematic Theology - Volume I, author: Charles Hodge, have: hodge}
+- {ccel: hodge/theology2, title: Systematic Theology - Volume II, author: Charles Hodge, have: hodge}
+- {ccel: hodge/theology3, title: Systematic Theology - Volume III, author: Charles Hodge, have: hodge}
+- {ccel: hodge/theology4, title: Systematic Theology - Index, author: Charles Hodge}
+- {ccel: hooker/reform1, title: 'Church Defended: the reformation of the laws and orders ecclesiastical in the Church of England: Volume 1', author: Richard Hooker}
+- {ccel: hooker/reform2, title: 'Church Defended: the reformation of the laws and orders ecclesiastical in the Church of England: Volume 2', author: Richard Hooker}
+- {ccel: hooker/reform3, title: 'Church Defended: the reformation of the laws and orders ecclesiastical in the Church of England: Volume 3', author: Richard Hooker}
+- {ccel: hopkins_samuel/sysdoc01, title: 'System of Doctrines, contained in Divine Relation, Explained and Defended. Shewing Their Consistence and Connexion with Each Other. Vol. I.', author: Samuel Hopkins}
+- {ccel: hopkins_samuel/sysdoc02, title: 'System of Doctrines, contained in Divine Relation, Explained and Defended. Shewing Their Consistence and Connexion with Each Other. Vol. II.', author: Samuel Hopkins}
+- {ccel: hoskier/codexb1, title: 'Codex B and Its Allies: A Study and an Indictment. Part I', author: H. C. Hoskier}
+- {ccel: hoskier/codexb2, title: 'Codex B and Its Allies: Part II', author: H. C. Hoskier}
+- {ccel: howe_john/howe05, title: 'Whole Works of the Rev. John Howe, M.A. with a Memoir of the Author. Vol. V.', author: John Howe}
+- {ccel: howe_john/howe06, title: 'Whole Works of the Rev. John Howe, M.A. with a Memoir of the Author. Vol. VI.', author: John Howe}
+- {ccel: howe_john/howe07, title: 'Whole Works of the Rev. John Howe, M.A. with a Memoir of the Author. Vol. VII.', author: John Howe}
+- {ccel: howe_john/howe08, title: 'Whole Works of the Rev. John Howe, M.A. with a Memoir of the Author. Vol. VIII.', author: John Howe}
+- {ccel: julian_j/hymn1, title: 'Dictionary of Hymnology: Volume 1 (Setting forth the origin and history of Christian hymns of all ages and nations)', author: John Julian}
+- {ccel: julian_j/hymn2, title: 'Dictionary of Hymnology: Volume 2 (Setting forth the origin and history of Christian hymns of all ages and nations)', author: John Julian}
+- {ccel: macdonald/adela1, title: 'Adela Cathcart, Volume 1', author: George MacDonald}
+- {ccel: macdonald/adela2, title: 'Adela Cathcart, Volume 2', author: George MacDonald}
+- {ccel: macdonald/adela3, title: 'Adela Cathcart, Volume 3', author: George MacDonald}
+- {ccel: macdonald/unspoken1, title: Unspoken Sermons Series One, author: George MacDonald, classic: true}
+- {ccel: macdonald/unspoken2, title: Unspoken Sermons Second Series, author: George MacDonald, classic: true}
+- {ccel: macdonald/unspoken3, title: Unspoken Sermons Third Series, author: George MacDonald, classic: true}
+- {ccel: manning_henry/sermons01, title: 'Sermons. [Vol. I.]', author: Henry Edward Manning}
+- {ccel: manning_henry/sermons02, title: Sermons. Volume the Second., author: Henry Edward Manning}
+- {ccel: manning_henry/sermons03, title: Sermons. Volume Third., author: Henry Edward Manning}
+- {ccel: manning_henry/sermons04, title: Sermons. Volume The Fourth., author: Henry Edward Manning}
+- {ccel: manton/manton01, title: 'Complete Works of Thomas Manton, D.D. Vol. I', author: Thomas Manton}
+- {ccel: manton/manton02, title: 'Complete Works of Thomas Manton, D.D. Vol. II', author: Thomas Manton}
+- {ccel: manton/manton03, title: 'Complete Works of Thomas Manton, D.D. Vol. III', author: Thomas Manton}
+- {ccel: manton/manton04, title: 'Complete Works of Thomas Manton, D.D. Vol. IV', author: Thomas Manton}
+- {ccel: manton/manton05, title: 'Complete Works of Thomas Manton, D.D. Vol. V', author: Thomas Manton}
+- {ccel: manton/manton06, title: 'Works of Thomas Manton, D.D. Vol. VI', author: Thomas Manton}
+- {ccel: manton/manton07, title: 'Works of Thomas Manton, D.D. Vol. VII', author: Thomas Manton}
+- {ccel: manton/manton08, title: 'Complete Works of Thomas Manton, D.D. Vol. VIII', author: Thomas Manton}
+- {ccel: manton/manton20, title: 'Works of Thomas Manton, D.D. Vol. XX', author: Thomas Manton}
+- {ccel: meyer/homily/homily.htm, title: Our Daily Homily, author: F. B. Meyer, classic: true}
+- {ccel: meyer/homily2, title: Our Daily Homily, author: F. B. Meyer}
+- {ccel: newton/messiah1, title: Messiah Vol. 1, author: John Newton}
+- {ccel: newton/messiah2, title: Messiah Vol. 2, author: John Newton}
+- {ccel: dods/expositor1, title: 'Expositor''s Bible: The Book of Genesis', author: Marcus Dods}
+- {ccel: chadwick/expositor2, title: 'Expositor''s Bible: The Book of Exodus', author: George Alexander Chadwick}
+- {ccel: kellogg/expositor3, title: 'Expositor''s Bible: The Book of Leviticus', author: S. H. Kellogg}
+- {ccel: watson_ra/expositornum, title: 'Expositor''s Bible: The Book of Numbers', author: Robert A. Watson}
+- {ccel: harper/expositordeut, title: 'Expositor''s Bible: The Book of Deuteronomy', author: Andrew Harper}
+- {ccel: blaikie/expositorjosh, title: 'Expositor''s Bible: The Book of Joshua', author: W.G. Blaikie}
+- {ccel: watson_ra/expositor7, title: 'Expositor''s Bible: Judges and Ruth', author: Robert A. Watson}
+- {ccel: blaikie/expositor8, title: 'Expositor''s Bible: The First Book of Samuel', author: W.G. Blaikie}
+- {ccel: blaikie/expositor2sam, title: 'Expositor''s Bible: The Second Book of Samuel', author: W.G. Blaikie}
+- {ccel: farrar/expositor1kings, title: 'Expositor''s Bible: The First Book of Kings', author: Frederic W. Farrar}
+- {ccel: farrar/expositor2kings, title: 'Expositor''s Bible: The Second Book of Kings', author: Frederic W. Farrar}
+- {ccel: bennett/expositor10, title: 'Expositor''s Bible: The Books of Chronicles', author: William Henry Bennett}
+- {ccel: adeney/expositoreznehes, title: 'Expositor''s Bible: Ezra, Nehemiah, and Esther', author: Walter F. Adeney}
+- {ccel: adeney/expositoreznehes, title: 'Expositor''s Bible: Ezra, Nehemiah, and Esther', author: Walter F. Adeney}
+- {ccel: adeney/expositoreznehes, title: 'Expositor''s Bible: Ezra, Nehemiah, and Esther', author: Walter F. Adeney}
+- {ccel: watson_ra/expositorjob, title: 'Expositor''s Bible: The Book of Job', author: Robert A. Watson}
+- {ccel: maclaren/expositorpsalms1, title: 'Expositor''s Bible: The Psalms, Volume I', author: Alexander MacLaren}
+- {ccel: maclaren/expositorpsalms2, title: 'Expositor''s Bible: The Psalms, Volume II', author: Alexander MacLaren}
+- {ccel: maclaren/expositorpsalms3, title: 'Expositor''s Bible: The Psalms, Volume III', author: Alexander MacLaren}
+- {ccel: horton/expositorprov, title: 'Expositor''s Bible: The Book of Proverbs', author: Robert Horton}
+- {ccel: cox_s/expositoreccl, title: 'Expositor''s Bible: The Book of Ecclesiastes', author: Samuel Cox}
+- {ccel: adeney/expositorsonglament, title: 'Expositor''s Bible: The Song of Solomon and the Lamentations of Jeremiah', author: Walter F. Adeney}
+- {ccel: smith_ga/expositorisa1, title: 'Expositor''s Bible: The Book of Isaiah, Volume I', author: George Adam Smith, have: smith_isaiah1}
+- {ccel: smith_ga/expositorisa2, title: 'Expositor''s Bible: The Book of Isaiah, Volume II', author: George Adam Smith, have: smith_isaiah2}
+- {ccel: ball/expositorjer1, title: 'Expositor''s Bible: The Prophecies of Jeremiah, Volume I', author: C. J. Ball}
+- {ccel: bennett/expositorjer2, title: 'Expositor''s Bible: The Book of Jeremiah, Volume II', author: William Henry Bennett}
+- {ccel: skinner/expositorezek, title: 'Expositor''s Bible: The Book of Ezekiel', author: John Skinner}
+- {ccel: farrar/expositordan, title: 'Expositor''s Bible: The Book of Daniel', author: Frederic W. Farrar}
+- {ccel: smith_ga/expositorprophets1, title: 'Expositor''s Bible: The Book of the Twelve Prophets, Volume I', author: George Adam Smith}
+- {ccel: gibson/expositormatt, title: 'Expositor''s Bible: The Gospel of St. Matthew', author: John Monro Gibson}
+- {ccel: burton/expositorluke, title: 'Expositor''s Bible: The Gospel According to St. Luke', author: Henry Burton}
+- {ccel: dods/expositorjohn1, title: 'Expositor''s Bible: The Gospel of St. John, Volume I', author: Marcus Dods}
+- {ccel: dods/expositorjohn2, title: 'Expositor''s Bible: The Gospel of St. John, Volume II', author: Marcus Dods}
+- {ccel: stokes/expositoracts1, title: 'Expositor''s Bible: The Acts of the Apostles, Volume I', author: G. T. Stokes}
+- {ccel: stokes/expositoracts2, title: 'Expositor''s Bible: The Acts of the Apostles, Volume II', author: G. T. Stokes}
+- {ccel: moule/expositorromans, title: 'Expositor''s Bible: The Epistle of St. Paul to the Romans', author: Handley Moule}
+- {ccel: dods/expositor1cor, title: 'Expositor''s Bible: The First Epistle to the Corinthians', author: Marcus Dods}
+- {ccel: denney/expositor2cor, title: 'Expositor''s Bible: The Second Epistle to the Corinthians', author: James Denney}
+- {ccel: findlay/expositorgal, title: 'Expositor''s Bible: The Epistle to the Galatians', author: G. G. Findlay}
+- {ccel: findlay/expositoreph, title: 'Expositor''s Bible: The Epistle to the Ephesians', author: G. G. Findlay}
+- {ccel: rainy/expositorphil, title: 'Expositor''s Bible: The Epistle to the Philippians', author: Robert Rainy}
+- {ccel: maclaren/expositorcolphm, title: 'Expositor''s Bible: Colossians and Philemon', author: Alexander MacLaren}
+- {ccel: denney/expositorthess, title: 'Expositor''s Bible: The Epistles to the Thessalonians', author: James Denney}
+- {ccel: plummer/expositorpastoral, title: 'Expositor''s Bible: The Pastoral Epistles', author: 'Plummer, Alfred'}
+- {ccel: edwards_tc/expositorheb, title: 'Expositor''s Bible: The Epistle to the Hebrews', author: Thomas Charles Edwards}
+- {ccel: plummer/expositorjamesjude, title: 'Expositor''s Bible: The General Epistles of St. James and St. Jude', author: 'Plummer, Alfred'}
+- {ccel: lumby/expositorpeter, title: 'Expositor''s Bible: The Epistles of St. Peter', author: J. Rawson Lumby}
+- {ccel: alexander_w/expositorjohnepistles, title: 'Expositor''s Bible: The Epistles of St. John', author: William Alexander}
+- {ccel: milligan/expositorrev, title: 'Expositor''s Bible: The Book of Revelation', author: William Milligan}
+- {ccel: plantinga/warrant3, title: Warranted Christian Belief, author: Alvin Plantinga}
+- {ccel: pusey/prophets1, title: 'Minor Prophets - A Commentary Explanatory and Practical: Volume 1', author: Edward  Bouverie  Pusey}
+- {ccel: pusey/prophets2, title: 'Minor Prophets A Commentary Explanatory and Practical: Volume 2', author: Edward  Bouverie  Pusey}
+- {ccel: schaff/anf01, title: ANF01. The Apostolic Fathers with Justin Martyr and Irenaeus, author: Philip Schaff, classic: true, have: anf_01}
+- {ccel: schaff/anf02, title: 'ANF02. Fathers of the Second Century: Hermas, Tatian, Athenagoras, Theophilus, and Clement of Alexandria (Entire)', author: Philip Schaff}
+- {ccel: schaff/anf03, title: 'ANF03. Latin Christianity: Its Founder, Tertullian', author: Philip Schaff}
+- {ccel: schaff/anf04, title: 'ANF04. Fathers of the Third Century: Tertullian, Part Fourth; Minucius Felix; Commodian; Origen, Parts First and Second', author: Philip Schaff}
+- {ccel: schaff/anf05, title: 'ANF05. Fathers of the Third Century: Hippolytus, Cyprian, Caius, Novatian, Appendix', author: Philip Schaff}
+- {ccel: schaff/anf06, title: 'ANF06. Fathers of the Third Century: Gregory Thaumaturgus, Dionysius the Great, Julius Africanus, Anatolius, and Minor Writers, Methodius, Arnobius', author: Philip Schaff}
+- {ccel: schaff/anf07, title: 'ANF07. Fathers of the Third and Fourth Centuries: Lactantius, Venantius, Asterius, Victorinus, Dionysius, Apostolic Teaching and Constitutions, Homily, and Liturgies', author: Philip Schaff}
+- {ccel: schaff/anf08, title: 'ANF08. The Twelve Patriarchs, Excerpts and Epistles, The Clementia, Apocrypha, Decretals, Memoirs of Edessa and Syriac Documents, Remains of the First Age', author: Philip Schaff}
+- {ccel: schaff/anf09, title: 'ANF09. The Gospel of Peter, The Diatessaron of Tatian, The Apocalypse of Peter, the Vision of Paul, The Apocalypse of the Virgin and Sedrach, The Testament of Abraham, The Acts of Xanthippe and Polyxena, The Narrative of Zosimus, The Apology of Aristid', author: Philip Schaff}
+- {ccel: schaff/anf10, title: ANF10. Bibliographic Synopsis; General Index, author: Philip Schaff}
+- {ccel: schaff/encyc01, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. I: Aachen - Basilians', author: Philip Schaff}
+- {ccel: schaff/encyc02, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. II: Basilica - Chambers', author: Philip Schaff}
+- {ccel: schaff/encyc03, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. III: Chamier - Draendorf', author: Philip Schaff, classic: true}
+- {ccel: schaff/encyc04, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IV: Draeseke - Goa', author: Philip Schaff}
+- {ccel: schaff/encyc05, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. V: Goar - Innocent', author: Philip Schaff}
+- {ccel: schaff/encyc06, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. VI: Innocents - Liudger', author: Philip Schaff}
+- {ccel: schaff/encyc07, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. VII: Liutprand - Moralities', author: Philip Schaff}
+- {ccel: schaff/encyc08, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. VIII: Morality - Petersen', author: Philip Schaff}
+- {ccel: schaff/encyc09, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IX: Petri - Reuchlin', author: Philip Schaff}
+- {ccel: schaff/encyc10, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. X: Reutsch - Son', author: Philip Schaff}
+- {ccel: schaff/encyc11, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol XI: Son of Man - Tremellius', author: Philip Schaff}
+- {ccel: schaff/encyc12, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. XII: Trench - Zwingli', author: Philip Schaff}
+- {ccel: schaff/encyc13, title: 'New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol XIII: Index', author: Philip Schaff}
+- {ccel: schaff/npnf101, title: 'NPNF1-01. The Confessions and Letters of St. Augustine, with a Sketch of his Life and Work', author: Philip Schaff, classic: true, have: npnf1_01}
+- {ccel: schaff/npnf102, title: NPNF1-02. St. Augustine's City of God and Christian Doctrine, author: Philip Schaff, classic: true, have: npnf1_02}
+- {ccel: schaff/npnf103, title: NPNF1-03. On the Holy Trinity; Doctrinal Treatises; Moral Treatises, author: Philip Schaff, have: npnf1_03}
+- {ccel: schaff/npnf104, title: 'NPNF1-04. Augustine: The Writings Against the Manichaeans and Against the Donatists', author: Philip Schaff}
+- {ccel: schaff/npnf105, title: 'NPNF1-05. St. Augustine: Anti-Pelagian Writings', author: Philip Schaff, have: npnf1_05}
+- {ccel: schaff/npnf106, title: 'NPNF1-06. St. Augustine: Sermon on the Mount; Harmony of the Gospels; Homilies on the Gospels', author: Philip Schaff}
+- {ccel: schaff/npnf107, title: 'NPNF1-07. St. Augustine: Homilies on the Gospel of John; Homilies on the First Epistle of John; Soliloquies', author: Philip Schaff}
+- {ccel: schaff/npnf108, title: 'NPNF1-08. St. Augustine: Exposition on the Book of Psalms', author: Philip Schaff}
+- {ccel: schaff/npnf109, title: 'NPNF1-09. St. Chrysostom: On the Priesthood; Ascetic Treatises; Select Homilies and Letters; Homilies on the Statutes', author: Philip Schaff}
+- {ccel: schaff/npnf110, title: 'NPNF1-10. St. Chrysostom: Homilies on the Gospel of Saint Matthew', author: Philip Schaff}
+- {ccel: schaff/npnf111, title: 'NPNF1-11. Saint Chrysostom: Homilies on the Acts of the Apostles and the Epistle to the Romans', author: Philip Schaff}
+- {ccel: schaff/npnf112, title: 'NPNF1-12. Saint Chrysostom: Homilies on the Epistles of Paul to the Corinthians', author: Philip Schaff}
+- {ccel: schaff/npnf113, title: 'NPNF1-13. Saint Chrysostom: Homilies on Galatians, Ephesians, Philippians, Colossians, Thessalonians, Timothy, Titus, and Philemon', author: Philip Schaff}
+- {ccel: schaff/npnf114, title: 'NPNF1-14. Saint Chrysostom: Homilies on the Gospel of St. John and the Epistle to the Hebrews', author: Philip Schaff}
+- {ccel: schaff/npnf201, title: 'NPNF2-01. Eusebius Pamphilius: Church History, Life of Constantine, Oration in Praise of Constantine', author: Philip Schaff, have: npnf2_01}
+- {ccel: schaff/npnf202, title: NPNF2-02. Socrates and Sozomenus Ecclesiastical Histories, author: Philip Schaff}
+- {ccel: schaff/npnf203, title: 'NPNF2-03. Theodoret, Jerome, Gennadius, &amp; Rufinus: Historical Writings', author: Philip Schaff}
+- {ccel: schaff/npnf204, title: 'NPNF2-04. Athanasius: Select Works and Letters', author: Philip Schaff, have: npnf2_04}
+- {ccel: schaff/npnf205, title: 'NPNF2-05. Gregory of Nyssa: Dogmatic Treatises, Etc.', author: Philip Schaff}
+- {ccel: schaff/npnf206, title: 'NPNF2-06. Jerome: The Principal Works of St. Jerome', author: Philip Schaff}
+- {ccel: schaff/npnf207, title: 'NPNF2-07. Cyril of Jerusalem, Gregory Nazianzen', author: Philip Schaff}
+- {ccel: schaff/npnf208, title: 'NPNF2-08. Basil: Letters and Select Works', author: Philip Schaff, classic: true}
+- {ccel: schaff/npnf209, title: 'NPNF2-09. Hilary of Poitiers, John of Damascus', author: Philip Schaff, classic: true, have: npnf2_09}
+- {ccel: schaff/npnf210, title: 'NPNF2-10. Ambrose: Selected Works and Letters', author: Philip Schaff}
+- {ccel: schaff/npnf211, title: 'NPNF-211. Sulpitius Severus, Vincent of Lerins, John Cassian', author: Philip Schaff}
+- {ccel: schaff/npnf212, title: 'NPNF-212. Leo the Great, Gregory the Great', author: Philip Schaff}
+- {ccel: schaff/npnf213, title: 'NPNF-213. Gregory the Great (II), Ephraim Syrus, Aphrahat', author: Philip Schaff}
+- {ccel: schaff/npnf214, title: NPNF2-14. The Seven Ecumenical Councils, author: Philip Schaff, have: npnf2_14}
+- {ccel: scrivener/ntcrit1, title: 'Plain Introduction to the Criticism of the New Testament, Vol. I', author: Frederick Henry Ambrose Scrivener}
+- {ccel: scrivener/ntcrit2, title: 'Plain Introduction to the Criticism of the New Testament, Vol. II', author: Frederick Henry Ambrose Scrivener}
+- {ccel: simon/works1, title: Complete Works of Menno Simon Volume 1, author: Menno Simons}
+- {ccel: simon/works2, title: Complete Works of Menno Simon Volume 2, author: Menno Simons}
+- {ccel: south_robert/sermons01, title: Sermons Preached Upon Several Occasions. Vol. I., author: Robert South}
+- {ccel: south_robert/sermons02, title: Sermons Preached Upon Several Occasions. Vol. II., author: Robert South}
+- {ccel: south_robert/sermons03, title: Sermons Preached Upon Several Occasions. Vol. III., author: Robert South}
+- {ccel: south_robert/sermons04, title: Sermons Preached Upon Several Occasions. Vol. IV., author: Robert South}
+- {ccel: south_robert/sermons5, title: Sermons Preached Upon Several Occasions. Vol. V., author: Robert South}
+- {ccel: south_robert/sermons06, title: Sermons Preached Upon Several Occasions. Vol. VI., author: Robert South}
+- {ccel: south_robert/sermons07, title: Sermons Preached Upon Several Occasions. Vol. VII., author: Robert South}
+- {ccel: spurgeon/sermons01, title: 'Spurgeon''s Sermons Volume 01: 1855', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons02, title: 'Spurgeon''s Sermons Volume 02: 1856', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons03, title: 'Spurgeon''s Sermons Volume 03: 1857', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons04, title: 'Spurgeon''s Sermons Volume 04: 1858', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons05, title: 'Spurgeon''s Sermons Volume 05: 1859', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons06, title: 'Spurgeon''s Sermons Volume 06: 1860', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons07, title: 'Spurgeon''s Sermons Volume 07: 1861', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons08, title: 'Spurgeon''s Sermons Volume 08: 1863', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons09, title: 'Spurgeon''s Sermons Volume 09: 1863', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons10, title: 'Spurgeon''s Sermons Volume 10: 1864', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons11, title: 'Spurgeon''s Sermons Volume 11: 1865', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons12, title: 'Spurgeon''s Sermons Volume 12: 1866', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons13, title: 'Spurgeon''s Sermons Volume 13: 1867', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons14, title: 'Spurgeon''s Sermons Volume 14: 1868', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons15, title: 'Spurgeon''s Sermons Volume 15: 1869', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons16, title: 'Spurgeon''s Sermons Volume 16: 1870', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons17, title: 'Spurgeon''s Sermons Volume 17: 1871', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons18, title: 'Spurgeon''s Sermons Volume 18: 1872', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons19, title: 'Spurgeon''s Sermons Volume 19: 1873', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons20, title: 'Spurgeon''s Sermons Volume 20: 1874', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons21, title: 'Spurgeon''s Sermons Volume 21: 1875', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons22, title: 'Spurgeon''s Sermons Volume 22: 1876', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons23, title: 'Spurgeon''s Sermons Volume 23: 1877', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons24, title: 'Spurgeon''s Sermons Volume 24: 1878', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons25, title: 'Spurgeon''s Sermons Volume 25: 1879', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons26, title: 'Spurgeon''s Sermons Volume 26: 1880', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons27, title: 'Spurgeon''s Sermons Volume 27: 1881', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons28, title: 'Spurgeon''s Sermons Volume 28: 1882', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons29, title: 'Spurgeon''s Sermons Volume 29: 1883', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons30, title: 'Spurgeon''s Sermons Volume 30: 1884', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons31, title: 'Spurgeon''s Sermons Volume 31: 1885', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons32, title: 'Spurgeon''s Sermons Volume 32: 1886', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons33, title: 'Spurgeon''s Sermons Volume 33: 1887', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons34, title: 'Spurgeon''s Sermons Volume 34: 1888', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons35, title: 'Spurgeon''s Sermons Volume 35: 1889', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons36, title: 'Spurgeon''s Sermons Volume 36: 1890', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons37, title: 'Spurgeon''s Sermons Volume 37: 1891', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons38, title: 'Spurgeon''s Sermons Volume 38: 1892', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons39, title: 'Spurgeon''s Sermons Volume 39: 1893', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons40, title: 'Spurgeon''s Sermons Volume 40: 1894', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons41, title: 'Spurgeon''s Sermons Volume 41: 1895', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons42, title: 'Spurgeon''s Sermons Volume 42: 1896', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons43, title: 'Spurgeon''s Sermons Volume 43: 1897', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons44, title: 'Spurgeon''s Sermons Volume 44: 1898', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons45, title: 'Spurgeon''s Sermons Volume 45: 1899', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons46, title: 'Spurgeon''s Sermons Volume 46: 1900', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons47, title: 'Spurgeon''s Sermons Volume 47: 1901', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons48, title: 'Spurgeon''s Sermons Volume 48: 1902', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons49, title: 'Spurgeon''s Sermons Volume 49: 1903', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons50, title: 'Spurgeon''s Sermons Volume 50: 1904', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons51, title: 'Spurgeon''s Sermons Volume 51: 1905', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons52, title: 'Spurgeon''s Sermons Volume 52: 1906', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons53, title: 'Spurgeon''s Sermons Volume 53: 1907', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons54, title: 'Spurgeon''s Sermons Volume 54: 1908', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons55, title: 'Spurgeon''s Sermons Volume 55: 1909', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons56, title: 'Spurgeon''s Sermons Volume 56: 1910', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons57, title: 'Spurgeon''s Sermons Volume 57: 1911', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons58, title: 'Spurgeon''s Sermons Volume 58: 1912', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons59, title: 'Spurgeon''s Sermons Volume 59: 1913', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons60, title: 'Spurgeon''s Sermons Volume 60: 1914', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons61, title: 'Spurgeon''s Sermons Volume 61: 1915', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons62, title: 'Spurgeon''s Sermons Volume 62: 1916', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/sermons63, title: 'Spurgeon''s Sermons Volume 63: 1917', author: C. H. Spurgeon, have: spurgeon_mtp}
+- {ccel: spurgeon/treasury1, title: 'Treasury of David: Volume I', author: C. H. Spurgeon}
+- {ccel: spurgeon/treasury2, title: 'Treasury of David: Volume II', author: C. H. Spurgeon}
+- {ccel: spurgeon/treasury3, title: 'Treasury of David: Volume III', author: C. H. Spurgeon}
+- {ccel: spurgeon/treasury4, title: 'Treasury of David: Volume IV', author: C. H. Spurgeon}
+- {ccel: spurgeon/treasury5, title: 'Treasury of David: Volume V', author: C. H. Spurgeon}
+- {ccel: spurgeon/treasury6, title: 'Treasury of David: Volume VI', author: C. H. Spurgeon}
+- {ccel: strong/theology1, title: 'Systematic Theology: The Doctrine of God (Volume I)', author: A. H. Strong, have: strong}
+- {ccel: strong/theology2, title: 'Systematic Theology: The Doctrine of Man (Volume II)', author: A. H. Strong, have: strong}
+- {ccel: strong/theology3, title: 'Systematic Theology: The Doctrine of Salvation (Volume III)', author: A. H. Strong, have: strong}
+- {ccel: swete/lxx1/htm/i.htm, title: 'Old Testament in Greek According to the Septuagint, Vol. I: Genesis--IV Kings', author: H. B. Swete}
+- {ccel: swete/lxx2/htm/i.htm, title: 'Old Testament in Greek According to the Septuagint, Vol. II: I Chronicles--Tobit', author: H. B. Swete}
+- {ccel: swete/lxx3/htm/i.htm, title: 'Old Testament in Greek According to the Septuagint, Vol. III: Hosea--4 Maccabees', author: H. B. Swete}
+- {ccel: tillotson/works04, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 04.', author: John Tillotson}
+- {ccel: tillotson/works05, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 05.', author: John Tillotson}
+- {ccel: tillotson/works06, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 06.', author: John Tillotson}
+- {ccel: tillotson/works07, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 07.', author: John Tillotson}
+- {ccel: tillotson/works08, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 08.', author: John Tillotson}
+- {ccel: tillotson/works09, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 09.', author: John Tillotson}
+- {ccel: tillotson/works10, title: 'Works of Dr. John Tillotson, Late Archbishop of Canterbury. Vol. 10.', author: John Tillotson}
+- {ccel: creeds/heidelberg-cat, title: Heidelberg Catechism, author: Zacharias Ursinus, have: hc}
+- {ccel: creeds/heidelberg-cat-ext.txt, title: Heidelberg Catechism (Extended), author: Zacharias Ursinus}
+- {ccel: voragine/goldleg1, title: 'Golden Legend, vol. 1', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg2, title: 'Golden Legend, vol. 2', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg3, title: 'Golden Legend, vol. 3', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg4, title: 'Golden Legend, vol. 4', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg5, title: 'Golden Legend, vol. 5', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg6, title: 'Golden Legend, vol. 6', author: Jacobus de Voragine}
+- {ccel: voragine/goldleg7, title: 'Golden Legend, vol. 7', author: Jacobus de Voragine}
+- {ccel: walker/harmony, title: Southern Harmony, author: William Walker}
+- {ccel: walker/harmony2, title: Southern Harmony, author: William Walker}
+- {ccel: wernle_paul/beginnings01, title: Beginnings of Christianity. Vol. I., author: Paul Wernle}
+- {ccel: wernle_paul/beginnings02, title: Beginnings of Christianity. Vol. II., author: Paul Wernle}
+- {ccel: wuttke/ethics1, title: Christian Ethics. Volume I.—History of Ethics., author: Adolf Wuttke}
+- {ccel: wuttke/ethics2, title: Christian Ethics. Volume II.—Pure Ethics., author: Adolf Wuttke}

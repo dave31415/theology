@@ -12,9 +12,6 @@
 "Thomas Boston: A View of the Covenant of Works":
   status: backlog
   note: Public domain; only as Internet Archive scans.
-"Edward Fisher: The Marrow of Modern Divinity":
-  status: backlog
-  note: Public domain; only as Internet Archive scans.
 "J. W. Haley: An Examination of the Alleged Discrepancies of the Bible":
   status: backlog
   note: Public domain; only as Internet Archive scans. First in line for the scan importer.
@@ -50,3 +47,21 @@
 "Presbyterian Church in America: Book of Church Order":
   status: rejected
   note: Left out on purpose because of its copyright (CLAUDE.md); answers can point to pcaac.org/bco.
+"C. H. Spurgeon: The Treasury of David":
+  status: backlog
+  note: On CCEL only as page images (no text); needs the scan importer or another clean text.
+"E. B. Pusey: The Minor Prophets":
+  status: backlog
+  note: On CCEL only as page images (no text); needs the scan importer.
+"Augustine: On the Predestination of the Saints":
+  status: added
+  note: In npnf1_05 (NPNF Series I, vol. 5, the anti-Pelagian writings).
+"Jonathan Edwards: The End for Which God Created the World":
+  status: added
+  note: In edwards_works1 (The Works of Jonathan Edwards, vol. 1).
+"Anselm: Cur Deus Homo":
+  status: added
+  note: In anselm (with the Proslogium and Monologium).
+"Anselm of Canterbury: Cur Deus Homo":
+  status: added
+  note: In anselm.

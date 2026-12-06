@@ -2891,6 +2891,674 @@ works:
   - path: fathers/Schaff_NPNF2-09_Hilary-of-Poitiers_John-of-Damascus.xml
     url: https://ccel.org/ccel/s/schaff/npnf209.xml
     sha256: b07e2fac0851444a42d2bbd11d39eb7384c518f6fd79e64b7f7bdc404e8a3cc7
+- id: watson_commandments
+  kind: work
+  author: 'Thomas Watson'
+  title: 'The Ten Commandments'
+  cite:
+    abbr: 'Ten Commandments'
+  display: 'Thomas Watson, The Ten Commandments (1692)'
+  year: 1692
+  tradition: 'English Puritan'
+  category: theology/systematic
+  tags:
+  - reformed
+  - puritan
+  - westminster
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Commandment]
+    retitle:
+      '1.2 Love': 'Love'
+      '1.3 The Preface to the Commandments': 'The Preface to the Commandments'
+      '1.4 The Right Understanding of the Law': 'The Right Understanding of the Law'
+      '2. The Ten Commandments': 'The Ten Commandments'
+      '2.1 The First Commandment': 'The First Commandment'
+      '2.2 The Second Commandment': 'The Second Commandment'
+      '2.3 The Third Commandment': 'The Third Commandment'
+      '2.4 The Fourth Commandment': 'The Fourth Commandment'
+      '2.5 The Fifth Commandment': 'The Fifth Commandment'
+      '2.6 The Sixth Commandment': 'The Sixth Commandment'
+      '2.7 The Seventh Commandment': 'The Seventh Commandment'
+      '2.8 The Eighth Commandment': 'The Eighth Commandment'
+      '2.9 The Ninth Commandment': 'The Ninth Commandment'
+      '2.10 The Tenth Commandment': 'The Tenth Commandment'
+      '3. The Law and Sin': 'The Law and Sin'
+      '3.1 Man''s Inability to keep the Moral Law': 'Man''s Inability to keep the Moral Law'
+      '3.2 Degrees of Sin': 'Degrees of Sin'
+      '3.3 The Wrath of God': 'The Wrath of God'
+      '4. The Way of Salvation': 'The Way of Salvation'
+      '4.1 Faith': 'Faith'
+      '4.2 Repentance': 'Repentance'
+      '4.3 The Word': 'The Word'
+      '4.4 Baptism': 'Baptism'
+      '4.5 The Lord''s Supper': 'The Lord''s Supper'
+      '4.6 Prayer': 'Prayer'
+  files:
+  - path: theology/systematic/Watson_The-Ten-Commandments.xml
+    url: https://ccel.org/ccel/w/watson/commandments.xml
+    sha256: 88f65cbe3a515841a14ecd7c982880b528a32c4420ac71169485ef54ccdb89d6
+- id: watson_prayer
+  kind: work
+  author: 'Thomas Watson'
+  title: 'The Lord''s Prayer'
+  cite:
+    abbr: 'Lord''s Prayer'
+  display: 'Thomas Watson, The Lord''s Prayer (1692)'
+  year: 1692
+  tradition: 'English Puritan'
+  category: theology/systematic
+  tags:
+  - reformed
+  - puritan
+  - westminster
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Petition]
+  files:
+  - path: theology/systematic/Watson_The-Lords-Prayer.xml
+    url: https://ccel.org/ccel/w/watson/prayer.xml
+    sha256: 9f14813ac77f4a44ce08b63ec6343ec8f59f006df7f80f11fcf87926730468ca
+- id: anselm
+  kind: work
+  author: 'Anselm of Canterbury'
+  title: 'Proslogium; Monologium; Cur Deus Homo'
+  cite:
+    abbr: 'Anselm'
+  display: 'Anselm of Canterbury, Proslogium; Monologium; Cur Deus Homo (1077–98 (tr. S. N. Deane, 1903))'
+  year: 1098
+  tradition: 'Medieval (Latin)'
+  category: theology/monographs
+  tags:
+  - medieval
+  - catholic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Work, Chapter]
+  files:
+  - path: theology/monographs/Anselm_Proslogium-Monologium-Cur-Deus-Homo.xml
+    url: https://ccel.org/ccel/a/anselm/basic_works.xml
+    sha256: 7fc7dbf6838c7cc9f395310e130e7f27957b2d52d09ce74ef43facd476f04a22
+- id: owen_indwelling
+  kind: work
+  author: 'John Owen'
+  title: 'Indwelling Sin in Believers'
+  cite:
+    abbr: 'Indwelling Sin'
+  display: 'John Owen, Indwelling Sin in Believers (The Nature, Power, Deceit, and Prevalency of the Remainders of Indwelling Sin in Believers, 1667)'
+  year: 1667
+  tradition: 'Reformed (Puritan)'
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter]
+  files:
+  - path: practical/Owen_Indwelling-Sin.xml
+    url: https://ccel.org/ccel/o/owen/indwellingsin.xml
+    sha256: d96a21545e33e34ec0cfb1af8f1fad92faa395082bd596ba44d7a1be7adaa6c5
+- id: owen_pneuma
+  kind: work
+  author: 'John Owen'
+  title: 'Pneumatologia: A Discourse Concerning the Holy Spirit'
+  cite:
+    abbr: 'Pneumatologia'
+  display: 'John Owen, Pneumatologia: A Discourse Concerning the Holy Spirit (1674–93)'
+  year: 1674
+  tradition: 'Reformed (Puritan)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Book, Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Owen_Pneumatologia.xml
+    url: https://ccel.org/ccel/o/owen/pneum.xml
+    sha256: ebbdf6e0de85a876456dc9fa7a2fd9da5e2b58f65a486b82fcc8b147e8b08d9a
+- id: melanchthon_apology
+  kind: work
+  author: 'Philip Melanchthon'
+  title: 'Apology of the Augsburg Confession'
+  cite:
+    abbr: 'Apology'
+  display: 'Philip Melanchthon, Apology of the Augsburg Confession (1531; tr. Bente and Dau, Triglot Concordia, 1921)'
+  year: 1531
+  tradition: 'Lutheran'
+  category: standards/confessions
+  tags:
+  - lutheran
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Article, Section]
+    retitle:
+      'iii': 'Article I. Of God (and Article II, Of Original Sin)'
+      'iv': 'Article III. Of Christ'
+      'v': 'Article IV. Of Justification: What Is Justifying Faith?'
+      'vi': 'Justification, continued: That Faith in Christ Justifies'
+      'vii': 'Justification, continued: Remission of Sins by Faith Alone in Christ'
+      'viii': 'Justification, continued: Of Love and the Fulfilling of the Law'
+      'ix': 'Justification, continued: Reply to the Arguments of the Adversaries'
+      'x': 'Justification, continued: James on Faith and Works'
+      'xi': 'Justification, continued: The Scholastics'' Way of Justification'
+      'xii': 'Justification, continued: Merit and Luke 17:10'
+      'xiii': 'Articles VII and VIII. Of the Church'
+      'xiv': 'Article IX. Of Baptism'
+      'xv': 'Article X. Of the Holy Supper'
+      'xvi': 'Article XI. Of Confession'
+      'xvii': 'Article XII. Of Repentance'
+      'xviii': 'Repentance, continued: Of Confession and Satisfaction'
+      'xix': 'Repentance, continued: Satisfactions Obscure Repentance and Grace'
+      'xx': 'Article XIII. Of the Number and Use of the Sacraments'
+      'xxi': 'Article XIV. Of Ecclesiastical Order'
+      'xxii': 'Article XV. Of Human Traditions in the Church'
+      'xxiii': 'Article XVI. Of Political Order'
+      'xxiv': 'Article XVII. Of Christ''s Return to Judgment'
+      'xxv': 'Article XVIII. Of Free Will'
+      'xxvi': 'Article XIX. Of the Cause of Sin'
+      'xxvii': 'Article XX. Of Good Works'
+      'xxviii': 'Article XXI. Of the Invocation of Saints'
+      'xxix': 'Article XXII. Of Both Kinds in the Lord''s Supper'
+      'xxx': 'Article XXIII. Of the Marriage of Priests'
+      'xxxi': 'Article XXIV. Of the Mass'
+      'xxxii': 'The Mass, continued: What a Sacrifice Is'
+      'xxxiii': 'The Mass, continued: What the Fathers Thought concerning Sacrifice'
+      'xxxiv': 'The Mass, continued: The Use of the Sacrament'
+      'xxxv': 'The Mass, continued: Of the Term Mass'
+      'xxxvi': 'The Mass, continued: Of the Mass for the Dead'
+      'xxxvii': 'Article XXVII. Of Monastic Vows'
+      'xxxviii': 'Article XXVIII. Of Ecclesiastical Power'
+      'xxxix': 'Conclusion'
+  files:
+  - path: standards/confessions/Melanchthon_Apology-of-the-Augsburg-Confession.xml
+    url: https://ccel.org/ccel/m/melanchthon/apology.xml
+    sha256: 1bdd489be2abddd751d6aa5860827150e3fceedb0878282a9987c816ff874a20
+- id: luther_smalcald
+  kind: work
+  author: 'Martin Luther'
+  title: 'The Smalcald Articles'
+  cite:
+    abbr: 'Smalcald Articles'
+  display: 'Martin Luther, The Smalcald Articles (1537; tr. Bente and Dau, Triglot Concordia, 1921)'
+  year: 1537
+  tradition: 'Lutheran'
+  category: standards/confessions
+  tags:
+  - lutheran
+  - reformation
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Article]
+  files:
+  - path: standards/confessions/Luther_Smalcald-Articles.xml
+    url: https://ccel.org/ccel/l/luther/smalcald.xml
+    sha256: 7abe80b607c6095adf7427123671de206e1cf6b50afd9c966b942380ccc65270
+- id: fisher_marrow
+  kind: work
+  author: 'Edward Fisher'
+  title: 'The Marrow of Modern Divinity'
+  cite:
+    abbr: 'Marrow'
+  display: 'Edward Fisher, The Marrow of Modern Divinity (1645–49 (with Thomas Boston''s notes))'
+  year: 1645
+  tradition: 'Reformed (English Puritan; Scottish Marrow controversy)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - puritan
+  - scottish
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Fisher_The-Marrow-of-Modern-Divinity.xml
+    url: https://ccel.org/ccel/f/fisher_e/marrow.xml
+    sha256: de97d8f0fcc1302433efdd1d641bc30a8f08360b612a521c024e86fc41b5e86b
+- id: npnf1_01
+  kind: work
+  author: 'Augustine of Hippo'
+  title: 'Nicene and Post-Nicene Fathers, Series I, vol. 1: The Confessions and Letters of St. Augustine'
+  cite:
+    abbr: 'NPNF1 1'
+  display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 1: The Confessions and Letters of St. Augustine (397–430 (tr. 1886))'
+  year: 397
+  tradition: 'Ancient church (Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    skip: ['Index of Subjects$']
+    retitle:
+      'I_1': 'Book I'
+      'II_1': 'Book II'
+      'vi.III': 'Book III'
+      'vi.IV': 'Book IV'
+      'vi.V': 'Book V'
+      'vi.VI': 'Book VI'
+      'vi.VII': 'Book VII'
+      'vi.VIII': 'Book VIII'
+      'vi.IX': 'Book IX'
+      'vi.X': 'Book X'
+      'vi.XI': 'Book XI'
+      'vi.XII': 'Book XII'
+      'vi.XIII': 'Book XIII'
+  files:
+  - path: fathers/Schaff_NPNF1-01_Augustine_Confessions-and-Letters.xml
+    url: https://ccel.org/ccel/s/schaff/npnf101.xml
+    sha256: 5a251ba0e3ef934821f3998ba1e3ab52ea40dae02ced15fbd36bb111fd81afc0
+- id: npnf1_02
+  kind: work
+  author: 'Augustine of Hippo'
+  title: 'Nicene and Post-Nicene Fathers, Series I, vol. 2: City of God and Christian Doctrine'
+  cite:
+    abbr: 'NPNF1 2'
+  display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 2: City of God and Christian Doctrine (397–426 (tr. 1887))'
+  year: 413
+  tradition: 'Ancient church (Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    skip: ['^Subject Index']
+    retitle:
+      'iv.ii': 'Book I. Augustin censures the pagans, who attributed the calamities of the world, and especially the recent sack of Rome by the Goths, to the Christian religion, and its prohibition of the worship of the gods'
+      'II_1': 'Book II. A review of the calamities suffered by the Romans before the time of Christ, showing that their gods had plunged them into corruption and vice'
+      'iv.III': 'Book III. The external calamities of Rome'
+      'iv.IV': 'Book IV. That empire was given to Rome not by the gods, but by the One True God'
+      'iv.V': 'Book V. Of fate, freewill, and God’s prescience, and of the source of the virtues of the ancient Romans'
+      'iv.VI': 'Book VI. Of Varro’s threefold division of theology, and of the inability of the gods to contribute anything to the happiness of the future life'
+      'iv.VII': 'Book VII. Of the ‘select gods’ of the civil theology, and that eternal life is not obtained by worshipping them'
+      'iv.VIII': 'Book VIII. Some account of the Socratic and Platonic philosophy, and a refutation of the doctrine of Apuleius that the demons should be worshipped as mediators between gods and men'
+      'iv.IX': 'Book IX. Of those who allege a distinction among demons, some being good and others evil'
+      'iv.X': 'Book X. Porphyry’s doctrine of redemption'
+      'iv.XI': 'Book XI. Augustin passes to the second part of the work, in which the origin, progress, and destinies of the earthly and heavenly cities are discussed.—Speculations regarding the creation of the world'
+      'iv.XII': 'Book XII. Of the creation of angels and men, and of the origin of evil'
+      'iv.XIII': 'Book XIII. That death is penal, and had its origin in Adam’s sin'
+      'iv.XIV': 'Book XIV. Of the punishment and results of man’s first sin, and of the propagation of man without lust'
+      'iv.XV': 'Book XV. The progress of the earthly and heavenly cities traced by the sacred history'
+      'iv.XVI': 'Book XVI. The history of the city of God from Noah to the time of the kings of Israel'
+      'iv.XVII': 'Book XVII. The history of the city of God from Noah to the time of the kings of Israel'
+      'iv.XVIII': 'Book XVIII. A parallel history of the earthly and heavenly cities from the time of Abraham to the end of the world'
+      'iv.XIX': 'Book XIX. A review of the philosophical opinions regarding the Supreme Good, and a comparison of these opinions with the Christian belief regarding happiness'
+      'iv.XX': 'Book XX. Of the last judgment, and the declarations regarding it in the Old and New Testaments'
+      'iv.XXI': 'Book XXI. Of the eternal punishment of the wicked in hell, and of the various objections urged against it'
+      'iv.XXII': 'Book XXII. Of the eternal happiness of the saints, the resurrection of the body, and the miracles of the early Church'
+      'v.iv': 'Book I. Containing a General View of the Subjects Treated in Holy Scripture'
+      'v.v': 'Book II'
+      'v.vi': 'Book III'
+      'IV_1': 'Book IV'
+  files:
+  - path: fathers/Schaff_NPNF1-02_Augustine_City-of-God-and-Christian-Doctrine.xml
+    url: https://ccel.org/ccel/s/schaff/npnf102.xml
+    sha256: b8ca21dfa7d553681651f85197064b0fe52ae6c17e5e17252df9301536a4ae2a
+- id: npnf1_03
+  kind: work
+  author: 'Augustine of Hippo'
+  title: 'Nicene and Post-Nicene Fathers, Series I, vol. 3: On the Holy Trinity; Doctrinal and Moral Treatises'
+  cite:
+    abbr: 'NPNF1 3'
+  display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 3: On the Holy Trinity; Doctrinal and Moral Treatises (c. 400–420 (tr. 1887))'
+  year: 400
+  tradition: 'Ancient church (Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    skip: ['^Subject Indexes']
+  files:
+  - path: fathers/Schaff_NPNF1-03_Augustine_On-the-Trinity-and-Doctrinal-Treatises.xml
+    url: https://ccel.org/ccel/s/schaff/npnf103.xml
+    sha256: 410f240f8105bb6097316a54a867fa5a4ae02c0d3d03606aefc2df71f5bfc455
+- id: npnf1_05
+  kind: work
+  author: 'Augustine of Hippo'
+  title: 'Nicene and Post-Nicene Fathers, Series I, vol. 5: Anti-Pelagian Writings'
+  cite:
+    abbr: 'NPNF1 5'
+  display: 'Augustine of Hippo, Nicene and Post-Nicene Fathers, Series I, vol. 5: Anti-Pelagian Writings (412–429 (tr. 1887))'
+  year: 412
+  tradition: 'Ancient church (Latin)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+  files:
+  - path: fathers/Schaff_NPNF1-05_Augustine_Anti-Pelagian-Writings.xml
+    url: https://ccel.org/ccel/s/schaff/npnf105.xml
+    sha256: 224f0e6a188ddfe691c1433c8db9a883755a9f030b71fede644d4af6c18ee63f
+- id: npnf2_04
+  kind: work
+  author: 'Athanasius of Alexandria'
+  title: 'Nicene and Post-Nicene Fathers, Series II, vol. 4: Athanasius, Select Works and Letters'
+  cite:
+    abbr: 'NPNF2 4'
+  display: 'Athanasius of Alexandria, Nicene and Post-Nicene Fathers, Series II, vol. 4: Athanasius, Select Works and Letters (c. 318–373 (tr. 1892))'
+  year: 318
+  tradition: 'Ancient church (Greek)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  - orthodox
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+    skip: ['^Second Title Page', '^Index of Subjects']
+  files:
+  - path: fathers/Schaff_NPNF2-04_Athanasius_Select-Works-and-Letters.xml
+    url: https://ccel.org/ccel/s/schaff/npnf204.xml
+    sha256: bd625a0fa4f5ddd4b2fa13fcee753de8832ea4b316625e0e06454beb81cfa652
+- id: npnf2_14
+  kind: work
+  author: 'Henry R. Percival (ed.)'
+  title: 'Nicene and Post-Nicene Fathers, Series II, vol. 14: The Seven Ecumenical Councils'
+  cite:
+    abbr: 'NPNF2 14'
+  display: 'Henry R. Percival (ed.), Nicene and Post-Nicene Fathers, Series II, vol. 14: The Seven Ecumenical Councils (325–787 (ed. 1900))'
+  year: 325
+  tradition: 'Ancient church (ecumenical councils)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  - ecumenical
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Council, Part, Canon, Section]
+  files:
+  - path: fathers/Schaff_NPNF2-14_The-Seven-Ecumenical-Councils.xml
+    url: https://ccel.org/ccel/s/schaff/npnf214.xml
+    sha256: 4ae3cb29edcb7b8e58bb9246049243c464b6839f88f6730f98b80122770b9bb4
+- id: anf_01
+  kind: work
+  author: 'Alexander Roberts and James Donaldson (eds.)'
+  title: 'Ante-Nicene Fathers, vol. 1: The Apostolic Fathers with Justin Martyr and Irenaeus'
+  cite:
+    abbr: 'ANF 1'
+  display: 'Alexander Roberts and James Donaldson (eds.), Ante-Nicene Fathers, vol. 1: The Apostolic Fathers with Justin Martyr and Irenaeus (c. 95–190 (tr. 1885))'
+  year: 95
+  tradition: 'Ancient church (Greek)'
+  category: fathers
+  tags:
+  - ancient
+  - patristic
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Book, Chapter, Section]
+  files:
+  - path: fathers/Schaff_ANF-01_Apostolic-Fathers-Justin-Martyr-Irenaeus.xml
+    url: https://ccel.org/ccel/s/schaff/anf01.xml
+    sha256: 8012ea0e35b497d2fbd783f9d4fd7b3a27d98c6dc66fd427b50d7312e6dd45af
+- id: westcott_hebrews
+  kind: work
+  author: 'B. F. Westcott'
+  title: 'The Epistle to the Hebrews: The Greek Text with Notes and Essays'
+  cite:
+    abbr: 'Westcott, Hebrews'
+  display: 'B. F. Westcott, The Epistle to the Hebrews: The Greek Text with Notes and Essays (1889)'
+  year: 1889
+  tradition: 'Anglican'
+  category: commentaries
+  tags:
+  - anglican
+  - 19th-century
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Chapter, Section]
+    retitle:
+      'i': 'Introduction: Text.'
+      'ii': 'Introduction: Title.'
+      'iii': 'Introduction: Position.'
+      'iv': 'Introduction: Original Language.'
+      'v': 'Introduction: Destination.'
+      'vi': 'Introduction: Date.'
+      'vii': 'Introduction: The Place of Writing.'
+      'viii': 'Introduction: Style and Language.'
+      'ix': 'Introduction: The Plan.'
+      'x': 'Introduction: Characteristics.'
+      'xi': 'Introduction: History and Authorship of the Epistle.'
+      'xii': 'Introduction: The Epistle to the Hebrews and the Epistle of Barnabas.'
+      'xiii': 'Chapter 1. Hebrews 1'
+      'xiv': 'Chapter 2. Hebrews 2'
+      'xv': 'Chapter 3. Hebrews 3'
+      'xvi': 'Chapter 4. Hebrews 4'
+      'xvii': 'Chapter 5. Hebrews 5'
+      'xviii': 'Chapter 6. Hebrews 6'
+      'xix': 'Chapter 7. Hebrews 7'
+      'xx': 'Chapter 8. Hebrews 8'
+      'xxi': 'Chapter 9. Hebrews 9'
+      'xxii': 'Chapter 10. Hebrews 10'
+      'xxiii': 'Chapter 11. Hebrews 11'
+      'xxiv': 'Chapter 12. Hebrews 12'
+      'xxv': 'Chapter 13. Hebrews 13'
+  files:
+  - path: commentaries/Westcott_The-Epistle-to-the-Hebrews.xml
+    url: https://ccel.org/ccel/w/westcott/epistlehebrews.xml
+    sha256: 8c07aee8a06bdd7bb7b9c90412ba16621dcb610637781c07eef7169b95b16b66
+- id: edwards_works1
+  kind: work
+  author: 'Jonathan Edwards'
+  title: 'The Works of Jonathan Edwards, vol. 1'
+  cite:
+    abbr: 'Edwards, Works 1'
+  display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 1 (1834 (ed. Edward Hickman))'
+  year: 1834
+  tradition: 'Reformed (New England)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - congregational
+  - american
+  - 18th-century
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Work, Part, Chapter, Section]
+    retitle:
+      'i': 'Memoir of Jonathan Edwards (Sereno Dwight)'
+  files:
+  - path: theology/monographs/Edwards_Works_Vol-1.xml
+    url: https://ccel.org/ccel/e/edwards/works1.xml
+    sha256: d39d31233027c469e6d96b11f0642bed5732fddca3fd40358a0f0806c47d0303
+- id: edwards_works2
+  kind: work
+  author: 'Jonathan Edwards'
+  title: 'The Works of Jonathan Edwards, vol. 2'
+  cite:
+    abbr: 'Edwards, Works 2'
+  display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 2 (1834 (ed. Edward Hickman))'
+  year: 1834
+  tradition: 'Reformed (New England)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - congregational
+  - american
+  - 18th-century
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Work, Part, Chapter, Section]
+  files:
+  - path: theology/monographs/Edwards_Works_Vol-2.xml
+    url: https://ccel.org/ccel/e/edwards/works2.xml
+    sha256: bb5273b35e77ce98d1edb12e5e4d3d5c1ebd9f9b00a0a6536b1be19e9e6932d2
+- id: flavel_method
+  kind: work
+  author: 'John Flavel'
+  title: 'The Method of Grace'
+  cite:
+    abbr: 'Method of Grace'
+  display: 'John Flavel, The Method of Grace (1681)'
+  year: 1681
+  tradition: 'Reformed (English Puritan)'
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  pages: none
+  page_note: 'This CCEL edition has no page numbers; cite by its divisions.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Sermon]
+  files:
+  - path: practical/Flavel_The-Method-of-Grace.xml
+    url: https://ccel.org/ccel/f/flavel/grace.xml
+    sha256: c044cad334d574b0cf52c936d6179a978c5c9a86bf7d8f51c4b3246a617f40cf
+- id: kuyper_spirit
+  kind: work
+  author: 'Abraham Kuyper'
+  title: 'The Work of the Holy Spirit'
+  cite:
+    abbr: 'Work of the Holy Spirit'
+  display: 'Abraham Kuyper, The Work of the Holy Spirit (1888 (tr. Henri De Vries, 1900))'
+  year: 1888
+  tradition: 'Dutch Reformed (neo-Calvinist)'
+  category: theology/monographs
+  tags:
+  - reformed
+  - dutch-reformed
+  - 19th-century
+  pages: printed
+  page_note: 'Print pages of the edition CCEL transcribed, from its page breaks.'
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Volume, Chapter, Section]
+    skip: ['^Subject Index']
+  files:
+  - path: theology/monographs/Kuyper_The-Work-of-the-Holy-Spirit.xml
+    url: https://ccel.org/ccel/k/kuyper/holy_spirit.xml
+    sha256: 88e7fec6d0d66041bfc479629ceff0b5db9e29a5ec4e866792d9620438e61e75
 - id: wcf
   kind: work
   author: Westminster Assembly

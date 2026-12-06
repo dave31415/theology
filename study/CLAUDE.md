@@ -46,14 +46,25 @@ The library holds:
   - Bavinck, *The Wonderful Works of God*;
   - Boyce (Baptist, 1887);
   - Grudem (Evangelical/Reformed Baptist, 1994);
-  - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism;
+  - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism, with its
+    two companions, *The Ten Commandments* (WSC 39–81) and *The Lord's Prayer* (WSC 98–107);
   - Aquinas, *Summa Theologica* (Roman Catholic, 1265–74, the 1920 Dominican translation),
     cited by part, question and article.
 - **Monographs** (`theology/monographs`): Edwards, *Freedom of the Will*; Owen, *The Death of
   Death in the Death of Christ* (on the extent of the atonement); Arminius, *Works* (3 volumes,
   the Arminian case in its founder's words, including his *Declaration of Sentiments*); Owen,
   *The Doctrine of Justification by Faith* (1677, the classic Reformed treatment of imputed
-  righteousness, with chapters on Rom. 3–5 and on James 2); N. T. Wright, "Jesus' Resurrection and
+  righteousness, with chapters on Rom. 3–5 and on James 2); Owen, *Pneumatologia* (1674–93,
+  the Holy Spirit: his person, regeneration, sanctification, illumination and Scripture, prayer,
+  the Comforter and spiritual gifts); Kuyper, *The Work of the Holy Spirit* (1888, tr. 1900);
+  Fisher, *The Marrow of Modern Divinity* (1645, with Thomas Boston's notes: law and gospel, the
+  covenants, and the Scottish Marrow controversy); Anselm, *Proslogium*, *Monologium* and
+  *Cur Deus Homo* (the ontological argument; why God became man, the satisfaction view of the
+  atonement); *The Works of Jonathan Edwards* (2 vols., 1834 edition: Dwight's memoir, *The End
+  for Which God Created the World*, *The Nature of True Virtue*, *Original Sin*, *Religious
+  Affections* again, *A History of the Work of Redemption*, *Justification by Faith Alone* and
+  the other discourses, the revival writings, the sermons, including "Sinners in the Hands of an
+  Angry God", and *Notes on the Bible*); N. T. Wright, "Jesus' Resurrection and
   Christian Origins" (2002, an essay; the owner's copy only).
 - **Confessions:**
   - the WCF (PCA text);
@@ -61,7 +72,11 @@ The library holds:
   - the Belgic Confession and the Canons of Dort;
   - the Scots Confession and the Second Helvetic Confession;
   - the Thirty-Nine Articles;
-  - the Savoy Declaration and the 1689 London Baptist Confession.
+  - the Savoy Declaration and the 1689 London Baptist Confession;
+  - the Lutheran confessions: Melanchthon's *Apology of the Augsburg Confession* (1531, the
+    Lutheran case on justification, the church, the sacraments and the Mass, article by article)
+    and Luther's *Smalcald Articles* (1537). The Augsburg Confession itself and the Formula of
+    Concord are in Schaff's *Creeds* vol. 3.
 - **Catechisms:**
   - the WSC and WLC (PCA text);
   - the Heidelberg Catechism;
@@ -76,8 +91,10 @@ The library holds:
   - Jamieson, Fausset and Brown on the whole Bible (1871);
   - Barnes, *Notes on the New Testament* (New School Presbyterian, verse by verse);
   - Hodge on Ephesians (1856);
-  - Wesley, *Notes on the Bible* (Methodist, 1755–66), by chapter.
-  Each is split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
+  - Wesley, *Notes on the Bible* (Methodist, 1755–66), by chapter;
+  - Westcott, *The Epistle to the Hebrews* (Anglican, 1889: the Greek text, with notes by chapter
+    and essays), cited by chapter, not split by verse.
+  The others are split into sections on a passage ("Calvin on Romans 8:28"), so `st commentary` finds
   them by reference.
 - **Reference:** Easton's *Bible Dictionary* (1897); Smith's *Bible Dictionary* (1863, fuller,
   with longer entries on peoples, places and customs); Hitchcock's *Bible Names*.
@@ -95,19 +112,31 @@ The library holds:
   - Butler, *The Analogy of Religion*;
   - Paley, *A View of the Evidences of Christianity* (1794): the historical case for the
     Gospels and the apostles' testimony, with a chapter on the discrepancies between the Gospels.
-- **Church Fathers** (`fathers`): the *Nicene and Post-Nicene Fathers*, Series II, vol. 1:
-  Eusebius, *Church History* (the church from the apostles to Constantine) and *Life of
-  Constantine*; vol. 9: Hilary
-  of Poitiers (*On the Trinity*, *On the Councils*) and John of Damascus, *Exposition of the
-  Orthodox Faith* (the classic Eastern summary of doctrine).
+- **Church Fathers** (`fathers`):
+  - *Ante-Nicene Fathers* vol. 1: the Apostolic Fathers (Clement, Ignatius, Polycarp, the
+    Didache's world, Barnabas, Papias, Diognetus), Justin Martyr and Irenaeus, *Against Heresies*;
+  - Augustine, in the *Nicene and Post-Nicene Fathers*, Series I: vol. 1, the *Confessions* and
+    letters; vol. 2, *The City of God* and *On Christian Doctrine*; vol. 3, *On the Trinity*, the
+    *Enchiridion* and the doctrinal and moral treatises; vol. 5, the anti-Pelagian writings (on
+    grace, free will, original sin, perseverance and *The Predestination of the Saints*: the
+    patristic root of the Reformed doctrine of grace);
+  - Athanasius, *Select Works and Letters* (NPNF Series II, vol. 4): *On the Incarnation*,
+    *Against the Arians*, *De Decretis* and the *Life of Antony*;
+  - *The Seven Ecumenical Councils* (Series II, vol. 14): the creeds, definitions and canons
+    from Nicaea (325) to Nicaea II (787), with the acts and the editor's introductions;
+  - Series II, vol. 1: Eusebius, *Church History* (the church from the apostles to Constantine)
+    and *Life of Constantine*; vol. 9: Hilary of Poitiers (*On the Trinity*, *On the Councils*)
+    and John of Damascus, *Exposition of the Orthodox Faith* (the classic Eastern summary of
+    doctrine).
 - **History:** Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation);
   Schaff, *Creeds of Christendom*: vol. 1 (the history of the creeds), vol. 2 (the Greek and
   Latin creeds: the early rules of faith, the Eastern Orthodox confessions, Trent and Vatican I)
   and vol. 3 (the Protestant creeds: Augsburg, Luther's Small Catechism, the Formula of Concord,
   the Reformed confessions, the Methodist Articles and later statements). Use vols. 2–3 to give
   Lutheran, Roman Catholic and Orthodox teaching in their own confessions' words.
-- **Practical divinity:** Owen, *Of the Mortification of Sin* and *Of Temptation* (on Matt. 26:41,
-  watching that we enter not into temptation); Edwards, *Religious Affections*;
+- **Practical divinity:** Owen, *Of the Mortification of Sin*, *Of Temptation* (on Matt. 26:41,
+  watching that we enter not into temptation) and *Indwelling Sin* (1667, on Rom. 7:21);
+  Flavel, *The Method of Grace* (1681, sermons on how the Spirit applies Christ's redemption); Edwards, *Religious Affections*;
   Ryle, *Holiness*; Wesley, *Sermons on Several Occasions* (the Methodist standard sermons);
   Bunyan, *The Pilgrim's Progress* (1678–84). Bunyan is allegory: use him to show how a truth
   is lived (the burden lost at the Cross, Giant Despair, the River), not to define doctrine, and

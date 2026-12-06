@@ -172,6 +172,7 @@ class Work:
     dates: list[str] = field(default_factory=list)
     topics: dict[str, int] = field(default_factory=dict)
     in_library: str | None = None       # the catalog work ID, if the library has it
+    ccel: str | None = None             # its path on CCEL (sources/ccel_titles.yaml), if there
     decision: dict | None = None
 
     @property
@@ -188,6 +189,18 @@ def library_match(author: str, title: str) -> str | None:
             continue
         if _same(t, _words(e.title)) and (not s or s in _words(e.author or "") or s in _words(e.display)):
             return wid
+    return None
+
+
+def ccel_match(author: str, title: str, titles: list[dict] | None = None) -> str | None:
+    """The work's CCEL path, if CCEL has it in English (sources/ccel_titles.yaml)."""
+    from st import ccel_titles
+    t, s = _words(title), surname(author)
+    for e in ccel_titles.load() if titles is None else titles:
+        if e.get("language") or not s:
+            continue
+        if s in _words(e.get("author") or "") and _same(t, _words(e["title"])):
+            return e["ccel"]
     return None
 
 
@@ -213,6 +226,7 @@ def merge(found: list[tuple[str, list[dict]]], decisions: dict) -> list[Work]:
                 w.year = b["year"]
     for w in works:
         w.in_library = library_match(w.author, w.title)
+        w.ccel = None if w.in_library else ccel_match(w.author, w.title)
         w.decision = next((v for d, v in decisions.items()
                            if same_work(_split_decision(d), (w.author, w.title))), None)
     # most often suggested first; among equals, most recently suggested first
@@ -235,7 +249,8 @@ def render(works: list[Work], sections_seen: int) -> str:
     def line(w: Work) -> str:
         year = f" ({w.year})" if w.year else ""
         last = max(w.dates) if w.dates else "?"
-        return f"| {w.count} | {w.author}, *{w.title}*{year} | {w.status} | {topics(w)} | {last} |"
+        status = w.status + (f"; **on CCEL** (`{w.ccel}`)" if w.ccel else "")
+        return f"| {w.count} | {w.author}, *{w.title}*{year} | {status} | {topics(w)} | {last} |"
 
     head = "| Times | Work | Copyright | Suggested for | Last |\n|---|---|---|---|---|"
     todo = [w for w in works if not w.in_library and not w.decision]
@@ -253,6 +268,10 @@ def render(works: list[Work], sections_seen: int) -> str:
         f"## To consider ({len(todo)})",
         "",
     ]
+    ready = [w for w in todo if w.ccel]
+    if ready:
+        out += [f"On CCEL, ready to add with the CCEL importer ({len(ready)}): "
+                + "; ".join(f"{w.author}, *{w.title}*" for w in ready) + ".", ""]
     repeat = [w for w in todo if w.count > 1]
     once = [w for w in todo if w.count == 1]
     if repeat:

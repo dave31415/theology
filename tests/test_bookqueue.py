@@ -96,3 +96,10 @@ def test_key_and_status():
     assert bq.Work("x", "y", 2004).status == "in copyright"
     assert bq._parse('Here: {"books": [{"author": "A", "title": "T"}]}') == [{"author": "A", "title": "T"}]
     assert bq._parse("no json") == []
+
+
+def test_ccel_match():
+    titles = [{"ccel": "fisher_e/marrow", "title": "Marrow of Modern Divinity", "author": "Edward Fisher"},
+              {"ccel": "x/y", "title": "Marrow of Modern Divinity", "author": "Edward Fisher", "language": "Dutch"}]
+    assert bq.ccel_match("Edward Fisher", "The Marrow of Modern Divinity", titles) == "fisher_e/marrow"
+    assert bq.ccel_match("Thomas Boston", "The Marrow of Modern Divinity", titles) is None
