@@ -1,0 +1,4 @@
+# Public key the nightly backups are encrypted to (deploy/backup.sh). The private key is the
+# owner's: in LastPass and ~/.config/theo/backup-key.txt. Safe to publish. A classic X25519
+# key: the server's age (Ubuntu 24.04, 1.1) can't use the newer post-quantum ones.
+age1lhjm4aajyspjp967pgq7wzsfgjsh0ngxlkzj47ftg03y4gfcv95q6wq8sk

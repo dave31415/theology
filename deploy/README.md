@@ -93,7 +93,33 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
 - **Feedback** from friends: `data/feedback.md`
 - **What to back up:** `data/` except `theology.db` and `vectors/` (which you can push again):
   `app.db` (accounts), `conversations/`, `claude/` (to continue conversations), `usage.db`,
-  `llm_cache.db`, `feedback.md`. Lightsail's automatic snapshots cover all of it.
+  `feedback.md`; `llm_cache.db` is only a cache. The nightly backup below copies these.
+
+## Backups
+
+Every night at 04:15 UTC `deploy/backup.sh` copies what exists only on the server (the list
+above) to a private bucket (Lightsail object storage, `theo-store-66` in us-east-1), as
+`backups/theo-YYYY-MM-DD.tar.zst.age`, and keeps 30 days. Each copy is encrypted to the public key
+in `deploy/backup-recipient.txt`: the server can make backups but can't read them. The private key
+is in LastPass ("Theo backup key") and `~/.config/theo/backup-key.txt` on the owner's machine;
+without it no backup can be opened, so keep both.
+
+Setting it up (once):
+1. Create the bucket (Lightsail › Storage › Create bucket, private) and an access key on its
+   Permissions tab; save the key in LastPass.
+2. `deploy/backup-key.sh`: asks for the bucket, region and key, puts them on the server
+   (`/etc/theo-backup/aws.env`, root-only) and checks they work.
+3. On the server: `sudo apt-get install -y age`, then install the nightly job:
+   `scp deploy/backup.cron $THEO_SERVER:/tmp/ && ssh $THEO_SERVER 'sudo install -m 644 /tmp/backup.cron /etc/cron.d/theo-backup'`.
+4. Run it once: `ssh $THEO_SERVER sudo /opt/theo/deploy/backup.sh`. Its log is `data/backup.log`.
+
+Restoring (to see what a backup holds, or to rebuild the server's data):
+```sh
+aws s3 cp s3://theo-store-66/backups/theo-2026-12-06.tar.zst.age .     # or download it in Lightsail
+age -d -i ~/.config/theo/backup-key.txt theo-2026-12-06.tar.zst.age | zstd -d | tar -xf -
+```
+That gives a `data/` folder; to restore the server, stop Theo, copy its files over
+`/opt/theo/deploy/data/` and start it again.
 
 ## Who sees what
 

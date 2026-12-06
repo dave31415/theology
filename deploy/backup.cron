@@ -1,0 +1,3 @@
+# Nightly backup of the server's own data to the bucket (deploy/backup.sh): installed on the server
+# as /etc/cron.d/theo-backup (deploy/README.md). Before the book queue (04:30), at a quiet hour.
+15 4 * * * root /opt/theo/deploy/backup.sh >> /opt/theo/deploy/data/backup.log 2>&1
