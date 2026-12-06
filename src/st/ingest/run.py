@@ -36,6 +36,14 @@ def _creeds_json(wid: str):
     return creeds_json.build(catalog.path(wid), wid, e.title, e.year, e.category, e.cite.get("abbr", ""))
 
 
+def _web_essay(wid: str):
+    from st import catalog
+    from st.ingest.web_essay import build
+    e = catalog.work(wid)
+    return build(catalog.path(wid), wid, e.author, e.title, e.year, e.tradition, e.category,
+                 e.cite.get("abbr", ""), top=e.ingest.get("top", []))
+
+
 def _from_catalog() -> dict:
     """Works whose catalog entry says how to import them (ingest: {importer: ccel, ...}), so a
     CCEL book needs only its catalog entry."""
@@ -45,6 +53,9 @@ def _from_catalog() -> dict:
         how = e.ingest or {}
         if how.get("importer") == "creeds_json":
             out[wid] = partial(_creeds_json, wid)
+            continue
+        if how.get("importer") == "web_essay":
+            out[wid] = partial(_web_essay, wid)
             continue
         if how.get("importer") != "ccel":
             continue

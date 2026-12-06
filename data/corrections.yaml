@@ -14,3 +14,15 @@ hodge:
     find: "(Rom. vii. 1)"
     replace: "(Rom. viii. 1)"
     note: Same verse, same transcription error.
+
+wright_resurrection:
+  - node: wright_resurrection.s4
+    find: "chapter 16 verse 8.1 think"
+    replace: "chapter 16 verse 8. I think"
+    note: The web copy has "8.1 think" for "8. I think" (an OCR slip), not a footnote marker.
+  - node: wright_resurrection.s4
+    find: "after Jesus’ death*.21"
+    replace: "after Jesus’ death*."
+    note: >-
+      The web copy marks note 21 twice in one sentence: after "1 Corinthians 15" (kept, as note
+      21 is on its verses: "Vv. 3-9") and again at the sentence's end.

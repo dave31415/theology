@@ -2404,6 +2404,38 @@ works:
   - path: theology/monographs/Arminius_Works_Vol-3.xml
     url: https://ccel.org/ccel/a/arminius/works3.xml
     sha256: e8fb3d3ba06ac5ac5ffd3d1061f5f30cc83c7d5a17521e71d6d41036be282f4d
+- id: wright_resurrection
+  kind: work
+  author: N. T. Wright
+  title: Jesus’ Resurrection and Christian Origins
+  cite:
+    abbr: 'Resurrection and Christian Origins'
+  display: 'N. T. Wright, “Jesus’ Resurrection and Christian Origins” (2002)'
+  year: 2002
+  tradition: 'Anglican (New Perspective on Paul)'
+  category: theology/monographs
+  tags:
+  - anglican
+  - modern
+  - essay
+  pages: none
+  page_note: 'From the author’s website, without the journal’s page numbers; cite by section.'
+  provenance: 'Gregorianum 83/4 (2002), 615–635, the McCarthy lecture at the Gregorian University;
+    reproduced on ntwrightpage.com (2016) by permission of the author.'
+  licence:
+    status: copyrighted
+    terms: © N. T. Wright — saved by the owner from ntwrightpage.com
+    send_to: [answering_model]
+    serve_to_others: false
+  ingest:
+    importer: web_essay
+    top: ['The Early Christian Hope: Modified and Realised', 'Reasons for the Development: From Theology to Story',
+          'From Story to Event']
+  files:
+  - path: theology/monographs/Wright_Jesus-Resurrection-and-Christian-Origins.mhtml
+    user_supplied: true
+    note: 'The essay page saved from a browser (.mhtml): https://ntwrightpage.com/2016/07/12/jesus-resurrection-and-christian-origins/'
+    sha256: 4ae64c08a64de7b68e7e00e1e3d59f0585ab19b2d195abc9dd20f3ed177d0ed5
 - id: wesley_sermons
   kind: work
   author: John Wesley
