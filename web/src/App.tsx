@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ApiError,
   errorText,
@@ -33,6 +33,8 @@ import { UsageDialog } from "./components/UsageDialog";
 import { WhatsNewDialog } from "./components/WhatsNew";
 import { MyUsageDialog } from "./components/MyUsageDialog";
 import { useMe, useRefreshMe } from "./components/Auth";
+import { PanelResizer } from "./components/PanelResizer";
+import { loadPanelWidth, loadSidebarCollapsed, panelColumn, savePanelWidth, saveSidebarCollapsed } from "./layout";
 
 // A saved conversation is shown with its own composer, so it can be continued.
 type View =
@@ -62,6 +64,16 @@ export default function App() {
   const [readerTarget, setReaderTarget] = useState<{ ref: string; n: number } | null>(null);
   const [panel, setPanel] = useState<PanelState>(EMPTY_PANEL);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarCollapsed);
+  const [panelWidth, setPanelWidth] = useState(loadPanelWidth);
+  const collapseSidebar = (c: boolean) => {
+    setSidebarCollapsed(c);
+    saveSidebarCollapsed(c);
+  };
+  const resizePanel = (w: number | null) => {
+    setPanelWidth(w);
+    savePanelWidth(w);
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -352,9 +364,14 @@ export default function App() {
   return (
     <SourcesContext.Provider value={settings.sources}>
     <BibleContext.Provider value={settings.answer.bible}>
-      <div className={`app ${panel.passage || panel.bible || panel.commentary ? "with-panel" : ""}`}>
+      <div
+        className={`app ${panel.passage || panel.bible || panel.commentary ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
+        style={{ "--pane": panelColumn(panelWidth) } as CSSProperties}
+      >
         <Sidebar
           open={sidebarOpen}
+          collapsed={sidebarCollapsed}
+          onCollapse={collapseSidebar}
           conversations={conversations}
           current={view.kind === "saved" ? view.name : null}
           onOpenSettings={() => {
@@ -485,6 +502,7 @@ export default function App() {
             prefs={chatPrefs(settings)}
             busy={busy}
             onAskDeep={(ref, q) => askFromReader(questionAbout(ref, q))}
+            resizer={<PanelResizer width={panelWidth} onChange={resizePanel} />}
           />
         )}
         <SettingsDialog open={settingsOpen} settings={settings} onSettings={setSettings} onClose={() => setSettingsOpen(false)} />

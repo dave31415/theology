@@ -4,6 +4,7 @@ import { countItems, splitAnswer } from "../sections";
 import { readable } from "../passage";
 import { DEFAULTS, fromStored, withAccount } from "../settings";
 import { formatPicked, questionAbout } from "../reading";
+import { CHAT_MIN, PANEL_MIN, clampPanel, panelColumn } from "../layout";
 
 describe("linkScripture", () => {
   beforeAll(() =>
@@ -170,5 +171,18 @@ describe("withAccount", () => {
   });
   it("lets an older account adopt what this browser had", () => {
     expect(withAccount(local, null, true).profile.audience).toBe("pastor");
+  });
+});
+
+describe("layout", () => {
+  it("keeps a dragged panel width between the limits", () => {
+    expect(clampPanel(500, 1400, 260)).toBe(500);
+    expect(clampPanel(100, 1400, 260)).toBe(PANEL_MIN);
+    expect(clampPanel(2000, 1400, 260)).toBe(1400 - 260 - CHAT_MIN);
+    expect(clampPanel(500, 800, 260)).toBe(PANEL_MIN); // too small a window: the minimum wins
+  });
+  it("uses the default column until a width is chosen", () => {
+    expect(panelColumn(null)).toBeUndefined();
+    expect(panelColumn(480)).toContain("480px");
   });
 });

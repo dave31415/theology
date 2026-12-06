@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-06",
     items: [
+      "More room to read: drag the line between the conversation and the side panel to make the panel wider or narrower (double-click the line to go back to the usual width), and the « button beside Theo at the top left folds the sidebar away to a narrow strip of buttons (» brings it back). Your layout is remembered on each computer.",
       "Augustine and the early church: the Confessions, The City of God, On the Trinity, the Enchiridion and his writings on grace and predestination; Athanasius's On the Incarnation and Against the Arians; the creeds and canons of the seven ecumenical councils; and the Apostolic Fathers, Justin Martyr and Irenaeus.",
       "More Reformed and Puritan books: Owen's Pneumatologia (on the Holy Spirit) and Indwelling Sin, Thomas Watson's The Ten Commandments and The Lord's Prayer, The Marrow of Modern Divinity, Flavel's The Method of Grace, Kuyper's The Work of the Holy Spirit, and two volumes of Jonathan Edwards's works (including Original Sin, The End for Which God Created the World and A History of the Work of Redemption).",
       "Also new: Anselm's Cur Deus Homo (why God became man), Westcott on Hebrews, and two Lutheran confessions, Melanchthon's Apology of the Augsburg Confession and Luther's Smalcald Articles, so Lutheran teaching can be given in its own words.",

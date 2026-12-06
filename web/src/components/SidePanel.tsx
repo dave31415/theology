@@ -41,6 +41,7 @@ export function SidePanel({
   prefs,
   busy,
   onAskDeep,
+  resizer,
 }: {
   state: PanelState;
   onChange: (s: PanelState) => void;
@@ -48,6 +49,8 @@ export function SidePanel({
   prefs: ChatPrefs; // for quick explanations, written for the reader
   busy: boolean;
   onAskDeep: (ref: string, question: string) => void;
+  /** The drag handle on the panel's left edge (desktop only). */
+  resizer?: ReactNode;
 }) {
   const [titles, setTitles] = useState<Record<Slot, string>>({ passage: "", bible: "", commentary: "" });
   const setTitle = (slot: Slot) => (t: string) => setTitles((x) => (x[slot] === t ? x : { ...x, [slot]: t }));
@@ -91,6 +94,7 @@ export function SidePanel({
 
   return (
     <aside className="panel" aria-label="Sources">
+      {resizer}
       {section("passage", "Passage", <PassageView id={state.passage ?? ""} onOpen={onOpen} onTitle={setTitle("passage")} />)}
       {section(
         "bible",

@@ -66,8 +66,12 @@ body {
 button, select, textarea, input { font: inherit; color: inherit; }
 
 /* Layout: sidebar | chat | passage panel */
-.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100dvh; }
-.app.with-panel { grid-template-columns: 260px minmax(0, 1fr) minmax(340px, 38%); }
+/* --side is the sidebar's width (a narrow rail when collapsed); --pane is the panel's column, set
+   inline (layout.ts) when the reader has dragged its edge. */
+.app {
+  --side: 260px; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); height: 100dvh;
+}
+.app.with-panel { grid-template-columns: var(--side) minmax(0, 1fr) var(--pane, minmax(340px, 38%)); }
 
 .sidebar {
   display: flex; flex-direction: column; gap: 12px;
@@ -391,8 +395,48 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
   .question { max-width: 92%; }
 }
 @media (min-width: 821px) and (max-width: 1100px) {
-  .app.with-panel { grid-template-columns: 220px minmax(0, 1fr) minmax(300px, 42%); }
+  .app { --side: 220px; }
+  .app.with-panel { grid-template-columns: var(--side) minmax(0, 1fr) var(--pane, minmax(300px, 42%)); }
 }
+
+/* The collapsed sidebar: a narrow rail of buttons (desktop only; on a phone the sidebar is a drawer). */
+.rail { display: none; }
+.collapse-btn {
+  margin-left: auto; background: none; border: 0; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+  font: 1.125rem/1 var(--sans); color: var(--muted);
+}
+.collapse-btn:hover { background: var(--surface); color: var(--text); }
+@media (min-width: 821px) {
+  .app.side-collapsed { --side: 52px; }
+  .app.side-collapsed .sidebar { display: none; }
+  .app.side-collapsed .rail {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0;
+    border-right: 1px solid var(--border); background: var(--surface-2); min-height: 0;
+  }
+}
+.rail-mark { font-size: 0.9rem; margin: 2px 0 6px; }
+.rail-btn {
+  width: 36px; height: 36px; display: grid; place-items: center; background: none; border: 0;
+  border-radius: 8px; cursor: pointer; font: 1.125rem/1 var(--sans); color: var(--text);
+}
+.rail-btn:hover { background: var(--surface); }
+.rail-end { margin-top: auto; }
+@media (max-width: 820px) { .collapse-btn { display: none; } }
+
+/* The drag handle on the side panel's left edge. */
+@media (min-width: 821px) { .panel { position: relative; } }
+.panel-resizer {
+  position: absolute; top: 0; bottom: 0; left: -5px; width: 10px; z-index: 5;
+  cursor: col-resize; touch-action: none;
+}
+.panel-resizer::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: transparent;
+  transition: background .15s;
+}
+.panel-resizer:hover::after, .panel-resizer:focus-visible::after, .resizing .panel-resizer::after { background: var(--accent); }
+.panel-resizer:focus-visible { outline: none; }
+body.resizing { cursor: col-resize; user-select: none; }
+@media (max-width: 820px) { .panel-resizer { display: none; } }
 
 /* Sign-in and invitation pages */
 .auth { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); }

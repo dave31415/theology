@@ -3,6 +3,8 @@ import { signOut, useMe } from "./Auth";
 
 export function Sidebar({
   open,
+  collapsed,
+  onCollapse,
   conversations,
   current,
   onOpenSettings,
@@ -18,6 +20,9 @@ export function Sidebar({
   onClose,
 }: {
   open: boolean;
+  /** Desktop only: shown as a narrow rail of buttons, to give the chat and side panel more room. */
+  collapsed: boolean;
+  onCollapse: (collapsed: boolean) => void;
   conversations: ConversationSummary[];
   current: string | null;
   onOpenSettings: () => void;
@@ -36,10 +41,30 @@ export function Sidebar({
   return (
     <>
       {open && <div className="scrim" onClick={onClose} aria-hidden="true" />}
+      {collapsed && (
+        <nav className="rail" aria-label="Menu (collapsed)">
+          <button className="rail-btn" onClick={() => onCollapse(false)} title="Show the sidebar" aria-label="Show the sidebar">
+            »
+          </button>
+          <span className="brand-mark rail-mark" aria-hidden="true" />
+          <button className="rail-btn" onClick={onNewChat} title="New chat" aria-label="New chat">
+            +
+          </button>
+          <button className="rail-btn" onClick={onOpenBible} title="Read the Bible" aria-label="Read the Bible">
+            📖
+          </button>
+          <button className="rail-btn rail-end" onClick={onOpenSettings} title="Settings" aria-label="Settings">
+            ⚙
+          </button>
+        </nav>
+      )}
       <nav className={`sidebar ${open ? "open" : ""}`} aria-label="Conversations and settings">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
           Theo
+          <button className="collapse-btn" onClick={() => onCollapse(true)} title="Hide the sidebar" aria-label="Hide the sidebar">
+            «
+          </button>
         </div>
         <button className="btn primary wide" onClick={onNewChat}>
           New chat
