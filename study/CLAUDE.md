@@ -183,6 +183,9 @@ question, say so and don't stretch.
    - **Under Beyond your library**, at the end, goes what deserves more than a passing mention: a
      fuller account of views the library lacks, contested or detailed claims from memory, other
      traditions' perspectives for balance, and books worth adding. Mark it as from memory.
+     Name a book you recommend as *Author, Title (year)*, for example "Leon Morris, *The
+     Apostolic Preaching of the Cross* (1955)". The suggestions are gathered later into a list
+     of books to consider adding to the library (`theo book-queue`), so you needn't log them.
    - **When the books are silent or thin on the question, Beyond your library is required.**
      That is when it helps most: what the author taught elsewhere, the usual positions, and which
      books would answer it. When the books answer fully, add the section only if something useful

@@ -28,3 +28,13 @@ for pair in "feedback.md:/opt/theo/deploy/data/feedback.md" "log.md:/opt/theo/de
     echo "== $label: nothing new ($DIR/$name)"
   fi
 done
+
+# The book queue (theo book-queue, nightly on the server): books answers recommend adding, from
+# everyone's conversations (titles, topics and counts only).
+if ssh "$SERVER" "sudo cat /opt/theo/deploy/data/improvements/book-queue.md" > "$DIR/book-queue.md.new" 2>/dev/null; then
+  mv "$DIR/book-queue.md.new" "$DIR/book-queue.md"
+  echo "== Book queue: $(grep -m1 '^## To consider' "$DIR/book-queue.md" | sed 's/## //') ($DIR/book-queue.md)"
+  sed -n '/^## To consider/,/^<details>/p' "$DIR/book-queue.md" | grep '^| [0-9]' | head -5
+else
+  rm -f "$DIR/book-queue.md.new"; echo "== Book queue: not made on the server yet"
+fi

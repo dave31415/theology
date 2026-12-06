@@ -6,6 +6,7 @@
 data/*
 !data/corrections.yaml
 !data/loci.yaml
+!data/book-decisions.yaml
 texts/
 conversations/
 web/node_modules

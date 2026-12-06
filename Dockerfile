@@ -26,7 +26,7 @@ COPY src/ src/
 COPY study/ study/
 COPY catalog.yaml README.md ./
 COPY sources/ sources/
-COPY data/corrections.yaml data/loci.yaml data/
+COPY data/corrections.yaml data/loci.yaml data/book-decisions.yaml data/
 RUN uv sync --no-dev
 COPY --from=web /web/dist web/dist
 

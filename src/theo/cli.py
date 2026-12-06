@@ -182,3 +182,12 @@ def costs_report(days: int = typer.Option(7, "--days", "-d", help="How many days
     """What the API cost, by user, purpose, model and day (data/app.db; the Console has the bill)."""
     from theo import costs
     typer.echo(costs.report_text(days))
+
+
+@app.command("book-queue")
+def book_queue():
+    """Gather the books answers recommend adding into improvements/book-queue.md, most often first
+    (theo.bookqueue). Asks a small model only about sections it hasn't seen."""
+    from theo import bookqueue
+    path, n, new, todo = bookqueue.run()
+    typer.echo(f"{path}: {todo} works to consider, from {n} sections ({new} new).")

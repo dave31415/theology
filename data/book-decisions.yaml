@@ -1,0 +1,43 @@
+# Decisions about books the queue (improvements/book-queue.md, `theo book-queue`) suggests, so it
+# stops asking about them. Key: "Author: Title"; status: backlog | unavailable | rejected |
+# buy (copyrighted, worth buying) | added (only if the catalog match fails). Works the catalog
+# already has are recognised without an entry here.
+
+"James Buchanan: The Doctrine of Justification":
+  status: backlog
+  note: Public domain; only as Internet Archive scans (DESIGN.md, the scan importer).
+"Herman Witsius: The Economy of the Covenants":
+  status: backlog
+  note: Public domain; only as Internet Archive scans.
+"Thomas Boston: A View of the Covenant of Works":
+  status: backlog
+  note: Public domain; only as Internet Archive scans.
+"Edward Fisher: The Marrow of Modern Divinity":
+  status: backlog
+  note: Public domain; only as Internet Archive scans.
+"J. W. Haley: An Examination of the Alleged Discrepancies of the Bible":
+  status: backlog
+  note: Public domain; only as Internet Archive scans. First in line for the scan importer.
+"E. J. Young: The Prophecy of Daniel":
+  status: unavailable
+  note: In copyright; no ebook to buy outside Logos/Biblia (2026-12-05).
+"Joyce Baldwin: Daniel":
+  status: buy
+  note: Tyndale OT Commentaries; a DRM-free ePub from Christianbook (~$11). Needs an ePub importer.
+"Francis Turretin: Institutes of Elenctic Theology":
+  status: unavailable
+  note: >-
+    The Latin (1679–85) is public domain, but the English translation (Giger, ed. Dennison, P&R
+    1992–97) is in copyright. An ebook could be bought and imported owner-only.
+"Charles Haddon Spurgeon: Election":
+  status: added
+  note: A sermon (1855), in spurgeon_mtp (The New Park Street Pulpit).
+"Charles Haddon Spurgeon: Free Will—A Slave":
+  status: added
+  note: A sermon (1855), in spurgeon_mtp (The New Park Street Pulpit).
+"Charles Spurgeon: Faith Working by Love":
+  status: added
+  note: A sermon, in spurgeon_mtp (MTP 26, No. 1553).
+"Charles Haddon Spurgeon: The Two Adams":
+  status: added
+  note: Search spurgeon_mtp for it; Spurgeon's sermons are all in the library.

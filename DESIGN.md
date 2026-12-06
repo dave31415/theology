@@ -726,6 +726,10 @@ theology/                         # dev mode runs here
 *Backlog: ideas from the Theo work (2026-11-29/30)*
 
 Books recommended in answers (from the "Beyond your library" sections, reviewed 2026-12-05)
+- **Now gathered automatically:** `theo book-queue` (`src/theo/bookqueue.py`) runs nightly on the
+  server (`deploy/book-queue.cron`) and builds `improvements/book-queue.md` from everyone's
+  answers, ranked by how often each work is suggested. `deploy/feedback.sh` fetches it.
+  Decisions go in `data/book-decisions.yaml`. The list below is the first review, done by hand.
 - Added so far: Owen, *Justification*; Paley, *Evidences*; and, through the background shelf,
   Josephus and Edersheim.
 - **Public domain, but only as scans (Internet Archive OCR); needs a scan importer:**

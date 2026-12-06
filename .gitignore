@@ -42,3 +42,6 @@ deploy/local.env
 improvements/server/
 # Eval reports (eval/reader_compare.py)
 eval/out/
+# theo book-queue: generated from the conversations
+improvements/book-queue.md
+improvements/.book-queue-cache.json

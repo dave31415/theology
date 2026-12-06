@@ -1,0 +1,4 @@
+# Nightly book queue (theo book-queue): installed on the server as /etc/cron.d/theo-book-queue
+# (deploy/README.md). Reads the saved conversations and asks a small model only about new
+# "Beyond your library" sections, so a night with no new answers costs nothing.
+30 4 * * * root cd /opt/theo/deploy && docker compose exec -T theo uv run --quiet theo book-queue >> data/improvements/book-queue.log 2>&1
