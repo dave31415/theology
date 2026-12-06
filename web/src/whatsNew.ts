@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-06",
+    items: [
+      "A new book: John Bunyan's The Pilgrim's Progress (1678–84), both parts, on the practical shelf. Answers about the Christian life can now draw on it, from the Slough of Despond to the Celestial City.",
+    ],
+  },
+  {
     date: "2026-12-05",
     items: [
       "Two new books: John Owen's The Doctrine of Justification by Faith (1677), the classic Reformed treatment of how we are counted righteous, and William Paley's A View of the Evidences of Christianity (1794), the historical case for the Gospels, including the apparent disagreements between them.",

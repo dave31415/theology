@@ -17,7 +17,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `apologetics/` | **Bavinck, *The Philosophy of Revelation*** (1909, a genuine translation), **Orr, *The Christian View of God and the World***, **Butler, *The Analogy of Religion***, **Paley, *A View of the Evidences of Christianity*** | starter |
 | `fathers/` | **NPNF Series II vol. 1: Eusebius (*Church History*, *Life of Constantine*)**, **vol. 9: Hilary of Poitiers and John of Damascus** | starter |
 | `history/` | **Schaff, *History of the Christian Church* vol. 8 (the Swiss Reformation)**, **Schaff, *Creeds of Christendom* vols. 1–3 (the history of the creeds; the Greek and Latin creeds; the Protestant creeds)** | starter |
-| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions*** | starter |
+| `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions***, **Bunyan, *The Pilgrim's Progress*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 

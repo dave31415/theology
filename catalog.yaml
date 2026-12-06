@@ -2176,6 +2176,53 @@ works:
     url: https://ccel.org/ccel/o/owen/mort.xml
     sha256: e3577b8e81583250a41df8b0bd6504dc37209a60944cbd5e20ec2ae82779c211
     was: practical/owen_mortification.xml
+- id: bunyan_pilgrim
+  kind: work
+  author: John Bunyan
+  title: The Pilgrim's Progress
+  cite:
+    abbr: Pilgrim's Progress
+  display: John Bunyan, The Pilgrim's Progress (1678–84)
+  year: 1678
+  tradition: English Puritan (Nonconformist, Baptist)
+  category: practical
+  tags:
+  - reformed
+  - puritan
+  - baptist
+  - allegory
+  pages: none
+  page_note: This CCEL edition has no page numbers; cite by part and stage.
+  licence:
+    status: public-domain
+    terms: public domain
+    send_to: [answering_model, judges]
+  ingest:
+    importer: ccel
+    levels: [Part, Stage]
+    retitle:                # the stages repeat in Part II, so by div id; the edition's contents, abridged
+      iv.i: 'The First Stage: Christian’s deplorable condition—Obstinate and Pliable—Slough of Despond—Worldly Wiseman'
+      iv.ii: 'The Second Stage: The Gate—Good-Will—the Interpreter’s House'
+      iv.iii: 'The Third Stage: Loses his burden at the Cross—hill Difficulty—the palace Beautiful—he is armed'
+      iv.iv: 'The Fourth Stage: Valley of Humiliation—conflict with Apollyon—Valley of the Shadow of Death'
+      iv.v: 'The Fifth Stage: Discourse with Faithful—Talkative'
+      iv.vi: 'The Sixth Stage: Vanity Fair—the Pilgrims brought to trial—Faithful’s martyrdom'
+      iv.vii: 'The Seventh Stage: By-ends—Lucre-hill—Demas—Giant Despair—the Key of Promise'
+      iv.viii: 'The Eighth Stage: The Delectable Mountains—the Shepherds—a by-way to Hell'
+      iv.ix: 'The Ninth Stage: Ignorance—Little-Faith—the Flatterer—Enchanted Ground—Hopeful’s conversion'
+      iv.x: 'The Tenth Stage: Temporary—the backslider—the land of Beulah—the River—the Celestial city'
+      v.iii: 'The First Stage: Christiana and Mercy—Slough of Despond—knocking at the gate'
+      v.iv: 'The Second Stage: Two ill-favored ones—the Reliever—the Interpreter’s house'
+      v.v: 'The Third Stage: Great-Heart—the Cross—justified by Christ—the hill Difficulty'
+      v.vi: 'The Fourth Stage: Giant Grim slain—the children catechized by Prudence—Matthew sick'
+      v.vii: 'The Fifth Stage: Valley of Humiliation—Valley of the Shadow of Death—Giant Maul slain'
+      v.viii: 'The Sixth Stage: Old Honest—Mr. Fearing—Gaius’ house—Mr. Feeble-mind—Vanity Fair'
+      v.ix: 'The Seventh Stage: Hill Lucre—Giant Despair killed—the Delectable Mountains'
+      v.x: 'The Eighth Stage: Valiant-for-Truth—Mr. Stand-fast—Madam Bubble—Christiana passes the River'
+  files:
+  - path: practical/Bunyan_The-Pilgrims-Progress.xml
+    url: https://ccel.org/ccel/b/bunyan/pilgrim.xml
+    sha256: 1ebdfd4db68990f3cb26cb81305f0a32f2eb9ec0faedf33e2ee54414f9414353
 - id: edwards_affections
   kind: work
   author: Jonathan Edwards

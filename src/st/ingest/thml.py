@@ -55,7 +55,8 @@ class Spec:
     file_level: str | None = None          # default "Top": one Markdown file per top-level division
     tags: list[str] = field(default_factory=list)
     skip: list[str] = field(default_factory=list)   # extra div titles (regexes) to skip
-    retitle: dict[str, str] = field(default_factory=dict)  # CCEL div title → the edition's own heading
+    # CCEL div title, or div id where titles repeat ("iv.i"), → the edition's own heading
+    retitle: dict[str, str] = field(default_factory=dict)
     # CCEL div title → a regex for the rows of its parallel-column table that start a new section
     # (the Formula of Concord in Schaff: Latin | English, articles headed by capitals rows)
     split_table: dict[str, str] = field(default_factory=dict)
@@ -206,7 +207,7 @@ class Builder:
 
     def div(self, el, parent: Node, depth: int, i: int, used: set[str]) -> Node | None:
         raw = (el.get("title") or "").strip()
-        raw = self.spec.retitle.get(raw, raw)
+        raw = self.spec.retitle.get(el.get("id") or "", self.spec.retitle.get(raw, raw))
         if not raw or SKIP.match(raw) or any(re.search(p, raw, re.I) for p in self.spec.skip):
             # a page break inside a skipped division still moves the page on
             for pb in el.iter("pb"):
