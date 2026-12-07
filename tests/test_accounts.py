@@ -397,3 +397,12 @@ def test_each_question_counts_until_the_limit():
         _spend(ruth, "answer")
     assert "today's limit of 2" in refused.value.detail
     assert accounts.questions_in(ruth, 1) == 5                       # all still on record
+
+
+def test_the_front_pages_sources_list_needs_no_sign_in_and_is_a_readers():
+    """/api/library/public: what any reader who isn't the owner sees, without signing in."""
+    def ids(d):
+        return sorted(w["id"] for s in d["shelves"] for w in s["works"] + [x for g in s["groups"] for x in g["works"]])
+    public = TestClient(app).get("/api/library/public")
+    assert public.status_code == 200
+    assert ids(public.json()) == ids(client_for("anna").get("/api/library").json())

@@ -5,6 +5,7 @@ import { acceptInvitation, checkInvitation, getMe, getSignup, login, logout, sig
 import { content } from "../content";
 import { AboutView } from "./AboutView";
 import { Landing } from "./Landing";
+import { SourcesView } from "./SourcesView";
 
 const MeContext = createContext<Me | null>(null);
 const RefreshMeContext = createContext<() => void>(() => {});
@@ -143,7 +144,9 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [signup, setSignup] = useState<Signup | null>(null);
-  const [mode, setMode] = useState<"landing" | "signin" | "join" | "about">(signedInBefore() ? "signin" : "landing");
+  const [mode, setMode] = useState<"landing" | "signin" | "join" | "about" | "sources">(
+    signedInBefore() ? "signin" : "landing",
+  );
   const [back, setBack] = useState<"landing" | "signin">("landing");   // where About returns to
   const { error, busy, submit } = useSubmit(() => login(username, password), onDone);
   useEffect(() => {
@@ -167,6 +170,17 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
         </div>
       </main>
     );
+  if (mode === "sources")
+    return (
+      <main className="auth auth-about">
+        <div className="about-card">
+          <SourcesView />
+          <button className="btn primary wide" onClick={() => setMode("landing")}>
+            Back
+          </button>
+        </div>
+      </main>
+    );
   if (mode === "join" && signup?.open)
     return <SignUpPage signup={signup} onDone={onDone} onBack={() => setMode("landing")} />;
   if (mode === "landing")
@@ -176,6 +190,7 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
         onSignIn={() => setMode("signin")}
         onJoin={() => setMode("join")}
         onAbout={() => about("landing")}
+        onSources={() => setMode("sources")}
       />
     );
   return (

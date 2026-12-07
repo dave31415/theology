@@ -83,6 +83,19 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 </body></html>"""
 
 
+@router.get("/api/library/public")
+def library_public():
+    """The Sources page's data for the front page (no sign-in): what any reader who isn't the
+    owner sees, so the owner's own copies of copyrighted works aren't listed."""
+    from st import licence
+    from st.errors import NotReady
+    from theo.routes.library import library_data
+    try:
+        return library_data(frozenset(licence.hidden(False)))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+
+
 @router.get("/api/public/featured")
 def featured():
     """The front page's examples (no sign-in): public pages the owner chose in Admin."""

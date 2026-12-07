@@ -23,7 +23,7 @@ reader that shows the commentaries and sermons on each chapter.
   **Puritans**, and shelves of church history and biblical background
 
 Its centre is the Reformed tradition; other traditions are there to be compared in their own
-words.
+words. [See every source in the library](#sources).
 
 ## What it isn't
 

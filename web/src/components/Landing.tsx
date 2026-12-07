@@ -1,8 +1,8 @@
 // The front page for someone signed out: what Theo is (text/landing.md), real answers to read (public
 // links the owner ticked in Admin › Public links, opened without signing in), and the ways in.
 // Someone who has signed in on this browser before goes straight to the sign-in form instead
-// (Auth.tsx), with a link back here.
-import { useEffect, useState } from "react";
+// (Auth.tsx), with a link back here. A link to "#sources" in the text opens the list of sources.
+import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getFeatured, type Featured } from "../api";
@@ -14,12 +14,21 @@ const cut = landing.search(/^## /m);
 const intro = cut < 0 ? landing : landing.slice(0, cut);
 const sections = cut < 0 ? "" : landing.slice(cut);
 
-export function Landing({ signupOpen, onSignIn, onJoin, onAbout }: {
+export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
   signupOpen: boolean;
   onSignIn: () => void;
   onJoin: () => void;
   onAbout: () => void;
+  onSources: () => void;
 }) {
+  const links = {
+    a: ({ href, children }: { href?: string; children?: ReactNode }) =>
+      href === "#sources" ? (
+        <button className="link-btn" onClick={onSources}>{children}</button>
+      ) : (
+        <a href={href}>{children}</a>
+      ),
+  };
   const [examples, setExamples] = useState<Featured[]>([]);
   useEffect(() => {
     getFeatured().then(setExamples).catch(() => {});
@@ -67,10 +76,12 @@ export function Landing({ signupOpen, onSignIn, onJoin, onAbout }: {
           </section>
         )}
         <section className="landing-more about">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{sections}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={links}>{sections}</ReactMarkdown>
         </section>
         <footer className="landing-foot">
           <button className="link-btn" onClick={onAbout}>About Theo</button>
+          <span aria-hidden="true">·</span>
+          <button className="link-btn" onClick={onSources}>Sources</button>
           <span aria-hidden="true">·</span>
           <button className="link-btn" onClick={onSignIn}>Sign in</button>
         </footer>

@@ -17,22 +17,28 @@ type Library = { shelves: Shelf[]; bibles: { id: string; label: string; note: st
 const words = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M words` : `${Math.round(n / 1000).toLocaleString()}k words`;
 
-/** Every source in the library, by shelf. Opening a work shows its outline in the Passage section. */
-export function SourcesView({ onOpen }: { onOpen: (id: string) => void }) {
+/** Every source in the library, by shelf. Opening a work shows its outline in the Passage section.
+ *  Without onOpen (the front page, signed out) it's a list to read: the titles aren't links, and it
+ *  lists what any reader may see (/api/library/public). */
+export function SourcesView({ onOpen }: { onOpen?: (id: string) => void }) {
   const [lib, setLib] = useState<Library | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    fetch("/api/library")
+    fetch(onOpen ? "/api/library" : "/api/library/public")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
       .then(setLib)
       .catch((e) => setError(String(e.message ?? e)));
-  }, []);
+  }, [onOpen]);
 
   const work = (w: Work, showAuthor = true) => (
     <li key={w.id} className="src-work">
-      <button className="link-btn src-title" onClick={() => onOpen(w.id)}>
-        {w.title}
-      </button>
+      {onOpen ? (
+        <button className="link-btn src-title" onClick={() => onOpen(w.id)}>
+          {w.title}
+        </button>
+      ) : (
+        <span className="src-title">{w.title}</span>
+      )}
       <span className="muted">
         {showAuthor && <> — {w.author}</>} ({w.year})
       </span>
@@ -51,7 +57,8 @@ export function SourcesView({ onOpen }: { onOpen: (id: string) => void }) {
     <div className="sources">
       <h1>Sources</h1>
       <p className="muted">
-        {count} works on {lib.shelves.length} shelves, and {lib.bibles.length} Bibles. Open a work to see its contents.
+        {count} works on {lib.shelves.length} shelves, and {lib.bibles.length} Bibles.
+        {onOpen ? " Open a work to see its contents." : ""}
       </p>
       {lib.shelves.map((s) => (
         <section key={s.id} className="src-shelf">
