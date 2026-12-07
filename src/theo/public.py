@@ -230,9 +230,9 @@ def page(p: dict, site: str) -> str:
 <meta property="og:url" content="{e(url)}">
 <meta name="twitter:card" content="summary">
 <style>
-:root {{ --bg: #fbf8f3; --text: #2b2622; --muted: #7a6f66; --accent: #8a2c2c; --border: #e6ddd2; }}
+:root {{ --bg: #fbfaf7; --text: #22201c; --muted: #6b665d; --accent: #7a2e2e; --border: #e3dfd6; }}  /* the app's (web/src/styles.css) */
 @media (prefers-color-scheme: dark) {{
-  :root {{ --bg: #1d1a18; --text: #ece6df; --muted: #a79d93; --accent: #d98a7e; --border: #3a3430; }}
+  :root {{ --bg: #232427; --text: #e2dfd8; --muted: #aaa59b; --accent: #c2705f; --border: #404146; }}
 }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; background: var(--bg); color: var(--text);
