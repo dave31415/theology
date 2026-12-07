@@ -683,3 +683,44 @@ body.resizing { cursor: col-resize; user-select: none; }
 .public-table a, .admin-newest a { color: var(--accent); }
 .public-table td:first-child { max-width: 28rem; }
 .public-table td:nth-child(4), .public-table td:nth-child(5) { text-align: right; }
+
+/* The front page for signed-out visitors (Landing.tsx) */
+.landing { min-height: 100dvh; background: var(--bg); }
+.landing-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 880px; margin: 0 auto; padding: 14px 20px;
+}
+.landing-bar .brand { padding: 0; }
+.landing-main { max-width: 720px; margin: 0 auto; padding: 8px 20px 48px; }
+.landing-hero { text-align: center; margin: 8px 0 40px; }
+.landing-hero .welcome-logo img { width: 168px; height: 168px; }
+.landing-tagline { font: 600 1.75rem/1.25 var(--serif); margin: 0 auto 16px; max-width: 30ch; }
+.landing-intro p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; max-width: 58ch; margin: 0 auto; }
+.landing-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.landing-actions .btn { padding: 9px 18px; }
+.landing-examples { margin: 0 0 40px; }
+.landing-examples h2, .landing-more h2 { font: 600 1.25rem var(--serif); margin: 0 0 6px; }
+.landing-examples > p { margin: 0 0 14px; }
+.landing-examples ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+}
+.landing-example {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%;
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  color: var(--text); text-decoration: none; transition: border-color .15s, box-shadow .15s;
+}
+.landing-example:hover, .landing-example:focus-visible { border-color: var(--accent); box-shadow: var(--shadow); }
+.landing-q { font: 1.0625rem/1.4 var(--serif); }
+.landing-more { max-width: none; }
+.landing-more h2 { margin-top: 28px; }
+.landing-more ol, .landing-more ul { padding-left: 1.3em; }
+.landing-foot {
+  display: flex; justify-content: center; gap: 10px; color: var(--muted);
+  margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+@media (prefers-reduced-motion: reduce) { .landing-example { transition: none; } }
+@media (max-width: 600px) {
+  .landing-tagline { font-size: 1.45rem; }
+  .landing-hero .welcome-logo img { width: 132px; height: 132px; }
+}

@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-07",
+    items: [
+      "Before signing in, theo.study now shows a front page saying what Theo is, with a few example answers anyone can read. For the owner: choose the examples in Admin › Public links (tick Front page).",
+    ],
+  },
+  {
     date: "2026-12-06",
     items: [
       "A new book: John Owen's The Doctrine of the Saints' Perseverance (1654), the classic Reformed case that those truly saved will not finally fall away, with the arguments on the other side answered. Questions about assurance or falling from grace can now draw on it.",

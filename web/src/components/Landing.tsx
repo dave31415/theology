@@ -1,0 +1,80 @@
+// The front page for someone signed out: what Theo is (text/landing.md), real answers to read (public
+// links the owner ticked in Admin › Public links, opened without signing in), and the ways in.
+// Someone who has signed in on this browser before goes straight to the sign-in form instead
+// (Auth.tsx), with a link back here.
+import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getFeatured, type Featured } from "../api";
+import { content } from "../content";
+import landing from "../text/landing.md?raw";
+
+// The intro is the text before the first "##" heading; the sections follow the examples.
+const cut = landing.search(/^## /m);
+const intro = cut < 0 ? landing : landing.slice(0, cut);
+const sections = cut < 0 ? "" : landing.slice(cut);
+
+export function Landing({ signupOpen, onSignIn, onJoin, onAbout }: {
+  signupOpen: boolean;
+  onSignIn: () => void;
+  onJoin: () => void;
+  onAbout: () => void;
+}) {
+  const [examples, setExamples] = useState<Featured[]>([]);
+  useEffect(() => {
+    getFeatured().then(setExamples).catch(() => {});
+  }, []);
+  return (
+    <div className="landing">
+      <header className="landing-bar">
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          Theo
+        </span>
+        <button className="btn" onClick={onSignIn}>Sign in</button>
+      </header>
+      <main className="landing-main">
+        <section className="landing-hero">
+          <h1 className="welcome-logo">
+            <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="168" height="168" />
+            <img className="logo-for-dark" src="/logo-dark.png" alt={content.logoAlt} width="168" height="168" />
+          </h1>
+          <p className="landing-tagline">{content.tagline}</p>
+          <div className="landing-intro">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{intro}</ReactMarkdown>
+          </div>
+          <div className="landing-actions">
+            {signupOpen && <button className="btn primary" onClick={onJoin}>Create an account</button>}
+            <button className={`btn ${signupOpen ? "" : "primary"}`} onClick={onSignIn}>Sign in</button>
+          </div>
+        </section>
+        {examples.length > 0 && (
+          <section className="landing-examples" aria-labelledby="examples-h">
+            <h2 id="examples-h">See some answers</h2>
+            <p className="muted small">Questions people have asked, with Theo's answers and the sources it cited.</p>
+            <ul>
+              {examples.map((x) => (
+                <li key={x.key}>
+                  <a className="landing-example" href={`/pub/${x.key}`}>
+                    <span className="landing-q">{x.question}</span>
+                    <span className="muted small">
+                      {x.questions > 1 ? `A conversation of ${x.questions} questions` : "Read the answer"} →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section className="landing-more about">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{sections}</ReactMarkdown>
+        </section>
+        <footer className="landing-foot">
+          <button className="link-btn" onClick={onAbout}>About Theo</button>
+          <span aria-hidden="true">·</span>
+          <button className="link-btn" onClick={onSignIn}>Sign in</button>
+        </footer>
+      </main>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type FormEvent, type Re
 import { acceptInvitation, checkInvitation, getMe, getSignup, login, logout, signUp, SIGNED_OUT, type Me } from "../api";
 import { content } from "../content";
 import { AboutView } from "./AboutView";
+import { Landing } from "./Landing";
 
 const MeContext = createContext<Me | null>(null);
 const RefreshMeContext = createContext<() => void>(() => {});
@@ -40,6 +41,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, []);
 
   const signedIn = (m: Me) => {
+    try {
+      localStorage.setItem(SIGNED_IN_BEFORE, "1");   // next time, straight to the sign-in form
+    } catch {
+      /* private mode */
+    }
     if (token) {
       window.history.replaceState(null, "", "/");
       setToken(null);
@@ -69,6 +75,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <MeContext.Provider value={me}>{children}</MeContext.Provider>
     </RefreshMeContext.Provider>
   );
+}
+
+const SIGNED_IN_BEFORE = "theo.signedInBefore";
+
+function signedInBefore(): boolean {
+  try {
+    return localStorage.getItem(SIGNED_IN_BEFORE) === "1";
+  } catch {
+    return false;
+  }
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -121,28 +137,47 @@ function useSubmit(action: () => Promise<Me>, onDone: (m: Me) => void) {
 
 type Signup = { open: boolean; question: string; trial: number };
 
+/** Signed out: the front page (Landing), or for someone who has signed in here before, the sign-in
+ *  form; either leads to the other, to signing up (when open) and to the About page. */
 function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [signup, setSignup] = useState<Signup | null>(null);
-  const [joining, setJoining] = useState(false);
-  const [about, setAbout] = useState(false);
+  const [mode, setMode] = useState<"landing" | "signin" | "join" | "about">(signedInBefore() ? "signin" : "landing");
+  const [back, setBack] = useState<"landing" | "signin">("landing");   // where About returns to
   const { error, busy, submit } = useSubmit(() => login(username, password), onDone);
   useEffect(() => {
     getSignup().then(setSignup).catch(() => {});
   }, []);
-  if (about)
+  useEffect(() => {
+    window.scrollTo(0, 0);           // in a block: newer browsers return a Promise, which React would call
+  }, [mode]);
+  const about = (from: "landing" | "signin") => {
+    setBack(from);
+    setMode("about");
+  };
+  if (mode === "about")
     return (
       <main className="auth auth-about">
         <div className="about-card">
           <AboutView />
-          <button className="btn primary wide" onClick={() => setAbout(false)}>
-            Back to sign in
+          <button className="btn primary wide" onClick={() => setMode(back)}>
+            Back
           </button>
         </div>
       </main>
     );
-  if (joining && signup?.open) return <SignUpPage signup={signup} onDone={onDone} onBack={() => setJoining(false)} />;
+  if (mode === "join" && signup?.open)
+    return <SignUpPage signup={signup} onDone={onDone} onBack={() => setMode("landing")} />;
+  if (mode === "landing")
+    return (
+      <Landing
+        signupOpen={!!signup?.open}
+        onSignIn={() => setMode("signin")}
+        onJoin={() => setMode("join")}
+        onAbout={() => about("landing")}
+      />
+    );
   return (
     <Card title="Sign in">
       <form onSubmit={submit} className="auth-form">
@@ -161,7 +196,7 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
         </button>
         {signup?.open ? (
           <>
-            <button type="button" className="btn wide" onClick={() => setJoining(true)}>
+            <button type="button" className="btn wide" onClick={() => setMode("join")}>
               New here? Create an account
             </button>
             <p className="muted small">Forgotten your password? Ask the person who runs Theo to reset it.</p>
@@ -169,7 +204,7 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
         ) : (
           <p className="muted small">Theo is by invitation. Ask the person who invited you if you've lost your password.</p>
         )}
-        <button type="button" className="link-btn small" onClick={() => setAbout(true)}>
+        <button type="button" className="link-btn small" onClick={() => setMode("landing")}>
           What is Theo?
         </button>
       </form>

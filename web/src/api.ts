@@ -320,10 +320,26 @@ export type PublicPage = {
   created: string;
   views: number;
   name: string | null;
+  featured: number | null; // its place among the front page's examples, if it's one
 };
 
 export async function getPublicPages(): Promise<{ pages: PublicPage[] }> {
   return json(await fetch("/api/admin/public"));
+}
+
+/** Show a public page among the front page's examples, or stop showing it (owner only). */
+export async function setFeatured(key: string, on: boolean) {
+  await json(await fetch(`/api/admin/public/${key}/featured`, {
+    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ on }),
+  }));
+}
+
+/** A front-page example: a public page the owner chose. questions > 1: a conversation. */
+export type Featured = { key: string; question: string; questions: number };
+
+/** The front page's examples, in the owner's order (no sign-in needed). */
+export async function getFeatured(): Promise<Featured[]> {
+  return (await json<{ pages: Featured[] }>(await fetch("/api/public/featured"))).pages;
 }
 
 /** Answers turn `turn` again without the cache, in a new chat (its id arrives as a "session" event). */

@@ -3,6 +3,9 @@
 The app's longer wording, as Markdown, so it can be edited as ordinary text. Each file is
 imported whole (`import about from "./text/about.md?raw"`). Keep lines to 90 characters.
 
+- `landing.md`: the front page for signed-out visitors (`Landing.tsx`). The paragraphs before
+  the first `##` are the introduction under the headline (`content.tagline`); the `##` sections
+  follow the example answers. Full Markdown.
 - `about.md`: the About page (sidebar, and "What is Theo?" on the sign-in page). Full
   Markdown: `#` the title, `##` sections, bold, lists, links.
 - `welcome.md`: the welcome screen of a new chat. Plain paragraphs, separated by blank

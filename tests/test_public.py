@@ -96,3 +96,27 @@ def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
     key = share(clients["anna"], "What is justification?").json()["key"]
     assert clients["owner"].delete(f"/api/public/{key}").status_code == 200        # the owner may
     assert TestClient(app).get("/pub/NOT-A-KEY").status_code == 404
+
+
+def test_the_owner_chooses_the_front_pages_examples(monkeypatch):
+    monkeypatch.setenv("THEO_AUTH", "on")
+    accounts.create_user("owner", "Owner", "owner password", role="owner")
+    anna = accounts.create_user("anna", "Anna", "a long password")
+    accounts.record_chat(SID, anna)
+    owner, a = TestClient(app), TestClient(app)
+    owner.post("/api/login", json={"username": "owner", "password": "owner password"})
+    a.post("/api/login", json={"username": "anna", "password": "a long password"})
+    k1 = share(a, "Is it ever finished?").json()["key"]
+    k2 = share(a, "What is justification?", earlier=False).json()["key"]
+    visitor = TestClient(app)                                                   # signed out
+    assert visitor.get("/api/public/featured").json() == {"pages": []}
+    assert a.put(f"/api/admin/public/{k2}/featured", json={"on": True}).status_code == 403   # owner only
+    for k in (k2, k1, k2):                                                       # choosing again keeps its place
+        assert owner.put(f"/api/admin/public/{k}/featured", json={"on": True}).status_code == 200
+    assert visitor.get("/api/public/featured").json()["pages"] == [
+        {"key": k2, "question": "What is justification?", "questions": 1},
+        {"key": k1, "question": "What is justification?", "questions": 3}]
+    assert [p["featured"] for p in owner.get("/api/admin/public").json()["pages"]] == [1, 2]   # k2 newest; chosen first
+    owner.put(f"/api/admin/public/{k2}/featured", json={"on": False})
+    assert [p["key"] for p in visitor.get("/api/public/featured").json()["pages"]] == [k1]
+    assert owner.put("/api/admin/public/zzzzzzzz/featured", json={"on": True}).status_code == 404

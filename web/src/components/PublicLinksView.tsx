@@ -1,7 +1,8 @@
 // The owner's list of every public link (Admin › Public links › See all): each page's title opens
-// it; who made it, when, how many questions it holds and how often it was opened; Unpublish.
+// it; who made it, when, how many questions it holds and how often it was opened; whether it is
+// one of the front page's examples (what signed-out visitors see); Unpublish.
 import { useCallback, useEffect, useState } from "react";
-import { errorText, getPublicPages, unpublish, type PublicPage } from "../api";
+import { errorText, getPublicPages, setFeatured, unpublish, type PublicPage } from "../api";
 import { ago } from "./AdminView";
 
 export function PublicLinksView() {
@@ -23,6 +24,14 @@ export function PublicLinksView() {
       setError(errorText(e));
     }
   };
+  const feature = async (p: PublicPage, on: boolean) => {
+    try {
+      await setFeatured(p.key, on);
+      load();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
   if (!pages) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
   const f = filter.trim().toLowerCase();
   const shown = f ? pages.filter((p) => `${p.question} ${p.last} ${p.name ?? ""}`.toLowerCase().includes(f)) : pages;
@@ -32,6 +41,10 @@ export function PublicLinksView() {
       <p className="muted small">
         Every answer people have shared with "Create public link", newest first. Anyone with a link can read it;
         search engines are asked not to list them. Unpublishing stops a link working.
+      </p>
+      <p className="muted small">
+        Tick <strong>Front page</strong> to show an answer among the examples people see before they sign in (in the
+        order you tick them). Choose answers that show what Theo does well.
       </p>
       {error && <p className="error">{error}</p>}
       {pages.length === 0 ? (
@@ -54,6 +67,7 @@ export function PublicLinksView() {
                 <th>When</th>
                 <th>Questions</th>
                 <th>Opened</th>
+                <th>Front page</th>
                 <th aria-label="Actions" />
               </tr>
             </thead>
@@ -70,6 +84,14 @@ export function PublicLinksView() {
                   <td title={p.created}>{ago(p.created)}</td>
                   <td>{p.questions}</td>
                   <td>{p.views}</td>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={p.featured !== null}
+                      onChange={(e) => feature(p, e.target.checked)}
+                      aria-label={`Show "${p.question}" on the front page`}
+                    />
+                  </td>
                   <td>
                     <button className="link-btn small" onClick={() => remove(p)}>
                       Unpublish

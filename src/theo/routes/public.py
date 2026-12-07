@@ -83,6 +83,12 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 </body></html>"""
 
 
+@router.get("/api/public/featured")
+def featured():
+    """The front page's examples (no sign-in): public pages the owner chose in Admin."""
+    return {"pages": public.featured()}
+
+
 @router.get("/pub/{key}", include_in_schema=False)
 def page(key: str, request: Request):
     """The public page: no sign-in. Rendered from the snapshot, so it never changes."""

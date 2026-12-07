@@ -43,6 +43,8 @@ export function listItems(text: string): string[] {
 
 export const content = {
   logoAlt: "Theo — Explore theology",
+  /** The front page's headline, above text/landing.md. */
+  tagline: "Questions in theology, answered from the sources.",
   /** The welcome screen, one string per paragraph (text/welcome.md). */
   welcome: paragraphs(welcome),
   /** Example questions; the welcome screen shows three at random (text/examples.md, src/examples.ts). */

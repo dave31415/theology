@@ -161,6 +161,19 @@ def public_list():
     return {"pages": public.everyone()}
 
 
+class Featured(BaseModel):
+    on: bool
+
+
+@router.put("/public/{key}/featured")
+def public_featured(key: str, req: Featured):
+    """Show a public page among the front page's examples, or stop showing it."""
+    from theo import public
+    if not public.set_featured(key, req.on):
+        raise HTTPException(404, "No such public link.")
+    return {"ok": True}
+
+
 class Signup(BaseModel):
     question: str = Field(max_length=200)
     answer: str = Field(max_length=200)   # empty: sign-up is closed

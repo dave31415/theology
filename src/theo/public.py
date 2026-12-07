@@ -44,8 +44,11 @@ KEY = re.compile(rf"^[{ALPHABET}]{{8}}$")
 def connect():
     db = accounts.connect()
     db.executescript(SCHEMA)
-    if "turns" not in {r[1] for r in db.execute("PRAGMA table_info(public_pages)")}:   # before threads
+    cols = {r[1] for r in db.execute("PRAGMA table_info(public_pages)")}
+    if "turns" not in cols:                                # before threads
         db.execute("ALTER TABLE public_pages ADD COLUMN turns TEXT")
+    if "featured" not in cols:                             # before the front page's examples
+        db.execute("ALTER TABLE public_pages ADD COLUMN featured INTEGER")
     return db
 
 
@@ -145,7 +148,7 @@ def everyone(user_id: int | None = None, conversation: str | None = None) -> lis
         args.append(conversation)
     with connect() as db:
         rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
-                                     p.turns, p.answer, u.name
+                                     p.turns, p.answer, p.featured, u.name
                               FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
                               {"WHERE " + " AND ".join(where) if where else ""}
                               ORDER BY p.created DESC, p.rowid DESC""", args).fetchall()
@@ -157,6 +160,25 @@ def everyone(user_id: int | None = None, conversation: str | None = None) -> lis
         d["questions"], d["last"] = len(turns), turns[-1]["question"]
         out.append(d)
     return out
+
+
+def set_featured(key: str, on: bool) -> bool:
+    """Show this page among the front page's examples (last, after those already chosen), or not."""
+    with connect() as db:
+        if on:
+            n = db.execute("SELECT COALESCE(MAX(featured), 0) + 1 FROM public_pages").fetchone()[0]
+            return db.execute("UPDATE public_pages SET featured = COALESCE(featured, ?) WHERE key=?",
+                              (n, key)).rowcount > 0
+        return db.execute("UPDATE public_pages SET featured = NULL WHERE key=?", (key,)).rowcount > 0
+
+
+def featured() -> list[dict]:
+    """The front page's examples, in the order they were chosen: each page's key, its question and
+    how many questions it holds (a conversation, not just one answer, when more than one)."""
+    with connect() as db:
+        rows = db.execute("SELECT key, question, answer, turns FROM public_pages WHERE featured IS NOT NULL "
+                          "ORDER BY featured").fetchall()
+    return [{"key": r["key"], "question": r["question"], "questions": len(turns_of(dict(r)))} for r in rows]
 
 
 # ---- the page
