@@ -182,9 +182,10 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
             if per.get(h.work_id, 0) < k_per_work:
                 per[h.work_id] = per.get(h.work_id, 0) + 1
                 text_hits.append(h)
+    # The excerpt (snippet) is made only for the hits kept, below: making one for every row of
+    # this query (up to 2,000) took more than half of a search's time.
     sql = f"""
-      SELECT c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score,
-             snippet(chunks_fts, 1, '«', '»', ' … ', 24) AS snip
+      SELECT c.id AS chunk, c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score
       FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid
       JOIN nodes n ON n.id = c.node_id
       WHERE {' AND '.join(where)}
@@ -206,10 +207,12 @@ def search(q: str, works: list[str] | None = None, within: str | None = None,
             continue
         per_work[r["work_id"]] = per_work.get(r["work_id"], 0) + 1
         node = db.execute("SELECT * FROM nodes WHERE id=?", (r["node_id"],)).fetchone()
+        snip = db.execute("SELECT snippet(chunks_fts, 1, '«', '»', ' … ', 24) FROM chunks_fts "
+                          "WHERE chunks_fts MATCH ? AND rowid = ?", (args[0], r["chunk"])).fetchone()[0]
         hits.append(Hit(node_id=r["node_id"], work_id=r["work_id"], heading=node["heading"],
                         path=path_str(db, r["node_id"]), level=node["level"],
                         words=node["total_words"], page=r["page"],
-                        snippet=" ".join(r["snip"].split()), score=r["score"],
+                        snippet=" ".join(snip.split()), score=r["score"],
                         cite=cite(db, r["node_id"], r["page"])))
     if refs and not hits and not text_hits:
         # no source writes the reference exactly so: fall back to the words

@@ -236,3 +236,9 @@ def test_a_quiet_answer_sends_heartbeats():
         evs = [ev async for ev in Turn(slow()).follow(0, heartbeat=0.05)]
         assert evs[:2] == [None, None] and evs[-1]["type"] == "done"
     asyncio.run(go())
+
+
+def test_tool_time_counts_overlapping_calls_once():
+    assert agent.covered([]) == 0
+    assert agent.covered([(0, 4), (1, 3), (2, 6), (10, 11)]) == 7      # 0–6 and 10–11
+    assert agent.covered([(5, 6), (0, 1)]) == 2

@@ -237,7 +237,8 @@ class Session:
         answer: list[str] = []
         calls: dict[str, str] = {}             # tool_use id -> Bash command
         tool_start: dict[str, float] = {}      # tool_use id -> when the tool was asked for
-        tool_seconds, tool_calls = 0.0, 0
+        tool_spans: list[tuple[float, float]] = []   # (start, end) of each tool call
+        tool_calls = 0
         api_seconds, turns = None, None
         outputs: list[tuple[str, str]] = []    # (command, output) for the usage log
         hide = usage.StreamFilter()            # keeps the usage block out of the stream
@@ -275,7 +276,7 @@ class Session:
                 for b in msg.content:
                     if isinstance(b, ToolResultBlock):
                         if b.tool_use_id in tool_start:
-                            tool_seconds += time.monotonic() - tool_start.pop(b.tool_use_id)
+                            tool_spans.append((tool_start.pop(b.tool_use_id), time.monotonic()))
                         output = _tool_result_text(b)
                         if b.tool_use_id in calls:
                             outputs.append((calls[b.tool_use_id], output))
@@ -313,7 +314,7 @@ class Session:
         # the tools (st commands), and the rest (Claude Code's own work, hooks, the network).
         total = time.monotonic() - t0
         timing = {"total": round(total, 1), "start": round(started, 1), "model": round(api_seconds, 1)
-                  if api_seconds is not None else None, "tools": round(tool_seconds, 1), "turns": turns,
+                  if api_seconds is not None else None, "tools": round(covered(tool_spans), 1), "turns": turns,
                   "tool_calls": tool_calls}
         try:
             from theo import costs
@@ -323,6 +324,17 @@ class Session:
         yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached, "timing": timing,
                "conversation": self.conversation, "settings": self.settings,
                **_finish(shown_answer, commands, db)}
+
+
+def covered(spans: list[tuple[float, float]]) -> float:
+    """Seconds during which at least one span was running: tool calls made together overlap, and
+    adding up their times counted the overlap twice (so Model + Tools came to more than Total)."""
+    total, end = 0.0, float("-inf")
+    for a, b in sorted(spans):
+        if b > end:
+            total += b - max(a, end)
+            end = b
+    return total
 
 
 def _finish(answer: str, commands: list[str], db) -> dict:
