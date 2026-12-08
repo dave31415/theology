@@ -738,3 +738,5 @@ body.resizing { cursor: col-resize; user-select: none; }
   .landing-shot, .landing-shot:nth-child(even) { grid-template-columns: 1fr; gap: 14px; }
   .landing-shot:nth-child(even) a { order: 0; }
 }
+.landing .link-btn { font: inherit; }
+.landing .landing-sources { font-size: 1.0625rem; font-weight: 500; }

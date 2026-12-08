@@ -8,7 +8,8 @@ imported whole (`import about from "./text/about.md?raw"`). Keep lines to 90 cha
   follow the example answers. Full Markdown.
 - `landing-tour.md`: the front page's screenshots, each a `### ` heading, then its image
   (`![description](/landing/name.webp)`, the file in `web/public/landing/`) and the text
-  beside it. Images alternate sides.
+  beside it. A second image straight after the first is shown instead on phones (up to 600px
+  wide): a narrower crop, so its text stays legible. Images alternate sides.
 - `about.md`: the About page (sidebar, and "What is Theo?" on the sign-in page). Full
   Markdown: `#` the title, `##` sections, bold, lists, links.
 - `welcome.md`: the welcome screen of a new chat. Plain paragraphs, separated by blank

@@ -31,9 +31,12 @@ import tourText from "../text/landing-tour.md?raw";
 
 describe("the front page's screenshots (text/landing-tour.md)", () => {
   it("reads each heading, its image and the text beside it", () => {
-    const items = tourItems("### Ask\n\n![An answer](/landing/ask.webp)\n\nAsk a question,\nand read.\n\n### Read\n\nNo picture.\n");
+    const items = tourItems(
+      "### Ask\n\n![An answer](/landing/ask.webp)\n![Its first pane](/landing/ask-phone.webp)\n\nAsk a question,\nand read.\n\n### Read\n\nNo picture.\n",
+    );
     expect(items).toEqual([
-      { title: "Ask", alt: "An answer", src: "/landing/ask.webp", text: "Ask a question,\nand read." },
+      { title: "Ask", alt: "An answer", src: "/landing/ask.webp", phone: { alt: "Its first pane", src: "/landing/ask-phone.webp" },
+        text: "Ask a question,\nand read." },
       { title: "Read", alt: "", src: "", text: "No picture." },
     ]);
   });

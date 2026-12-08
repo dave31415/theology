@@ -15,8 +15,9 @@ const cut = landing.search(/^## /m);
 const intro = cut < 0 ? landing : landing.slice(0, cut);
 const sections = cut < 0 ? "" : landing.slice(cut);
 
-/** The screenshots (text/landing-tour.md): each "### " heading, its image and the text after it. */
-export type TourItem = { title: string; src: string; alt: string; text: string };
+/** The screenshots (text/landing-tour.md): each "### " heading, its image, an optional second image
+ *  for phones (narrower, so it stays legible), and the text after them. */
+export type TourItem = { title: string; src: string; alt: string; phone?: { src: string; alt: string }; text: string };
 export function tourItems(text: string): TourItem[] {
   return text
     .split(/^### /m)
@@ -24,12 +25,15 @@ export function tourItems(text: string): TourItem[] {
     .map((part) => {
       const [title, ...rest] = part.split("\n");
       const body = rest.join("\n");
-      const img = body.match(/!\[([^\]]*)\]\(([^)\s]+)\)/);
+      const [img, small] = [...body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)];
+      let text = body;
+      for (const m of [img, small]) if (m) text = text.replace(m[0], "");
       return {
         title: title.trim(),
         alt: img?.[1] ?? "",
         src: img?.[2] ?? "",
-        text: body.replace(img?.[0] ?? "", "").trim(),
+        ...(small ? { phone: { alt: small[1], src: small[2] } } : {}),
+        text: text.trim(),
       };
     });
 }
@@ -45,7 +49,7 @@ export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
   const links = {
     a: ({ href, children }: { href?: string; children?: ReactNode }) =>
       href === "#sources" ? (
-        <button className="link-btn" onClick={onSources}>{children}</button>
+        <button className="link-btn landing-sources" onClick={onSources}>{children}</button>
       ) : (
         <a href={href}>{children}</a>
       ),
@@ -84,7 +88,10 @@ export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
               <figure key={t.title} className="landing-shot">
                 {t.src && (
                   <a href={t.src} target="_blank" rel="noreferrer" title="Open full size">
-                    <img src={t.src} alt={t.alt} loading="lazy" width="1600" height="1162" />
+                    <picture>
+                      {t.phone && <source media="(max-width: 600px)" srcSet={t.phone.src} width="900" height="1200" />}
+                      <img src={t.src} alt={t.alt} loading="lazy" width="1600" height="1162" />
+                    </picture>
                   </a>
                 )}
                 <figcaption>
