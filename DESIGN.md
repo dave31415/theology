@@ -1177,5 +1177,29 @@ refactors after them are checked.
   unchanged. `run.py` lists only works with their own importers (the systematics, the
   confessional documents, Spurgeon), whose arguments are importer-specific.
 
+**Step 9. Imports at the top of each module** *(done 2026-12-07)*
+- About 160 imports moved out of functions. The few left are commented: slow packages
+  (`fastembed`, `typesafe_sdk`), the `st` client's start-up, and the lookup service's preload.
+- The import cycles they hid were fixed, not hidden again: module imports on the
+  `query`/`cite`/`bible`/`passages` edges, `ancestors` moved into `st.cite`, and the owner's
+  "Right now" endpoint moved from the auth routes to the admin routes.
+- Rule: import at the top. Read a value that tests replace through its module
+  (`conversation.CONV_DIR`), not with `from … import CONV_DIR`.
+
+**Step 10. Theo's live state out of module globals** *(backlog, 2026-12-07: to revisit)*
+- Today the running state is module-level variables: `routes/chat.sessions` (open chats),
+  `llmproxy.keys` and `_client` (whose API calls are whose, and the HTTP client),
+  `llmcache.stats`, `summaries.jobs`, `routes/auth._failures` (failed sign-ins),
+  `lookup._used` (quick-lookup limits) and `routes/library._library_cache`. In `st`,
+  `rerank` keeps a cache and a `LAST_ERRORS` value that `search` reads after calling it.
+- Proposed: one state object made at start-up (`api.py`'s lifespan) and kept on `app.state`;
+  routes get it through a FastAPI dependency, and `Session` is given the key registry and cache
+  stats instead of reaching into `llmproxy` and `llmcache`. Tests build their own state instead
+  of replacing module variables. `rerank` returns its errors rather than leaving them in a global.
+- Leave true constants (models, prices, paths, settings read from the environment at start-up)
+  as module constants: they don't change while Theo runs.
+- Touches the agent, the proxy, most routes, and the tests that replace `llmproxy.keys` or
+  `sessions`.
+
 **Not in this plan (larger):** typed in-process tools replacing Bash (Phase C), rebuilding the index
 per work (needed for user-added sources, Phase D), and `data/app.db` (Phase B).
