@@ -21,6 +21,7 @@
 :root { font-size: 16px; }   /* "Text size" scales this, and with it every rem below */
 :root[data-font="small"] { font-size: 14px; }
 :root[data-font="large"] { font-size: 18.5px; }
+:root[data-font="xlarge"] { font-size: 21.5px; }   /* for readers who find small text hard to see */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

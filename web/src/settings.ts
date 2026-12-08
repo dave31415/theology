@@ -5,7 +5,7 @@ import { createContext, useEffect, useState } from "react";
 import { savePrefs, type AccountPrefs } from "./api";
 
 export type Theme = "system" | "light" | "dark";
-export type FontSize = "small" | "medium" | "large";
+export type FontSize = "small" | "medium" | "large" | "xlarge";
 /** Which version of an answer is shown first. */
 export type Length = "terse" | "regular";
 export type SourcesMode = "collapsed" | "expanded" | "hidden";

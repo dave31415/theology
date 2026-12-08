@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-08",
     items: [
+      "A bigger text size: Settings › Display › Text size now has Extra large, for anyone who finds the text hard to read.",
       "If a conversation ever can't be saved to Past conversations, Theo now says so under the answer, so you can copy anything you want to keep. For the owner: the admin page lists answers that went wrong in the last week (errors, no answer written, not saved).",
       "Conversations are saved to Past conversations again. For a few hours on December 7 (US evening), new conversations weren't being saved; the ones we could recover are back.",
       "Answers are quicker: Theo looks things up in the library faster.",

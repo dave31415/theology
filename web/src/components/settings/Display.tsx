@@ -10,6 +10,7 @@ const SIZES: { id: FontSize; label: string }[] = [
   { id: "small", label: "Small" },
   { id: "medium", label: "Medium" },
   { id: "large", label: "Large" },
+  { id: "xlarge", label: "Extra large" },
 ];
 const SOURCES: { id: SourcesMode; label: string }[] = [
   { id: "collapsed", label: "Collapsed" },

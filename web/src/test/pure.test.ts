@@ -153,6 +153,12 @@ describe("formatPicked", () => {
   });
 });
 
+describe("text size", () => {
+  it("remembers Extra large", () => {
+    expect(fromStored(JSON.stringify({ fontSize: "xlarge" })).fontSize).toBe("xlarge");
+  });
+});
+
 describe("withAccount", () => {
   const local = fromStored(
     JSON.stringify({ fontSize: "large", answer: { bible: "bsb", shelves: ["sermons"] }, profile: { audience: "pastor" } }),
