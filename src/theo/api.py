@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -31,10 +32,13 @@ from fastapi.staticfiles import StaticFiles
 
 from st.paths import ROOT
 from theo import llmproxy, lookups
+from theo import log as theo_log
 from theo.routes import admin, auth, chat, feedback, library, public, summaries
 from theo.routes.chat import sessions  # noqa: F401  (used by tests)
 
 WEB_DIST = ROOT / "web" / "dist"
+theo_log.setup()
+log = logging.getLogger("theo.api")
 
 
 async def _reaper():
@@ -51,7 +55,7 @@ def _warm_library() -> None:
         for owner in (True, False):
             library.library_data(frozenset(licence.hidden(owner)))
     except Exception as e:                       # no index yet, etc.: the page works it out later
-        print(f"library warm-up skipped: {e!r}")
+        log.warning("library warm-up skipped: %r", e)
 
 
 @contextlib.asynccontextmanager

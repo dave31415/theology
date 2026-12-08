@@ -43,10 +43,13 @@ CREATE INDEX IF NOT EXISTS api_calls_at ON api_calls(at);
 CREATE TABLE IF NOT EXISTS answer_times (
   at TEXT NOT NULL, user_id INTEGER, chat TEXT, kind TEXT NOT NULL,
   total REAL, start REAL, model REAL, tools REAL, turns INTEGER, tool_calls INTEGER,
-  cost REAL, cached TEXT
+  cost REAL, cached TEXT, outcome TEXT, error TEXT, session TEXT, saved INTEGER
 );
 CREATE INDEX IF NOT EXISTS answer_times_at ON answer_times(at);
 """
+# Columns added to answer_times since it was made: how each answer ended (ok, error, stopped,
+# empty), the error, the Claude Code session, and whether the conversation was saved.
+ADDED = {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"}
 
 
 def connect() -> sqlite3.Connection:
@@ -55,6 +58,10 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    have = {r[1] for r in db.execute("PRAGMA table_info(answer_times)")}
+    for col, kind in ADDED.items():
+        if col not in have:
+            db.execute(f"ALTER TABLE answer_times ADD COLUMN {col} {kind}")
     return db
 
 
@@ -113,14 +120,48 @@ def record(meta: dict, model: str, usage: dict, cached: bool = False) -> None:
             usage.get("output_tokens") or 0, 0.0 if cached else cost(model, usage), int(cached)))
 
 
-def record_answer(meta: dict, timing: dict, cost_usd: float | None, cached: str) -> None:
-    """Store where one answer's time went (theo.agent): seconds in total, starting the process, in
-    the model (waiting on the API), in tools (st commands), and the turns and tool calls."""
+def record_answer(meta: dict, timing: dict, cost_usd: float | None, cached: str, outcome: str = "ok",
+                  error: str | None = None, session: str | None = None, saved: bool | None = None) -> None:
+    """Store how one answer went (theo.agent): where its time went (seconds in total, starting the
+    process, in the model, in tools; the turns and tool calls), how it ended (outcome: ok, error,
+    stopped or empty, with the error), its Claude Code session, and whether the conversation was
+    saved (None: no save was due, as after an error)."""
     with connect() as db:
-        db.execute("INSERT INTO answer_times VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (
+        db.execute("""INSERT INTO answer_times (at, user_id, chat, kind, total, start, model, tools, turns,
+                      tool_calls, cost, cached, outcome, error, session, saved)
+                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
             datetime.now(timezone.utc).isoformat(), meta.get("user_id"), meta.get("chat"),
             meta.get("kind") or "answer", timing.get("total"), timing.get("start"), timing.get("model"),
-            timing.get("tools"), timing.get("turns"), timing.get("tool_calls"), cost_usd, cached))
+            timing.get("tools"), timing.get("turns"), timing.get("tool_calls"), cost_usd, cached,
+            outcome, (error or "")[:2000] or None, session, None if saved is None else int(saved)))
+
+
+OUTCOMES = {"ok": "Answered", "error": "Error", "stopped": "Stopped", "empty": "No answer written"}
+
+
+def problems(days: int = 7, most: int = 100) -> dict:
+    """For the owner's admin page: how the answers of the last `days` days ended, and the latest
+    that went wrong (an error, no answer written, or a conversation that wasn't saved), newest
+    first. Answers from before outcomes were recorded aren't counted."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with connect() as db:
+        counts = {r["outcome"]: r["n"] for r in db.execute(
+            "SELECT outcome, count(*) AS n FROM answer_times WHERE at > ? AND outcome IS NOT NULL "
+            "GROUP BY outcome", (since,))}
+        unsaved = db.execute("SELECT count(*) FROM answer_times WHERE at > ? AND saved = 0",
+                             (since,)).fetchone()[0]
+        try:
+            names = {r[0]: r[1] for r in db.execute("SELECT id, name FROM users")}
+        except sqlite3.OperationalError:          # no accounts here (theo serve --no-auth)
+            names = {}
+        rows = db.execute("""SELECT at, user_id, kind, outcome, error, session, saved, total FROM answer_times
+                             WHERE at > ? AND (outcome IN ('error', 'empty') OR saved = 0)
+                             ORDER BY at DESC LIMIT ?""", (since, most)).fetchall()
+    items = [dict(r) | {"who": names.get(r["user_id"]) or ("Local (no sign-in)" if r["user_id"] is None else "?"),
+                        "label": KINDS.get(r["kind"], r["kind"]),
+                        "what": "Not saved" if r["outcome"] == "ok" else OUTCOMES.get(r["outcome"], r["outcome"])}
+             for r in rows]
+    return {"days": days, "counts": counts, "unsaved": unsaved, "problems": items}
 
 
 def speed(days: int = 7, user_id: int | None = None) -> list[dict]:
@@ -132,7 +173,7 @@ def speed(days: int = 7, user_id: int | None = None) -> list[dict]:
         rows = db.execute(f"""
             SELECT kind, count(*) AS answers, avg(total) AS total, max(total) AS slowest, avg(start) AS start,
                    avg(model) AS model, avg(tools) AS tools, avg(turns) AS turns, avg(tool_calls) AS tool_calls
-            FROM answer_times WHERE at > ? {only} AND coalesce(cached, 'none') != 'all'
+            FROM answer_times WHERE at > ? {only} AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'
             GROUP BY kind ORDER BY answers DESC""", args).fetchall()
     out = []
     for r in rows:
@@ -158,7 +199,7 @@ def typical_times(days: int = 60, least: int = 5) -> dict:
         for kind, (usual, long_) in TYPICAL_DEFAULTS.items():
             times = sorted(r[0] for r in db.execute(
                 "SELECT total FROM answer_times WHERE kind=? AND at > ? AND total IS NOT NULL "
-                "AND coalesce(cached, 'none') != 'all'", (kind, since)))
+                "AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'", (kind, since)))
             if len(times) >= least:
                 usual, long_ = times[len(times) // 2], times[min(len(times) - 1, int(len(times) * 0.9))]
             out[kind] = {"usual": round(usual), "long": round(max(long_, usual)), "answers": len(times)}

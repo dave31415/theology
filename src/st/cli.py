@@ -492,15 +492,17 @@ def save_conversation():
     import json
     import sys
     from pathlib import Path
-    from st.conversation import save
+    from datetime import datetime, timezone
+    from st.conversation import HOOK_ERRORS, save
+    hook: dict = {}
     try:
         hook = json.load(sys.stdin)
         save(hook["session_id"], Path(hook["transcript_path"]))
     except Exception as e:                      # a hook must never break the chat
-        from st.paths import ROOT
-        (ROOT / "improvements").mkdir(exist_ok=True)
-        with open(ROOT / "improvements" / "hook-errors.log", "a") as f:
-            f.write(f"save-conversation: {e!r}\n")
+        HOOK_ERRORS.parent.mkdir(exist_ok=True)
+        with open(HOOK_ERRORS, "a") as f:
+            when = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+            f.write(f"{when} session {hook.get('session_id', '?') if isinstance(hook, dict) else '?'} save-conversation: {e!r}\n")
 
 
 @app.command()

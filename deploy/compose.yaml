@@ -1,9 +1,17 @@
 # Theo behind Caddy (HTTPS from Let's Encrypt). On the server, in this directory:
 #   docker compose up -d --build
+# Logs (deploy/logs.sh) are kept to 5 files of 20 MB per service, oldest dropped first.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 services:
   theo:
     build: ..
     restart: unless-stopped
+    logging: *logging
     env_file: theo.env
     environment:
       FORWARDED_ALLOW_IPS: "*"          # only Caddy can reach it (no published port)
@@ -15,6 +23,7 @@ services:
   caddy:
     image: caddy:2.8
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"

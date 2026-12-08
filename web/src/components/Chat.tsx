@@ -34,6 +34,7 @@ export type Turn = {
   working?: Version | null; // a version being made
   note?: string | null; // e.g. a summary citation that couldn't be checked
   settings?: [string, string][] | null; // the reader's settings it was answered with, in words
+  saved?: boolean | null; // false: it should have been saved to Past conversations and wasn't
 };
 
 export type Version = "terse" | "regular" | "extended";
@@ -189,6 +190,12 @@ function TurnView({
           <p className="answer-time">
             Answered in {duration(turn.timing.total)}
             {turn.cached === "all" ? " (from the cache)" : ""}
+          </p>
+        )}
+        {!turn.streaming && turn.saved === false && (
+          <p className="notice-limit">
+            This conversation couldn't be saved to Past conversations. Copy anything you want to keep before
+            leaving this page. The problem has been recorded.
           </p>
         )}
         {turn.error &&

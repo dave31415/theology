@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import secrets
 import tempfile
@@ -23,6 +24,8 @@ from datetime import datetime, timedelta, timezone
 from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 
 from theo import accounts, config, llmproxy
+
+log = logging.getLogger("theo.summaries")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS summaries (
@@ -221,7 +224,7 @@ async def _write(job: Job, system: str, prompt: str, kind: str, save) -> None:
             save(job)
     except Exception as e:                       # tell whoever is watching; nothing is saved
         job.error = f"It couldn't be written ({type(e).__name__}). Please try again."
-        print(f"{job.key} failed: {e!r}")
+        log.exception("%s failed", job.key)
     finally:
         llmproxy.keys.pop(key, None)
         job.done = True

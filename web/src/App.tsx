@@ -170,6 +170,7 @@ export default function App() {
         t.conversation = e.conversation ?? t.conversation ?? null;
         t.cached = e.cached;
         t.settings = e.settings ?? t.settings ?? null;
+        t.saved = e.saved ?? null;
       }
       return [...ts.slice(0, -1), t];
     });

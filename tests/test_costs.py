@@ -128,3 +128,17 @@ def test_typical_times():
     a = costs.typical_times()["answer"]
     assert (a["usual"], a["long"], a["answers"]) == (80, 200, 10)
     assert costs.typical_times()["deeper"]["usual"] == 150                                    # still defaults
+
+
+def test_an_answer_times_table_from_before_outcomes_gets_the_new_columns(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "app.db")
+    db.execute("CREATE TABLE answer_times (at TEXT NOT NULL, user_id INTEGER, chat TEXT, kind TEXT NOT NULL, "
+               "total REAL, start REAL, model REAL, tools REAL, turns INTEGER, tool_calls INTEGER, cost REAL, cached TEXT)")
+    db.execute("INSERT INTO answer_times (at, kind, total) VALUES ('2026-12-01T00:00:00+00:00', 'answer', 50)")
+    db.commit()
+    db.close()
+    costs.record_answer({"kind": "answer"}, {"total": 9}, 0.1, "none", outcome="error", error="boom", session="s1")
+    report = costs.problems(days=3650)
+    assert report["counts"] == {"error": 1}                         # the old row has no outcome: not counted
+    assert [(p["what"], p["error"], p["session"]) for p in report["problems"]] == [("Error", "boom", "s1")]

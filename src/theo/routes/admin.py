@@ -85,6 +85,14 @@ def events(days: int = 30):
     return {"days": days, "events": accounts.events(max(1, min(days, accounts.EVENT_DAYS)))}
 
 
+@router.get("/answers")
+def answers(days: int = 7):
+    """How the answers of the last `days` days ended, and those that went wrong: errors, no answer
+    written, conversations that weren't saved (theo.costs.problems)."""
+    from theo import costs
+    return costs.problems(max(1, min(days, 90)))
+
+
 @router.get("/feedback")
 def feedback(days: int = 365):
     """Everything readers have sent: Feedback-dialog messages and notes on answers (rating,

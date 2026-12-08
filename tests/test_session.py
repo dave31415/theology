@@ -242,3 +242,86 @@ def test_tool_time_counts_overlapping_calls_once():
     assert agent.covered([]) == 0
     assert agent.covered([(0, 4), (1, 3), (2, 6), (10, 11)]) == 7      # 0–6 and 10–11
     assert agent.covered([(5, 6), (0, 1)]) == 2
+
+
+@pytest.fixture
+def records(monkeypatch, tmp_path):
+    """A fresh app.db and conversations folder; returns a function listing the answer records."""
+    import st.conversation as C
+    from theo import costs
+    monkeypatch.setattr(costs.paths, "DATA", tmp_path)
+    monkeypatch.setattr(C, "CONV_DIR", tmp_path / "conversations")
+    monkeypatch.setattr(C, "SESSIONS", tmp_path / "conversations" / ".sessions.json")
+    monkeypatch.setattr(C, "HOOK_ERRORS", tmp_path / "hook-errors.log")
+
+    def rows():
+        with costs.connect() as db:
+            return [dict(r) for r in db.execute("SELECT outcome, error, session, saved FROM answer_times ORDER BY at")]
+    return rows
+
+
+def test_a_saved_conversation_is_recorded_as_saved(records, tmp_path):
+    conv = tmp_path / "conversations"
+    conv.mkdir()
+    (conv / ".sessions.json").write_text('{"conv-1": "2026-12-08-q.md"}')
+    (conv / "2026-12-08-q.md").write_text("# Q")                 # as the Stop hook writes it
+    FakeClient.turns = [turn("An answer.", 0.1)]
+    assert collect(agent.Session(), "Q?")[-1]["saved"] is True
+    assert records() == [{"outcome": "ok", "error": None, "session": "conv-1", "saved": 1}]
+
+
+def test_an_unsaved_conversation_is_reported_with_the_hooks_error(records, tmp_path):
+    (tmp_path / "hook-errors.log").write_text("2026-12-08 03:15:56 session ? save-conversation: JSONDecodeError(…)\n")
+    FakeClient.turns = [turn("An answer.", 0.1)]
+    done = collect(agent.Session(), "Q?")[-1]
+    assert done["saved"] is False and done["error"] is None      # the answer itself is fine
+    (r,) = records()
+    assert r["outcome"] == "ok" and r["saved"] == 0 and "JSONDecodeError" in r["error"]
+    from theo import costs
+    report = costs.problems()
+    assert report["unsaved"] == 1 and report["problems"][0]["what"] == "Not saved"
+
+
+def test_errors_and_stops_are_recorded(records):
+    FakeClient.turns = [[delta("Hm"), result(0.01, error=True)], turn("Half an answer", 0.2)]
+    s = agent.Session()
+    collect(s, "Q?")
+    s.interrupted = True                                          # as if Stop was pressed during it
+
+    async def stopped():
+        s.lock = asyncio.Lock()
+        out = []
+        async for ev in s.ask("Q2?"):
+            s.interrupted = True
+            out.append(ev)
+        return out
+    asyncio.run(stopped())
+    assert [(r["outcome"], r["error"], r["saved"]) for r in records()] == [("error", "it broke", None),
+                                                                          ("stopped", None, None)]
+
+
+def test_an_answer_that_crashes_is_still_recorded(records):
+    s = agent.Session()
+
+    async def broken(text):
+        raise RuntimeError("the agent's process died")
+    s.client.query = broken
+    with pytest.raises(RuntimeError):
+        collect(s, "Q?")
+    (r,) = records()
+    assert r["outcome"] == "error" and r["error"] == "RuntimeError: the agent's process died"
+    assert not s.busy
+
+
+def test_log_lines_name_the_chat_and_session():
+    import logging
+    from theo import log as theo_log
+
+    async def go():                                               # an answer's own task
+        theo_log.begin("3f2a91c0aaaa", None)
+        theo_log.set_session("114f9b49-4a74")
+        rec = logging.LogRecord("theo.agent", logging.INFO, __file__, 1, "answer ok", None, None)
+        return theo_log._Formatter(theo_log.FORMAT).format(rec)
+    assert "theo.agent [chat 3f2a91c0 · session 114f9b49] answer ok" in asyncio.run(go())
+    rec = logging.LogRecord("theo.api", logging.INFO, __file__, 1, "started", None, None)
+    assert "theo.api started" in theo_log._Formatter(theo_log.FORMAT).format(rec)   # outside an answer

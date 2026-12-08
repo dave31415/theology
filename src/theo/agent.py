@@ -12,7 +12,11 @@ ask() yields plain dict events for the browser:
   {"type": "done", "answer", "read", "cost_usd", "error", "cached", "conversation", "settings"}
       the final answer, Sources linked; cached is "all" if every API call came from the response
       cache, "some" or "none"; conversation is the Claude Code session ID, which can be resumed
-      later; settings is the reader's settings for this chat, in words ([[name, value], ...])
+      later; settings is the reader's settings for this chat, in words ([[name, value], ...]);
+      saved is False if the conversation should have been saved and wasn't (None: no save was due)
+
+Every answer's outcome is recorded (theo.costs.record_answer: the owner's admin page) and logged
+(theo.log), with its chat and Claude Code session, including answers that fail with an exception.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import secrets
 import time
@@ -34,6 +39,7 @@ from st.errors import NotFound, NotReady
 from st.paths import ROOT
 from st.index import query as Q
 from theo import config, llmcache, llmproxy, usage
+from theo import log as theo_log
 from theo.prefs import Prefs, describe, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
 
@@ -42,6 +48,10 @@ STUDY_DIR = ROOT / "study"
 # transcript, when the reader next asks; the chat itself is forgotten after IDLE_SECONDS.
 SUSPEND_SECONDS = config.SUSPEND_MINUTES * 60
 IDLE_SECONDS = 12 * 60 * 60
+# After an answer, how long to wait for the Stop hook to have saved the conversation.
+SAVE_WAIT = 3.0
+
+log = logging.getLogger("theo.agent")
 
 
 READER = """# Who you are answering
@@ -208,14 +218,31 @@ class Session:
         kind: what the turn is for, in the cost log (answer, deeper, refresh, restore)."""
         llmproxy.keys.get(self.key, {})["kind"] = kind
         async with self.lock:
+            theo_log.begin(self.id, self.conversation)
+            t0 = time.monotonic()
             try:
                 async for ev in self._ask(text, refresh):
                     yield ev
+            except Exception as e:
+                log.exception("answer failed")
+                self._record({"total": round(time.monotonic() - t0, 1)}, None, "none", "error",
+                             f"{type(e).__name__}: {e}", None)
+                raise
             finally:
                 self.busy = False
 
+    def _record(self, timing: dict, cost: float | None, cached: str, outcome: str,
+                error: str | None, saved: bool | None) -> None:
+        try:
+            from theo import costs
+            costs.record_answer(llmproxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
+                                error=error, session=self.conversation, saved=saved)
+        except Exception:                            # the record must never break an answer
+            log.exception("answer record failed")
+
     async def _ask(self, text: str, refresh: bool):
         t0 = time.monotonic()
+        wall0 = time.time()                   # to tell a conversation saved by this turn's Stop hook
         self.last_used = t0
         self.turn_started = t0                # for Right now in the owner's Usage
         self.interrupted = False
@@ -283,6 +310,7 @@ class Session:
                         yield {"type": "result", "detail": output[:600]}
             elif isinstance(msg, ResultMessage):
                 self.conversation = msg.session_id or self.conversation
+                theo_log.set_session(self.conversation)
                 if self.conversation:                 # its cached responses, deleted with it
                     with contextlib.suppress(Exception):
                         llmcache.tag(self.id, self.conversation)
@@ -306,8 +334,8 @@ class Session:
                              prefs=self.prefs.model_dump() if self.prefs else None,
                              cost=None if cost is None else max(0.0, cost), answer=shown_answer,
                              report=report, calls=outputs, commands=commands)
-            except Exception as e:                  # logging must never break an answer
-                print(f"usage log failed: {e!r}")
+            except Exception:                       # logging must never break an answer
+                log.exception("usage log failed")
         if cached == "all":
             cost = 0.0          # Claude Code prices replayed responses as if they were new
         # Where the time went: starting the process, the model (Claude Code's time waiting on the API),
@@ -316,14 +344,56 @@ class Session:
         timing = {"total": round(total, 1), "start": round(started, 1), "model": round(api_seconds, 1)
                   if api_seconds is not None else None, "tools": round(covered(tool_spans), 1), "turns": turns,
                   "tool_calls": tool_calls}
-        try:
-            from theo import costs
-            costs.record_answer(llmproxy.keys.get(self.key) or {}, timing, cost, cached)
-        except Exception as e:                       # timing must never break an answer
-            print(f"timing record failed: {e!r}")
-        yield {"type": "done", "cost_usd": cost, "error": error, "cached": cached, "timing": timing,
-               "conversation": self.conversation, "settings": self.settings,
-               **_finish(shown_answer, commands, db)}
+        if error:
+            outcome = "error"
+        elif self.interrupted:
+            outcome = "stopped"
+        elif not shown_answer.strip():
+            outcome = "empty"
+        else:
+            outcome = "ok"
+        # The Stop hook saves the conversation once the answer is written; nothing reports its
+        # failures, so check the file was written by this turn.
+        saved = await saved_since(self.conversation, wall0) if outcome == "ok" and self.conversation else None
+        if saved is False:
+            error = hook_error(wall0) or "the Stop hook wrote nothing"
+            log.error("conversation not saved: %s", error)
+        self._record(timing, cost, cached, outcome, error, saved)
+        level = logging.INFO if outcome in ("ok", "stopped") else logging.WARNING
+        log.log(level, "%s %s in %.1fs (model %ss, tools %.1fs, %d tool calls), $%s, cache %s%s",
+                llmproxy.keys.get(self.key, {}).get("kind", "answer"), outcome, total, timing["model"],
+                timing["tools"], tool_calls, "?" if cost is None else f"{cost:.3f}", cached,
+                f": {error}" if outcome == "error" else "")
+        yield {"type": "done", "cost_usd": cost, "error": error if outcome == "error" else None,
+               "cached": cached, "timing": timing, "conversation": self.conversation,
+               "settings": self.settings, "saved": saved, **_finish(shown_answer, commands, db)}
+
+
+async def saved_since(session_id: str, since: float) -> bool:
+    """Was the session's conversation file written at or after `since` (time.time())? Waits up to
+    SAVE_WAIT seconds for the Stop hook to finish."""
+    deadline = time.monotonic() + SAVE_WAIT
+    while True:
+        name = saved_sessions().get(session_id)
+        if name:
+            with contextlib.suppress(OSError):
+                if (conversations_dir() / name).stat().st_mtime >= since - 1:
+                    return True
+        if time.monotonic() >= deadline:
+            return False
+        await asyncio.sleep(0.2)
+
+
+def hook_error(since: float) -> str | None:
+    """The Stop hook's latest failure, if it was logged at or after `since` (time.time())."""
+    from st.conversation import HOOK_ERRORS
+    try:
+        if HOOK_ERRORS.stat().st_mtime < since - 1:
+            return None
+        lines = HOOK_ERRORS.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    except OSError:
+        return None
+    return lines[-1] if lines else None
 
 
 def covered(spans: list[tuple[float, float]]) -> float:

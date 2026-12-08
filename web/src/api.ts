@@ -21,6 +21,7 @@ export type AgentEvent =
       conversation?: string | null;
       timing?: Timing;
       settings?: [string, string][]; // the reader's settings for this chat, in words
+      saved?: boolean | null; // false: the conversation should have been saved to Past conversations and wasn't
     };
 
 /** Seconds an answer took: in total, starting the agent, in the model, in tools; and its turns. */
@@ -189,6 +190,22 @@ export async function setFeedbackDone(id: number, done: boolean): Promise<void> 
 
 /** A sign-up or sign-in event for the admin page (never a password). */
 export type AuthEvent = { at: string; kind: string; label: string; address: string; who: string; detail: string };
+
+/** How answers ended lately, and those that went wrong (src/theo/costs.py problems). */
+export type AnswerProblem = {
+  at: string;
+  who: string;
+  label: string; // what the answer was for: Answers, Go deeper…
+  what: string; // Error, No answer written, Not saved
+  error: string | null;
+  session: string | null; // the Claude Code session: its transcript's name on the server
+  total: number | null;
+};
+export type AnswerReport = { days: number; counts: Record<string, number>; unsaved: number; problems: AnswerProblem[] };
+
+export async function getAnswerReport(days = 7): Promise<AnswerReport> {
+  return json(await fetch(`/api/admin/answers?days=${days}`));
+}
 
 export async function getAuthEvents(days = 30): Promise<{ days: number; events: AuthEvent[] }> {
   return json(await fetch(`/api/admin/events?days=${days}`));

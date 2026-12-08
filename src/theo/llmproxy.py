@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -28,6 +29,7 @@ HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding"
        "proxy-authorization", "te", "upgrade"}
 RESP_DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "content-encoding"}
 
+log = logging.getLogger("theo.llmproxy")
 router = APIRouter()
 # The paths in use: each chat's secret key (theo.agent.Session.key) and the summarizer's, with
 # what they serve ({"user_id", "chat", "kind"}, for theo.costs). Anything else is refused, so the
@@ -49,8 +51,8 @@ def _record(sid: str, path: str, ctype: str, payload: bytes, cached: bool = Fals
         found = costs.usage_from(ctype, payload)
         if found:
             costs.record(keys.get(sid) or {}, *found, cached=cached)
-    except Exception as e:                       # cost tracking must never break an answer
-        print(f"cost record failed: {e!r}")
+    except Exception:                            # cost tracking must never break an answer
+        log.exception("cost record failed", extra={"chat": (keys.get(sid) or {}).get("chat")})
 _client: httpx.AsyncClient | None = None
 _seq = itertools.count(1)
 
@@ -99,6 +101,7 @@ async def forward(sid: str, path: str, request: Request):
             llmcache.stats.record(sid, hit=True)
             ctype, payload = cached
             _record(sid, path, ctype, payload, cached=True)
+            log.debug("%s %s: from the cache", request.method, path, extra={"chat": keys[sid].get("chat")})
             return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
     if k:
         llmcache.stats.record(sid, hit=False)
@@ -112,7 +115,14 @@ async def forward(sid: str, path: str, request: Request):
     headers["accept-encoding"] = "identity"
     upstream = client().build_request(request.method, "/" + path, params=request.query_params,
                                       headers=headers, content=body)
-    r = await client().send(upstream, stream=True)
+    about = {"chat": keys[sid].get("chat")}
+    try:
+        r = await client().send(upstream, stream=True)
+    except httpx.HTTPError as e:                 # Claude Code sees a failed request and retries
+        log.warning("%s %s: no response from the API (%s: %s)", request.method, path, type(e).__name__, e,
+                    extra=about)
+        raise
+    log.debug("%s %s: %d", request.method, path, r.status_code, extra=about)
     out_headers = {k_: v for k_, v in r.headers.items() if k_.lower() not in RESP_DROP}
     ctype = r.headers.get("content-type", "")
 
@@ -123,6 +133,9 @@ async def forward(sid: str, path: str, request: Request):
             llmcache.put(k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
 
     if "text/event-stream" in ctype:
+        if r.status_code >= 400:
+            log.warning("%s %s: the API answered %d", request.method, path, r.status_code, extra=about)
+
         async def stream():
             buf = bytearray()
             try:
@@ -137,5 +150,8 @@ async def forward(sid: str, path: str, request: Request):
         return StreamingResponse(stream(), status_code=r.status_code, headers=out_headers)
     content = await r.aread()
     await r.aclose()
+    if r.status_code >= 400:
+        log.warning("%s %s: the API answered %d: %s", request.method, path, r.status_code,
+                    content[:300].decode("utf-8", "replace"), extra=about)
     store(content)
     return Response(content, status_code=r.status_code, headers=out_headers)

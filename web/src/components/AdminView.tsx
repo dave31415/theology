@@ -8,6 +8,7 @@ import {
   getAdminSettings,
   getAllFeedback,
   getAllSummaries,
+  getAnswerReport,
   getPublicPages,
   getAuthEvents,
   getPeople,
@@ -18,6 +19,7 @@ import {
   setSignupSettings,
   type AdminFeedback,
   type AdminSettings,
+  type AnswerReport,
   type PublicPage,
   type SavedSummary,
   type AuthEvent,
@@ -194,6 +196,8 @@ export function AdminView({
           </div>
         </section>
       )}
+
+      <AnswersSection />
 
       <FeedbackSection />
 
@@ -458,6 +462,73 @@ function SummariesSection() {
 }
 
 /** Sign-ups and sign-in problems over the last 30 days: who, from where, and why it failed. */
+/** Answers that went wrong lately: an error, no answer written, or a conversation that wasn't saved.
+ *  The session names the transcript on the server, to look into it. */
+function AnswersSection() {
+  const [report, setReport] = useState<AnswerReport | null>(null);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    getAnswerReport(7)
+      .then(setReport)
+      .catch(() => setReport(null));
+  }, []);
+  if (!report) return null;
+  const n = (k: string) => report.counts[k] ?? 0;
+  const total = Object.values(report.counts).reduce((a, b) => a + b, 0);
+  const rows = all ? report.problems : report.problems.slice(0, 10);
+  return (
+    <section className="admin-section">
+      <h2>Answers that went wrong</h2>
+      <p className="muted small">
+        Last {report.days} days: {total} answer{total === 1 ? "" : "s"}, {n("error")} with an error, {n("empty")} with
+        no answer written, {n("stopped")} stopped by the reader, {report.unsaved} not saved to Past conversations.
+      </p>
+      {report.problems.length === 0 ? (
+        <p className="muted small">Nothing went wrong.</p>
+      ) : (
+        <>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>What</th>
+                  <th>Who</th>
+                  <th>Why</th>
+                  <th>Session</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((p, i) => (
+                  <tr key={i}>
+                    <td className="small" title={p.at}>
+                      {ago(p.at)}
+                    </td>
+                    <td>
+                      <span className="chip warn">{p.what}</span>
+                      {p.label !== "Answers" && <span className="muted small"> {p.label}</span>}
+                    </td>
+                    <td className="small">{p.who}</td>
+                    <td className="small">{p.error || <span className="muted">–</span>}</td>
+                    <td className="small muted" title={p.session ?? ""}>
+                      {p.session ? p.session.slice(0, 8) : "–"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {report.problems.length > rows.length && (
+            <button className="link-btn small" onClick={() => setAll(true)}>
+              Show all {report.problems.length}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function EventsSection() {
   const [events, setEvents] = useState<AuthEvent[] | null>(null);
   const [problemsOnly, setProblemsOnly] = useState(false);

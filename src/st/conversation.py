@@ -22,6 +22,9 @@ SESSIONS = CONV_DIR / ".sessions.json"
 # Theo passes a chat's settings to its Claude Code process as THEO_SETTINGS; terminal study mode
 # has none. Kept apart from the Markdown, which is rebuilt from the transcript after every reply.
 SETTINGS = CONV_DIR / ".settings.json"
+# The Stop hook's failures (st save-conversation never fails loudly: it would break the chat).
+# Theo reads the latest line when an answer's conversation turns out not to have been saved.
+HOOK_ERRORS = ROOT / "improvements" / "hook-errors.log"
 NODE_IN_READ = re.compile(r"\bst\s+read\s+([a-z]\w*(?:\.[\w-]+)*)")
 ST_FIND = re.compile(r"\bst\s+find\b")
 NODES_IN_SOURCES = re.compile(r"\bst\s+sources\s+((?:[a-z]\w*(?:\.[\w-]+)*\s*)+)")

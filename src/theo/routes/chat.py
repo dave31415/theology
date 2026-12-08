@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -24,6 +25,7 @@ from theo.routes.auth import current_user
 
 router = APIRouter(dependencies=[Depends(current_user)])
 sessions = Sessions()
+log = logging.getLogger("theo.chat")
 CONV_NAME = re.compile(r"^[\w.-]+\.md$")
 
 
@@ -157,6 +159,7 @@ class Turn:
             async for ev in events:
                 await self._add(ev)
         except Exception as e:                       # report it to the browser, keep the server up
+            log.warning("answer ended with %s: %s", type(e).__name__, e)
             await self._add(_done(f"{type(e).__name__}: {e}"))
         finally:
             if not any(ev.get("type") == "done" for ev in self.events[-1:]):
@@ -326,5 +329,5 @@ async def delete_conversation(name: str, user: User = Depends(current_user)):
     for s in live:
         await sessions.drop(s.id)
     removed = forget.delete(path, sid)
-    print(f"Deleted conversation {name} for user {user.id}: {removed}", flush=True)
+    log.info("deleted conversation %s for user %s: %s", name, user.id, removed)
     return {"ok": True}

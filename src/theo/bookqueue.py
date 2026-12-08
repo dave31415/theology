@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import re
 import tempfile
 import unicodedata
@@ -29,6 +30,8 @@ import yaml
 
 from st import catalog
 from st.paths import ROOT
+
+log = logging.getLogger("theo.bookqueue")
 
 MODEL = "claude-haiku-5-5"
 IMPROVEMENTS = ROOT / "improvements"
@@ -113,8 +116,8 @@ async def _ask(text: str) -> list[dict]:
         elif isinstance(msg, ResultMessage) and msg.usage:
             try:
                 costs.record({"kind": "book queue"}, MODEL, msg.usage)
-            except Exception:                  # no app database here: the cost goes unrecorded
-                pass
+            except Exception as e:             # no app database here: the cost goes unrecorded
+                log.info("cost not recorded: %r", e)
     return _parse("".join(parts))
 
 
