@@ -52,10 +52,18 @@ def _fingerprint(rows) -> str:
     return h.hexdigest()[:16]
 
 
+def _build_model():
+    """For embedding the library (st index): all the threads it can use."""
+    from fastembed import TextEmbedding
+    return TextEmbedding(MODEL)
+
+
 @lru_cache(maxsize=1)
 def _model():
     from fastembed import TextEmbedding
-    return TextEmbedding(MODEL)
+    # One thread: a query is a few words (milliseconds), and a process with a thread pool can't
+    # be forked safely (st.server forks one per command).
+    return TextEmbedding(MODEL, threads=1)
 
 
 def build(db_path=DB_PATH, quiet: bool = False) -> dict:
@@ -77,7 +85,7 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
             vecs[i] = cached[h]
     t = time.time()
     if todo:
-        for n, (i, v) in enumerate(zip(todo, _model().passage_embed((rows[i][3] for i in todo), batch_size=64))):
+        for n, (i, v) in enumerate(zip(todo, _build_model().passage_embed((rows[i][3] for i in todo), batch_size=64))):
             vecs[i] = (v / np.linalg.norm(v)).astype(np.float16)
             if not quiet and n and n % 2000 == 0:
                 print(f"  embedded {n:,}/{len(todo):,} ({n / (time.time() - t):.0f} chunks/s)", file=sys.stderr)

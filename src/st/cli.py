@@ -458,6 +458,14 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
     typer.echo(f"Logged ({kind}).")
 
 
+@app.command("server")
+def server():
+    """Run the lookup service: st commands are handed to it and start warm (st.server). Theo
+    starts one itself; run this for terminal study mode, or leave it out (commands still work)."""
+    from st.server import serve
+    serve()
+
+
 @app.command("save-conversation", hidden=True)
 def save_conversation():
     """Stop hook: read the hook JSON on stdin and save the session as Markdown. Never fails loudly."""

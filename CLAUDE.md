@@ -70,7 +70,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search` and `bibles`. Run `uv run st --help`.
+  `sources`, `verse`, `bible-search` and `bibles`. Run `uv run st --help`. `st server` is the lookup
+  service: it keeps the library loaded, and `st` commands hand their work to it when it is running
+  (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite

@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-st = "st.cli:app"
+st = "st.client:main"
 theo = "theo.cli:app"
 
 [build-system]

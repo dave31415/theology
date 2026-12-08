@@ -30,7 +30,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from st.paths import ROOT
-from theo import llmproxy
+from theo import llmproxy, lookups
 from theo.routes import admin, auth, chat, feedback, library, public, summaries
 from theo.routes.chat import sessions  # noqa: F401  (used by tests)
 
@@ -57,11 +57,16 @@ def _warm_library() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(_reaper())
+    service = asyncio.create_task(lookups.supervise()) if lookups.enabled() else None
     asyncio.get_running_loop().run_in_executor(None, _warm_library)
     try:
         yield
     finally:
         task.cancel()
+        if service:
+            service.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await service
         await chat.sessions.close_all()
         await llmproxy.close()
 
