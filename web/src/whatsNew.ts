@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-07",
     items: [
+      "If your connection drops while Theo is answering (say your phone moves from Wi-Fi to mobile data), the answer carries on and appears once you're reconnected, instead of stopping with an error.",
       "Before signing in, theo.study now shows a front page saying what Theo is, with screenshots of asking a question and reading the Bible, a few example answers anyone can read, and the list of sources in the library. For the owner: choose the examples in Admin › Public links (tick Front page).",
       "Shared answer pages use the same colours as the app, so in dark mode they're charcoal rather than black.",
     ],

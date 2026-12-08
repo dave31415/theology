@@ -181,3 +181,58 @@ def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):
     assert t["tool_calls"] == 1 and t["turns"] == 1 and t["model"] == 0.0 and t["total"] >= t["tools"] >= 0
     row = costs.connect().execute("SELECT kind, tool_calls, cached FROM answer_times").fetchone()
     assert tuple(row) == ("answer", 1, "none")
+
+
+def test_an_answer_outlives_the_connection_and_can_be_picked_up_again():
+    """A phone that moves from Wi-Fi to mobile data drops the stream mid-answer: the answer runs
+    on, and a reconnecting browser is sent the events it missed (theo.routes.chat.Turn)."""
+    from theo.routes.chat import Turn
+
+    async def answer():
+        for i in range(4):
+            await asyncio.sleep(0.01)
+            yield {"type": "text", "text": f"part {i} "}
+        yield {"type": "done", "answer": "all of it", "error": None}
+
+    async def go():
+        t = Turn(answer())
+        first = []
+        async for ev in t.follow(0):          # the browser reads two events, then loses its connection
+            first.append(ev)
+            if len(first) == 2:
+                break
+        assert not t.task.done()              # the answer was not stopped
+        rest = [ev async for ev in t.follow(len(first))]
+        assert [e.get("text") for e in first + rest[:-1]] == [f"part {i} " for i in range(4)]
+        assert rest[-1]["answer"] == "all of it"
+        assert [ev async for ev in t.follow(4)] == [rest[-1]]   # asked again after it finished
+        assert [ev async for ev in t.follow(5)] == []
+
+        async def broken():
+            yield {"type": "text", "text": "Hm"}
+            raise RuntimeError("the process died")
+        t = Turn(broken())
+        evs = [ev async for ev in t.follow(0)]
+        assert evs[-1]["type"] == "done" and "the process died" in evs[-1]["error"]
+
+        async def silent():                   # no 'done' of its own: one is added, so the browser knows
+            yield {"type": "text", "text": "Hm"}
+        t = Turn(silent())
+        assert [ev async for ev in t.follow(0)][-1] == {
+            "type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none", "error": None}
+    asyncio.run(go())
+
+
+def test_a_quiet_answer_sends_heartbeats():
+    """Long tool calls can leave a stream silent; blank lines keep a phone's browser from taking
+    that for a dead connection."""
+    from theo.routes.chat import Turn
+
+    async def slow():
+        await asyncio.sleep(0.12)
+        yield {"type": "done", "answer": "", "error": None}
+
+    async def go():
+        evs = [ev async for ev in Turn(slow()).follow(0, heartbeat=0.05)]
+        assert evs[:2] == [None, None] and evs[-1]["type"] == "done"
+    asyncio.run(go())

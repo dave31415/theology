@@ -245,14 +245,19 @@ export async function newSession(resume?: string | null, prefs?: ChatPrefs): Pro
   return (await json<{ id: string }>(r)).id;
 }
 
-/** Sends a message and calls onEvent for each streamed event until the reply is done. */
-export async function sendMessage(sid: string, text: string, onEvent: (e: AgentEvent) => void) {
-  return streamEvents(`/api/sessions/${sid}/messages`, { text }, onEvent);
+/** Told true when an answer's connection is lost (Theo carries on with it on the server), and
+ *  false once it is back. */
+export type OnConnection = (lost: boolean) => void;
+
+/** Sends a message and calls onEvent for each streamed event until the reply is done. If the
+ *  connection drops (a phone moving from Wi-Fi to mobile data), it fetches the rest. */
+export async function sendMessage(sid: string, text: string, onEvent: (e: AgentEvent) => void, onConnection?: OnConnection) {
+  return streamEvents(`/api/sessions/${sid}/messages`, { text }, onEvent, { sid, onConnection });
 }
 
 /** The thorough answer to `question`, as a follow-up in the same chat. */
-export async function goDeeper(sid: string, question: string, onEvent: (e: AgentEvent) => void) {
-  return streamEvents(`/api/sessions/${sid}/deeper`, { question }, onEvent);
+export async function goDeeper(sid: string, question: string, onEvent: (e: AgentEvent) => void, onConnection?: OnConnection) {
+  return streamEvents(`/api/sessions/${sid}/deeper`, { question }, onEvent, { sid, onConnection });
 }
 
 /** A terse version of an answer's main text; `unverified` lists citations not in the original. */
@@ -343,8 +348,14 @@ export async function getFeatured(): Promise<Featured[]> {
 }
 
 /** Answers turn `turn` again without the cache, in a new chat (its id arrives as a "session" event). */
-export async function refreshTurn(sid: string, turn: number, question: string, onEvent: (e: AgentEvent) => void) {
-  return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent);
+export async function refreshTurn(
+  sid: string,
+  turn: number,
+  question: string,
+  onEvent: (e: AgentEvent) => void,
+  onConnection?: OnConnection,
+) {
+  return streamEvents(`/api/sessions/${sid}/refresh`, { turn, question }, onEvent, { sid, onConnection });
 }
 
 /** One source of a chapter summary: a commentary section, and whose it is ("Calvin"). */
@@ -389,26 +400,118 @@ export async function changeSummary(book: string, chapter: number, change: { hid
   await json(await post("/api/admin/summaries", { book, chapter, ...change }));
 }
 
-async function streamEvents<E = AgentEvent>(url: string, payload: unknown, onEvent: (e: E) => void): Promise<void> {
+/** How long an answer's stream may be silent before it counts as a dead connection: the server
+ *  sends a blank line every 15 seconds while it works (theo.routes.chat.HEARTBEAT). */
+export const SILENT_MS = 45_000;
+/** Reconnecting to an answer: the first wait (doubling to 10 seconds) and how long to keep trying. */
+export const reconnect = { firstWaitMs: 1000, giveUpMs: 10 * 60_000 };
+
+/** An answer's chat, for picking its stream up again (GET /api/sessions/{sid}/events?after=N).
+ *  A "session" event (Refresh starts a new chat) moves it to that chat. */
+type Resume = { sid: string; onConnection?: OnConnection };
+
+/** Wait `ms`, or until the browser says it is back online if it is offline now. */
+function pause(ms: number): Promise<void> {
+  return new Promise((done) => {
+    const back = () => {
+      clearTimeout(timer);
+      if (typeof window !== "undefined") window.removeEventListener("online", back);
+      done();
+    };
+    const timer = setTimeout(back, ms);
+    if (typeof window !== "undefined" && navigator.onLine === false) window.addEventListener("online", back);
+  });
+}
+
+async function streamEvents<E extends { type: string } = AgentEvent>(
+  url: string,
+  payload: unknown,
+  onEvent: (e: E) => void,
+  resume?: Resume,
+): Promise<void> {
+  let received = 0; // complete events so far: where a reconnection picks up
+  let finished = false;
+
+  /** Read one response's events; a stream silent for SILENT_MS is cut off (when it can be resumed). */
+  const read = async (r: Response, abort: AbortController) => {
+    const reader = r.body!.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const watch = () => {
+      clearTimeout(timer);
+      if (resume) timer = setTimeout(() => abort.abort(), SILENT_MS);
+    };
+    watch();
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        watch();
+        buf += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue; // the server's "still here"
+          const e = JSON.parse(line) as E;
+          received++;
+          if (e.type === "done") finished = true;
+          if (resume && e.type === "session") resume.sid = (e as unknown as { id: string }).id;
+          onEvent(e);
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const first = new AbortController();
   const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload),
+    signal: first.signal,
   });
   if (!r.ok || !r.body) await json(r); // throws ApiError
-  const reader = r.body!.getReader();
-  const decoder = new TextDecoder();
-  let buf = "";
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let nl;
-    while ((nl = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
-      if (line) onEvent(JSON.parse(line) as E);
+  try {
+    await read(r, first);
+  } catch (err) {
+    if (!resume) throw err;
+  }
+  if (finished || !resume) return;
+
+  // The connection was lost before the answer finished; the server is still writing it.
+  const until = Date.now() + reconnect.giveUpMs;
+  let wait = reconnect.firstWaitMs;
+  resume.onConnection?.(true);
+  try {
+    while (!finished) {
+      await pause(wait);
+      const abort = new AbortController();
+      try {
+        const again = await fetch(`/api/sessions/${resume.sid}/events?after=${received}`, { signal: abort.signal });
+        if (!again.ok || !again.body) {
+          if (again.status < 500) await json(again); // the chat is gone (404) or signed out (401): give up
+          throw new Error(again.statusText);
+        }
+        resume.onConnection?.(false);
+        wait = reconnect.firstWaitMs;
+        await read(again, abort);
+        if (!finished) resume.onConnection?.(true);
+      } catch (err) {
+        if (err instanceof ApiError) throw err;
+        if (Date.now() > until)
+          throw new Error(
+            "Lost the connection to Theo. The answer is still being written on the server: " +
+              "it will be in your past conversations when it's done.",
+          );
+        resume.onConnection?.(true);
+        wait = Math.min(wait * 2, 10_000);
+      }
     }
+  } finally {
+    resume.onConnection?.(false);
   }
 }
 

@@ -166,6 +166,7 @@ class Session:
         self.cost_total = 0.0      # Claude Code reports the chat's running cost; we report per turn
         self.user = None           # set by Sessions.new
         self.turn_started: float | None = None
+        self.turn = None           # the latest answer (theo.routes.chat.Turn), kept for reconnecting
 
     async def close(self) -> None:
         llmcache.stats.forget(self.key)

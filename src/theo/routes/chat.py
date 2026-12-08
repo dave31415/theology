@@ -1,14 +1,17 @@
 """Chats: sessions, questions and their streamed answers, Stop, Go deeper, Terse summaries,
-refreshing a cached turn, and the saved conversations."""
+refreshing a cached turn, and the saved conversations.
+
+An answer runs on the server whatever happens to the connection that asked for it (a phone moving
+from Wi-Fi to mobile data drops it): its events are kept (Turn), and the browser fetches the rest
+from where it broke off (GET /api/sessions/{sid}/events?after=N). Only Stop ends an answer early."""
 
 from __future__ import annotations
 
-import contextlib
+import asyncio
 import json
 import re
 
-import anyio
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -126,27 +129,89 @@ async def send(sid: str, msg: Message, user: User = Depends(current_user)):
     _room()
     _spend(user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
-    return _ndjson(_owned(s.ask(msg.text), user), s.interrupt)
+    return _start(s, _owned(s.ask(msg.text), user))
 
 
-def _ndjson(events, on_abort):
-    """Stream events as NDJSON; errors become a final 'done' event; on_abort if the browser leaves."""
-    async def stream():
-        finished = False
+def _done(error: str | None) -> dict:
+    return {"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none", "error": error}
+
+
+class Turn:
+    """One answer, running as a task of its own: not cancelled when the browser's connection drops,
+    and keeping its events so a browser that reconnects can be sent the rest. It always ends with
+    a 'done' event (an error becomes one)."""
+
+    def __init__(self, events) -> None:
+        self.events: list[dict] = []
+        self.finished = False
+        self._changed = asyncio.Condition()
+        self.task = asyncio.create_task(self._run(events))
+
+    async def _add(self, ev: dict) -> None:
+        async with self._changed:
+            self.events.append(ev)
+            self._changed.notify_all()
+
+    async def _run(self, events) -> None:
         try:
             async for ev in events:
-                yield json.dumps(ev) + "\n"
-            finished = True
+                await self._add(ev)
         except Exception as e:                       # report it to the browser, keep the server up
-            yield json.dumps({"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
-                              "error": f"{type(e).__name__}: {e}"}) + "\n"
-            finished = True
+            await self._add(_done(f"{type(e).__name__}: {e}"))
         finally:
-            if not finished:                         # browser went away mid-reply
-                # The stream is being cancelled; shield the interrupt so it still reaches the agent.
-                with anyio.CancelScope(shield=True), contextlib.suppress(Exception):
-                    await on_abort()
-    return StreamingResponse(stream(), media_type="application/x-ndjson")
+            if not any(ev.get("type") == "done" for ev in self.events[-1:]):
+                await self._add(_done(None))
+            async with self._changed:
+                self.finished = True
+                self._changed.notify_all()
+
+    async def follow(self, after: int = 0, heartbeat: float | None = None):
+        """The events from number `after` on (0: all), then each new one, until the answer is done.
+        heartbeat: yield None after that many seconds without an event."""
+        i = after
+        while True:
+            async with self._changed:
+                try:
+                    await asyncio.wait_for(
+                        self._changed.wait_for(lambda: len(self.events) > i or self.finished), heartbeat)
+                except TimeoutError:
+                    new, done = [None], False
+                else:
+                    new, done = self.events[i:], self.finished
+            if new == [None]:
+                yield None
+                continue
+            for ev in new:
+                yield ev
+            i += len(new)
+            if done and i >= len(self.events):
+                return
+
+
+def _start(s, events) -> StreamingResponse:
+    """Run an answer as a Turn on chat s, and stream its events as NDJSON."""
+    s.turn = Turn(events)
+    return _stream(s.turn, 0)
+
+
+HEARTBEAT = 15.0   # seconds; the browser counts a stream silent for 45 as a dead connection
+
+
+def _stream(turn: Turn, after: int) -> StreamingResponse:
+    async def lines():
+        async for ev in turn.follow(after, heartbeat=HEARTBEAT):
+            yield "\n" if ev is None else json.dumps(ev) + "\n"     # a blank line: still here
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+@router.get("/api/sessions/{sid}/events")
+async def more_events(sid: str, after: int = Query(0, ge=0), user: User = Depends(current_user)):
+    """The rest of the chat's latest answer, from event number `after` on: for a browser whose
+    connection dropped while it was streaming."""
+    s = _session(sid, user)
+    if s.turn is None:
+        raise HTTPException(404, "This chat has no answer to continue.")
+    return _stream(s.turn, min(after, len(s.turn.events)))
 
 
 DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the library (use the "
@@ -164,7 +229,7 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
     _room()
     _spend(user, "deeper")
     s.busy = True
-    return _ndjson(_owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user), s.interrupt)
+    return _start(s, _owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user))
 
 
 @router.post("/api/summarize")
@@ -202,14 +267,13 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
                 if ev["type"] == "done" and ev.get("error"):
                     raise RuntimeError(f"while restoring the conversation: {ev['error']}")
             if new.interrupted:                  # Stop pressed: don't go on to a fresh, paid answer
-                yield {"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none",
-                       "error": "Stopped before the answer was refreshed."}
+                yield _done("Stopped before the answer was refreshed.")
                 return
             new.busy = True                      # ask() releases it after each turn
         async for ev in new.ask(questions[-1], refresh=True, kind="refresh"):
             yield ev
 
-    return _ndjson(_owned(events(), user), new.interrupt)
+    return _start(new, _owned(events(), user))
 
 
 @router.post("/api/sessions/{sid}/interrupt")

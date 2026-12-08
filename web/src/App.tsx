@@ -55,6 +55,12 @@ export default function App() {
   turnsRef.current = turns;
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // An answer's connection dropped (a phone changing networks): Theo is still writing it.
+  const [reconnecting, setReconnecting] = useState(false);
+  /** For an answer started in chat `gen`: show its connection state while that chat is shown. */
+  const connection = (gen: number) => (lost: boolean) => {
+    if (gen === generation.current) setReconnecting(lost);
+  };
   const [view, setView] = useState<View>({ kind: "chat" });
   // Where "Back" on the Sources page and the Bible reader returns to: the chat or saved
   // conversation left open there.
@@ -192,7 +198,7 @@ export default function App() {
     try {
       if (!session.current) session.current = await openSession(conversation.current);
       try {
-        await sendMessage(session.current, text, apply);
+        await sendMessage(session.current, text, apply, connection(gen));
       } catch (err) {
         // The server was restarted or the chat expired: pick the conversation up again if it was
         // saved, otherwise start afresh, and ask again.
@@ -204,7 +210,7 @@ export default function App() {
           session.current = await newSession(null, chatPrefs(settings));
           setNotice("The chat was restarted, so Theo no longer remembers the earlier questions.");
         }
-        await sendMessage(session.current, text, apply);
+        await sendMessage(session.current, text, apply, connection(gen));
       }
       placeLastTurn(gen, session.current);
     } catch (err) {
@@ -263,7 +269,7 @@ export default function App() {
     setNotice(null);
     updateTurn(gen, i, (x) => ({ ...x, text: "", streaming: true, working: "extended", view: "extended", note: null, started: Date.now() }));
     try {
-      await goDeeper(sid, t.question, apply);
+      await goDeeper(sid, t.question, apply, connection(gen));
       // The server counted it as another question in this chat (Refresh indexes).
       answered.current[sid] = (answered.current[sid] ?? 0) + 1;
     } catch (err) {
@@ -298,7 +304,7 @@ export default function App() {
         answered.current[e.id] = target.idx;
         if (gen === generation.current)
           setTurns((ts) => ts.map((t, j) => (j < i && t.server ? { ...t, server: { sid: e.id, idx: t.server.idx } } : t)));
-      });
+      }, connection(gen));
       placeLastTurn(gen, session.current);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 404 || err.status === 409)) {
@@ -328,6 +334,7 @@ export default function App() {
     conversation.current = null;
     setTurns([]);
     setNotice(null);
+    setReconnecting(false);
     setView({ kind: "chat" });
     setPanel(EMPTY_PANEL);
     setSidebarOpen(false);
@@ -354,6 +361,7 @@ export default function App() {
       conversation.current = resume;
       setTurns([]);
       setNotice(null);
+      setReconnecting(false);
       setView({ kind: "saved", name: c.name, markdown: c.markdown, session: resume });
     } catch (err) {
       setNotice(errorText(err));
@@ -478,7 +486,7 @@ export default function App() {
               turns={turns}
               busy={busy}
               details={settings.details && me.role === "owner"}
-              notice={notice}
+              notice={reconnecting ? "Connection lost. Theo is still working on the answer: reconnecting…" : notice}
               onSend={ask}
               onWhatsNew={() => setWhatsNewOpen(true)}
               onStop={stop}

@@ -96,6 +96,11 @@ def test_chats_belong_to_their_user(monkeypatch):
     assert r.status_code == 200 and '"conversation": "conv-1"' in r.text
     assert accounts.chat_users() == {"conv-1": accounts.authenticate("anna", "correct horse battery").id}
     assert anna.get("/api/me").json()["quota"]["used"] == 1
+    rest = anna.get(f"/api/sessions/{sid}/events?after=1")          # reconnecting after one event
+    assert rest.status_code == 200 and rest.text == r.text.split("\n", 1)[1]
+    assert ben.get(f"/api/sessions/{sid}/events").status_code == 404
+    other = anna.post("/api/sessions", json={}).json()["id"]
+    assert anna.get(f"/api/sessions/{other}/events").status_code == 404          # nothing asked yet
 
 
 def test_saved_conversations_are_private(monkeypatch, tmp_path):
