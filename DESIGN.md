@@ -723,6 +723,17 @@ theology/                         # dev mode runs here
   match nearly everything. The fallback should need all the words, or drop the numbers.
 - **`st topic` without Jev:** failed judgments drop their passages; it could fall back to the
   search order instead, as `--rerank` does.
+- **Copyrighted works: record how each was acquired** (added 2026-12-08; see
+  `theo-fair-use.md`). The six copyrighted works (Grudem, the Bavinck rendering, the Wright
+  essay, and the PCA's WCF, WSC and WLC) record their licence terms, and three (the Bavinck
+  rendering, the Wright essay, the WCF) a `provenance` field describing the edition, but
+  nothing records the acquisition. Add it to each catalog entry: from whom, when, in what
+  format (purchased ebook, scan of a purchased book, free download), and on what terms. In
+  *Bartz v. Anthropic* (2025) the court found scanning purchased books was fair use but keeping
+  pirated copies was not, so how each copy was acquired may decide the question. `st catalog
+  --check` could require the field for every work that isn't public domain.
+- **Analyze and decide on safeguards in code concerning dealing with copyrighted text** (added
+  2026-12-08; see `theo-fair-use.md`).
 
 *Backlog: ideas from the Theo work (2026-11-29/30)*
 
