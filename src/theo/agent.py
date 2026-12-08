@@ -282,6 +282,9 @@ class Session:
                         yield {"type": "result", "detail": output[:600]}
             elif isinstance(msg, ResultMessage):
                 self.conversation = msg.session_id or self.conversation
+                if self.conversation:                 # its cached responses, deleted with it
+                    with contextlib.suppress(Exception):
+                        llmcache.tag(self.id, self.conversation)
                 api_seconds = msg.duration_api_ms / 1000 if msg.duration_api_ms is not None else None
                 turns = msg.num_turns
                 if msg.total_cost_usd is not None:   # a running total for the whole chat

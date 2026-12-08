@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from theo import accounts
+from theo import accounts, forget
 from theo import summarize as summarizer
 from theo.accounts import User
 from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
@@ -309,3 +309,22 @@ def conversation(name: str, user: User = Depends(current_user)):
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation")
     return {"name": name, "markdown": path.read_text(encoding="utf-8")}
+
+
+@router.delete("/api/conversations/{name}")
+async def delete_conversation(name: str, user: User = Depends(current_user)):
+    """Delete one of the reader's saved conversations, everywhere it is kept (theo.forget). Any
+    live chat on it is closed first, so it can't be saved again; refused while one is answering."""
+    path = conversations_dir() / name
+    sid = {n: s for s, n in saved_sessions().items()}.get(name)
+    if not CONV_NAME.match(name) or not path.is_file() or not _mine(sid, user, accounts.chat_users()):
+        raise HTTPException(404, "No such conversation")
+    live = sessions.sharing(sid) if sid else []
+    if any(s.busy or s.lock.locked() for s in live):
+        raise HTTPException(409, "Theo is answering in this conversation right now. Let it finish, or press Stop, "
+                                 "then delete it.")
+    for s in live:
+        await sessions.drop(s.id)
+    removed = forget.delete(path, sid)
+    print(f"Deleted conversation {name} for user {user.id}: {removed}", flush=True)
+    return {"ok": True}

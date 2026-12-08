@@ -220,6 +220,17 @@ def related(a: str, b: str) -> bool:
     return a == b or a.startswith(b + ".") or b.startswith(a + ".")
 
 
+def forget(conversation: str) -> int:
+    """Remove a deleted conversation's answers and what they read (theo.forget). Returns how many."""
+    if not DB_PATH.exists():
+        return 0
+    with _db() as db:
+        ids = [r[0] for r in db.execute("SELECT id FROM answers WHERE conversation=?", (conversation,))]
+        for table, col in (("calls", "answer_id"), ("chunks", "answer_id"), ("answers", "id")):
+            db.executemany(f"DELETE FROM {table} WHERE {col}=?", [(i,) for i in ids])
+    return len(ids)
+
+
 def record(*, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
            answer: str, report: dict | None, calls: list[tuple[str, str]], commands: list[str]) -> int:
     """Log one answer and its delivered chunks. Returns the answer's row id."""

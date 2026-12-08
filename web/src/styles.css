@@ -740,3 +740,6 @@ body.resizing { cursor: col-resize; user-select: none; }
 }
 .landing .link-btn { font: inherit; }
 .landing .landing-sources { font-size: 1.0625rem; font-weight: 500; }
+/* A button that deletes something: quiet until pointed at */
+.btn.danger { color: var(--error); }
+.btn.danger:hover:not(:disabled), .btn.danger:focus-visible { border-color: var(--error); }

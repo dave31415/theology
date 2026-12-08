@@ -49,6 +49,8 @@ def connect():
         db.execute("ALTER TABLE public_pages ADD COLUMN turns TEXT")
     if "featured" not in cols:                             # before the front page's examples
         db.execute("ALTER TABLE public_pages ADD COLUMN featured INTEGER")
+    if "deleted" not in cols:                              # before conversations could be deleted
+        db.execute("ALTER TABLE public_pages ADD COLUMN deleted TEXT")
     return db
 
 
@@ -131,6 +133,15 @@ def get(key: str, count: bool = False) -> dict | None:
     return dict(row) if row else None
 
 
+def mark_deleted(conversation: str) -> int:
+    """The conversation these pages came from was deleted: keep each link working, but empty it
+    (it says so instead) and take it off the front page. Returns how many."""
+    with connect() as db:
+        return db.execute("UPDATE public_pages SET question='', answer='', turns=NULL, featured=NULL, deleted=? "
+                          "WHERE conversation=? AND deleted IS NULL",
+                          (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation)).rowcount
+
+
 def unpublish(key: str) -> bool:
     with connect() as db:
         return db.execute("DELETE FROM public_pages WHERE key=?", (key,)).rowcount > 0
@@ -148,7 +159,7 @@ def everyone(user_id: int | None = None, conversation: str | None = None) -> lis
         args.append(conversation)
     with connect() as db:
         rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
-                                     p.turns, p.answer, p.featured, u.name
+                                     p.turns, p.answer, p.featured, p.deleted, u.name
                               FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
                               {"WHERE " + " AND ".join(where) if where else ""}
                               ORDER BY p.created DESC, p.rowid DESC""", args).fetchall()
@@ -167,8 +178,8 @@ def set_featured(key: str, on: bool) -> bool:
     with connect() as db:
         if on:
             n = db.execute("SELECT COALESCE(MAX(featured), 0) + 1 FROM public_pages").fetchone()[0]
-            return db.execute("UPDATE public_pages SET featured = COALESCE(featured, ?) WHERE key=?",
-                              (n, key)).rowcount > 0
+            return db.execute("UPDATE public_pages SET featured = COALESCE(featured, ?) "
+                              "WHERE key=? AND deleted IS NULL", (n, key)).rowcount > 0
         return db.execute("UPDATE public_pages SET featured = NULL WHERE key=?", (key,)).rowcount > 0
 
 
@@ -204,17 +215,26 @@ def _date(iso: str) -> str:
 
 
 def page(p: dict, site: str) -> str:
-    """The public page for a snapshot: standalone HTML, styled to match Theo."""
-    q, e = p["question"], html.escape
+    """The public page for a snapshot: standalone HTML, styled to match Theo. A page whose
+    conversation was deleted says so, and nothing more."""
+    e = html.escape
     url = f"{site}/pub/{p['key']}" if site else f"/pub/{p['key']}"
     home = site or "/"
-    turns = turns_of(p)
-    parts = []
-    for i, t in enumerate(turns):
-        if i:                                     # a follow-up: its question, then its answer
-            parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
-        parts.append(f'<div class="answer">\n{_md.render(_plain_links(t["answer"]))}</div>')
-    body = "\n".join(parts)
+    if p.get("deleted"):
+        q = "This conversation was deleted"
+        body = ('<p>The person who asked these questions has deleted the conversation, so its answers '
+                'are no longer shown here.</p>')
+        description, when = "A conversation on Theo that has since been deleted.", f"Deleted on {_date(p['deleted'])}."
+    else:
+        q = p["question"]
+        turns = turns_of(p)
+        parts = []
+        for i, t in enumerate(turns):
+            if i:                                     # a follow-up: its question, then its answer
+                parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
+            parts.append(f'<div class="answer">\n{_md.render(_plain_links(t["answer"]))}</div>')
+        body = "\n".join(parts)
+        description, when = _description(turns[0]["answer"]), f"Answered by Theo on {_date(p['created'])}."
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -222,11 +242,11 @@ def page(p: dict, site: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{e(q)} · Theo</title>
-<meta name="description" content="{e(_description(turns[0]['answer']))}">
+<meta name="description" content="{e(description)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Theo">
 <meta property="og:title" content="{e(q)}">
-<meta property="og:description" content="{e(_description(turns[0]['answer']))}">
+<meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{e(url)}">
 <meta name="twitter:card" content="summary">
 <style>
@@ -263,7 +283,7 @@ footer .visit {{ font-size: 19px; margin-top: .9rem; }}
 <h1>{e(q)}</h1>
 {body}
 <footer class="note">
-<p>Answered by Theo on {_date(p['created'])}.</p>
+<p>{when}</p>
 <p class="about">Theo is a study tool that answers questions from a library of Scripture, the Reformed
 confessions and catechisms, and historic Christian writers. Its answers are written by AI from that
 library: check the sources.</p>

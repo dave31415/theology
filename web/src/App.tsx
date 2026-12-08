@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ApiError,
+  deleteConversation,
   errorText,
+  forgetPublicLinks,
   getConversation,
   interrupt,
   listConversations,
@@ -340,6 +342,29 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  /** Delete the saved conversation being shown, everywhere it is kept, after asking. */
+  const removeConversation = async () => {
+    if (view.kind !== "saved" || busy) return;
+    const title = conversations.find((c) => c.name === view.name)?.title ?? "this conversation";
+    if (
+      !window.confirm(
+        `Delete "${title}"?\n\nIt will be removed from Theo for good, and can't be continued. ` +
+          "A public link made from it will only say that it was deleted. This can't be undone.",
+      )
+    )
+      return;
+    try {
+      await deleteConversation(view.name);
+    } catch (err) {
+      setNotice(errorText(err));
+      return;
+    }
+    forgetPublicLinks();
+    newChat();
+    setNotice(`Deleted "${title}".`);
+    refreshHistory();
+  };
+
   /** A question from the Bible reader: asked in the conversation the reader was opened from. */
   const askFromReader = (text: string) => {
     if (busy) return;
@@ -437,6 +462,11 @@ export default function App() {
             {view.kind === "links" && (
               <button className="btn" onClick={() => setView({ kind: "admin" })}>
                 Back to Admin
+              </button>
+            )}
+            {view.kind === "saved" && (
+              <button className="btn danger" onClick={removeConversation} disabled={busy} title="Delete this conversation">
+                Delete
               </button>
             )}
             {view.kind !== "chat" && (

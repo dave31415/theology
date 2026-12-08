@@ -1,0 +1,76 @@
+"""Deleting a saved conversation, everywhere its words are kept.
+
+Removed: the conversation's Markdown (conversations/<name>.md) and its entries in .sessions.json
+and .settings.json; Claude Code's transcript and per-session files (claude/projects/*/<id>.jsonl,
+session-env/<id>, …), which "continue this conversation" resumes from; who it belonged to
+(app.db chats); the answer log's copy of its questions and what they read (usage.db); and its
+answers in the response cache (theo.llmcache, those tagged with the conversation). Its public
+links stay, so a shared link doesn't just break, but say the conversation was deleted and hold
+none of it (theo.public.mark_deleted).
+
+Kept, holding no words: the cost and timing logs (theo.costs) and the questions counted against
+each reader's limit (app.db questions), so deleting gives no question back. Feedback someone sent
+keeps what they sent. Nightly backups age out after 30 days (deploy/backup.sh)."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+ID = re.compile(r"^[\w-]+$")
+
+
+def _claude_home() -> Path:
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+
+
+def _drop_key(path: Path, key: str) -> None:
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return
+    if key in data:
+        del data[key]
+        path.write_text(json.dumps(data, indent=1))
+
+
+def claude_files(session_id: str) -> list[Path]:
+    """Claude Code's files for one session: its transcript, and anything named after it in the
+    folders beside (session-env/<id>, todos/<id>-…, a projects/*/<id>/ folder of tool results)."""
+    if not ID.match(session_id or ""):
+        return []
+    home = _claude_home()
+    found = list(home.glob(f"projects/*/{session_id}.jsonl")) + list(home.glob(f"projects/*/{session_id}"))
+    found += [p for p in home.glob(f"*/{session_id}*") if p.parent.name not in ("projects", "plugins", "backups")]
+    return sorted(set(found))
+
+
+def delete(path: Path, session_id: str | None) -> dict:
+    """Delete a saved conversation (its file in conversations/) and, if known, everything kept
+    under its Claude Code session ID. Returns what was removed, for the log and the tests."""
+    from theo import accounts, llmcache, public, usage
+    sessions_file, settings_file = path.parent / ".sessions.json", path.parent / ".settings.json"
+    removed: dict[str, int] = {}
+    if path.is_file():
+        path.unlink()
+        removed["file"] = 1
+    if session_id:
+        _drop_key(sessions_file, session_id)
+        _drop_key(settings_file, session_id)
+        n = 0
+        for p in claude_files(session_id):
+            if p.is_dir():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                p.unlink(missing_ok=True)
+            n += 1
+        removed["claude_files"] = n
+        with accounts.connect() as db:
+            removed["owner"] = db.execute("DELETE FROM chats WHERE conversation=?", (session_id,)).rowcount
+        removed["answer_log"] = usage.forget(session_id)
+        removed["cached"] = llmcache.forget(session_id)
+        removed["public_links"] = public.mark_deleted(session_id)
+    return removed

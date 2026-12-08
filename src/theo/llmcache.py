@@ -72,7 +72,11 @@ def _db() -> sqlite3.Connection:
     db = sqlite3.connect(DB_PATH)
     db.execute("""CREATE TABLE IF NOT EXISTS responses (
         key TEXT PRIMARY KEY, model TEXT, content_type TEXT, body BLOB,
-        created TEXT, hits INTEGER DEFAULT 0, last_hit TEXT)""")
+        created TEXT, hits INTEGER DEFAULT 0, last_hit TEXT, chat TEXT, conversation TEXT)""")
+    cols = {r[1] for r in db.execute("PRAGMA table_info(responses)")}
+    if "chat" not in cols:                       # before responses were tagged with their chat
+        db.execute("ALTER TABLE responses ADD COLUMN chat TEXT")
+        db.execute("ALTER TABLE responses ADD COLUMN conversation TEXT")
     return db
 
 
@@ -88,10 +92,28 @@ def get(k: str) -> tuple[str, bytes] | None:
     return (row[0], row[1]) if row else None
 
 
-def put(k: str, model: str, content_type: str, payload: bytes) -> None:
+def put(k: str, model: str, content_type: str, payload: bytes, chat: str | None = None) -> None:
+    """Store a response; chat: the Theo chat it was for (tagged with its conversation later)."""
     with _db() as db:
-        db.execute("INSERT OR REPLACE INTO responses (key, model, content_type, body, created) "
-                   "VALUES (?, ?, ?, ?, ?)", (k, model, content_type, payload, _now()))
+        db.execute("INSERT OR REPLACE INTO responses (key, model, content_type, body, created, chat) "
+                   "VALUES (?, ?, ?, ?, ?, ?)", (k, model, content_type, payload, _now(), chat))
+
+
+def tag(chat: str, conversation: str) -> None:
+    """Mark a chat's cached responses as its conversation's, once the conversation's ID is known,
+    so deleting the conversation deletes them (forget)."""
+    if not DB_PATH.exists():
+        return
+    with _db() as db:
+        db.execute("UPDATE responses SET conversation=? WHERE chat=? AND conversation IS NULL", (conversation, chat))
+
+
+def forget(conversation: str) -> int:
+    """Remove a deleted conversation's cached responses (theo.forget). Returns how many."""
+    if not DB_PATH.exists():
+        return 0
+    with _db() as db:
+        return db.execute("DELETE FROM responses WHERE conversation=?", (conversation,)).rowcount
 
 
 def info() -> dict:

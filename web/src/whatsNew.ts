@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-08",
+    items: [
+      "You can delete a conversation: open it from Past conversations and press Delete. It's removed from Theo for good. A public link made from it keeps working, but says only that the conversation was deleted.",
+    ],
+  },
+  {
     date: "2026-12-07",
     items: [
       "If your connection drops while Theo is answering (say your phone moves from Wi-Fi to mobile data), the answer carries on and appears once you're reconnected, instead of stopping with an error.",

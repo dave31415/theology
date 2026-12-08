@@ -411,3 +411,69 @@ def test_the_front_pages_sources_list_needs_no_sign_in_and_is_a_readers():
     public = TestClient(app).get("/api/library/public")
     assert public.status_code == 200
     assert ids(public.json()) == ids(client_for("anna").get("/api/library").json())
+
+
+def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
+    """theo.forget: the file and its session entries, Claude Code's files, its owner record, the
+    answer log, the response cache; its public links stay but say it was deleted. The question
+    still counts against the reader's limit."""
+    import json
+
+    from theo import llmcache, public, usage
+    from theo.routes import chat
+    conv = tmp_path / "conversations"
+    conv.mkdir()
+    for name in ("2026-12-08-union.md", "2026-12-08-other.md"):
+        (conv / name).write_text(f"# {name}\n")
+    (conv / ".sessions.json").write_text(json.dumps({"s-union": "2026-12-08-union.md", "s-other": "2026-12-08-other.md"}))
+    (conv / ".settings.json").write_text(json.dumps({"s-union": [], "s-other": []}))
+    home = tmp_path / "claude"
+    (home / "projects" / "-app-study").mkdir(parents=True)
+    (home / "projects" / "-app-study" / "s-union.jsonl").write_text("{}\n")
+    (home / "projects" / "-app-study" / "s-other.jsonl").write_text("{}\n")
+    (home / "session-env" / "s-union").mkdir(parents=True)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    monkeypatch.setattr(chat, "conversations_dir", lambda: conv)
+    monkeypatch.setattr(chat, "saved_sessions", lambda: json.loads((conv / ".sessions.json").read_text()))
+    monkeypatch.setattr(chat, "resumable", lambda sid: True)
+    monkeypatch.setattr(usage, "DB_PATH", tmp_path / "usage.db")
+    monkeypatch.setattr(llmcache, "DB_PATH", tmp_path / "cache.db")
+
+    anna, ben = client_for("anna"), client_for("ben")
+    user = accounts.authenticate("anna", "correct horse battery")
+    for sid in ("s-union", "s-other"):
+        accounts.record_chat(sid, user)
+        usage.record(conversation=sid, question="What is union with Christ?", prefs=None, cost=0.1,
+                     answer="It is…", report=None, calls=[("st read wcf.26.1", "…")], commands=[])
+        llmcache.put(f"k-{sid}", "m", "application/json", b"{}", chat=f"chat-{sid}")
+        llmcache.tag(f"chat-{sid}", sid)
+    accounts.use_question(user, "answer")
+    key = public.publish([{"question": "What is union with Christ?", "answer": "It is…"}], user.id, "s-union")
+    public.set_featured(key, True)
+
+    assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
+    assert anna.delete("/api/conversations/.sessions.json").status_code == 404
+    live = chat.sessions.new("s-union", user=user)
+    live.busy = True                                                                    # answering right now
+    assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 409
+    live.busy = False
+    assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 200
+    assert chat.sessions.get(live.id) is None                                           # closed, so it can't save again
+
+    assert sorted(p.name for p in conv.glob("*.md")) == ["2026-12-08-other.md"]
+    assert list(json.loads((conv / ".sessions.json").read_text())) == ["s-other"]
+    assert list(json.loads((conv / ".settings.json").read_text())) == ["s-other"]
+    assert [p.name for p in home.rglob("*s-union*")] == []
+    assert (home / "projects" / "-app-study" / "s-other.jsonl").exists()
+    assert accounts.chat_users() == {"s-other": user.id}
+    with usage._db() as db:
+        assert [r[0] for r in db.execute("SELECT conversation FROM answers")] == ["s-other"]
+        assert db.execute("SELECT COUNT(*) FROM calls").fetchone()[0] == 1
+    assert llmcache.get("k-s-union") is None and llmcache.get("k-s-other") is not None
+    assert anna.get("/api/me").json()["quota"]["used"] == 1                             # no question given back
+
+    page = TestClient(app).get(f"/pub/{key}")
+    assert page.status_code == 410 and "deleted the conversation" in page.text and "union" not in page.text.lower()
+    assert public.featured() == [] and not public.set_featured(key, True)
+    assert [c["name"] for c in anna.get("/api/conversations").json()] == ["2026-12-08-other.md"]
+    assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 404    # already gone

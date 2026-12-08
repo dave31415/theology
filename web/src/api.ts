@@ -326,7 +326,11 @@ export type PublicPage = {
   views: number;
   name: string | null;
   featured: number | null; // its place among the front page's examples, if it's one
+  deleted: string | null; // when its conversation was deleted: the link stays, saying so
 };
+
+/** What a public link is called in lists: its first question, or that its conversation is gone. */
+export const publicTitle = (p: PublicPage) => (p.deleted ? "Deleted conversation" : p.question);
 
 export async function getPublicPages(): Promise<{ pages: PublicPage[] }> {
   return json(await fetch("/api/admin/public"));
@@ -525,6 +529,12 @@ export async function getPassage(id: string): Promise<Passage> {
 
 export async function listConversations(): Promise<ConversationSummary[]> {
   return json(await fetch("/api/conversations"));
+}
+
+/** Delete one of the reader's saved conversations, everywhere it is kept. Its public links stay,
+ *  saying it was deleted. */
+export async function deleteConversation(name: string): Promise<void> {
+  await json(await fetch(`/api/conversations/${encodeURIComponent(name)}`, { method: "DELETE" }));
 }
 
 export async function getConversation(name: string): Promise<{ name: string; markdown: string }> {

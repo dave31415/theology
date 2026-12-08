@@ -1,7 +1,7 @@
 // Settings › Public links: the pages a reader has shared with "Create public link", to copy a
 // link again or unpublish one, however long ago it was made.
 import { useCallback, useEffect, useState } from "react";
-import { errorText, getMyPublicPages, unpublish, type PublicPage } from "../../api";
+import { errorText, getMyPublicPages, publicTitle, unpublish, type PublicPage } from "../../api";
 
 type Mine = PublicPage & { url: string };
 
@@ -24,7 +24,7 @@ export function PublicLinks() {
     }
   };
   const remove = async (p: Mine) => {
-    if (!window.confirm(`Unpublish "${p.question}"? The link will stop working.`)) return;
+    if (!window.confirm(`Unpublish "${publicTitle(p)}"? The link will stop working.`)) return;
     try {
       await unpublish(p.key);
       load();
@@ -41,11 +41,11 @@ export function PublicLinks() {
       {pages.map((p) => (
         <li key={p.key}>
           <a href={p.url} target="_blank" rel="noreferrer">
-            {p.question}
+            {publicTitle(p)}
           </a>
           <span className="muted small">
             {" "}
-            · {p.questions > 1 ? `${p.questions} questions, up to "${p.last}" · ` : ""}
+            · {p.deleted ? "the link says it was deleted · " : p.questions > 1 ? `${p.questions} questions, up to "${p.last}" · ` : ""}
             {p.created.slice(0, 10)} · opened {p.views} time{p.views === 1 ? "" : "s"}
           </span>
           <span className="public-actions">

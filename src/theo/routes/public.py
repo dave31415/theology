@@ -108,5 +108,5 @@ def page(key: str, request: Request):
     p = public.get(key, count=True)
     if not p:
         return HTMLResponse(NOT_FOUND, status_code=404, headers={"X-Robots-Tag": "noindex"})
-    return HTMLResponse(public.page(p, _site(request)),
+    return HTMLResponse(public.page(p, _site(request)), status_code=410 if p.get("deleted") else 200,
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})

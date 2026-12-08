@@ -2,7 +2,7 @@
 // it; who made it, when, how many questions it holds and how often it was opened; whether it is
 // one of the front page's examples (what signed-out visitors see); Unpublish.
 import { useCallback, useEffect, useState } from "react";
-import { errorText, getPublicPages, setFeatured, unpublish, type PublicPage } from "../api";
+import { errorText, getPublicPages, publicTitle, setFeatured, unpublish, type PublicPage } from "../api";
 import { ago } from "./AdminView";
 
 export function PublicLinksView() {
@@ -16,7 +16,7 @@ export function PublicLinksView() {
   }, []);
   useEffect(load, [load]);
   const remove = async (p: PublicPage) => {
-    if (!window.confirm(`Unpublish "${p.question}"? The link will stop working.`)) return;
+    if (!window.confirm(`Unpublish "${publicTitle(p)}"? The link will stop working.`)) return;
     try {
       await unpublish(p.key);
       load();
@@ -75,21 +75,23 @@ export function PublicLinksView() {
               {shown.map((p) => (
                 <tr key={p.key}>
                   <td>
-                    <a href={`/pub/${p.key}`} target="_blank" rel="noreferrer">
-                      {p.question}
+                    <a href={`/pub/${p.key}`} target="_blank" rel="noreferrer" className={p.deleted ? "muted" : undefined}>
+                      {publicTitle(p)}
                     </a>
-                    {p.questions > 1 && <div className="muted small">… up to: {p.last}</div>}
+                    {p.deleted && <div className="muted small">The link now says so.</div>}
+                    {!p.deleted && p.questions > 1 && <div className="muted small">… up to: {p.last}</div>}
                   </td>
                   <td>{p.name ?? "someone"}</td>
                   <td title={p.created}>{ago(p.created)}</td>
-                  <td>{p.questions}</td>
+                  <td>{p.deleted ? "–" : p.questions}</td>
                   <td>{p.views}</td>
                   <td>
                     <input
                       type="checkbox"
                       checked={p.featured !== null}
+                      disabled={!!p.deleted}
                       onChange={(e) => feature(p, e.target.checked)}
-                      aria-label={`Show "${p.question}" on the front page`}
+                      aria-label={`Show "${publicTitle(p)}" on the front page`}
                     />
                   </td>
                   <td>

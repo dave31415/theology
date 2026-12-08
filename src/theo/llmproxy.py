@@ -120,7 +120,7 @@ async def forward(sid: str, path: str, request: Request):
         if request.method == "POST" and r.status_code == 200:
             _record(sid, path, ctype, payload)
         if k and r.status_code == 200 and llmcache.complete(ctype, payload):
-            llmcache.put(k, model, ctype, payload)
+            llmcache.put(k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
 
     if "text/event-stream" in ctype:
         async def stream():
