@@ -724,3 +724,17 @@ body.resizing { cursor: col-resize; user-select: none; }
   .landing-tagline { font-size: 1.45rem; }
   .landing-hero .welcome-logo img { width: 132px; height: 132px; }
 }
+/* The front page's screenshots: the image beside its caption, alternating sides; stacked on phones */
+.landing-tour { width: min(1040px, calc(100vw - 40px)); margin: 0 0 48px 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 40px; }
+.landing-shot { margin: 0; display: grid; grid-template-columns: 3fr 2fr; gap: 28px; align-items: center; }
+.landing-shot:nth-child(even) { grid-template-columns: 2fr 3fr; }
+.landing-shot:nth-child(even) a { order: 2; }
+.landing-shot img { display: block; width: 100%; height: auto; border-radius: 10px;
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.landing-shot h2 { font: 600 1.25rem var(--serif); margin: 0 0 8px; }
+.landing-shot p { margin: 0 0 10px; line-height: 1.6; }
+@media (max-width: 820px) {
+  .landing-shot, .landing-shot:nth-child(even) { grid-template-columns: 1fr; gap: 14px; }
+  .landing-shot:nth-child(even) a { order: 0; }
+}

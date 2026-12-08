@@ -7,7 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-07",
     items: [
-      "Before signing in, theo.study now shows a front page saying what Theo is, with a few example answers anyone can read and the list of sources in the library. For the owner: choose the examples in Admin › Public links (tick Front page).",
+      "Before signing in, theo.study now shows a front page saying what Theo is, with screenshots of asking a question and reading the Bible, a few example answers anyone can read, and the list of sources in the library. For the owner: choose the examples in Admin › Public links (tick Front page).",
       "Shared answer pages use the same colours as the app, so in dark mode they're charcoal rather than black.",
     ],
   },

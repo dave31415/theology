@@ -6,6 +6,9 @@ imported whole (`import about from "./text/about.md?raw"`). Keep lines to 90 cha
 - `landing.md`: the front page for signed-out visitors (`Landing.tsx`). The paragraphs before
   the first `##` are the introduction under the headline (`content.tagline`); the `##` sections
   follow the example answers. Full Markdown.
+- `landing-tour.md`: the front page's screenshots, each a `### ` heading, then its image
+  (`![description](/landing/name.webp)`, the file in `web/public/landing/`) and the text
+  beside it. Images alternate sides.
 - `about.md`: the About page (sidebar, and "What is Theo?" on the sign-in page). Full
   Markdown: `#` the title, `##` sections, bold, lists, links.
 - `welcome.md`: the welcome screen of a new chat. Plain paragraphs, separated by blank

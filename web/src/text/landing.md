@@ -10,8 +10,7 @@ check each one for yourself.
 3. **It answers from them**, quoting and citing as it goes. Each citation opens the passage
    in context, so you can read on.
 
-Answers take a minute or two, because Theo reads before it writes. There is also a Bible
-reader that shows the commentaries and sermons on each chapter.
+Answers take a minute or two, because Theo reads before it writes.
 
 ## What's in the library
 

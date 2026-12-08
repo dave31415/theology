@@ -8,11 +8,32 @@ import remarkGfm from "remark-gfm";
 import { getFeatured, type Featured } from "../api";
 import { content } from "../content";
 import landing from "../text/landing.md?raw";
+import tourText from "../text/landing-tour.md?raw";
 
 // The intro is the text before the first "##" heading; the sections follow the examples.
 const cut = landing.search(/^## /m);
 const intro = cut < 0 ? landing : landing.slice(0, cut);
 const sections = cut < 0 ? "" : landing.slice(cut);
+
+/** The screenshots (text/landing-tour.md): each "### " heading, its image and the text after it. */
+export type TourItem = { title: string; src: string; alt: string; text: string };
+export function tourItems(text: string): TourItem[] {
+  return text
+    .split(/^### /m)
+    .slice(1)
+    .map((part) => {
+      const [title, ...rest] = part.split("\n");
+      const body = rest.join("\n");
+      const img = body.match(/!\[([^\]]*)\]\(([^)\s]+)\)/);
+      return {
+        title: title.trim(),
+        alt: img?.[1] ?? "",
+        src: img?.[2] ?? "",
+        text: body.replace(img?.[0] ?? "", "").trim(),
+      };
+    });
+}
+const tour = tourItems(tourText);
 
 export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
   signupOpen: boolean;
@@ -57,6 +78,23 @@ export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
             <button className={`btn ${signupOpen ? "" : "primary"}`} onClick={onSignIn}>Sign in</button>
           </div>
         </section>
+        {tour.length > 0 && (
+          <section className="landing-tour" aria-label="A look inside">
+            {tour.map((t) => (
+              <figure key={t.title} className="landing-shot">
+                {t.src && (
+                  <a href={t.src} target="_blank" rel="noreferrer" title="Open full size">
+                    <img src={t.src} alt={t.alt} loading="lazy" width="1600" height="1162" />
+                  </a>
+                )}
+                <figcaption>
+                  <h2>{t.title}</h2>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{t.text}</ReactMarkdown>
+                </figcaption>
+              </figure>
+            ))}
+          </section>
+        )}
         {examples.length > 0 && (
           <section className="landing-examples" aria-labelledby="examples-h">
             <h2 id="examples-h">See some answers</h2>
