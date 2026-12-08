@@ -45,3 +45,6 @@ eval/out/
 # theo book-queue: generated from the conversations
 improvements/book-queue.md
 improvements/.book-queue-cache.json
+
+# st topic results (st.topic_cache)
+data/cache/

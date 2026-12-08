@@ -131,15 +131,34 @@ def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omi
     if not V.available():
         typer.echo("**`st topic` needs the vectors, which are out of date:** run `uv run st index`.")
         raise typer.Exit(1)
+    # The agent often runs the same topic again to see more of it (| sed -n 70,200p), and working
+    # one out takes seconds: a finished result is kept, and a repeat is served from it.
+    from st import topic_cache
+    key = topic_cache.key(t.id, works, category, tag, k, threshold)
+    if (saved := topic_cache.get(key)) is not None:
+        typer.echo(saved, nl=False)
+        return
+    out: list[str] = []
+    complete = _topic_text(T, t, works, category, tag, k, threshold, out)
+    text = "".join(out)
+    typer.echo(text, nl=False)
+    topic_cache.put(key, text, complete)
+
+
+def _topic_text(T, t, works, category, tag, k, threshold, out: list[str]) -> bool:
+    """`st topic`'s output, into `out`; False if it is incomplete (failed Jev judgments: it is
+    kept only briefly)."""
+    def echo(s: str = "") -> None:
+        out.append(s + "\n")
     cats = None if category == "all" else category.split(",")
     pairs, failed = T.find(t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
                            k=k, threshold=threshold)
-    typer.echo(f"# {t.name}\n\n{t.definition}\n")
+    echo(f"# {t.name}\n\n{t.definition}\n")
     if failed:
-        typer.echo(f"**Note: {failed} Jev judgments failed**; those candidates are left out.\n")
+        echo(f"**Note: {failed} Jev judgments failed**; those candidates are left out.\n")
     if not pairs:
-        typer.echo("No passage reaches the threshold. Try `st search` with other words.")
-        return
+        echo("No passage reaches the threshold. Try `st search` with other words.")
+        return not failed
     db = Q.connect()
     cat_of = {w["id"]: w["category"] for w in Q.works(db)}
     rank = {c: i for i, c in enumerate(Q.CATEGORY_ORDER)}
@@ -147,12 +166,13 @@ def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omi
     for h, p in pairs:
         shelves.setdefault(cat_of.get(h.work_id, "?"), []).append((h, p))
     for cat in sorted(shelves, key=lambda c: rank.get(c, len(rank))):
-        typer.echo(f"## {cat}")
+        echo(f"## {cat}")
         for h, p in shelves[cat]:
             mark = f"jev {p:.2f}" if p is not None else "not judged (kept local)"
-            typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite} · {mark}")
-            typer.echo(f"  {h.path}")
-        typer.echo("")
+            echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite} · {mark}")
+            echo(f"  {h.path}")
+        echo("")
+    return not failed
 
 
 @app.command()
