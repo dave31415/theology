@@ -21,6 +21,7 @@ import sqlite3
 from st import catalog
 from st.errors import NotFound
 from st.model import strip_markers
+from st.text import CAPS_RUN, tidy_title
 
 _CAT = catalog.entries()
 SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("name")}   # else the author's surname
@@ -36,9 +37,14 @@ def style(w) -> str:
     return (e and e.cite.get("style")) or _SHELF_STYLE.get(w["category"] or "") or "divisions"
 
 
-def _ancestors(db, node_id: str) -> list[sqlite3.Row]:
-    from st.index.query import ancestors
-    return ancestors(db, node_id)
+def ancestors(db, node_id: str) -> list[sqlite3.Row]:
+    """The node and every node above it, from the top of the work down."""
+    rows = []
+    cur = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
+    while cur is not None:
+        rows.append(cur)
+        cur = db.execute("SELECT * FROM nodes WHERE id=?", (cur["parent_id"],)).fetchone()
+    return list(reversed(rows))
 
 
 def _work(db, anc):
@@ -47,7 +53,7 @@ def _work(db, anc):
 
 def cite(db, node_id: str, page: str | None = None) -> str:
     """Citation in the author's own divisions, e.g. 'Hodge, ST III, Ch. XVII § 2, p. 118'."""
-    anc = _ancestors(db, node_id)
+    anc = ancestors(db, node_id)
     if not anc:
         return node_id
     w = _work(db, anc)
@@ -69,7 +75,7 @@ def cite(db, node_id: str, page: str | None = None) -> str:
 
 def source_line(db, node_id: str) -> str:
     """One readable bullet for a Sources list: author, book, the path of headings, pages."""
-    anc = _ancestors(db, node_id)
+    anc = ancestors(db, node_id)
     if not anc:
         raise NotFound(f"No such node: {node_id}")
     w = _work(db, anc)
@@ -172,7 +178,6 @@ def _cite_sermon(w, anc, page=None) -> str:
 def _sermon_source(w, anc) -> str:
     """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
     (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
-    from st.text import CAPS_RUN, tidy_title
     vol = next((r for r in anc if r["level"] == "Volume"), None)
     serm = next((r for r in anc if r["level"] == "Sermon"), None)
     div = next((r for r in anc if r["level"] == "Division"), None)

@@ -24,7 +24,11 @@ import signal
 import socket
 import sys
 import time
+import traceback
 from pathlib import Path
+
+from st import paths
+from st.index import vectors as V
 
 # What must match between the client and the service: the library they read. A command from a
 # client pointed at another library (the tests' fixture, say) is refused, and it runs itself.
@@ -32,14 +36,12 @@ SAME = ("ST_DATA", "ST_TEXTS")
 
 
 def socket_path() -> Path:
-    from st.paths import DATA
-    return Path(os.environ.get("ST_SOCKET") or DATA / "st.sock")
+    return Path(os.environ.get("ST_SOCKET") or paths.DATA / "st.sock")
 
 
 def _preload() -> None:
     """Everything a command would otherwise load: the modules, the search model, the vectors."""
-    import st.cli  # noqa: F401
-    from st.index import vectors as V
+    import st.cli  # noqa: F401  (here, not at the top: loading everything is this function's job)
     try:
         V._load()
         V.embed_query("warm up")
@@ -50,7 +52,6 @@ def _preload() -> None:
 def _vectors_stamp() -> tuple:
     """When the vectors were last written: a rebuilt index (st index, deploy/push-data.sh) is
     reloaded before the next command, so no command reads stale vectors."""
-    from st.index import vectors as V
     return tuple(p.stat().st_mtime if p.exists() else 0 for p in (V.OUT, V.VECS))
 
 
@@ -72,12 +73,11 @@ def _run(conn: socket.socket) -> None:
     sys.stdout, sys.stderr, sys.stdin = out, err, io.StringIO("")
     code = 0
     try:
-        from st.cli import app
+        from st.cli import app               # already loaded by _preload: this costs nothing
         app(args=req.get("argv") or [], prog_name="st", standalone_mode=True)
     except SystemExit as e:
         code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     except BaseException as e:                # a bug: report it like a crashed command would
-        import traceback
         traceback.print_exc()
         code = 1
         del e
@@ -106,7 +106,6 @@ def serve(path: Path | None = None) -> None:
         while True:
             conn, _ = srv.accept()
             if _vectors_stamp() != stamp:     # the index was rebuilt: load the new vectors
-                from st.index import vectors as V
                 V._load.cache_clear()
                 _preload()
                 stamp = _vectors_stamp()

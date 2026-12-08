@@ -18,14 +18,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from st import catalog
 from st.bible import parse as parse_ref
 from st.ingest.pdf import finish, normalize, page_texts
 from st.model import Node, Work, roman_to_int
 from st.text import CAPS_RUN, tidy_title
 
+
 def _folder(texts_dir: Path) -> Path:
     """The sermon folder, from the collection manifest (catalog.yaml → sources/spurgeon_mtp.yaml)."""
-    from st import catalog
     c = next(c for e, c in catalog.collections() if e.id == "spurgeon_mtp")
     return texts_dir / c["dir"]
 

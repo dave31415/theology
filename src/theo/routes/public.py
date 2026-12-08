@@ -7,9 +7,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from st import licence
+from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
 from theo.routes.auth import current_user
+from theo.routes.chat import _mine
+from theo.routes.library import library_data
 
 router = APIRouter()
 
@@ -20,7 +24,6 @@ def _site(request: Request) -> str:
 
 def _conversation(conversation: str, user: User) -> None:
     """Only a chat's own reader may publish from it."""
-    from theo.routes.chat import _mine
     if not conversation or not _mine(conversation, user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation.")
 
@@ -87,9 +90,6 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 def library_public():
     """The Sources page's data for the front page (no sign-in): what any reader who isn't the
     owner sees, so the owner's own copies of copyrighted works aren't listed."""
-    from st import licence
-    from st.errors import NotReady
-    from theo.routes.library import library_data
     try:
         return library_data(frozenset(licence.hidden(False)))
     except NotReady as e:

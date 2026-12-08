@@ -18,7 +18,7 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import Response, StreamingResponse
 
-from theo import llmcache
+from theo import costs, llmcache
 
 # Where calls really go: THEO_UPSTREAM, else a gateway the user already set for Claude Code
 # (ANTHROPIC_BASE_URL in theo's own environment; the agent's copy points back here), else the API.
@@ -47,7 +47,6 @@ def _record(sid: str, path: str, ctype: str, payload: bytes, cached: bool = Fals
     if not path.rstrip("/").endswith("v1/messages"):
         return                                   # token counting and the like cost nothing
     try:
-        from theo import costs
         found = costs.usage_from(ctype, payload)
         if found:
             costs.record(keys.get(sid) or {}, *found, cached=cached)

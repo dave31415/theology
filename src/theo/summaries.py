@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 import secrets
 import tempfile
@@ -23,6 +24,9 @@ from datetime import datetime, timedelta, timezone
 
 from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 
+from st.bible import parse
+from st.index import passages
+from st.index import query as Q
 from theo import accounts, config, llmproxy
 
 log = logging.getLogger("theo.summaries")
@@ -90,15 +94,12 @@ def _record(row) -> dict:
 def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
     """The commentary on the chapter: (sources, as listed in the reader; the text for the model,
     each commentator's sections together, cut to its share of TOTAL_WORDS)."""
-    from st.bible import parse
     return gather_refs(db, parse(f"{book} {chapter}"), TOTAL_WORDS, MIN_SHARE)
 
 
 def gather_refs(db, refs, total: int, min_share: int) -> tuple[list[dict], str]:
     """The commentary on these verses (the most specific sections, st.index.passages): (sources;
     the text for the model, each commentator's sections together, cut to its share of `total`)."""
-    from st.index import passages
-    from st.index import query as Q
     items = passages.listing(db, refs, ("commentary",))
     by_work: dict[str, list[dict]] = {}
     for i in items:
@@ -190,7 +191,6 @@ def start(db, book: str, chapter: int, user_id: int | None) -> Job:
 
 
 def _options(key: str, system: str) -> ClaudeAgentOptions:
-    import os
     port = os.environ.get("THEO_PORT", "8000")
     return ClaudeAgentOptions(
         model=config.NOTES_MODEL,

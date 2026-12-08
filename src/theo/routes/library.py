@@ -8,11 +8,14 @@ import sqlite3
 from fastapi import APIRouter, Depends, HTTPException
 
 from st import catalog
+from st.bible import _ALIASES, BOOKS, DISPLAY, VERSIONS, chapter, outline, parse, resolve
 from st.errors import NotFound, NotReady
+from st.index import passages
 from st.index import query as Q
 from st.render import node_markdown
-from theo.prefs import SHELVES
+from theo import lookup
 from theo.accounts import User
+from theo.prefs import SHELVES
 from theo.routes.auth import current_user, hidden_for
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -27,7 +30,6 @@ def shelves():
 def bible_books():
     """Every name and abbreviation st.bible accepts, normalized ("1 cor", "romans"). The client
     links references written with any of them; the server parses on click."""
-    from st.bible import _ALIASES, BOOKS, DISPLAY
     full = {k for name, _ in BOOKS for k in (name.lower(), DISPLAY[name].lower())}
     return {"aliases": sorted(_ALIASES), "full": sorted(full)}
 
@@ -35,7 +37,6 @@ def bible_books():
 @router.get("/api/bible/outline")
 def bible_outline(version: str = "kjv"):
     """The books, chapters and verse counts of a Bible, for the reader's pickers (st.bible.outline)."""
-    from st.bible import outline
     try:
         return outline(Q.connect(), version)
     except ValueError as e:
@@ -50,8 +51,6 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
     asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
     "described"}; 404 when no passage is found."""
-    from st.bible import chapter, resolve
-    from theo import lookup
     text = " ".join(q.split())[:200]
     if not text:
         raise HTTPException(400, "Type a reference, such as John 3:16")
@@ -75,7 +74,6 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
 @router.get("/api/bible")
 def bible(ref: str, version: str = "kjv"):
     """The chapter `ref` starts in, for the Bible reader (st.bible.chapter)."""
-    from st.bible import chapter
     try:
         return chapter(Q.connect(), ref, version)
     except ValueError as e:
@@ -90,8 +88,6 @@ def bible(ref: str, version: str = "kjv"):
 def commentary(ref: str, user: User = Depends(current_user)):
     """The commentary sections and chapters, and sermons, on a passage overlapping `ref`
     (st.index.passages), most specific first within each work."""
-    from st.bible import parse
-    from st.index import passages
     try:
         refs = parse(ref)
     except ValueError as e:
@@ -107,7 +103,6 @@ def commentary(ref: str, user: User = Depends(current_user)):
 
 def _coverage(book_ords: list[int]) -> str:
     """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
-    from st.bible import BOOKS, DISPLAY
     names = [DISPLAY[n] for n, _ in BOOKS]
     runs, out = [], []
     for o in sorted(set(book_ords)):
@@ -148,7 +143,6 @@ def library_data(hidden: frozenset[str]) -> dict:
 
 
 def _compute_library(db) -> dict:
-    from st.bible import VERSIONS
     words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
                             "(SELECT id FROM works) GROUP BY parent_id"))
     covers: dict[str, list[int]] = {}

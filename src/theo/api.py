@@ -30,6 +30,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from st import licence
 from st.paths import ROOT
 from theo import llmproxy, lookups
 from theo import log as theo_log
@@ -50,7 +51,6 @@ async def _reaper():
 def _warm_library() -> None:
     """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
     first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
-    from st import licence
     try:
         for owner in (True, False):
             library.library_data(frozenset(licence.hidden(owner)))

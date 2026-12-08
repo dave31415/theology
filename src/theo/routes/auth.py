@@ -10,7 +10,8 @@ from collections import defaultdict
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from theo import accounts
+from st import licence
+from theo import accounts, costs
 from theo.accounts import AccountError, User
 
 router = APIRouter()
@@ -36,7 +37,6 @@ def current_user(request: Request) -> User:
 
 def hidden_for(user: User) -> frozenset[str]:
     """The works this user doesn't see (st.licence)."""
-    from st import licence
     return frozenset(licence.hidden(user.is_owner))
 
 
@@ -219,14 +219,12 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
 @router.get("/api/admin/costs")
 def admin_costs(days: int = 7, _: User = Depends(owner_only)):
     """The owner's Usage dialog: API cost by user, purpose, model and day (theo.costs)."""
-    from theo import costs
     return costs.report(max(1, min(days, 365)))
 
 
 @router.get("/api/costs")
 def my_costs(days: int = 30, user: User = Depends(current_user)):
     """A reader's own usage: what their questions cost (the owner pays), and today's quota."""
-    from theo import costs
     r = costs.report(max(1, min(days, 365)), user_id=user.id)
     mine = r["users"][0] if r["users"] else {"cost": 0.0, "calls": 0}
     return {"days": r["days"], "cost": mine["cost"], "questions": accounts.questions_in(user, r["days"]),
@@ -238,12 +236,4 @@ def my_costs(days: int = 30, user: User = Depends(current_user)):
 @router.get("/api/typical-times")
 def typical_times(_: User = Depends(current_user)):
     """How long answers usually take, so the page can tell readers what to expect."""
-    from theo import costs
     return costs.typical_times()
-
-
-@router.get("/api/admin/now")
-def right_now(_: User = Depends(owner_only)):
-    """Who is using Theo: answers being written, chats open, and accounts active in the last day."""
-    from theo.routes.chat import sessions
-    return sessions.snapshot() | {"recent": accounts.recently_active(24)}

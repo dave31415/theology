@@ -11,6 +11,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from st import catalog
+from st.errors import NotFound
+from st.index import query as Q
 from st.paths import TEXTS
 
 BIBLES_DIR = TEXTS / "bibles"
@@ -20,7 +23,6 @@ _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgn
 
 
 def _versions():
-    from st import catalog
     out = []
     for vid in _ORDER:
         e = catalog.bible(vid)
@@ -318,7 +320,6 @@ OMITS = {"asv", "rv", "bsb"}
 def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
     """KJV verses in `ref` that `version` leaves out, as (chapter, verse, KJV text); [] for a
     Bible not in OMITS."""
-    from st.index import query as Q
     if version not in OMITS:
         return []
     have = {(r["chapter"], r["verse"]) for r in Q.verses(db, ref, version)}
@@ -347,8 +348,6 @@ def chapter(db, ref: str, version: str = "kjv") -> dict:
     """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
     and after it (across book boundaries) for paging. ValueError for an unknown version or a
     reference that can't be read; NotFound if this Bible lacks the chapter."""
-    from st.errors import NotFound
-    from st.index import query as Q
     if version not in {v for v, *_ in VERSIONS}:
         raise ValueError(f"Unknown version: {version}")
     refs = parse(ref)

@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from st import catalog
 from st.ingest.pdf import join_lines, link_targets, norm_key, normalize, outline, page_texts
 from st.model import Node, Work, roman_to_int, strip_markers
 
@@ -98,7 +99,6 @@ def heading_keys(title: str, number: str) -> set[str]:
 
 def build(texts_dir: Path) -> Work:
     root = Node(id="hodge", level="Work", title="Systematic Theology")
-    from st import catalog
     for vol in VOLUMES:
         path = catalog.path("hodge", f"vol{vol}")
         pages = page_texts(path)

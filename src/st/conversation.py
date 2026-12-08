@@ -13,8 +13,9 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from st.paths import ROOT
+from st.index import query as Q
 from st.model import slugify
+from st.paths import ROOT
 
 CONV_DIR = ROOT / "conversations"
 SESSIONS = CONV_DIR / ".sessions.json"
@@ -124,7 +125,6 @@ def _local_date(ts: str | None) -> str:
 def _source(node_id: str) -> str:
     """Readable source line linking to the Markdown master copy; falls back to the bare ID."""
     try:
-        from st.index import query as Q
         db = Q.connect()
         row = Q.get(db, node_id)
         line = Q.source_line(db, node_id)

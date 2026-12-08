@@ -25,6 +25,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
+from st.conversation import parse
 from theo import accounts
 
 SCHEMA = """
@@ -66,7 +67,6 @@ def transcript(session_id: str) -> Path | None:
 
 def thread(session_id: str) -> list[dict]:
     """The chat's answered questions in order: [{question, answer, deeper (or None)}]."""
-    from st.conversation import parse
     path = transcript(session_id)
     if not path:
         return []

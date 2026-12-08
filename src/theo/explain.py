@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
+from st.bible import parse
+from st.index import query as Q
 from theo import config, reader, summaries
 from theo.prefs import Prefs
 
@@ -85,7 +87,6 @@ def written_today(user_id: int) -> int:
 
 
 def _verses(db, refs, version: str) -> str:
-    from st.index import query as Q
     lines = []
     for r in refs:
         for row in Q.verses(db, r, version):
@@ -96,7 +97,6 @@ def _verses(db, refs, version: str) -> str:
 def start(db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
     """The job explaining these verses: a new one, or the one already writing the same kept
     explanation. Raises ValueError for a reference that isn't one."""
-    from st.bible import parse
     refs = parse(ref)
     question = question.strip()
     key = ("explain", ref, variant(p)) if not question else ("explain", ref, variant(p), question, user_id)

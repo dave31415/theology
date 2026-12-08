@@ -26,6 +26,7 @@ from pathlib import Path
 
 from lxml import etree
 
+from st.bible import Ref, book_name
 from st.model import Node, Work, roman_to_int, slugify
 
 SKIP = re.compile(r"^(title page|indexes|index\b|contents|table of contents|acknowledg|index to notes)", re.I)
@@ -410,7 +411,6 @@ OSIS_BOOK = {"Phlm": "Philemon", "Song": "Song of Solomon", "Rev": "Revelation o
 def osis_refs(osis: str) -> list:
     """'Bible:Acts.1.1-Acts.1.5 Bible:Luke.6.20-Luke.6.26' → [Ref, Ref]; whole chapters
     ('Bible:Acts.1') have no verses."""
-    from st.bible import Ref, book_name
     out = []
     for part in osis.split():
         m = re.fullmatch(r"Bible:([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+))?(?:-(?:[1-3]?[A-Za-z]+\.)?(\d+)(?:\.(\d+))?)?",

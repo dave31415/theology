@@ -17,7 +17,11 @@ import os
 import time
 from pathlib import Path
 
+from st import paths
+from st.index import query as Q
+from st.index import vectors as V
 from st.paths import DATA
+from st.topics import LOCI
 
 DIR = DATA / "cache" / "topics"
 PARTIAL_SECONDS = 30 * 60
@@ -28,13 +32,9 @@ def _stamp(p: Path) -> float:
 
 
 def key(topic_id: str, works, category, tag, k, threshold) -> str:
-    from st.index import query as Q
-    from st.index import vectors as V
-    from st.paths import INDEX_DB
-    from st.topics import LOCI
     parts = {"topic": topic_id, "works": works, "category": category, "tag": tag, "k": k,
              "threshold": threshold, "hidden": sorted(Q.hidden_from_env()),
-             "library": [_stamp(p) for p in (INDEX_DB, V.OUT, V.VECS, LOCI)]}
+             "library": [_stamp(p) for p in (paths.INDEX_DB, V.OUT, V.VECS, LOCI)]}
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:32]
 
 

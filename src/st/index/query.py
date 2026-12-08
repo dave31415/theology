@@ -8,12 +8,13 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
-from st.errors import NotFound, NotReady
-from st.index.build import DB_PATH
-from st.model import strip_markers
-
+from st import bible
 from st import catalog as _catalog
-from st.cite import cite, source_line  # noqa: F401  (re-exported: Q.cite, Q.source_line)
+from st.cite import ancestors, cite, source_line  # noqa: F401  (re-exported: Q.ancestors, Q.cite, Q.source_line)
+from st.errors import NotFound, NotReady
+from st.index import passages
+from st.model import PAGE_MARKER, strip_markers
+from st.paths import INDEX_DB as DB_PATH
 
 
 class Connection(sqlite3.Connection):
@@ -74,15 +75,6 @@ def _fts_query(q: str) -> str:
     return " OR ".join(f'"{t}"' for t in terms) or '""'
 
 
-def ancestors(db, node_id: str) -> list[sqlite3.Row]:
-    rows = []
-    cur = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
-    while cur is not None:
-        rows.append(cur)
-        cur = db.execute("SELECT * FROM nodes WHERE id=?", (cur["parent_id"],)).fetchone()
-    return list(reversed(rows))
-
-
 def path_str(db, node_id: str) -> str:
     return " › ".join(r["heading"] for r in ancestors(db, node_id))
 
@@ -92,11 +84,10 @@ CATEGORY_ORDER = _catalog.category_order()
 
 def _refs(q: str):
     """The query as Bible references, or None if it isn't one ('1 John 5:1', 'Ps 70')."""
-    from st.bible import parse
     if not re.search(r"\d", q):
         return None
     try:
-        return parse(q.strip())
+        return bible.parse(q.strip())
     except ValueError:
         return None
 
@@ -111,11 +102,10 @@ def _roman(n: int) -> str:
 
 def _ref_query(refs) -> str:
     """FTS phrases for a reference as the books write it: 'Romans 5:12', 'Rom. 5:12', 'Rom. v. 12'."""
-    from st.bible import BOOKS, DISPLAY
-    abbrs = dict(BOOKS)
+    abbrs = dict(bible.BOOKS)
     phrases = set()
     for r in refs:
-        names = {DISPLAY[r.book], r.book, *abbrs.get(r.book, [])}
+        names = {bible.DISPLAY[r.book], r.book, *abbrs.get(r.book, [])}
         for name in names:
             toks = re.findall(r"\w+", name.lower())
             for ch in (str(r.ch1), _roman(r.ch1)):
@@ -127,7 +117,6 @@ def _ref_query(refs) -> str:
 def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
     """Nodes *on* a passage overlapping `refs`: commentary sections and chapters, and sermons
     preached on that text (the passages table, st.index.passages)."""
-    from st.index import passages
     try:
         rows = passages.on(db, refs)
     except sqlite3.OperationalError:          # an index built before the passages table
@@ -257,8 +246,7 @@ def works(db):
 
 def verses(db, ref, version: str) -> list[sqlite3.Row]:
     """Rows for one parsed Ref in one version."""
-    from st.bible import BOOKS
-    ord_ = [n for n, _ in BOOKS].index(ref.book) + 1
+    ord_ = [n for n, _ in bible.BOOKS].index(ref.book) + 1
     lo = ref.ch1 * 1000 + (ref.v1 or 0)
     hi = ref.ch2 * 1000 + (ref.v2 or 999)
     return db.execute("""SELECT chapter, verse, text FROM verses
@@ -287,7 +275,6 @@ def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words
     "Quoted phrases" must appear exactly (case, spacing and curly quotes ignored);
     other words must all appear in the paragraph. Words match as prefixes ('predestinat'),
     unless whole_words ('Paris' without 'parish'). Returns (total, [(node_id, page, excerpt)])."""
-    from st.model import PAGE_MARKER
     phrases = [_norm(p) for p in re.findall(r'"([^"]+)"', q)]
     words = [w for w in re.findall(r"[\w']+", re.sub(r'"[^"]*"', " ", q).translate(_QUOTES).lower()) if len(w) > 1]
     end = r"(?!\w)" if whole_words else ""

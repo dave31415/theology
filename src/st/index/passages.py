@@ -14,6 +14,9 @@ from __future__ import annotations
 import re
 import sqlite3
 
+from st import bible
+from st.index import query as Q
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS passages (
   node_id TEXT, work_id TEXT, kind TEXT,          -- kind: commentary | sermon | translation
@@ -49,7 +52,6 @@ def _roman(s: str) -> int | None:
 def _book(text: str) -> str | None:
     """The Bible book a heading or title names on its own: 'Romans', 'First Peter',
     'Commentary on Romans', 'Epistle to the Ephesians', 'Romans 8' (but not 'Chapter 8')."""
-    from st.bible import book_name
     t = re.sub(r"^.*?\bon\s+(?:the\s+)?", "", text.strip(), flags=re.I)
     # Wesley's headings: 'The First Book of Moses Called Genesis', 'The Gospel According to St.
     # Matthew', "St. Paul's First Epistle to the Corinthians", 'The General Epistle of St. Jude'
@@ -64,7 +66,7 @@ def _book(text: str) -> str | None:
     if not t or len(t) > 30:
         return None
     try:
-        return book_name(t)
+        return bible.book_name(t)
     except Exception:
         return None
 
@@ -73,11 +75,10 @@ def _parse_parts(text: str) -> list:
     """The passages of a reference that may name several books: 'Matthew 5:1–12; Luke 6:20–26'
     (Calvin's Harmony), or one book again to start afresh ('Isaiah 21:1–10; Isaiah 38–39', where
     a bare '38' would be a verse of chapter 21). [] if any part isn't a reference."""
-    from st.bible import parse
     out = []
     for part in re.split(r";\s*(?=(?:[1-3]\s*)?[A-Z][a-z])", text):
         try:
-            out += parse(part)
+            out += bible.parse(part)
         except ValueError:
             return []
     return out
@@ -86,13 +87,12 @@ def _parse_parts(text: str) -> list:
 def _refs(heading: str, title: str | None, book: str | None, sermon: bool, headed: bool = False):
     """The passages a node is on, from its own heading or title. headed: `book` comes from an
     ancestor's heading, not the work's title, so a bare numeral ('III') under it is a chapter."""
-    from st.bible import Ref, parse
     if sermon:
         m = HEAD_REF.search(title or "")
         if not m:
             return []
         try:
-            return parse(m.group(1))
+            return bible.parse(m.group(1))
         except ValueError:
             return []
     h = (heading or "").strip()
@@ -110,14 +110,13 @@ def _refs(heading: str, title: str | None, book: str | None, sermon: bool, heade
     if m and book:                                     # 'Chapter VIII' under 'Romans'
         n = _roman(m.group(1))
         if n:
-            return [Ref(book, n, None, n, None)]
+            return [bible.Ref(book, n, None, n, None)]
     return []
 
 
 def build(db: sqlite3.Connection) -> int:
     """(Re)build the passages table from the nodes and works tables. Returns the row count."""
-    from st.bible import BOOKS
-    order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
+    order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
     db.executescript(SCHEMA)
     db.execute("DELETE FROM passages")
     rows = []
@@ -158,8 +157,7 @@ def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "se
     largest (for "Romans 8", Calvin's section on 8:28-30 rather than each of its verses); a
     section larger than the request is listed only if nothing more specific matches (for
     "Rom 8:28", Calvin on 8:28 rather than his whole chapter)."""
-    from st.bible import BOOKS
-    order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
+    order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
     found: dict[str, tuple[sqlite3.Row, bool]] = {}           # node -> (row, fits inside the request)
     for r in refs:
         lo = r.ch1 * 1000 + (r.v1 or 0)
@@ -193,7 +191,6 @@ def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "se
 def listing(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[dict]:
     """on(), as plain records with each node's citation and size: what `st commentary` and the
     Bible reader's "On this passage" show."""
-    from st.index import query as Q
     out = []
     for r in on(db, refs, kinds):
         out.append({"id": r["node_id"], "work_id": r["work_id"], "kind": r["kind"], "author": r["author"],

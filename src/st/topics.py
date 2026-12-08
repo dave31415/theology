@@ -17,8 +17,12 @@ from functools import lru_cache
 
 import yaml
 
+from st import licence
 from st.errors import NotFound
+from st.index import query as Q
+from st.index import vectors as V
 from st.paths import ROOT
+from st.rerank import _load_cache, best_passage, judge
 
 LOCI = ROOT / "data" / "loci.yaml"
 
@@ -82,10 +86,6 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
          pool: int = 600, threshold: float = 0.5, threads: int = 16):
     """[(Hit, probability or None)], best works first: per work, up to k passages judged at or
     above `threshold`; then works kept local, unjudged, with their best search candidates."""
-    from st import licence
-    from st.index import query as Q
-    from st.index import vectors as V
-    from st.rerank import _load_cache, best_passage, judge
     definition = f"{t.name}. {t.definition}"
     # the synonyms as exact phrases: precise for keywords, and fast on 100K chunks
     phrases = " OR ".join('"' + x.replace('"', "") + '"' for x in [t.name] + t.synonyms)

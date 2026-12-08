@@ -20,6 +20,8 @@ import re
 import shutil
 from pathlib import Path
 
+from theo import accounts, llmcache, public, usage
+
 ID = re.compile(r"^[\w-]+$")
 
 
@@ -51,7 +53,6 @@ def claude_files(session_id: str) -> list[Path]:
 def delete(path: Path, session_id: str | None) -> dict:
     """Delete a saved conversation (its file in conversations/) and, if known, everything kept
     under its Claude Code session ID. Returns what was removed, for the log and the tests."""
-    from theo import accounts, llmcache, public, usage
     sessions_file, settings_file = path.parent / ".sessions.json", path.parent / ".settings.json"
     removed: dict[str, int] = {}
     if path.is_file():

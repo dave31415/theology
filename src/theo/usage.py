@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from st.errors import NotReady
+from st.index import query as Q
 from st.paths import DATA
 
 DB_PATH = DATA / "usage.db"
@@ -299,7 +300,6 @@ def report_text() -> str:
     out.append("  " + "  ".join(f"#{r}: {u:.0%} of {k}" for r, k, u in rows) if rows else "  (none)")
     shelves = {}
     try:
-        from st.index import query as Q
         shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect())}
     except NotReady:
         pass

@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import os
+
 import typer
+import uvicorn
+
+from st.paths import ROOT
+from theo import accounts, bookqueue, costs, llmcache, usage
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Theo, the study library's web app.")
 
@@ -21,8 +27,6 @@ def serve(port: int = typer.Option(8000, "--port", "-p"),
           no_auth: bool = typer.Option(False, "--no-auth",
                                        help="No sign-in: you are the owner (this machine only)")):
     """Serve Theo on http://127.0.0.1:PORT (this machine only, unless --host)."""
-    import os
-    import uvicorn
     os.environ["THEO_PORT"] = str(port)    # the agent's API calls come back through this server
     if no_cache:
         os.environ["THEO_CACHE"] = "0"
@@ -31,13 +35,10 @@ def serve(port: int = typer.Option(8000, "--port", "-p"),
             raise typer.BadParameter("--no-auth only works with --host 127.0.0.1", param_hint="--no-auth")
         os.environ["THEO_AUTH"] = "off"
     elif os.environ.get("THEO_AUTH", "on") != "off":
-        from theo import accounts
         if accounts.owner() is None:
             typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
                        "(or use --no-auth on this machine).")
-    from theo import llmcache
     typer.echo(f"API response cache: {'on' if llmcache.enabled() else 'off'} ({llmcache.DB_PATH})")
-    from st.paths import ROOT
     if not (ROOT / "web" / "dist" / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")
@@ -52,7 +53,6 @@ app.add_typer(cache_app, name="cache")
 @cache_app.command("info")
 def cache_info():
     """How many responses are cached, their size, and how often they were reused."""
-    from theo import llmcache
     i = llmcache.info()
     typer.echo(f"{i['path']}\n{i['entries']:,} responses, {i['bytes'] / 1e6:.1f} MB, reused {i['hits']:,} times (counts restart when Refresh replaces a response)"
                + (f"\noldest {i['oldest']}, newest {i['newest']}" if i["entries"] else ""))
@@ -62,7 +62,6 @@ def cache_info():
 @cache_app.command("clear")
 def cache_clear(yes: bool = typer.Option(False, "--yes", "-y", help="Don't ask for confirmation")):
     """Delete every cached response."""
-    from theo import llmcache
     n = llmcache.info()["entries"]
     if not n:
         typer.echo("The cache is already empty.")
@@ -76,7 +75,6 @@ def cache_clear(yes: bool = typer.Option(False, "--yes", "-y", help="Don't ask f
 @app.command("usage")
 def usage_report():
     """What context the agent was sent and what it used (data/usage.db)."""
-    from theo import usage
     typer.echo(usage.report_text())
 
 
@@ -92,7 +90,6 @@ def _new_password() -> str:
 def user_add(username: str, name: str = typer.Option(None, "--name", help="Display name (default: the username)"),
              owner: bool = typer.Option(False, "--owner", help="The owner: every work, no quota, can invite")):
     """Create an account directly (the owner's, usually; friends join by invitation)."""
-    from theo import accounts
     try:
         u = accounts.create_user(username, name or username, _new_password(), "owner" if owner else "friend")
     except accounts.AccountError as e:
@@ -103,7 +100,6 @@ def user_add(username: str, name: str = typer.Option(None, "--name", help="Displ
 @user_app.command("list")
 def user_list():
     """Every account, with its role, status, questions and whether it is disabled."""
-    from theo import accounts
     for u in accounts.people():
         typer.echo(f"- {u['username']} ({u['name']}) · {u['role']} · {u['status']}"
                    + (" (waiting for approval)" if u["waiting"] else "")
@@ -114,7 +110,6 @@ def user_list():
 @user_app.command("approve")
 def user_approve(username: str, limit: int = typer.Option(None, "--limit", help="Questions a day (default: the admin page's Questions a day)")):
     """Approve someone who signed up: from their free trial to the daily limit."""
-    from theo import accounts
     try:
         uid = next(u["id"] for u in accounts.people() if u["username"].lower() == username.lower())
         accounts.set_status(uid, "approved")
@@ -130,7 +125,6 @@ def user_approve(username: str, limit: int = typer.Option(None, "--limit", help=
 @user_app.command("password")
 def user_password(username: str):
     """Set a new password for an account."""
-    from theo import accounts
     try:
         accounts.set_password(username, _new_password())
     except accounts.AccountError as e:
@@ -141,7 +135,6 @@ def user_password(username: str):
 @user_app.command("disable")
 def user_disable(username: str, enable: bool = typer.Option(False, "--enable", help="Enable it again")):
     """Stop an account signing in (and sign it out everywhere), or --enable it again."""
-    from theo import accounts
     try:
         accounts.set_disabled(username, not enable)
     except accounts.AccountError as e:
@@ -153,7 +146,6 @@ def user_disable(username: str, enable: bool = typer.Option(False, "--enable", h
 def invite(note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
            url: str = typer.Option(None, "--url", help="Theo's address (default: the admin page's Site address, else localhost)")):
     """Make an invitation link for a friend (valid for 14 days, usable once)."""
-    from theo import accounts
     token = accounts.invite("friend", note)
     base = (url or accounts.site_url() or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/join/{token}")
@@ -164,7 +156,6 @@ def signup(question: str = typer.Option(None, "--question", help="The question (
            close: bool = typer.Option(False, "--close", help="Close sign-up (invitations still work)")):
     """Open sign-up: set the question new readers must answer, and its answer (asked for here, so
     it stays out of the shell history; kept in data/app.db, never in the repository)."""
-    from theo import accounts
     if close:
         accounts.set_setting("signup_answer", "")
         typer.echo("Sign-up is closed.")
@@ -180,7 +171,6 @@ def signup(question: str = typer.Option(None, "--question", help="The question (
 @app.command("costs")
 def costs_report(days: int = typer.Option(7, "--days", "-d", help="How many days back")):
     """What the API cost, by user, purpose, model and day (data/app.db; the Console has the bill)."""
-    from theo import costs
     typer.echo(costs.report_text(days))
 
 
@@ -188,6 +178,5 @@ def costs_report(days: int = typer.Option(7, "--days", "-d", help="How many days
 def book_queue():
     """Gather the books answers recommend adding into improvements/book-queue.md, most often first
     (theo.bookqueue). Asks a small model only about sections it hasn't seen."""
-    from theo import bookqueue
     path, n, new, todo = bookqueue.run()
     typer.echo(f"{path}: {todo} works to consider, from {n} sections ({new} new).")

@@ -5,14 +5,33 @@ Output is plain Markdown so that both people and Claude can read it.
 
 from __future__ import annotations
 
+import json
+import sys
+from dataclasses import replace
+from datetime import date, datetime, timezone
+from pathlib import Path
 from typing import Optional
 
 import typer
 from typer.core import TyperGroup
 
+from st import catalog, conversation, licence, topic_cache
+from st import rerank as R
+from st import topics as T
+from st.bible import DEFAULT, DISPLAY, LXX, VERSIONS, lxx_psalm, omitted, parse
 from st.errors import StError
+from st.fetch import _sha
+from st.fetch import fetch as fetch_texts
+from st.index import passages
 from st.index import query as Q
+from st.index import vectors as V
+from st.index.build import build
+from st.ingest.run import ingest as ingest_works
+from st.ingest.run import registry
+from st.paths import ROOT
 from st.render import node_markdown, size
+from st.rerank import rerank_hits
+from st.server import serve
 
 
 class _Group(TyperGroup):
@@ -36,16 +55,14 @@ _size = size
 @app.command()
 def fetch(force: bool = typer.Option(False, "--force", help="Download again even if present")):
     """Download the source texts listed in catalog.yaml into texts/ (checksums verified)."""
-    from st.fetch import fetch as run
-    for line in run(force):
+    for line in fetch_texts(force):
         typer.echo(line)
 
 
 @app.command()
 def ingest(works: list[str] = typer.Argument(None, help="Work IDs (default: all)")):
     """Extract works from texts/<category>/ into data/books/<category>/ (applies data/corrections.yaml)."""
-    from st.ingest.run import ingest as run
-    for line in run(works or None):
+    for line in ingest_works(works or None):
         typer.echo(line)
 
 
@@ -53,7 +70,6 @@ def ingest(works: list[str] = typer.Argument(None, help="Work IDs (default: all)
 def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
                                        help="Also update the local embedding vectors for hybrid search")):
     """Rebuild data/theology.db from data/books/, then the vectors (only changed chunks are re-embedded)."""
-    from st.index.build import build
     for wid, s in build().items():
         if wid == "bibles":
             typer.echo(f"bibles: {s['verses']:,} verses")
@@ -62,7 +78,6 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
-        from st.index import vectors as V
         s = V.build()
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
 
@@ -70,9 +85,6 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
 @app.command("catalog")
 def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):
     """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
-    from st import catalog, licence
-    from st.fetch import _sha
-    from st.ingest.run import registry
     if not check:
         for e in [*catalog.entries().values(), *catalog.bibles()]:
             lic = e.licence.get("status", "?") + ("" if "judges" in (e.licence.get("send_to") or []) else ", no judges")
@@ -118,7 +130,6 @@ def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omi
 
     Finds candidates with the topic's definition and its synonyms (the books' own words, old and
     new), then keeps those Jev judges to treat the subject itself. Without a name, lists the topics."""
-    from st import topics as T
     loci, all_topics = T.load()
     if not name:
         for locus in loci:
@@ -127,25 +138,23 @@ def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omi
                 typer.echo(f"- **{t['id']}**: {t['name']}")
         return
     t = T.lookup(name)
-    from st.index import vectors as V
     if not V.available():
         typer.echo("**`st topic` needs the vectors, which are out of date:** run `uv run st index`.")
         raise typer.Exit(1)
     # The agent often runs the same topic again to see more of it (| sed -n 70,200p), and working
     # one out takes seconds: a finished result is kept, and a repeat is served from it.
-    from st import topic_cache
     key = topic_cache.key(t.id, works, category, tag, k, threshold)
     if (saved := topic_cache.get(key)) is not None:
         typer.echo(saved, nl=False)
         return
     out: list[str] = []
-    complete = _topic_text(T, t, works, category, tag, k, threshold, out)
+    complete = _topic_text(t, works, category, tag, k, threshold, out)
     text = "".join(out)
     typer.echo(text, nl=False)
     topic_cache.put(key, text, complete)
 
 
-def _topic_text(T, t, works, category, tag, k, threshold, out: list[str]) -> bool:
+def _topic_text(t, works, category, tag, k, threshold, out: list[str]) -> bool:
     """`st topic`'s output, into `out`; False if it is incomplete (failed Jev judgments: it is
     kept only briefly)."""
     def echo(s: str = "") -> None:
@@ -193,8 +202,6 @@ def works():
 def rerank_search(query, works, within, k, include_apparatus, cats, tags, pool: int = 400):
     """Hybrid candidates, pooled round-robin across works (every work's best candidate first),
     then judged by Jev. Returns [(Hit, probability or None)]."""
-    from st.index import vectors as V
-    from st.rerank import rerank_hits
     cand = V.hybrid_search(query, works, within, max(k * 3, 5), include_apparatus, cats, tags)
     rank_in_work: dict[str, int] = {}
     order = []
@@ -233,11 +240,9 @@ def search(
     cats = None if category == "all" else category.split(",")
     wl = works.split(",") if works else None
     tl = tag.split(",") if tag else None
-    from st.index import vectors as V
     use_vectors = not keyword and V.available()
     probs: list = []
     if rerank and use_vectors and not Q._refs(query):
-        from st import rerank as R
         pairs = rerank_search(query, wl, within, k, all_, cats, tl, pool)
         hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
         n_err, first = R.LAST_ERRORS
@@ -257,7 +262,6 @@ def search(
         return
     for i, h in enumerate(hits):
         p = probs[i] if probs else None
-        from st import licence
         why = "licence keeps it from judges" if probs and not licence.may_send(h.work_id, "judges") else "not judged"
         tagp = f" · jev {p:.2f}" if p is not None else (f" · not reranked ({why})" if probs else "")
         typer.echo(f"- `{h.node_id}` ({h.level}, {_size(h.words)}) — {h.cite}{tagp}")
@@ -340,7 +344,6 @@ def sources(nodes: list[str] = typer.Argument(..., help="Node IDs")):
 
 
 def _versions(v: Optional[str]) -> list[str]:
-    from st.bible import DEFAULT, VERSIONS
     ids = [x for x, *_ in VERSIONS]
     if not v:
         return DEFAULT
@@ -360,7 +363,6 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
                                                      "(default kjv,asv,bsb)"),
           max_verses: int = typer.Option(40, "--max-verses", "-m")):
     """Look up a Bible passage in one or more public-domain versions."""
-    from st.bible import LXX, VERSIONS, lxx_psalm, omitted, parse
     labels = {v: lab for v, _, lab, _ in VERSIONS}
     try:
         refs = parse(ref)
@@ -373,7 +375,6 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
             note = ""
             rr = r
             if v in LXX and r.book == "Psalms":
-                from dataclasses import replace
                 c1, c2 = lxx_psalm(r.ch1, r.v1), lxx_psalm(r.ch2, r.v2)
                 rr = replace(r, ch1=c1, ch2=c2)
                 if c1 != r.ch1:
@@ -403,8 +404,6 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
                k: int = typer.Option(3, "--k", "-k", help="Most entries per work")):
     """Commentary on a passage: the commentary sections and chapters, and sermons preached on
     that text, whose passage overlaps REF. An exact lookup by reference, not a text search."""
-    from st.bible import parse
-    from st.index import passages
     try:
         refs = parse(ref)
     except ValueError as e:
@@ -436,7 +435,6 @@ def bible_search(query: str,
                                                        help="Comma-separated versions, or 'all'"),
                  k: int = typer.Option(10, "--k", "-k")):
     """Find verses by their words, e.g. to identify a quotation an author gives without a reference."""
-    from st.bible import DISPLAY, VERSIONS
     labels = {v: lab for v, _, lab, _ in VERSIONS}
     rows = Q.bible_search(Q.connect(), query, _versions(version), k)
     if not rows:
@@ -448,7 +446,6 @@ def bible_search(query: str,
 @app.command()
 def bibles():
     """List the Bible versions available to `st verse`."""
-    from st.bible import DEFAULT, VERSIONS
     for v, _, lab, note in VERSIONS:
         typer.echo(f"- **{v}** — {lab}{' (default)' if v in DEFAULT else ''}: {note}")
 
@@ -462,8 +459,6 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
                     suggestion: str = typer.Option("", "--suggestion", help="What might fix it"),
                     evidence: str = typer.Option("", "--evidence", help="Conversation, node IDs, queries tried")):
     """Append an entry to improvements/log.md (study mode's only way to write there)."""
-    from datetime import date
-    from st.paths import ROOT
     if kind not in LOG_KINDS:
         raise SystemExit(f"--kind must be one of: {', '.join(LOG_KINDS)}")
     entry = [f"\n### {date.today().isoformat()} · {kind} · open", f"**What happened:** {what.strip()}"]
@@ -482,25 +477,19 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
 def server():
     """Run the lookup service: st commands are handed to it and start warm (st.server). Theo
     starts one itself; run this for terminal study mode, or leave it out (commands still work)."""
-    from st.server import serve
     serve()
 
 
 @app.command("save-conversation", hidden=True)
 def save_conversation():
     """Stop hook: read the hook JSON on stdin and save the session as Markdown. Never fails loudly."""
-    import json
-    import sys
-    from pathlib import Path
-    from datetime import datetime, timezone
-    from st.conversation import HOOK_ERRORS, save
     hook: dict = {}
     try:
         hook = json.load(sys.stdin)
-        save(hook["session_id"], Path(hook["transcript_path"]))
+        conversation.save(hook["session_id"], Path(hook["transcript_path"]))
     except Exception as e:                      # a hook must never break the chat
-        HOOK_ERRORS.parent.mkdir(exist_ok=True)
-        with open(HOOK_ERRORS, "a") as f:
+        conversation.HOOK_ERRORS.parent.mkdir(exist_ok=True)
+        with open(conversation.HOOK_ERRORS, "a") as f:
             when = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             f.write(f"{when} session {hook.get('session_id', '?') if isinstance(hook, dict) else '?'} save-conversation: {e!r}\n")
 

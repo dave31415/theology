@@ -8,8 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from st.index import query as Q
+from st.bible import parse
 from st.errors import NotReady
+from st.index import query as Q
 from theo import accounts, explain, summaries
 from theo.accounts import User
 from theo.prefs import Prefs
@@ -20,7 +21,6 @@ router = APIRouter(dependencies=[Depends(current_user)])
 
 def _chapter(ref: str) -> tuple[str, int]:
     """'Isaiah 53', 'isa 53:4-6' -> ('Isaiah', 53): a summary is of a whole chapter."""
-    from st.bible import parse
     try:
         r = parse(ref)[0]
     except (ValueError, IndexError):

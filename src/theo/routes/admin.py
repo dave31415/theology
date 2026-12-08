@@ -6,17 +6,18 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from theo import accounts
+from theo import accounts, costs, public, summaries
 from theo.accounts import AccountError, User
+from theo.agent import conversations_dir, saved_sessions
+from theo.routes import feedback as fb
 from theo.routes.auth import owner_only
+from theo.routes.chat import _title, sessions
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
 
 
 def _titles(user_id: int, most: int = 5) -> list[str]:
     """The titles of a person's latest conversations, so the owner can see what they ask."""
-    from theo.agent import conversations_dir, saved_sessions
-    from theo.routes.chat import _title
     d = conversations_dir()
     if not d.exists():
         return []
@@ -26,11 +27,16 @@ def _titles(user_id: int, most: int = 5) -> list[str]:
     return [_title(p) for p in files[:most]]
 
 
+@router.get("/now")
+def right_now():
+    """Who is using Theo: answers being written, chats open, and accounts active in the last day."""
+    return sessions.snapshot() | {"recent": accounts.recently_active(24)}
+
+
 @router.get("/people")
 def people():
     """Every account: status, questions today and in all, cost over 30 days, last seen. Those
     waiting for approval come with what they have been asking."""
-    from theo import costs
     spent = {u["user_id"]: u["cost"] for u in costs.report(30)["users"]}
     out = []
     for p in accounts.people():
@@ -89,7 +95,6 @@ def events(days: int = 30):
 def answers(days: int = 7):
     """How the answers of the last `days` days ended, and those that went wrong: errors, no answer
     written, conversations that weren't saved (theo.costs.problems)."""
-    from theo import costs
     return costs.problems(max(1, min(days, 90)))
 
 
@@ -97,7 +102,6 @@ def answers(days: int = 7):
 def feedback(days: int = 365):
     """Everything readers have sent: Feedback-dialog messages and notes on answers (rating,
     comment, the question and the start of the answer), newest first; done: marked handled."""
-    from theo.routes import feedback as fb
     items = fb.everyone(max(1, min(days, 3650)))
     return {"items": items, "open": sum(not i["done"] for i in items)}
 
@@ -108,7 +112,6 @@ class Done(BaseModel):
 
 @router.post("/feedback/{feedback_id}")
 def feedback_done(feedback_id: int, req: Done):
-    from theo.routes import feedback as fb
     fb.set_done(feedback_id, req.done)
     return {"ok": True}
 
@@ -141,7 +144,6 @@ def set_settings(req: Settings):
 @router.get("/summaries")
 def summaries_list():
     """Every AI summary of a chapter's commentaries, newest first, with who asked for it."""
-    from theo import summaries
     return {"summaries": summaries.all_saved()}
 
 
@@ -154,7 +156,6 @@ class SummaryChange(BaseModel):
 
 @router.post("/summaries")
 def summary_change(req: SummaryChange):
-    from theo import summaries
     found = summaries.forget(req.book, req.chapter) if req.again else \
         summaries.set_hidden(req.book, req.chapter, bool(req.hidden))
     if not found:
@@ -165,7 +166,6 @@ def summary_change(req: SummaryChange):
 @router.get("/public")
 def public_list():
     """Every public link, newest first, with who made it and how often it was opened."""
-    from theo import public
     return {"pages": public.everyone()}
 
 
@@ -176,7 +176,6 @@ class Featured(BaseModel):
 @router.put("/public/{key}/featured")
 def public_featured(key: str, req: Featured):
     """Show a public page among the front page's examples, or stop showing it."""
-    from theo import public
     if not public.set_featured(key, req.on):
         raise HTTPException(404, "No such public link.")
     return {"ok": True}

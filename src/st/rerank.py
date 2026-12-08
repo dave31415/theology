@@ -21,7 +21,7 @@ import numpy as np
 from st.index import query as Q
 from st.index import vectors as V
 
-from st import licence
+from st import jev, licence
 
 
 def _held(wid: str) -> bool:
@@ -66,8 +66,7 @@ def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
 
 def _client():
     if not hasattr(_local, "c"):
-        from st.jev import client
-        _local.c = client()
+        _local.c = jev.client()
     return _local.c
 
 
@@ -79,7 +78,7 @@ def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteri
     k = _key(question, passage, instructions)
     if k in cache:
         return cache[k]
-    from typesafe_sdk import Noul
+    from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev
     r = _client().system_one(state={subject_key: question, "passage": passage},
                              questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
     p = float(r.nouls["addresses"].noul)

@@ -6,9 +6,17 @@ import importlib
 import subprocess
 from functools import partial
 
+import yaml
+
+from st import catalog
 from st.books import write_work
 from st.errors import NotFound
+from st.ingest import spurgeon, thml, web_essay
+from st.ingest.confessional import compendium as C
+from st.ingest.confessional import creeds_json
+from st.ingest.confessional import westminster as W
 from st.paths import BOOKS_DIR, ROOT, TEXTS
+
 BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck"]
 
 
@@ -17,37 +25,29 @@ def _book(wid: str):
 
 
 def _spurgeon():
-    from st.ingest.spurgeon import build
-    return build(TEXTS)
+    return spurgeon.build(TEXTS)
 
 
 def _ccel(wid, author, title, year, tradition, category, short="", **kw):
     """A CCEL ThML book; its file comes from catalog.yaml."""
-    from st import catalog
-    from st.ingest.thml import Spec, build
-    return lambda: build(Spec(catalog.path(wid), wid, author, title, year, tradition, category,
+    return lambda: thml.build(thml.Spec(catalog.path(wid), wid, author, title, year, tradition, category,
                               short=short, **kw))
 
 
 def _creeds_json(wid: str):
-    from st import catalog
-    from st.ingest.confessional import creeds_json
     e = catalog.work(wid)
     return creeds_json.build(catalog.path(wid), wid, e.title, e.year, e.category, e.cite.get("abbr", ""))
 
 
 def _web_essay(wid: str):
-    from st import catalog
-    from st.ingest.web_essay import build
     e = catalog.work(wid)
-    return build(catalog.path(wid), wid, e.author, e.title, e.year, e.tradition, e.category,
+    return web_essay.build(catalog.path(wid), wid, e.author, e.title, e.year, e.tradition, e.category,
                  e.cite.get("abbr", ""), top=e.ingest.get("top", []))
 
 
 def _from_catalog() -> dict:
     """Works whose catalog entry says how to import them (ingest: {importer: ccel, ...}), so a
     CCEL book needs only its catalog entry."""
-    from st import catalog
     out = {}
     for wid, e in catalog.entries().items():
         how = e.ingest or {}
@@ -70,8 +70,6 @@ def _from_catalog() -> dict:
 def registry() -> dict:
     """Work ID → zero-argument builder, in the order `st ingest` runs them. Works with their own
     importers are listed here; every CCEL book comes from its catalog entry (_from_catalog)."""
-    from st.ingest.confessional import compendium as C
-    from st.ingest.confessional import westminster as W
     conf = TEXTS / "standards" / "confessions" / "compendium"
     cat = TEXTS / "standards" / "catechisms" / "compendium"
     pca_c = TEXTS / "standards" / "confessions" / "westminster_pca"
@@ -119,7 +117,6 @@ CORRECTIONS = ROOT / "data" / "corrections.yaml"
 def _apply_catalog(work) -> None:
     """catalog.yaml is the source of truth for a work's descriptive metadata; the importer
     supplies the tree, levels and file layout."""
-    from st import catalog
     e = catalog.work(work.id)
     work.author = e.author if e.author is not None else work.author
     work.title = e.title or work.title
@@ -133,7 +130,6 @@ def _apply_catalog(work) -> None:
 
 def apply_corrections(work) -> list[str]:
     """Apply data/corrections.yaml to a freshly built work; returns warnings."""
-    import yaml
     if not CORRECTIONS.exists():
         return []
     fixes = (yaml.safe_load(CORRECTIONS.read_text()) or {}).get(work.id) or []

@@ -10,12 +10,16 @@ import json
 import os
 import re
 import sqlite3
+import uuid
 from pathlib import Path
 
+from st import bible
 from st.books import read_work, work_ids
-from st.model import Node, PAGE_MARKER, strip_markers
+from st.index import passages
+from st.model import PAGE_MARKER, Node, strip_markers
+from st.paths import BOOKS_DIR
+from st.paths import INDEX_DB as DB_PATH
 
-from st.paths import BOOKS_DIR, INDEX_DB as DB_PATH
 CHUNK_WORDS = 500
 
 SCHEMA = """
@@ -135,19 +139,16 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
 
         add(work.root, None, 0, 0, [])
         stats[wid] = {"nodes": seq, "chunks": n_chunks, "words": work.root.total_words}
-    from st.bible import verse_rows
     db.executemany("INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,?,?,?,?)",
-                   verse_rows())
+                   bible.verse_rows())
     db.execute("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')")
     stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
-    from st.index import passages
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
     db.execute("ANALYZE")                 # statistics, so the query planner picks the indexes
     db.commit()
     db.close()
-    import uuid
     db = sqlite3.connect(tmp)
     db.execute("INSERT INTO meta VALUES ('build_id', ?)", (uuid.uuid4().hex,))
     db.commit()

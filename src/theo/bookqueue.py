@@ -27,9 +27,11 @@ from datetime import date
 from pathlib import Path
 
 import yaml
+from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query
 
-from st import catalog
+from st import catalog, ccel_titles, conversation
 from st.paths import ROOT
+from theo import costs
 
 log = logging.getLogger("theo.bookqueue")
 
@@ -101,9 +103,7 @@ def _parse(reply: str) -> list[dict]:
 
 
 async def _ask(text: str) -> list[dict]:
-    from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query
 
-    from theo import costs
     opts = ClaudeAgentOptions(
         model=MODEL, system_prompt=PROMPT, tools=[], setting_sources=[], max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
@@ -197,7 +197,6 @@ def library_match(author: str, title: str) -> str | None:
 
 def ccel_match(author: str, title: str, titles: list[dict] | None = None) -> str | None:
     """The work's CCEL path, if CCEL has it in English (sources/ccel_titles.yaml)."""
-    from st import ccel_titles
     t, s = _words(title), surname(author)
     for e in ccel_titles.load() if titles is None else titles:
         if e.get("language") or not s:
@@ -301,8 +300,7 @@ def render(works: list[Work], sections_seen: int) -> str:
 
 def run(folder: Path | None = None, ask=None) -> tuple[Path, int, int, int]:
     """Build the queue. Returns (path, sections, new sections, works to consider)."""
-    from st.conversation import CONV_DIR
-    found = sections(folder or CONV_DIR)
+    found = sections(folder or conversation.CONV_DIR)
     per_section, new = extract(found, ask)
     decisions = yaml.safe_load(DECISIONS.read_text()) if DECISIONS.exists() else {}
     works = merge(per_section, decisions or {})

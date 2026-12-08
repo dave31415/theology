@@ -31,17 +31,28 @@ import time
 import uuid
 from pathlib import Path
 
-from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient,
-                              PermissionResultDeny, ResultMessage, StreamEvent, TextBlock,
-                              ToolResultBlock, ToolUseBlock, UserMessage)
+from claude_agent_sdk import (
+    AssistantMessage,
+    ClaudeAgentOptions,
+    ClaudeSDKClient,
+    PermissionResultDeny,
+    ResultMessage,
+    StreamEvent,
+    TextBlock,
+    ToolResultBlock,
+    ToolUseBlock,
+    UserMessage,
+    get_session_info,
+)
 
+from st import catalog, conversation, licence
 from st.errors import NotFound, NotReady
-from st.paths import ROOT
 from st.index import query as Q
-from theo import config, llmcache, llmproxy, usage
+from st.paths import ROOT
+from theo import config, costs, llmcache, llmproxy, usage
 from theo import log as theo_log
-from theo.prefs import Prefs, describe, prompt_addition
 from theo.links import activity, cited_ids, link_sources, read_ids
+from theo.prefs import Prefs, describe, prompt_addition
 
 STUDY_DIR = ROOT / "study"
 # An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
@@ -66,7 +77,6 @@ def alternatives_note(hidden: frozenset[str]) -> str:
     """For a chat that can't see some works: which public-domain texts stand in for them, so the
     study instructions' examples (`st read wcf.11.1`) still lead somewhere, and which works named
     in the instructions aren't here at all (Grudem, Bavinck), so the agent doesn't go looking."""
-    from st import catalog
     pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
              if e.alternative_to in hidden and wid not in hidden]
     replaced = {a for a, _ in pairs}
@@ -234,7 +244,6 @@ class Session:
     def _record(self, timing: dict, cost: float | None, cached: str, outcome: str,
                 error: str | None, saved: bool | None) -> None:
         try:
-            from theo import costs
             costs.record_answer(llmproxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
                                 error=error, session=self.conversation, saved=saved)
         except Exception:                            # the record must never break an answer
@@ -386,11 +395,10 @@ async def saved_since(session_id: str, since: float) -> bool:
 
 def hook_error(since: float) -> str | None:
     """The Stop hook's latest failure, if it was logged at or after `since` (time.time())."""
-    from st.conversation import HOOK_ERRORS
     try:
-        if HOOK_ERRORS.stat().st_mtime < since - 1:
+        if conversation.HOOK_ERRORS.stat().st_mtime < since - 1:
             return None
-        lines = HOOK_ERRORS.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        lines = conversation.HOOK_ERRORS.read_text(encoding="utf-8", errors="replace").strip().splitlines()
     except OSError:
         return None
     return lines[-1] if lines else None
@@ -428,7 +436,6 @@ class Sessions:
         self.by_id: dict[str, Session] = {}
 
     def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
-        from st import licence
         owner = user is None or user.is_owner
         s = Session(resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
@@ -488,22 +495,19 @@ class Sessions:
 
 
 def conversations_dir() -> Path:
-    from st.conversation import CONV_DIR
-    return CONV_DIR
+    return conversation.CONV_DIR
 
 
 def saved_sessions() -> dict[str, str]:
     """Claude Code session ID -> saved conversation file name (kept by the Stop hook)."""
-    from st.conversation import SESSIONS
     try:
-        return json.loads(SESSIONS.read_text())
+        return json.loads(conversation.SESSIONS.read_text())
     except (OSError, ValueError):
         return {}
 
 
 def resumable(session_id: str) -> bool:
     """A session can be continued if it was saved as a conversation and its transcript exists."""
-    from claude_agent_sdk import get_session_info
     if session_id not in saved_sessions():
         return False
     try:
