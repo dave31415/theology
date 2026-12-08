@@ -73,3 +73,18 @@ def test_without_a_service_st_runs_the_command_itself(tmp_path):
     assert st("read", "hc.ld1.q1", env={"ST_SOCKET": str(stale)}) == st("read", "hc.ld1.q1", env={"ST_DIRECT": "1"})
     assert st("read", "hc.ld1.q1", env={"ST_SOCKET": str(tmp_path / "none.sock")})[0] == 0
     assert st("read", "hc.ld1.q1", env={"ST_SOCKET": str(stale), "ST_SERVICE_ONLY": "1"})[0] == 3
+
+
+def test_the_stop_hook_runs_in_its_own_process(monkeypatch):
+    """save-conversation reads the hook's JSON on stdin, which a command run by the service never
+    sees: handed over, every conversation went unsaved."""
+    from st import client
+    import st.cli
+    monkeypatch.setattr(client, "_via_service", lambda argv: pytest.fail(f"handed to the service: {argv}"))
+    ran = []
+    monkeypatch.setattr(st.cli, "app", lambda **kw: ran.append(sys.argv[1:]))
+    monkeypatch.setattr(sys, "argv", ["st", "save-conversation"])
+    monkeypatch.delenv("ST_DIRECT", raising=False)
+    monkeypatch.delenv("ST_SERVICE_ONLY", raising=False)
+    client.main()
+    assert ran == [["save-conversation"]]

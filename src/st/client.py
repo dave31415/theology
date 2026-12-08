@@ -12,9 +12,10 @@ import os
 import socket
 import sys
 
-# Commands that must run here: the service itself, and those that change the library underneath
-# it (a running service keeps its own copy loaded until the index is rebuilt).
-LOCAL = {"server", "index", "ingest", "fetch"}
+# Commands that must run here: the service itself, those that change the library underneath it (a
+# running service keeps its own copy loaded until the index is rebuilt), and save-conversation,
+# the Stop hook, which reads the hook's JSON on stdin (the service gives a command an empty one).
+LOCAL = {"server", "index", "ingest", "fetch", "save-conversation"}
 
 
 def _socket_path() -> str:

@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-08",
     items: [
+      "Conversations are saved to Past conversations again. For a few hours on December 7 (US evening), new conversations weren't being saved; the ones we could recover are back.",
       "Answers are quicker: Theo looks things up in the library faster.",
       "You can delete a conversation: open it from Past conversations and press Delete. It's removed from Theo for good. A public link made from it keeps working, but says only that the conversation was deleted.",
     ],
