@@ -83,9 +83,9 @@ function LengthTabs({
   );
 }
 
+/** The lookups behind an answer: a technical detail, shown only with Settings › Show technical details. */
 function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
-  const shown = details ? steps : steps.filter((s) => s.kind === "activity");
-  if (!shown.length) return null;
+  if (!details || !steps.length) return null;
   const n = steps.filter((s) => s.kind === "activity").length;
   return (
     <details className="steps">
@@ -93,12 +93,12 @@ function Steps({ steps, details }: { steps: Step[]; details: boolean }) {
         {n} lookup{n === 1 ? "" : "s"}
       </summary>
       <ol>
-        {shown.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={i} className={`step step-${s.kind}`}>
             {s.kind === "activity" && (
               <>
                 {s.label}
-                {details && <code className="detail">{s.detail}</code>}
+                <code className="detail">{s.detail}</code>
               </>
             )}
             {s.kind === "note" && <em>{s.text}</em>}
