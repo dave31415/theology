@@ -33,7 +33,12 @@ waited=0
 while :; do
   run=$(gh run list --commit "$sha" --workflow ci.yml -L 1 --json databaseId,status,conclusion,url \
         -q '.[] | "\(.databaseId) \(.status) \(.conclusion) \(.url)"' 2>/dev/null || true)
-  [ -n "$run" ] || { echo "Not deployed: CI never ran on $short." >&2; exit 1; }
+  if [ -z "$run" ]; then
+    # Just pushed: GitHub takes a few seconds to start the run. After a minute, there isn't one.
+    [ "$waited" -lt 60 ] || { echo "Not deployed: CI never ran on $short." >&2; exit 1; }
+    [ "$waited" -gt 0 ] || echo "Waiting for CI to start on $short …"
+    sleep 10; waited=$((waited + 10)); continue
+  fi
   set -- $run
   [ "$2" = completed ] && break
   [ "$waited" -gt 0 ] || echo "CI is still running on $short; waiting for it …"
