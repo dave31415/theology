@@ -3,10 +3,10 @@
 Removed: the conversation's Markdown (conversations/<name>.md) and its entries in .sessions.json
 and .settings.json; Claude Code's transcript and per-session files (claude/projects/*/<id>.jsonl,
 session-env/<id>, …), which "continue this conversation" resumes from; who it belonged to
-(app.db chats); the answer log's copy of its questions and what they read (usage.db); and its
-answers in the response cache (theo.llmcache, those tagged with the conversation). Its public
-links stay, so a shared link doesn't just break, but say the conversation was deleted and hold
-none of it (theo.public.mark_deleted).
+(app.db chats); the answer log's copy of its questions and what they read (usage.db); its
+answers in the response cache (theo.llmcache, those tagged with the conversation); and the Terse
+versions kept of its answers (theo.summarize). Its public links stay, so a shared link doesn't
+just break, but say the conversation was deleted and hold none of it (theo.public.mark_deleted).
 
 Kept, holding no words: the cost and timing logs (theo.costs) and the questions counted against
 each reader's limit (app.db questions), so deleting gives no question back. Feedback someone sent
@@ -21,6 +21,7 @@ import shutil
 from pathlib import Path
 
 from theo import accounts, llmcache, public, usage
+from theo import summarize as summarizer
 
 ID = re.compile(r"^[\w-]+$")
 
@@ -73,5 +74,6 @@ def delete(path: Path, session_id: str | None) -> dict:
             removed["owner"] = db.execute("DELETE FROM chats WHERE conversation=?", (session_id,)).rowcount
         removed["answer_log"] = usage.forget(session_id)
         removed["cached"] = llmcache.forget(session_id)
+        removed["terse"] = summarizer.forget(session_id)
         removed["public_links"] = public.mark_deleted(session_id)
     return removed

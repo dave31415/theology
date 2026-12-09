@@ -51,7 +51,7 @@ from st.index import query as Q
 from st.paths import ROOT
 from theo import config, costs, llmcache, llmproxy, usage
 from theo import log as theo_log
-from theo.links import activity, cited_ids, link_sources, read_ids
+from theo.links import activity, cited_ids, link_sources
 from theo.prefs import Prefs, describe, prompt_addition
 
 STUDY_DIR = ROOT / "study"
@@ -137,15 +137,23 @@ def _options(key: str, resume: str | None = None, append: str = "",
     )
 
 
-def _db(hidden: frozenset[str] = frozenset()):
+def open_index(hidden: frozenset[str] = frozenset()):
+    """The library's index without the hidden works, or None if it isn't built."""
     try:
         return Q.connect(hidden)
     except NotReady:
         return None
 
 
-def _cite(db):
+def citer(db):
+    """node ID -> its short citation, for the lookups' labels (None without an index)."""
     return (lambda nid: Q.cite(db, nid)) if db else None
+
+
+def tool_detail(tool_input: dict) -> str:
+    """What a tool call did, for the details view: the command, file or skill."""
+    return (tool_input.get("command") or tool_input.get("file_path") or tool_input.get("skill")
+            or str(tool_input))
 
 
 def _tool_result_text(block: ToolResultBlock) -> str:
@@ -268,7 +276,7 @@ class Session:
             await self.client.connect()
             self.connected = True
         started = time.monotonic() - t0       # starting (or resuming) the Claude Code process
-        db = _db(self.hidden)
+        db = open_index(self.hidden)
         commands: list[str] = []
         answer: list[str] = []
         calls: dict[str, str] = {}             # tool_use id -> Bash command
@@ -302,9 +310,8 @@ class Session:
                             hide.reset()
                             yield {"type": "reset"}
                         yield {"type": "activity", "tool": b.name,
-                               "label": activity(b.name, b.input, _cite(db)),
-                               "detail": b.input.get("command") or b.input.get("file_path")
-                               or b.input.get("skill") or str(b.input)}
+                               "label": activity(b.name, b.input, citer(db)),
+                               "detail": tool_detail(b.input)}
                     elif isinstance(b, TextBlock) and msg.parent_tool_use_id is None:
                         if b.text.strip():
                             answer.append(b.text.strip())
@@ -375,7 +382,7 @@ class Session:
                 f": {error}" if outcome == "error" else "")
         yield {"type": "done", "cost_usd": cost, "error": error if outcome == "error" else None,
                "cached": cached, "timing": timing, "conversation": self.conversation,
-               "settings": self.settings, "saved": saved, **_finish(shown_answer, commands, db)}
+               "settings": self.settings, "saved": saved, **_finish(shown_answer, commands, db, outputs)}
 
 
 async def saved_since(session_id: str, since: float) -> bool:
@@ -415,18 +422,26 @@ def covered(spans: list[tuple[float, float]]) -> float:
     return total
 
 
-def _finish(answer: str, commands: list[str], db) -> dict:
-    """Link the Sources bullets, and list the passages read, each with its source line."""
+def _finish(answer: str, commands: list[str], db, outputs: list[tuple[str, str]] = ()) -> dict:
+    """Link the Sources bullets, and list the passages read (conversation.passages_read: the
+    rule the saved conversation uses too), each with its source line. outputs: (command, output)."""
     if not db:
         return {"answer": answer, "read": []}
+    return link_answer(answer, commands, conversation.passages_read(commands, list(outputs)), db)
+
+
+def link_answer(answer: str, commands: list[str], read: list[str], db) -> dict:
+    """{"answer": with its Sources bullets linked, "read": [{id, line}]}, for an answer whose
+    commands and passages read (node IDs) are known (_finish; theo.saved)."""
     lines: dict[str, str] = {}
-    for nid in cited_ids(commands) + read_ids(commands):
+    for nid in cited_ids(commands) + read:
+        if nid in lines:
+            continue
         try:
             lines[nid] = Q.source_line(db, nid)
         except NotFound:               # unknown node ID: nothing to link
             pass
-    read = [{"id": nid, "line": lines[nid]} for nid in read_ids(commands) if nid in lines]
-    return {"answer": link_sources(answer, lines), "read": read}
+    return {"answer": link_sources(answer, lines), "read": [{"id": n, "line": lines[n]} for n in read if n in lines]}
 
 
 class Sessions:

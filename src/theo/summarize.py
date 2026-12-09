@@ -4,18 +4,24 @@ The research (searching and reading) is what an answer costs; writing it is chea
 always writes the regular answer, and the terse one is derived from it here: one call, no tools,
 no new claims. Every bracketed citation in the summary must appear in the original; any that
 don't are reported so the UI can say so.
+
+A summary made for an answer in a saved conversation is kept (data/app.db, table terse_answers),
+so the Terse version is still there when the conversation is opened again (theo.saved). Deleting
+the conversation deletes them (theo.forget).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import secrets
 import tempfile
+from datetime import datetime, timezone
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import config, llmproxy, reader
+from theo import accounts, config, llmproxy, reader
 
 
 MODEL = config.SUMMARY_MODEL
@@ -72,3 +78,42 @@ async def summarize(text: str, user_id: int | None = None, audience: str = "") -
         llmproxy.keys.pop(key, None)
     summary = "\n".join(p.strip() for p in parts if p.strip())
     return {"text": summary, "unverified": unverified(summary, text)}
+
+
+# ---- kept summaries, for saved conversations
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS terse_answers (
+  conversation TEXT NOT NULL, question TEXT NOT NULL, text TEXT NOT NULL, unverified TEXT,
+  created TEXT NOT NULL, PRIMARY KEY (conversation, question)
+);
+"""
+
+
+def _connect():
+    db = accounts.connect()
+    db.executescript(SCHEMA)
+    return db
+
+
+def keep(conversation: str, question: str, summary: dict) -> None:
+    """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
+    the latest summary of a question asked twice replaces the first."""
+    with _connect() as db:
+        db.execute("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
+                   "VALUES (?,?,?,?,?)", (conversation, question.strip(), summary["text"],
+                                          json.dumps(summary.get("unverified") or []),
+                                          datetime.now(timezone.utc).isoformat(timespec="seconds")))
+
+
+def kept(conversation: str) -> dict[str, dict]:
+    """question -> {"text", "unverified"}: the summaries kept for a conversation."""
+    with _connect() as db:
+        rows = db.execute("SELECT question, text, unverified FROM terse_answers WHERE conversation=?",
+                          (conversation,)).fetchall()
+    return {r["question"]: {"text": r["text"], "unverified": json.loads(r["unverified"] or "[]")} for r in rows}
+
+
+def forget(conversation: str) -> int:
+    with _connect() as db:
+        return db.execute("DELETE FROM terse_answers WHERE conversation=?", (conversation,)).rowcount

@@ -136,6 +136,16 @@ def record_answer(meta: dict, timing: dict, cost_usd: float | None, cached: str,
             outcome, (error or "")[:2000] or None, session, None if saved is None else int(saved)))
 
 
+def answers_of(session: str) -> list[dict]:
+    """The answers recorded for one Claude Code session, oldest first: when each was recorded (at,
+    as it finished), its timing, cost, cache and outcome. A saved conversation shows them (theo.saved).
+    Answers from before the session was recorded (2026-12-08) have none, so aren't found."""
+    with connect() as db:
+        return [dict(r) for r in db.execute(
+            "SELECT at, kind, total, start, model, tools, turns, tool_calls, cost, cached, outcome "
+            "FROM answer_times WHERE session=? ORDER BY at", (session,))]
+
+
 OUTCOMES = {"ok": "Answered", "error": "Error", "stopped": "Stopped", "empty": "No answer written"}
 
 

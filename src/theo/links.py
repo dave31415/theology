@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import shlex
 
-from st.conversation import NODE_IN_READ, NODES_IN_SOURCES
+from st.conversation import NODES_IN_SOURCES
 
 NODE_LINK = "#node:"          # href prefix the front end opens in the side panel
 
@@ -24,16 +24,6 @@ def cited_ids(commands: list[str]) -> list[str]:
             for nid in m.group(1).split():
                 if nid not in out:
                     out.append(nid)
-    return out
-
-
-def read_ids(commands: list[str]) -> list[str]:
-    """Node IDs opened with `st read`, in order, without repeats."""
-    out: list[str] = []
-    for cmd in commands:
-        for nid in NODE_IN_READ.findall(cmd):
-            if nid not in out:
-                out.append(nid)
     return out
 
 

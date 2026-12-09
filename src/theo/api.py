@@ -10,11 +10,11 @@
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
-  POST /api/summarize                      {"text"} -> a terse version of an answer
+  POST /api/summarize                      {"text", "conversation", "question"} -> a terse version (kept)
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
   GET  /api/node/{node_id}                 a passage for the side panel
   GET  /api/conversations                  saved conversations, newest first
-  GET  /api/conversations/{name}           one saved conversation (Markdown)
+  GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.saved)
 
 The routes are in theo.routes (chat, library, feedback). The built front end (web/dist) is
 served at /.

@@ -7,6 +7,8 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-08",
     items: [
+      "Past conversations now look the way the answers did when you asked them: the Terse, Regular and Extended tabs, Passages read, the lookups Theo made, and how long each answer took. A terse version you made is kept too. (How long an answer took is shown for answers from today on.)",
+      "Passages read now lists every passage an answer drew on. Some answers were showing none, even though their saved conversation listed them.",
       "A bigger text size: Settings › Display › Text size now has Extra large, for anyone who finds the text hard to read.",
       "If a conversation ever can't be saved to Past conversations, Theo now says so under the answer, so you can copy anything you want to keep. For the owner: the admin page lists answers that went wrong in the last week (errors, no answer written, not saved).",
       "Conversations are saved to Past conversations again. For a few hours on December 7 (US evening), new conversations weren't being saved; the ones we could recover are back.",

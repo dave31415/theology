@@ -277,13 +277,18 @@ export async function goDeeper(sid: string, question: string, onEvent: (e: Agent
   return streamEvents(`/api/sessions/${sid}/deeper`, { question }, onEvent, { sid, onConnection });
 }
 
-/** A terse version of an answer's main text; `unverified` lists citations not in the original. */
-export async function summarize(text: string, audience: Audience = ""): Promise<{ text: string; unverified: string[] }> {
+/** A terse version of an answer's main text; `unverified` lists citations not in the original.
+ *  answerOf: the answer's conversation and question, so the server keeps the summary with it. */
+export async function summarize(
+  text: string,
+  audience: Audience = "",
+  answerOf?: { conversation: string; question: string },
+): Promise<{ text: string; unverified: string[] }> {
   return json(
     await fetch("/api/summarize", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, audience }),
+      body: JSON.stringify({ text, audience, ...answerOf }),
     }),
   );
 }
@@ -554,7 +559,26 @@ export async function deleteConversation(name: string): Promise<void> {
   await json(await fetch(`/api/conversations/${encodeURIComponent(name)}`, { method: "DELETE" }));
 }
 
-export async function getConversation(name: string): Promise<{ name: string; markdown: string }> {
+/** One question of a saved conversation, as the chat showed it (src/theo/saved.py). */
+export type SavedTurn = {
+  question: string;
+  answer: string;
+  extended: string | null; // Go deeper's answer
+  terse: { text: string; unverified: string[] } | null; // the summary made of it, if one was
+  read: ReadPassage[];
+  steps: { label: string; detail: string }[]; // the lookups
+  settings: [string, string][] | null;
+  timing: Timing | null;
+  cost: number | null;
+  cached: Cached | null;
+  error: string | null;
+};
+
+/** A saved conversation: its Markdown, and each question as the chat showed it (turns), unless
+ *  its transcript is gone (null: show the Markdown). */
+export async function getConversation(
+  name: string,
+): Promise<{ name: string; markdown: string; session: string | null; turns: SavedTurn[] | null }> {
   return json(await fetch(`/api/conversations/${encodeURIComponent(name)}`));
 }
 

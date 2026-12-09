@@ -880,8 +880,8 @@ Theo UI
     them "Hebrew/Greek numbering" and open the chapter's start on a switch. Full: a
     versification mapping table. The WLC also needs right-to-left layout and a Hebrew font.
 - **Refresh for continued (resumed) conversations**; today it is hidden for them.
-- **Link the Sources bullets in saved conversations:** save the node IDs with the bullets, so
-  history can open them as live answers do.
+- ~~**Link the Sources bullets in saved conversations**~~ (done 2026-12-08: a saved conversation
+  is shown from its transcript, as the live answer was; see FRONTEND.md).
 - **Preference changes mid-chat:** send them with each question through the SDK's
   `UserPromptSubmit` hook (`additionalContext`), so they apply without a new chat and don't
   alter the saved question.

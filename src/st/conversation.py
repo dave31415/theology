@@ -56,14 +56,38 @@ def _result_text(block) -> str:
     return "\n".join(x.get("text", "") for x in (c or []) if isinstance(x, dict))
 
 
-def parse(transcript: Path) -> tuple[str | None, list[dict]]:
-    """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids]}.
+def passages_read(commands: list[str], outputs: list[tuple[str, str]]) -> list[str]:
+    """The passages an answer read, as node IDs in order: the node of each `st read`, and those
+    paragraphs printed by `st find` that the answer went on to cite (the IDs given to
+    `st sources`, as themselves or through a section around them or a paragraph inside them). A
+    find across a whole work is a search; listing every hit would bury the passages actually used.
+    commands: the Bash commands run; outputs: (command, its output) for those with one. The live
+    answer (theo.agent) and the saved conversation use this same rule."""
+    read: list[str] = []
+    cited: set[str] = set()
+    for cmd in commands:
+        for m in NODES_IN_SOURCES.finditer(cmd):
+            cited.update(m.group(1).split())
+        for nid in NODE_IN_READ.findall(cmd):
+            if nid not in read:
+                read.append(nid)
 
-    Passages read: the node of each `st read`, and those paragraphs printed by `st find` that
-    the answer went on to cite (the IDs given to `st sources`). A find across a whole work is a
-    search; listing every hit would bury the passages actually used."""
+    def related(a: str, b: str) -> bool:
+        return a == b or a.startswith(b + ".") or b.startswith(a + ".")
+    for cmd, out in outputs:
+        if not ST_FIND.search(cmd):
+            continue
+        for nid in FIND_HIT.findall(out or ""):
+            if nid not in read and any(related(nid, c) for c in cited):
+                read.append(nid)
+    return read
+
+
+def parse(transcript: Path) -> tuple[str | None, list[dict]]:
+    """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids], tools:
+    [(name, input)]}: read by passages_read, tools every tool call the answer made, in order."""
     title, turns = None, []
-    finds: dict[str, int] = {}          # tool_use id of a Bash call containing `st find` -> turn index
+    pending: dict[str, tuple[int, str]] = {}    # tool_use id of a Bash call -> (turn index, command)
     for line in transcript.open(encoding="utf-8"):
         try:
             d = json.loads(line)
@@ -79,40 +103,29 @@ def parse(transcript: Path) -> tuple[str | None, list[dict]]:
             continue
         if t == "user" and isinstance(content, list):
             for b in content:
-                if b.get("type") == "tool_result" and b.get("tool_use_id") in finds:
-                    turn = turns[finds.pop(b["tool_use_id"])]
-                    for nid in FIND_HIT.findall(_result_text(b)):
-                        if nid not in turn["found"]:
-                            turn["found"].append(nid)
+                if b.get("type") == "tool_result" and b.get("tool_use_id") in pending:
+                    i, cmd = pending.pop(b["tool_use_id"])
+                    turns[i]["outputs"].append((cmd, _result_text(b)))
         if t == "user":
             q = _user_text(content)
             if q:
-                turns.append({"q": q, "time": d.get("timestamp"), "answer": [], "read": [], "found": [],
-                              "cited": set()})
+                turns.append({"q": q, "time": d.get("timestamp"), "answer": [], "tools": [], "commands": [],
+                              "outputs": []})
         elif turns and isinstance(content, list):
             for b in content:
                 if b.get("type") == "text" and b.get("text", "").strip():
                     text = USAGE_BLOCK.sub("\n", b["text"]).strip()   # Theo's hidden usage report
                     if text:
                         turns[-1]["answer"].append(text)
-                elif b.get("type") == "tool_use" and b.get("name") == "Bash":
+                elif b.get("type") == "tool_use":
                     turns[-1]["answer"] = []      # text before a lookup is a progress note
-                    cmd = b.get("input", {}).get("command", "")
-                    if ST_FIND.search(cmd):
-                        finds[b.get("id")] = len(turns) - 1
-                    for m in NODES_IN_SOURCES.finditer(cmd):
-                        turns[-1]["cited"].update(m.group(1).split())
-                    for nid in NODE_IN_READ.findall(cmd):
-                        if nid not in turns[-1]["read"]:
-                            turns[-1]["read"].append(nid)
-    def related(a: str, b: str) -> bool:
-        return a == b or a.startswith(b + ".") or b.startswith(a + ".")
+                    turns[-1]["tools"].append((b.get("name", ""), b.get("input") or {}))
+                    if b.get("name") == "Bash":
+                        cmd = (b.get("input") or {}).get("command", "")
+                        turns[-1]["commands"].append(cmd)
+                        pending[b.get("id")] = (len(turns) - 1, cmd)
     for t in turns:
-        for nid in t.pop("found"):
-            # cited as itself, or through the section around it (or a paragraph inside it)
-            if any(related(nid, c) for c in t["cited"]) and nid not in t["read"]:
-                t["read"].append(nid)
-        t.pop("cited")
+        t["read"] = passages_read(t["commands"], t.pop("outputs"))
     return title, turns
 
 

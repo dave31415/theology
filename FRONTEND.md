@@ -247,6 +247,16 @@ Other?:
     (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.
+  - **Saved conversations look like live ones (2026-12-08):** opening one from Past
+    conversations shows each question as the chat did (`theo/saved.py`, `web/src/saved.ts`, the
+    same `TurnView`): the answer with its Sources linked, the Terse / Regular / Extended tabs (Go
+    deeper's turn folded in as Extended), Passages read, lookups, Settings used, and the time and
+    cost. They come from where each is already kept: the transcript (`st.conversation.parse`), the
+    answer log (`costs.answers_of`, by the answer's session: answers since 2026-12-08), and
+    `.settings.json`. A Terse version is kept once made (`summarize.keep`, table `terse_answers`;
+    deleted with the conversation). A conversation whose transcript is gone shows its Markdown.
+    Passages read follow one rule, live and saved (`conversation.passages_read`): each `st read`,
+    and the `st find` hits the answer cited.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**
     - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the

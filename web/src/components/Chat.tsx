@@ -277,6 +277,7 @@ export function Chat({
   currentSession,
   earlier,
   savedSession,
+  continuing = false,
   canContinue = true,
 }: {
   turns: Turn[];
@@ -290,8 +291,9 @@ export function Chat({
   onRefresh: ((turn: number) => void) | null;
   onLength: (turn: number, v: Version) => void;
   currentSession: string | null; // Refresh is offered only on turns this server chat answered
-  earlier?: string; // a saved conversation being continued, shown above the new turns
+  earlier?: string; // a saved conversation's Markdown (its transcript is gone), above the new turns
   savedSession?: string | null; // its Claude Code session (to publish from it)
+  continuing?: boolean; // a saved conversation is shown: new questions continue it
   canContinue?: boolean;
 }) {
   // A fresh draw of example questions each time the welcome screen shows (a new chat).
@@ -306,9 +308,15 @@ export function Chat({
   // below it without moving the page (chasing each new line makes the text impossible to read).
   // "Latest" jumps down when text is arriving below the screen.
   const scroller = useRef<HTMLDivElement>(null);
+  // A saved conversation opened (many turns at once) starts at the top.
   const count = turns.length;
+  const before = useRef(0);
   useEffect(() => {
-    if (!count) return;
+    const asked = count === before.current + 1;
+    const opened = before.current === 0 && count > 1;
+    before.current = count;
+    if (opened && scroller.current) scroller.current.scrollTop = 0;
+    if (!asked) return;
     const all = scroller.current?.querySelectorAll(".turn");
     all?.[all.length - 1]?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [count]);
@@ -334,7 +342,7 @@ export function Chat({
     <section className="chat">
       <div className={`turns ${earlier ? "saved" : ""}`} ref={scroller}>
         {earlier && <SavedConversation markdown={earlier} conversation={savedSession ?? null} onPassage={onPassage} />}
-        {turns.length === 0 && !earlier && (
+        {turns.length === 0 && !earlier && !continuing && (
           <div className="welcome">
             <h1 className="welcome-logo">
               <img className="logo-for-light" src="/logo-light.png" alt={content.logoAlt} width="200" height="200" />
@@ -387,7 +395,7 @@ export function Chat({
           placeholder={
             !canContinue
               ? "This conversation can't be continued (its transcript is missing)"
-              : earlier
+              : earlier || continuing
                 ? "Continue this conversation…"
                 : "Ask a question…"
           }

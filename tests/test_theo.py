@@ -6,9 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from st.index import query as Q
+from st.conversation import passages_read
 from theo.agent import _finish
 from theo.api import app
-from theo.links import NODE_LINK, activity, cited_ids, link_sources, read_ids
+from theo.links import NODE_LINK, activity, cited_ids, link_sources
 
 
 
@@ -18,8 +19,20 @@ def test_ids_from_commands():
             "uv run st read wsc.q33 --max-words 500",
             "uv run st sources wcf.11.1 wsc.q33 berkhof.part4.ch8",
             "uv run st read wcf.11.1"]
-    assert read_ids(cmds) == ["wcf.11.1", "wsc.q33"]
+    assert passages_read(cmds, []) == ["wcf.11.1", "wsc.q33"]
     assert cited_ids(cmds) == ["wcf.11.1", "wsc.q33", "berkhof.part4.ch8"]
+
+
+def test_passages_found_and_cited_count_as_read():
+    """An answer that only ran `st find` (no `st read`) still read the paragraphs it went on to cite,
+    in the live answer and the saved conversation alike (the Edwards answer listed none live)."""
+    find = 'uv run st find "vigorous" -i edwards_affections -n 3'
+    out = ("- `edwards_affections.pt1.p4` — Part I ¶4 …\n- `edwards_affections.n1.p9` — I ¶9 …\n"
+           "- `edwards_affections.n2.p1` — II ¶1 …")
+    cmds = [find, "uv run st sources edwards_affections.pt1 edwards_affections.n1.p9"]
+    # cited as itself, or through the section around it; a hit never cited is only a search result
+    assert passages_read(cmds, [(find, out)]) == ["edwards_affections.pt1.p4", "edwards_affections.n1.p9"]
+    assert passages_read([find], [(find, out)]) == []
 
 
 def test_link_sources_only_links_matching_bullets():

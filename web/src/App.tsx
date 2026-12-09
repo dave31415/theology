@@ -19,6 +19,7 @@ import { Chat, type Turn, type Version } from "./components/Chat";
 import { loadBooks } from "./scripture";
 import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
+import { fromSaved, terseNote, terseText } from "./saved";
 import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
 import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings";
@@ -38,7 +39,8 @@ import { useMe, useRefreshMe } from "./components/Auth";
 import { PanelResizer } from "./components/PanelResizer";
 import { loadPanelWidth, loadSidebarCollapsed, panelColumn, savePanelWidth, saveSidebarCollapsed } from "./layout";
 
-// A saved conversation is shown with its own composer, so it can be continued.
+// A saved conversation is shown with its own composer, so it can be continued. Its questions are
+// turns of the chat (saved.ts); markdown is its file, shown instead when its transcript is gone ("").
 type View =
   | { kind: "chat" }
   | { kind: "saved"; name: string; markdown: string; session: string | null }
@@ -238,18 +240,17 @@ export default function App() {
     if (target.versions?.terse) return updateTurn(gen, idx, (t) => ({ ...t, view: "terse", text: t.versions!.terse! }));
     updateTurn(gen, idx, (t) => ({ ...t, working: "terse" }));
     try {
-      const parts = splitAnswer(regular);
-      const r = await summarize(parts.main, settings.profile.audience);
-      const terse = r.text + (parts.sources ? `\n\n**Sources**\n${parts.sources}` : "");
+      // kept with the conversation, so it's there when the conversation is opened again
+      const answerOf = target.conversation ? { conversation: target.conversation, question: target.question } : undefined;
+      const r = await summarize(splitAnswer(regular).main, settings.profile.audience, answerOf);
+      const terse = terseText(r.text, regular);
       updateTurn(gen, idx, (t) => ({
         ...t,
         versions: { ...(t.versions ?? {}), terse },
         view: "terse",
         text: terse,
         working: null,
-        note: r.unverified.length
-          ? `Note: the summary cites ${r.unverified.join(", ")}, which the full answer doesn't. Check the Regular version.`
-          : null,
+        note: terseNote(r.unverified),
       }));
     } catch (err) {
       updateTurn(gen, idx, (t) => ({ ...t, working: null, note: `Couldn't shorten this answer: ${(err as Error).message}` }));
@@ -385,10 +386,11 @@ export default function App() {
       generation.current++;
       session.current = null;
       conversation.current = resume;
-      setTurns([]);
+      // Each question as the chat showed it; the Markdown only if its transcript is gone.
+      setTurns(c.turns ? c.turns.map((t) => fromSaved(t, c.session)) : []);
       setNotice(null);
       setReconnecting(false);
-      setView({ kind: "saved", name: c.name, markdown: c.markdown, session: resume });
+      setView({ kind: "saved", name: c.name, markdown: c.turns ? "" : c.markdown, session: resume });
     } catch (err) {
       setNotice(errorText(err));
     }
@@ -527,7 +529,8 @@ export default function App() {
               onRefresh={view.kind === "saved" ? null : refresh}
               onLength={changeLength}
               currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
-              earlier={view.kind === "saved" ? view.markdown : undefined}
+              earlier={view.kind === "saved" && view.markdown ? view.markdown : undefined}
+              continuing={view.kind === "saved"}
               savedSession={view.kind === "saved" ? view.session : null}
               canContinue={view.kind === "chat" || view.session !== null}
             />

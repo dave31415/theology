@@ -16,12 +16,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from theo import accounts, forget
+from theo import accounts, forget, saved
 from theo import summarize as summarizer
 from theo.accounts import User
-from theo.agent import Sessions, conversations_dir, resumable, saved_sessions
+from theo.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
 from theo.prefs import Prefs
-from theo.routes.auth import current_user
+from theo.routes.auth import current_user, hidden_for
 
 router = APIRouter(dependencies=[Depends(current_user)])
 sessions = Sessions()
@@ -45,6 +45,9 @@ class Deeper(BaseModel):
 class Summarize(BaseModel):
     text: str = Field(max_length=60_000)
     audience: str = ""        # Settings › About you; picks a fixed line for the summarizer, if any
+    # The answer's conversation (Claude Code session) and question: the summary is kept with it.
+    conversation: str | None = Field(None, max_length=100)
+    question: str | None = Field(None, max_length=5000)
 
 
 class Refresh(BaseModel):
@@ -239,7 +242,10 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
 async def summarize(req: Summarize, user: User = Depends(current_user)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
-    return await summarizer.summarize(req.text, user_id=user.id, audience=req.audience)
+    out = await summarizer.summarize(req.text, user_id=user.id, audience=req.audience)
+    if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users()):
+        summarizer.keep(req.conversation, req.question, out)
+    return out
 
 
 @router.post("/api/sessions/{sid}/refresh")
@@ -311,7 +317,10 @@ def conversation(name: str, user: User = Depends(current_user)):
     by_name = {n: sid for sid, n in saved_sessions().items()}
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation")
-    return {"name": name, "markdown": path.read_text(encoding="utf-8")}
+    sid = by_name.get(name)
+    # Each question as the chat showed it (theo.saved), when its transcript is still here.
+    turns = saved.turns(sid, open_index(hidden_for(user))) if sid else None
+    return {"name": name, "markdown": path.read_text(encoding="utf-8"), "session": sid, "turns": turns}
 
 
 @router.delete("/api/conversations/{name}")
