@@ -96,3 +96,8 @@ keep it up to date when a book teaches something new.
 readers, no developer terms ("Answers say how long they took", not "timing in the done event").
 Behind-the-scenes changes get no line. `deploy/update.sh` asks before deploying app changes that
 have none.
+
+**Deploying needs its own approval:** never run `deploy/update.sh` (or otherwise change the server)
+unless the user has said to deploy, for this change. Approving a plan, a commit or a push doesn't
+cover it: after pushing, ask "Deploy now?" separately. Never auto-answer the script's prompts
+(no `yes |`).
