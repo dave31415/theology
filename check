@@ -1,0 +1,38 @@
+#!/bin/sh
+# The checks CI runs (.github/workflows/ci.yml calls this script), run here before a push.
+#   ./check            everything: ruff, pytest, the web tests and the web build
+#   ./check python     ruff and pytest
+#   ./check web        the web tests and the build (which type-checks)
+# Each step's output is shown only if it fails; the first failure stops the rest. The git pre-push
+# hook (.githooks/pre-push) runs it; `git push --no-verify` skips that.
+set -eu
+cd "$(dirname "$0")"
+what="${1:-all}"
+case "$what" in
+  all|python|web) ;;
+  *) echo "usage: $0 [python|web]" >&2; exit 2 ;;
+esac
+
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+step() {
+  name="$1"; shift
+  printf '%-12s' "$name"
+  start=$(date +%s)
+  if "$@" >"$log" 2>&1; then
+    echo "ok ($(( $(date +%s) - start ))s)"
+  else
+    echo "FAILED"; echo; cat "$log"; echo; echo "$name failed." >&2
+    exit 1
+  fi
+}
+
+if [ "$what" != web ]; then
+  step ruff uv run ruff check src tests eval
+  step pytest uv run pytest tests -q
+fi
+if [ "$what" != python ]; then
+  step "web tests" sh -c 'cd web && npm test'
+  step "web build" sh -c 'cd web && npm run build'
+fi
+echo "All checks passed."
