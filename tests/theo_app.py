@@ -14,7 +14,7 @@ from pathlib import Path
 from theo import settings as theo_settings
 from theo import state as theo_state
 from theo.api import create_app
-from theo.store import AppDb, Databases
+from theo.store import AppDb, CacheDb, UsageDb
 
 app = create_app(replace(theo_settings.load(), auth=False))
 state = theo_state.of(app)       # what the app keeps in memory: its chats, the API pass-through, ...
@@ -36,10 +36,19 @@ def index_db() -> Path:
     return theo_settings.of(app).index_db
 
 
-def dbs() -> Databases:
-    """The app's databases (theo.store), in the data folder it uses now."""
-    return state.databases(data_dir())
-
-
 def app_db() -> AppDb:
-    return dbs().app
+    """The app's databases (theo.store), in the data folder it uses now: this, usage_db(), cache_db()."""
+    return state.app_db(data_dir())
+
+
+def usage_db() -> UsageDb:
+    return state.usage_db(data_dir())
+
+
+def cache_db() -> CacheDb:
+    return state.cache_db(data_dir())
+
+
+def dbs() -> tuple[AppDb, UsageDb, CacheDb]:
+    """All three, for what takes them together: sessions.new(*dbs(), index_db())."""
+    return app_db(), usage_db(), cache_db()

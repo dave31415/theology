@@ -6,8 +6,6 @@ exists before the reader goes there.
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import re
 import tempfile
 import time
@@ -17,6 +15,7 @@ from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, qu
 
 from theo import accounts, config
 from theo.llm.llmproxy import Proxy
+from theo.store import AppDb
 
 MODEL = config.LOOKUP_MODEL
 

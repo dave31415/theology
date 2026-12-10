@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from theo import accounts
 from theo.accounts import AccountError
-from tests.theo_app import app, app_db, configure, dbs, index_db, state
+from tests.theo_app import app, app_db, cache_db, configure, dbs, index_db, state, usage_db
 
 
 
@@ -270,7 +270,7 @@ def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
     user = accounts.authenticate(app_db(), "anna", "correct horse battery")
     accounts.record_chat(app_db(), "conv-x", user)
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
-    phone = state.sessions.new(dbs(), index_db(), resume="conv-x", user=user)          # open on the phone
+    phone = state.sessions.new(*dbs(), index_db(), resume="conv-x", user=user)          # open on the phone
     phone.connected = True
 
     async def no_disconnect():
@@ -307,7 +307,7 @@ def test_right_now_shows_who_is_using_theo():
     assert anna.get("/api/admin/now").status_code == 403                    # the owner's view only
     anna.get("/api/me")                                                       # seen
     user = accounts.authenticate(app_db(), "anna", "correct horse battery")
-    s = state.sessions.new(dbs(), index_db(), user=user)
+    s = state.sessions.new(*dbs(), index_db(), user=user)
     s.questions.append("What is union with Christ?")
     s.busy = True
     now = boss.get("/api/admin/now").json()
@@ -437,17 +437,17 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     user = accounts.authenticate(app_db(), "anna", "correct horse battery")
     for sid in ("s-union", "s-other"):
         accounts.record_chat(app_db(), sid, user)
-        usage.record(dbs().usage, conversation=sid, question="What is union with Christ?", prefs=None, cost=0.1,
+        usage.record(usage_db(), conversation=sid, question="What is union with Christ?", prefs=None, cost=0.1,
                      answer="It is…", report=None, calls=[("st read wcf.26.1", "…")], commands=[])
-        llmcache.put(dbs().cache, f"k-{sid}", "m", "application/json", b"{}", chat=f"chat-{sid}")
-        llmcache.tag(dbs().cache, f"chat-{sid}", sid)
+        llmcache.put(cache_db(), f"k-{sid}", "m", "application/json", b"{}", chat=f"chat-{sid}")
+        llmcache.tag(cache_db(), f"chat-{sid}", sid)
     accounts.use_question(app_db(), user, "answer")
     key = public.publish(app_db(), [{"question": "What is union with Christ?", "answer": "It is…"}], user.id, "s-union")
     public.set_featured(app_db(), key, True)
 
     assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
     assert anna.delete("/api/conversations/.sessions.json").status_code == 404
-    live = state.sessions.new(dbs(), index_db(), "s-union", user=user)
+    live = state.sessions.new(*dbs(), index_db(), "s-union", user=user)
     live.busy = True                                                                    # answering right now
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 409
     live.busy = False
@@ -460,10 +460,10 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     assert [p.name for p in home.rglob("*s-union*")] == []
     assert (home / "projects" / "-app-study" / "s-other.jsonl").exists()
     assert accounts.chat_users(app_db()) == {"s-other": user.id}
-    with dbs().usage.connect() as db:
+    with usage_db().connect() as db:
         assert [r[0] for r in db.execute("SELECT conversation FROM answers")] == ["s-other"]
         assert db.execute("SELECT COUNT(*) FROM calls").fetchone()[0] == 1
-    assert llmcache.get(dbs().cache, "k-s-union") is None and llmcache.get(dbs().cache, "k-s-other") is not None
+    assert llmcache.get(cache_db(), "k-s-union") is None and llmcache.get(cache_db(), "k-s-other") is not None
     assert anna.get("/api/me").json()["quota"]["used"] == 1                             # no question given back
 
     page = TestClient(app).get(f"/pub/{key}")

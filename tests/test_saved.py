@@ -109,5 +109,5 @@ def test_a_terse_version_is_kept_with_the_conversation(monkeypatch):
     got = c.get("/api/conversations/2026-12-08-what-is-our-only-comfort.md").json()
     assert got["session"] == SID and got["markdown"].startswith("# What is our only comfort?")
     assert got["turns"][0]["terse"] == {"text": "Belonging to Christ [HC Q. 1].", "unverified": []}
-    removed = forget.delete(dbs(), conversation.CONV_DIR / "2026-12-08-what-is-our-only-comfort.md", SID, claude_home())
+    removed = forget.delete(*dbs(), conversation.CONV_DIR / "2026-12-08-what-is-our-only-comfort.md", SID, claude_home())
     assert removed["terse"] == 1 and summarizer.kept(app_db(), SID) == {}

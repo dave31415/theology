@@ -13,12 +13,12 @@ these figures should agree with it to within a few percent (PRICES must follow p
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
+
+from theo.store import AppDb
 
 
 # $ per million tokens: (input, output, cache read). Cache writes cost 1.25x input for the default

@@ -3,8 +3,6 @@ the public page."""
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -19,6 +17,7 @@ from theo.settings import Settings
 from theo.state import AppState
 from theo.routes.chat import _mine
 from theo.routes.library import library_data
+from theo.store import AppDb
 
 router = APIRouter()
 

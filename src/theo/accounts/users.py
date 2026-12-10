@@ -3,8 +3,6 @@ settings kept with an account."""
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import json
 import secrets
 import sqlite3
@@ -13,6 +11,7 @@ from datetime import timedelta
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from theo.accounts.db import AccountError, CODE_ALPHABET, LOGIN_DAYS, ROLES, STATUSES, User, _check, _hash, _hasher, _now, _user
+from theo.store import AppDb
 
 
 # Every device signed in to an account is signed out.

@@ -12,8 +12,6 @@ the conversation deletes them (theo.chat.forget).
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 import json
 import re
@@ -24,6 +22,7 @@ from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, qu
 
 from theo import config, reader
 from theo.llm.llmproxy import Proxy
+from theo.store import AppDb
 
 
 MODEL = config.SUMMARY_MODEL

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb, CacheDb, UsageDb
-
 from dataclasses import replace
 
 import typer
@@ -16,6 +14,7 @@ from theo.chat import usage
 from theo import settings as theo_settings
 from theo.api import create_app
 from theo.settings import Settings
+from theo.store import AppDb, CacheDb, UsageDb
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Theo, the study library's web app.")
 

@@ -8,8 +8,6 @@ body to that directory (used to see which parts of a request vary between identi
 
 from __future__ import annotations
 
-from theo.store import AppDb, Databases
-
 import itertools
 import json
 import logging
@@ -22,6 +20,7 @@ from fastapi.responses import Response, StreamingResponse
 
 from theo.llm import costs, llmcache
 from theo import settings as theo_settings
+from theo.store import AppDb, CacheDb
 
 HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "accept-encoding",
        "proxy-authorization", "te", "upgrade"}
@@ -97,14 +96,14 @@ def _log(d: Path, n: int, sid: str, path: str, body: bytes) -> None:
     (Path(d) / name).write_text(json.dumps(data, indent=1, ensure_ascii=False))
 
 
-def _replay(dbs: Databases, proxy: Proxy, sid: str, path: str, k: str, method: str) -> Response | None:
+def _replay(app: AppDb, cache: CacheDb, proxy: Proxy, sid: str, path: str, k: str, method: str) -> Response | None:
     """The cached response to this request, if there is one (counted, and costed as cached)."""
-    cached = llmcache.get(dbs.cache, k)
+    cached = llmcache.get(cache, k)
     if not cached:
         return None
     proxy.stats.record(sid, hit=True)
     ctype, payload = cached
-    _record(dbs.app, proxy.keys[sid], path, ctype, payload, cached=True)
+    _record(app, proxy.keys[sid], path, ctype, payload, cached=True)
     log.debug("%s %s: from the cache", method, path, extra={"chat": proxy.keys[sid].get("chat")})
     return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
 
@@ -153,7 +152,8 @@ async def forward(sid: str, path: str, request: Request):
     if sid not in keys:
         return Response(status_code=404)
     settings = theo_settings.of(request.app)
-    dbs: Databases = request.app.state.theo.databases(settings.data)
+    state = request.app.state.theo
+    app, cache = state.app_db(settings.data), state.cache_db(settings.data)
     post, what = request.method == "POST", f"{request.method} {path}"
     body = await request.body()
     if post and settings.llm_log:
@@ -161,7 +161,7 @@ async def forward(sid: str, path: str, request: Request):
     k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
         if post and settings.cache else None
     if k and sid not in proxy.stats.bypass:
-        replayed = _replay(dbs, proxy, sid, path, k, request.method)
+        replayed = _replay(app, cache, proxy, sid, path, k, request.method)
         if replayed:
             return replayed
     if k:
@@ -183,8 +183,8 @@ async def forward(sid: str, path: str, request: Request):
 
     def store(payload: bytes) -> None:
         if post and r.status_code == 200:
-            _record(dbs.app, keys.get(sid) or {}, path, ctype, payload)
+            _record(app, keys.get(sid) or {}, path, ctype, payload)
         if k and r.status_code == 200 and llmcache.complete(ctype, payload):
-            llmcache.put(dbs.cache, k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
+            llmcache.put(cache, k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
 
     return await _relay(r, store, what, about)

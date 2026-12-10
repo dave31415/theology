@@ -3,8 +3,6 @@ disabling, password resets) and the sign-up question. Every endpoint is the owne
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
@@ -17,6 +15,7 @@ from theo.routes import feedback as fb
 from theo.routes.auth import app_db, app_state, owner_only
 from theo.routes.chat import _title
 from theo.state import AppState
+from theo.store import AppDb
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
 

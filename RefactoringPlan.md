@@ -415,8 +415,9 @@ list).
   `CacheDb`. A function takes the one it uses in place of the data folder
   (`app: AppDb`), so mypy refuses the wrong one. One class, `Database`, does the
   work; each of the three only names its file, its tables and the columns added
-  since. `Databases(data_dir)` holds all three, for the server. Tables, and columns
-  added since, are made on first use, not at every connection.
+  since. The server makes each once and keeps it (`AppState`); a chat and deleting
+  a conversation take all three. Tables, and columns added since, are made on first
+  use, not at every connection.
 - Tests in `tests/test_settings.py` hold the three SQL rules; `tests/test_store.py`
   covers the database objects.
 

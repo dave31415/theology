@@ -3,9 +3,9 @@ row under each answer are in theo.routes.feedback."""
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from datetime import datetime, timedelta, timezone
+
+from theo.store import AppDb
 
 
 MINE = "id, at, kind, rating, text, question"          # what a reader sees of their own feedback

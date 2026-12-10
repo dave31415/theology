@@ -12,8 +12,6 @@ written again (the admin page).
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 import sqlite3
 import asyncio
@@ -30,6 +28,7 @@ from st.bible import parse
 from st.index import query as Q
 from theo import config
 from theo.llm.llmproxy import Proxy
+from theo.store import AppDb
 
 log = logging.getLogger("theo.summaries")
 

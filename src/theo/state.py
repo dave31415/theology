@@ -13,7 +13,7 @@ from pathlib import Path
 from theo.chat.sessions import Sessions
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
-from theo.store import Databases
+from theo.store import AppDb, CacheDb, UsageDb
 from theo.scripture.summaries import Jobs
 
 
@@ -28,13 +28,20 @@ class AppState:
     lookups_used: dict[int, deque] = field(default_factory=dict)
     # (index build, hidden works) -> the Sources page's data (theo.routes.library)
     library_cache: dict[tuple[str, frozenset[str]], dict] = field(default_factory=dict)
-    # data folder -> Theo's databases in it (theo.store); the tests move the folder
-    _databases: dict[Path, Databases] = field(default_factory=dict)
+    # data folder -> each of Theo's databases in it (theo.store), made once: a Database remembers
+    # that its tables are ready. The tests move the folder.
+    _app_dbs: dict[Path, AppDb] = field(default_factory=dict)
+    _usage_dbs: dict[Path, UsageDb] = field(default_factory=dict)
+    _cache_dbs: dict[Path, CacheDb] = field(default_factory=dict)
 
-    def databases(self, data_dir: Path) -> Databases:
-        if data_dir not in self._databases:
-            self._databases[data_dir] = Databases(data_dir)
-        return self._databases[data_dir]
+    def app_db(self, data_dir: Path) -> AppDb:
+        return self._app_dbs.setdefault(data_dir, AppDb(data_dir))
+
+    def usage_db(self, data_dir: Path) -> UsageDb:
+        return self._usage_dbs.setdefault(data_dir, UsageDb(data_dir))
+
+    def cache_db(self, data_dir: Path) -> CacheDb:
+        return self._cache_dbs.setdefault(data_dir, CacheDb(data_dir))
 
 
 def create(settings: Settings) -> AppState:

@@ -15,8 +15,6 @@ No questions or names go in the queue, only titles, topics, counts and dates, so
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import asyncio
 import hashlib
 import json
@@ -34,6 +32,7 @@ from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage
 from st import catalog, ccel_titles, conversation
 from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.llm import costs
+from theo.store import AppDb
 
 log = logging.getLogger("theo.bookqueue")
 

@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import re
 
 
 from theo.accounts.db import AccountError, User
 from theo.accounts.site import setting
 from theo.accounts.users import create_user
+from theo.store import AppDb
 
 
 DEFAULT_QUESTION = "What street is the church on?"

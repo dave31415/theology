@@ -19,8 +19,6 @@ strips the block from what the reader sees (and the save-conversation hook strip
 
 from __future__ import annotations
 
-from theo.store import UsageDb
-
 
 import json
 import re
@@ -30,6 +28,8 @@ from datetime import datetime, timezone
 
 from st.errors import NotReady
 from st.index import query as Q
+
+from theo.store import UsageDb
 
 
 

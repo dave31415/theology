@@ -3,8 +3,6 @@ library has on a Bible passage."""
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import sqlite3
 from pathlib import Path
 
@@ -22,6 +20,7 @@ from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
 from theo.routes.auth import app_db, app_index_db, app_state, current_user, hidden_for
 from theo.state import AppState
+from theo.store import AppDb
 
 router = APIRouter(dependencies=[Depends(current_user)])
 

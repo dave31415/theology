@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 
 from theo.accounts.db import AccountError
+from theo.store import AppDb
 
 
 def setting(app: AppDb, key: str, default: str = "") -> str:

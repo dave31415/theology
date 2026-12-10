@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from datetime import timedelta
 
 
 from theo.accounts.db import _now
+from theo.store import AppDb
 
 
 # What the admin page shows of sign-ups and sign-in problems; kept for EVENT_DAYS. Never a password.

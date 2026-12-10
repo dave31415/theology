@@ -14,13 +14,13 @@ message_stop). Entries live in data/llm_cache.db. Turn the cache off with `theo 
 
 from __future__ import annotations
 
-from theo.store import CacheDb
-
 
 import hashlib
 import json
 import re
 from datetime import datetime, timezone
+
+from theo.store import CacheDb
 
 
 

@@ -109,7 +109,7 @@ def test_conversation_names_are_checked():
 def test_refresh_checks_the_turn():
     sessions = state.sessions
     c = TestClient(app)
-    s = sessions.new(dbs(), index_db())
+    s = sessions.new(*dbs(), index_db())
     s.questions = ["What is justification?"]
     r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "Something else"})
     assert r.status_code == 409
@@ -121,7 +121,7 @@ def test_refresh_checks_the_turn():
 def test_busy_chat_refuses_a_second_question():
     sessions = state.sessions
     c = TestClient(app)
-    s = sessions.new(dbs(), index_db())
+    s = sessions.new(*dbs(), index_db())
     s.busy = True                       # as if a reply had just been claimed
     assert c.post(f"/api/sessions/{s.id}/messages", json={"text": "again"}).status_code == 409
     s.questions = ["q"]

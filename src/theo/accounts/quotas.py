@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from datetime import timedelta
 
 
 from theo.accounts.db import User, _now
 from theo.accounts.site import limit
+from theo.store import AppDb
 
 
 def record_chat(app: AppDb, conversation: str, user: User) -> None:

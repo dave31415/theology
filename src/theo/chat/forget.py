@@ -14,8 +14,6 @@ keeps what they sent. Nightly backups age out after 30 days (deploy/backup.sh)."
 
 from __future__ import annotations
 
-from theo.store import Databases
-
 import json
 import re
 import shutil
@@ -25,6 +23,7 @@ from theo import accounts, public
 from theo.llm import llmcache
 from theo.chat import usage
 from theo.chat import summarize as summarizer
+from theo.store import AppDb, CacheDb, UsageDb
 
 ID = re.compile(r"^[\w-]+$")
 
@@ -50,7 +49,8 @@ def claude_files(claude_home: Path, session_id: str) -> list[Path]:
     return sorted(set(found))
 
 
-def delete(dbs: Databases, path: Path, session_id: str | None, claude_home: Path) -> dict:
+def delete(app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, path: Path, session_id: str | None,
+           claude_home: Path) -> dict:
     """Delete a saved conversation (its file in conversations/) and, if known, everything kept
     under its Claude Code session ID, in Theo's files and in Claude Code's folder (claude_home).
     Returns what was removed, for the log and the tests."""
@@ -70,9 +70,9 @@ def delete(dbs: Databases, path: Path, session_id: str | None, claude_home: Path
                 p.unlink(missing_ok=True)
             n += 1
         removed["claude_files"] = n
-        removed["owner"] = accounts.forget_chat(dbs.app, session_id)
-        removed["answer_log"] = usage.forget(dbs.usage, session_id)
-        removed["cached"] = llmcache.forget(dbs.cache, session_id)
-        removed["terse"] = summarizer.forget(dbs.app, session_id)
-        removed["public_links"] = public.mark_deleted(dbs.app, session_id)
+        removed["owner"] = accounts.forget_chat(app_db, session_id)
+        removed["answer_log"] = usage.forget(usage_db, session_id)
+        removed["cached"] = llmcache.forget(cache_db, session_id)
+        removed["terse"] = summarizer.forget(app_db, session_id)
+        removed["public_links"] = public.mark_deleted(app_db, session_id)
     return removed

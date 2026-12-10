@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from theo.store import Databases
-
 from typing import Any
 import time
 from pathlib import Path
@@ -14,6 +12,7 @@ from theo import config
 from theo.llm.llmproxy import Proxy
 from theo.reader.prefs import Prefs
 from theo.chat.session import Session
+from theo.store import AppDb, CacheDb, UsageDb
 
 
 # An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
@@ -30,10 +29,12 @@ class Sessions:
         self.proxy = proxy
         self.by_id: dict[str, Session] = {}
 
-    def new(self, dbs: Databases, index_db: Path, resume: str | None = None, prefs: Prefs | None = None,
+    def new(self, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: Path,
+            resume: str | None = None, prefs: Prefs | None = None,
             user=None) -> Session:
         owner = user is None or user.is_owner
-        s = Session(self.proxy, dbs, index_db, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
+        s = Session(self.proxy, app_db, usage_db, cache_db, index_db, resume, prefs,
+                    hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
         self.proxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s

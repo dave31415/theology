@@ -12,8 +12,6 @@ instead.
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -24,6 +22,7 @@ from theo import public
 from theo.chat import summarize as summarizer
 from theo.chat.sources import citer, link_answer, tool_detail
 from theo.chat.links import activity
+from theo.store import AppDb
 
 
 def _when(ts: str | None) -> datetime | None:

@@ -7,8 +7,6 @@ from where it broke off (GET /api/sessions/{sid}/events?after=N). Only Stop ends
 
 from __future__ import annotations
 
-from theo.store import AppDb, Databases
-
 import asyncio
 import json
 import logging
@@ -27,9 +25,10 @@ from theo.chat.conversations import conversations_dir, resumable, saved_sessions
 from theo.chat.sessions import Sessions
 from theo.chat.sources import open_index
 from theo.reader.prefs import Prefs
-from theo.routes.auth import app_db, app_dbs, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, cache_db, usage_db, app_index_db, app_settings, app_state, current_user, hidden_for
 from theo.settings import Settings
 from theo.state import AppState
+from theo.store import AppDb, CacheDb, UsageDb
 
 router = APIRouter(dependencies=[Depends(current_user)])
 log = logging.getLogger("theo.chat")
@@ -122,7 +121,8 @@ def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
 
 @router.post("/api/sessions")
 async def new_session(req: NewSession | None = None, user: User = Depends(current_user),
-                      state: AppState = Depends(app_state), app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs),
+                      state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
+                      usage: UsageDb = Depends(usage_db), cache: CacheDb = Depends(cache_db),
                       index_db: Path = Depends(app_index_db)):
     sessions = state.sessions
     resume = req.resume if req else None
@@ -130,7 +130,7 @@ async def new_session(req: NewSession | None = None, user: User = Depends(curren
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
     if resume:
         await _one_device(sessions, resume)
-    return {"id": sessions.new(dbs, index_db, resume, req.prefs if req else None, user=user).id}
+    return {"id": sessions.new(app, usage, cache, index_db, resume, req.prefs if req else None, user=user).id}
 
 
 @router.post("/api/sessions/{sid}/messages")
@@ -266,7 +266,8 @@ async def summarize(req: Summarize, user: User = Depends(current_user), state: A
 
 @router.post("/api/sessions/{sid}/refresh")
 async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                  app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs), index_db: Path = Depends(app_index_db)):
+                  app: AppDb = Depends(app_db), usage: UsageDb = Depends(usage_db), cache: CacheDb = Depends(cache_db),
+                  index_db: Path = Depends(app_index_db)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     sessions = state.sessions
@@ -281,7 +282,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), st
     _room(app, sessions)
     _spend(app, user, "refresh")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new(dbs, index_db, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
+    new = sessions.new(app, usage, cache, index_db, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
@@ -345,7 +346,7 @@ def conversation(name: str, user: User = Depends(current_user), settings: Settin
 @router.delete("/api/conversations/{name}")
 async def delete_conversation(name: str, user: User = Depends(current_user),
                               settings: Settings = Depends(app_settings), state: AppState = Depends(app_state),
-                              app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs)):
+                              app: AppDb = Depends(app_db), usage: UsageDb = Depends(usage_db), cache: CacheDb = Depends(cache_db)):
     """Delete one of the reader's saved conversations, everywhere it is kept (theo.chat.forget). Any
     live chat on it is closed first, so it can't be saved again; refused while one is answering."""
     path = conversations_dir() / name
@@ -359,6 +360,6 @@ async def delete_conversation(name: str, user: User = Depends(current_user),
                                  "then delete it.")
     for s in live:
         await sessions.drop(s.id)
-    removed = forget.delete(dbs, path, sid, settings.claude_home)
+    removed = forget.delete(app, usage, cache, path, sid, settings.claude_home)
     log.info("deleted conversation %s for user %s: %s", name, user.id, removed)
     return {"ok": True}

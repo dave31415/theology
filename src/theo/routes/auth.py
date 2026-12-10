@@ -3,8 +3,6 @@ the owner) making invitations. Every other endpoint requires a signed-in user (c
 
 from __future__ import annotations
 
-from theo.store import AppDb, Databases
-
 import time
 from pathlib import Path
 
@@ -19,6 +17,7 @@ from theo import state as theo_state
 from theo.accounts import AccountError, User
 from theo.settings import Settings
 from theo.state import AppState
+from theo.store import AppDb, CacheDb, UsageDb
 
 router = APIRouter()
 COOKIE = "theo_login"
@@ -42,14 +41,19 @@ def app_data_dir(request: Request) -> Path:
     return theo_settings.of(request.app).data
 
 
-def app_dbs(request: Request) -> Databases:
-    """Theo's databases (theo.store), in the data folder the settings name."""
-    return theo_state.of(request.app).databases(app_data_dir(request))
-
-
 def app_db(request: Request) -> AppDb:
     """app.db: accounts, costs, feedback, public pages (theo.store)."""
-    return app_dbs(request).app
+    return theo_state.of(request.app).app_db(app_data_dir(request))
+
+
+def usage_db(request: Request) -> UsageDb:
+    """usage.db: what each answer was sent and what it used (theo.store)."""
+    return theo_state.of(request.app).usage_db(app_data_dir(request))
+
+
+def cache_db(request: Request) -> CacheDb:
+    """llm_cache.db: the API response cache (theo.store)."""
+    return theo_state.of(request.app).cache_db(app_data_dir(request))
 
 
 def app_index_db(request: Request) -> Path:

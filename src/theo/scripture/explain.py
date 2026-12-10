@@ -14,8 +14,6 @@ new one counts against the reader's quick explanations a day (accounts.LIMITS).
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 import sqlite3
 import json
@@ -26,6 +24,7 @@ from st.index import query as Q
 from theo import config, reader
 from theo.scripture import summaries
 from theo.reader.prefs import Prefs
+from theo.store import AppDb
 
 
 # A few verses' commentary is far less than a chapter's; this keeps a long selection quick too.

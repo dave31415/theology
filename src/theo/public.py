@@ -15,8 +15,6 @@ unpublish it.
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 
 import sqlite3
 import html
@@ -29,6 +27,8 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from st.conversation import parse
+
+from theo.store import AppDb
 
 # How Theo words Go deeper to the agent (theo.routes.chat.DEEPER): such a turn is the thorough
 # version of the answer before it, not a question of its own.

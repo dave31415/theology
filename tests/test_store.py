@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from theo.store import AppDb, CacheDb, Databases, UsageDb
+from theo.store import AppDb, CacheDb, UsageDb
 
 
 def tables(path) -> set[str]:
@@ -13,9 +13,9 @@ def tables(path) -> set[str]:
 
 
 def test_nothing_is_made_until_a_database_is_used(tmp_path):
-    dbs = Databases(tmp_path / "data")
+    cache = CacheDb(tmp_path / "data")
     assert not (tmp_path / "data").exists()
-    dbs.cache.connect().close()
+    cache.connect().close()
     assert tables(tmp_path / "data" / "llm_cache.db") == {"responses"}
     assert not (tmp_path / "data" / "app.db").exists()
 

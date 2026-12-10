@@ -5,8 +5,6 @@ the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 from pathlib import Path
 from datetime import date
 
@@ -17,6 +15,7 @@ from theo import feedback as store
 from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.accounts import User
 from theo.routes.auth import app_data_dir, app_db, current_user
+from theo.store import AppDb
 
 router = APIRouter(dependencies=[Depends(current_user)])
 

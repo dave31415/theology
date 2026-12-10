@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from theo.store import AppDb
-
 import secrets
 import sqlite3
 from datetime import timedelta
@@ -11,6 +9,7 @@ from datetime import timedelta
 
 from theo.accounts.db import AccountError, CODE_ALPHABET, INVITE_DAYS, ROLES, User, _hash, _now
 from theo.accounts.users import create_user
+from theo.store import AppDb
 
 
 def _code(token: str) -> str:

@@ -61,12 +61,3 @@ class CacheDb(Database):
         # added since the table was first made: before responses were tagged with their chat
         columns_added = {"responses": {"chat": "TEXT", "conversation": "TEXT"}}
         super().__init__(full_path, schema, columns_added)
-
-
-class Databases:
-    """All three, for the running server, a chat and deleting a conversation, which write to each."""
-
-    def __init__(self, data_dir: Path):
-        self.app = AppDb(data_dir)
-        self.usage = UsageDb(data_dir)
-        self.cache = CacheDb(data_dir)
