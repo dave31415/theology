@@ -1,4 +1,4 @@
-"""A saved conversation shown as the chat showed it (theo.saved): each question's answer, Passages
+"""A saved conversation shown as the chat showed it (theo.chat.saved): each question's answer, Passages
 read, lookups, time, cost, settings, and its Terse and Extended versions."""
 
 import json
@@ -10,7 +10,7 @@ from st import conversation
 from theo.llm import costs
 from theo.chat import forget, saved
 from theo.chat import summarize as summarizer
-from theo.chat.agent import open_index
+from theo.chat.sources import open_index
 from tests.theo_app import app, configure, data_dir, index_db
 from theo import settings as theo_settings
 

@@ -637,7 +637,7 @@ theology/                         # dev mode runs here
 4. ~~**The topic map.**~~ Built as a query-time `st topic` (§8).
 
 *Backlog (added 2026-11-29)*
-- ~~**Token and cost tracking for Theo.**~~ Done 2026-11-30 (`theo.costs`, `theo costs`, Usage dialog).
+- ~~**Token and cost tracking for Theo.**~~ Done 2026-11-30 (`theo.llm.costs`, `theo costs`, Usage dialog).
   - Record every API call's tokens (input, cached input, cache writes, output) and cost.
   - Tag each record with the user, the chat and answer, the feature (answer, Terse summary, Go
     deeper, refresh, title) and the model.
@@ -675,7 +675,7 @@ theology/                         # dev mode runs here
 - **Faster answers** (discussed 2026-11-30). An answer is mostly serial model turns: about 4-5
   tool calls, so 5-6 turns of 5-15 s each, plus ~1.5 s of start-up per `st` command (Python and
   the embedding model). Measure first: the Speed table in Usage (`theo costs`) splits each
-  answer into model, tools, start-up and other (`theo.costs.speed`). Then, by expected gain:
+  answer into model, tools, start-up and other (`theo.llm.costs.speed`). Then, by expected gain:
   1. **Prefetch the first search.** Theo runs the question through hybrid search when it
      arrives and gives the hits to the agent with the question, saving the first round trip
      (5-15 s) for a few thousand input tokens (a cent or two) when they go unused.
@@ -853,7 +853,7 @@ Theo UI
   - A regular user should hear about the app's features in plain words (the sidebar, Sources in
     the library, Answer preferences, the Bible reader), and never about commands, file paths,
     permissions, CLAUDE.md or dev sessions.
-  - Fix in the prompt that Theo appends (`src/theo/prefs.py` or a sibling): a short "About Theo"
+  - Fix in the prompt that Theo appends (`src/theo/reader/prefs.py` or a sibling): a short "About Theo"
     text describing the app's features, plus a rule to speak as the app and, when something
     isn't possible, to say so plainly.
   - For "what's in the library?", answer from `st works`, but in plain language.
@@ -1124,7 +1124,7 @@ refactors after them are checked.
 - Direct tests for `cite()` and `source_line()`: one expected string per citation style.
 - CLI smoke tests (Typer's `CliRunner`) for `search`, `read`, `toc`, `verse`, `commentary`,
   `cite`, `sources`.
-- A fake Agent SDK client for `theo.agent.Session`: streaming, Stop, a second question while
+- A fake Agent SDK client for `theo.chat.session.Session`: streaming, Stop, a second question while
   busy, a dropped connection.
 - Vitest in `web/` for the pure functions: `scripture.ts`, `sections.ts`, `passage.ts`,
   `settings.ts` migration.
@@ -1149,7 +1149,7 @@ refactors after them are checked.
   `passages.py` and `render.py`, so a layer would only add indirection. The one duplicate, the
   commentary listing, is `passages.listing()`. The typed tools of Phase C are the time to add
   data-returning functions for the rest (and to stop parsing the agent's command text in
-  `theo.links` and `theo.usage`).
+  `theo.chat.links` and `theo.chat.usage`).
 - `st.text` holds the heading helpers the read side used to import from the Spurgeon importer.
 
 **Step 4. One list of shelves, and the app's wording in one place** *(done 2026-11-30)*

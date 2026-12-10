@@ -6,8 +6,8 @@ no new claims. Every bracketed citation in the summary must appear in the origin
 don't are reported so the UI can say so.
 
 A summary made for an answer in a saved conversation is kept (data/app.db, table terse_answers),
-so the Terse version is still there when the conversation is opened again (theo.saved). Deleting
-the conversation deletes them (theo.forget).
+so the Terse version is still there when the conversation is opened again (theo.chat.saved). Deleting
+the conversation deletes them (theo.chat.forget).
 """
 
 from __future__ import annotations

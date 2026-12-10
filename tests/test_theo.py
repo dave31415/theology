@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from st.index import query as Q
 from st.conversation import passages_read
-from theo.chat.agent import _finish
+from theo.chat.sources import finish as _finish
 from tests.theo_app import app, configure, data_dir, index_db, state
 from theo.chat.links import NODE_LINK, activity, cited_ids, link_sources
 
@@ -459,7 +459,7 @@ def test_short_titles():
 def test_reader_note_names_works_not_here():
     """A reader's chat is told which hidden works have a stand-in and which aren't here at all,
     so it doesn't go looking for Grudem (named in the study prompt) and report him missing."""
-    from theo.chat.agent import alternatives_note
+    from theo.chat.options import alternatives_note
     note = alternatives_note(frozenset({"wcf", "grudem"}))
     assert "`wcf` → `wcf1647`" in note
     assert "aren't in this library at all: Wayne Grudem" in note and "wcf1647" not in note.split("at all")[1]
@@ -471,7 +471,7 @@ def test_owner_is_not_told_the_westminster_standards_are_missing():
     must not be listed as "not in this library at all": the agent took that to mean the Westminster
     Standards weren't there, and answered "What does WSC 33 say?" without them."""
     from st import licence
-    from theo.chat.agent import alternatives_note
+    from theo.chat.options import alternatives_note
     hidden = frozenset(licence.hidden(True))
     assert {"wcf1647", "wsc1647", "wlc1647"} <= hidden
     assert "Westminster" not in alternatives_note(hidden)

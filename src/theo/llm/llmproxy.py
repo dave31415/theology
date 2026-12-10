@@ -1,7 +1,7 @@
 """A local pass-through for the agent's Anthropic API calls, with a response cache.
 
 Each chat's Claude Code process is pointed here (ANTHROPIC_BASE_URL=http://127.0.0.1:PORT/llm/<sid>),
-and every request is forwarded unchanged to the real API, unless theo.llmcache already holds the
+and every request is forwarded unchanged to the real API, unless theo.llm.llmcache already holds the
 response to that exact request, in which case it is replayed. THEO_LLM_LOG=<dir> writes each request
 body to that directory (used to see which parts of a request vary between identical questions).
 """
@@ -38,8 +38,8 @@ class Proxy:
         really go."""
         self.base = base
         self.upstream = upstream
-        # The paths in use: each chat's secret key (theo.agent.Session.key) and the one-call
-        # writers', with what they serve ({"user_id", "chat", "kind"}, for theo.costs). Anything
+        # The paths in use: each chat's secret key (theo.chat.session.Session.key) and the one-call
+        # writers', with what they serve ({"user_id", "chat", "kind"}, for theo.llm.costs). Anything
         # else is refused, so the pass-through can't be used from outside, even for cached responses.
         self.keys: dict[str, dict] = {}
         self.stats = llmcache.Stats()
@@ -72,7 +72,7 @@ class Proxy:
 
 
 def _record(data_dir: Path, meta: dict, path: str, ctype: str, payload: bytes, cached: bool = False) -> None:
-    """Log a finished Messages API call's tokens and cost (theo.costs) against what its path
+    """Log a finished Messages API call's tokens and cost (theo.llm.costs) against what its path
     serves (`meta`); never fails the reply."""
     if not path.rstrip("/").endswith("v1/messages"):
         return                                   # token counting and the like cost nothing

@@ -52,7 +52,7 @@ class Settings:
 
     @property
     def llm_base(self) -> str:
-        """This server's API pass-through (theo.llmproxy): an agent sends its calls to
+        """This server's API pass-through (theo.llm.llmproxy): an agent sends its calls to
         <llm_base>/<its secret key>."""
         return f"http://127.0.0.1:{self.port}/llm"
 

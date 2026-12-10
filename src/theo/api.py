@@ -1,20 +1,20 @@
 """Theo's HTTP API. The browser only renders; everything it does maps to one of these calls.
 
   POST /api/sessions                       {"resume"?, "prefs"?} new chat, or continue a saved one
-  GET  /api/shelves                        the shelves a reader can favour (theo.prefs)
+  GET  /api/shelves                        the shelves a reader can favour (theo.reader.prefs)
   GET  /api/bible?ref=&version=            the chapter a reference falls in, for the Bible reader
   GET  /api/bible/books                    book names and abbreviations, for linking references
   GET  /api/commentary?ref=                commentary sections and sermons on a passage
   GET  /api/library                        every work by shelf, with coverage, and the Bibles
   POST /api/feedback                       {"kind", "text", "context"?} -> improvements/feedback.md
-  POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.agent)
+  POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.chat.session)
   POST /api/sessions/{id}/interrupt        stop the reply in progress
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
   POST /api/summarize                      {"text", "conversation", "question"} -> a terse version (kept)
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
   GET  /api/node/{node_id}                 a passage for the side panel
   GET  /api/conversations                  saved conversations, newest first
-  GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.saved)
+  GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.chat.saved)
 
 The routes are in theo.routes (chat, library, feedback). The built front end (web/dist) is
 served at /.

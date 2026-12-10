@@ -8,7 +8,7 @@ tens of cents for a full answer, which stays one click away ("Ask Theo in depth"
 Written for the reader (Settings › About you, theo.reader). An explanation asked without a question
 ("What do these verses mean?") is kept in data/app.db (table explanations) for everyone with the
 same settings, so the next reader to choose those verses gets it at once; one with a question is
-written fresh. Writing runs as a job (theo.summaries.run), so leaving doesn't lose a kept one. Each
+written fresh. Writing runs as a job (theo.scripture.summaries.run), so leaving doesn't lose a kept one. Each
 new one counts against the reader's quick explanations a day (accounts.LIMITS).
 """
 

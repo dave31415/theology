@@ -21,7 +21,9 @@ from theo import accounts
 from theo.chat import forget, saved
 from theo.chat import summarize as summarizer
 from theo.accounts import User
-from theo.chat.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
+from theo.chat.conversations import conversations_dir, resumable, saved_sessions
+from theo.chat.sessions import Sessions
+from theo.chat.sources import open_index
 from theo.reader.prefs import Prefs
 from theo.routes.auth import app_data_dir, app_index_db, app_settings, app_state, current_user, hidden_for
 from theo.settings import Settings
@@ -332,7 +334,7 @@ def conversation(name: str, user: User = Depends(current_user), settings: Settin
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users(data_dir)):
         raise HTTPException(404, "No such conversation")
     sid = by_name.get(name)
-    # Each question as the chat showed it (theo.saved), when its transcript is still here.
+    # Each question as the chat showed it (theo.chat.saved), when its transcript is still here.
     turns = saved.turns(data_dir, settings.claude_home, sid, open_index(index_db, hidden_for(user))) if sid else None
     return {"name": name, "markdown": path.read_text(encoding="utf-8"), "session": sid, "turns": turns}
 
@@ -341,7 +343,7 @@ def conversation(name: str, user: User = Depends(current_user), settings: Settin
 async def delete_conversation(name: str, user: User = Depends(current_user),
                               settings: Settings = Depends(app_settings), state: AppState = Depends(app_state),
                               data_dir: Path = Depends(app_data_dir)):
-    """Delete one of the reader's saved conversations, everywhere it is kept (theo.forget). Any
+    """Delete one of the reader's saved conversations, everywhere it is kept (theo.chat.forget). Any
     live chat on it is closed first, so it can't be saved again; refused while one is answering."""
     path = conversations_dir() / name
     sid = {n: s for s, n in saved_sessions().items()}.get(name)

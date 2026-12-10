@@ -84,7 +84,7 @@ def test_usernames_and_passwords():
 
 
 def test_chats_belong_to_their_user(monkeypatch):
-    import theo.chat.agent as agent
+    import theo.chat.session as agent
     from tests.test_session import FakeClient, turn
     monkeypatch.setattr(agent, "ClaudeSDKClient", FakeClient)
     FakeClient.turns = [turn("An answer.", 0.1)]
@@ -408,7 +408,7 @@ def test_the_front_pages_sources_list_needs_no_sign_in_and_is_a_readers():
 
 
 def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
-    """theo.forget: the file and its session entries, Claude Code's files, its owner record, the
+    """theo.chat.forget: the file and its session entries, Claude Code's files, its owner record, the
     answer log, the response cache; its public links stay but say it was deleted. The question
     still counts against the reader's limit."""
     import json

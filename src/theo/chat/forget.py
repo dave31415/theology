@@ -4,11 +4,11 @@ Removed: the conversation's Markdown (conversations/<name>.md) and its entries i
 and .settings.json; Claude Code's transcript and per-session files (claude/projects/*/<id>.jsonl,
 session-env/<id>, …), which "continue this conversation" resumes from; who it belonged to
 (app.db chats); the answer log's copy of its questions and what they read (usage.db); its
-answers in the response cache (theo.llmcache, those tagged with the conversation); and the Terse
-versions kept of its answers (theo.summarize). Its public links stay, so a shared link doesn't
+answers in the response cache (theo.llm.llmcache, those tagged with the conversation); and the Terse
+versions kept of its answers (theo.chat.summarize). Its public links stay, so a shared link doesn't
 just break, but say the conversation was deleted and hold none of it (theo.public.mark_deleted).
 
-Kept, holding no words: the cost and timing logs (theo.costs) and the questions counted against
+Kept, holding no words: the cost and timing logs (theo.llm.costs) and the questions counted against
 each reader's limit (app.db questions), so deleting gives no question back. Feedback someone sent
 keeps what they sent. Nightly backups age out after 30 days (deploy/backup.sh)."""
 

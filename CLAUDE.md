@@ -69,7 +69,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   `{#wsc.q33}`), and `<!-- p.N -->` marks pages.
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
-- `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
+- `src/st/` is the `st` tool (its commands are in `src/st/cli/`, one module per group): `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
   `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people` and `person`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
@@ -98,7 +98,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   and full in the side panel (`web/src/components/FamilyView.tsx`). Credit Theographic on every tree.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
-  backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
+  backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. Its packages:
+  `chat/` (a chat and its saved conversations), `llm/` (the API pass-through, response cache and costs),
+  `accounts/`, `reader/` (who the reader is, their preferences), `scripture/` (the Bible reader's
+  summaries, explanations and passage lookup); `settings.py` and `state.py` are what the app is built from. `web/` is the React + Vite
   client. Build it with `cd web && npm install && npm run build`, then run `uv run theo serve`
   (127.0.0.1:8000). For development, `./run` starts both `uv run theo serve --reload --no-auth` and `npm run dev`
   in `web/` (http://localhost:5173; Ctrl-C stops both; `./run --auth` keeps sign-in).
@@ -111,7 +114,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   folder and compares it with `data/`. `./check types` is mypy's report (not yet a check). CI calls
   `./check` (`.github/workflows/ci.yml`), and the git pre-push hook runs it (`.githooks/pre-push`; turn it on
   once per clone with `git config core.hooksPath .githooks`). The agent's API calls go through a local pass-through with a
-  response cache keyed on the exact request (`src/theo/llmcache.py`, `data/llm_cache.db`). Turn it
+  response cache keyed on the exact request (`src/theo/llm/llmcache.py`, `data/llm_cache.db`). Turn it
   off with `theo serve --no-cache`, and inspect or empty it with `theo cache info` and
   `theo cache clear`. Accounts: `theo user add NAME --owner`, `theo invite`; `theo serve --no-auth`
   skips sign-in on this machine. Deploying to a server: `deploy/README.md`; `deploy/local.sh` runs the

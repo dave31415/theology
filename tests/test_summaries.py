@@ -1,4 +1,4 @@
-"""AI summaries of a chapter's commentaries (theo.summaries), with a stand-in for the model."""
+"""AI summaries of a chapter's commentaries (theo.scripture.summaries), with a stand-in for the model."""
 
 import json
 
@@ -88,7 +88,7 @@ def test_new_summaries_a_day(monkeypatch):
     assert events(c.post("/api/summary", json={"ref": "Romans 8"}))[0]["type"] == "text"   # reading is free
 
 
-# Quick explanations of verses chosen in the reader (theo.explain), through the same job runner.
+# Quick explanations of verses chosen in the reader (theo.scripture.explain), through the same job runner.
 
 def test_explaining_verses_is_kept_for_the_same_settings(fake_model):
     c = TestClient(app)

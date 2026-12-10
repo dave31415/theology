@@ -153,12 +153,12 @@ Other?:
     conversations keep them per question (`conversations/.settings.json`, written by the Stop hook
     from THEO_SETTINGS).
   - **The reader section:** audience, church background and lens are sent when a chat starts and
-    pick fixed wording from `study/reader.yaml`, put together by `src/theo/reader.py` and added after
+    pick fixed wording from `study/reader.yaml`, put together by `src/theo/reader/profile.py` and added after
     the study prompt. The defaults add nothing. They are leanings and tone shifts, not different
     answers: study/CLAUDE.md (Perspective) says how the agent uses them, and keeps Reformed as the
     default lens. The audience also gives the Terse summarizer a line (a child's summary stays
     simple).
-    - **Favoured shelves** go to the agent: `src/theo/prefs.py` appends them to the study prompt
+    - **Favoured shelves** go to the agent: `src/theo/reader/prefs.py` appends them to the study prompt
       when a chat starts. They add to the study rules and never relax them.
   - **No free text in Settings:** every setting is a fixed choice, so each piece of prompt wording
     is known and can be reviewed and tested. Readers ask for anything else in their question. (The
@@ -168,7 +168,7 @@ Other?:
     hidden) and, for the owner, technical details. None of it reaches the agent.
 - **Answer lengths (done):** the research is what costs, so the agent always writes the regular
   answer.
-  - **Terse** is a one-paragraph summary of it by a small model (`src/theo/summarize.py`, Haiku):
+  - **Terse** is a one-paragraph summary of it by a small model (`src/theo/chat/summarize.py`, Haiku):
     about 7 seconds, and every citation is checked against the original.
   - **Go deeper** asks for a thorough answer as a follow-up in the same chat. Measured: 155
     seconds and $0.81, for 2,751 words, against about $0.39 for the regular answer.
@@ -201,14 +201,14 @@ Other?:
       and selected verses asked about in the chat the reader was opened from. The reference
       box goes through `/api/bible/find`: a reference read forgivingly (`st.bible.resolve`:
       "john 3 16", misspelt books by edit distance), else a description ("the prodigal son")
-      asked of a small model (`theo/lookup.py`, `config.LOOKUP_MODEL`, at most
+      asked of a small model (`theo/scripture/lookup.py`, `config.LOOKUP_MODEL`, at most
       the admin page's lookups a day per reader, cost logged as `lookup`), whose reference is checked
       before the reader goes there. It stays mounted
       once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
-      is written until it's clicked; then `theo/summaries.py` gathers the chapter's commentary
+      is written until it's clicked; then `theo/scripture/summaries.py` gathers the chapter's commentary
       sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to
       `config.NOTES_MODEL` (Sonnet), no tools, writes study-Bible-style notes from them only,
       naming whose point each note is. It streams into the side panel's Commentary section
@@ -221,7 +221,7 @@ Other?:
       with Hide and Write again.
     - **Ask Theo on chosen verses (2026-12-02)** gives a quick explanation in the side panel's
       Commentary section (`explain:{ref,question,n}`, `ExplainView` in `SummaryView.tsx`), not a
-      full answer: `theo/explain.py` sends the verses and the commentary on exactly them
+      full answer: `theo/scripture/explain.py` sends the verses and the commentary on exactly them
       (`summaries.gather_refs`, 12,000 words at most) to `config.NOTES_MODEL` in one call, with
       the reader's settings (`reader.section`), through the same job runner
       (`summaries.run`). About 3–5 seconds and 4 cents; about 150 words (`explain.VERSION` in the kept key, raised when the wording changes). "What does it mean?" (no question) is kept
@@ -248,7 +248,7 @@ Other?:
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.
   - **Saved conversations look like live ones (2026-12-08):** opening one from Past
-    conversations shows each question as the chat did (`theo/saved.py`, `web/src/saved.ts`, the
+    conversations shows each question as the chat did (`theo/chat/saved.py`, `web/src/saved.ts`, the
     same `TurnView`): the answer with its Sources linked, the Terse / Regular / Extended tabs (Go
     deeper's turn folded in as Extended), Passages read, lookups, Settings used, and the time and
     cost. They come from where each is already kept: the transcript (`st.conversation.parse`), the
@@ -268,7 +268,7 @@ Other?:
     to `improvements/feedback.md`, triaged in dev mode.
   - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.
 - **B + C, for a friends trial (done 2026-11-30):**
-  - **Accounts** (`src/theo/accounts.py`, `data/app.db`): the owner invites friends with one-time
+  - **Accounts** (`src/theo/accounts/`, `data/app.db`): the owner invites friends with one-time
     links (14 days); friends choose a username and password (Argon2). Logins last 30 days and
     renew with use. Roles: owner and friend. Chats, saved conversations and feedback belong to
     their user; conversations from before accounts belong to the owner.
@@ -308,7 +308,7 @@ Other?:
     can't run `st index`, `ingest` or `fetch`.
   - **Deployment:** Docker image plus Caddy on one 8 GB server; `deploy/README.md`.
   - Local use: `uv run theo serve --no-auth` skips sign-in on this machine.
-  - **Cost tracking** (`src/theo/costs.py`): the pass-through records every API call's tokens
+  - **Cost tracking** (`src/theo/llm/costs.py`): the pass-through records every API call's tokens
     and cost against its user and purpose (answer, Go deeper, refresh, summary) in `data/app.db`.
     `theo costs` and the owner's **Usage** dialog report by person, purpose, model and day;
     checked against Claude Code's own figure for a real answer (identical). Prices live in

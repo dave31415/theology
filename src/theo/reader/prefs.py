@@ -4,7 +4,7 @@ study prompt for that chat.
 The text only adjusts the study rules in study/CLAUDE.md (extra attention to some shelves). There
 is no free-text instruction: everything a setting adds is fixed wording, and readers ask for
 anything else in their question. Length isn't here: the agent always writes the regular answer, a terse one
-is summarized from it (theo.summarize), and a thorough one is asked for per answer ("Go deeper"). It never relaxes them: the weight of sources, "which shelf
+is summarized from it (theo.chat.summarize), and a thorough one is asked for per answer ("Go deeper"). It never relaxes them: the weight of sources, "which shelf
 leads", and citing every claim still apply. How Sources are displayed is a front-end setting
 and never reaches the agent.
 """

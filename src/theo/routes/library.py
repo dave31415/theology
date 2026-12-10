@@ -54,7 +54,7 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
                      index_db: Path = Depends(app_index_db)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
-    asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
+    asked of a small model (theo.scripture.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
     "described"}; 404 when no passage is found."""
     text = " ".join(q.split())[:200]
     if not text:

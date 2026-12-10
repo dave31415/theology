@@ -1,4 +1,4 @@
-"""The Bible reader's AI summaries of the commentaries on a chapter (theo.summaries)."""
+"""The Bible reader's AI summaries of the commentaries on a chapter (theo.scripture.summaries)."""
 
 from __future__ import annotations
 

@@ -3,9 +3,9 @@ lookups, time and cost, the settings it was answered with, and its Terse and Ext
 
 The conversation's Markdown file (st.conversation) keeps only the words. Everything else comes
 from where it is already kept: the transcript (the answer, its lookups and the passages read, by
-the same rules as the live answer), the answer log (theo.costs: time and cost, for answers since
+the same rules as the live answer), the answer log (theo.llm.costs: time and cost, for answers since
 it recorded their session), the settings saved with each question (.settings.json) and the Terse
-versions kept (theo.summarize). Go deeper's answer is folded into the question it went deeper on,
+versions kept (theo.chat.summarize). Go deeper's answer is folded into the question it went deeper on,
 as Extended. A conversation whose transcript is gone has none of this: the Markdown is shown
 instead.
 """
@@ -20,7 +20,7 @@ from st import conversation
 from theo.llm import costs
 from theo import public
 from theo.chat import summarize as summarizer
-from theo.chat.agent import citer, link_answer, tool_detail
+from theo.chat.sources import citer, link_answer, tool_detail
 from theo.chat.links import activity
 
 

@@ -1,7 +1,7 @@
 """What the API costs, call by call, and who it was for.
 
 Every request the agent (or the summarizer) makes goes through Theo's pass-through
-(theo.llmproxy), which knows from the request's path which chat, user and purpose it serves.
+(theo.llm.llmproxy), which knows from the request's path which chat, user and purpose it serves.
 After each response, record() stores the model and the token counts Anthropic reported
 (input, cache writes, cache reads, output) with a cost from PRICES, in data/app.db
 (table api_calls). A reply replayed from Theo's own cache costs nothing and is stored as such.
@@ -122,7 +122,7 @@ def record(data_dir: Path, meta: dict, model: str, usage: dict, cached: bool = F
 
 def record_answer(data_dir: Path, meta: dict, timing: dict, cost_usd: float | None, cached: str, outcome: str = "ok",
                   error: str | None = None, session: str | None = None, saved: bool | None = None) -> None:
-    """Store how one answer went (theo.agent): where its time went (seconds in total, starting the
+    """Store how one answer went (theo.chat.session): where its time went (seconds in total, starting the
     process, in the model, in tools; the turns and tool calls), how it ended (outcome: ok, error,
     stopped or empty, with the error), its Claude Code session, and whether the conversation was
     saved (None: no save was due, as after an error)."""
@@ -138,7 +138,7 @@ def record_answer(data_dir: Path, meta: dict, timing: dict, cost_usd: float | No
 
 def answers_of(data_dir: Path, session: str) -> list[dict]:
     """The answers recorded for one Claude Code session, oldest first: when each was recorded (at,
-    as it finished), its timing, cost, cache and outcome. A saved conversation shows them (theo.saved).
+    as it finished), its timing, cost, cache and outcome. A saved conversation shows them (theo.chat.saved).
     Answers from before the session was recorded (2026-12-08) have none, so aren't found."""
     with connect(data_dir) as db:
         return [dict(r) for r in db.execute(
@@ -265,7 +265,7 @@ def report_text(data_dir: Path, days: int = 7) -> str:
     out = [f"API cost, last {days} days: ${t['cost']:.2f} over {t['calls']:,} calls "
            f"({t['cached'] or 0:,} replayed from Theo's cache at no cost)"]
     if t["unpriced"]:
-        out.append(f"  {t['unpriced']} calls used a model with no price in theo.costs.PRICES (not counted)")
+        out.append(f"  {t['unpriced']} calls used a model with no price in theo.llm.costs.PRICES (not counted)")
     out += ["", "By user:"]
     for u in r["users"]:
         per = f", ${u['per_question']:.2f} a question" if u["per_question"] is not None else ""

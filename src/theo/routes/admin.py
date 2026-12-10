@@ -11,7 +11,7 @@ from theo import accounts, public
 from theo.llm import costs
 from theo.scripture import summaries
 from theo.accounts import AccountError, User
-from theo.chat.agent import conversations_dir, saved_sessions
+from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
 from theo.routes.auth import app_data_dir, app_state, owner_only
 from theo.routes.chat import _title
@@ -98,7 +98,7 @@ def events(days: int = 30, data_dir: Path = Depends(app_data_dir)):
 @router.get("/answers")
 def answers(days: int = 7, data_dir: Path = Depends(app_data_dir)):
     """How the answers of the last `days` days ended, and those that went wrong: errors, no answer
-    written, conversations that weren't saved (theo.costs.problems)."""
+    written, conversations that weren't saved (theo.llm.costs.problems)."""
     return costs.problems(data_dir, max(1, min(days, 90)))
 
 

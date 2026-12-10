@@ -1,4 +1,4 @@
-"""theo.agent.Session against a fake Agent SDK client: streaming, progress notes, the final
+"""theo.chat.session.Session against a fake Agent SDK client: streaming, progress notes, the final
 answer with Sources linked, per-turn cost, errors, and draining a turn the browser abandoned."""
 
 from __future__ import annotations
@@ -9,7 +9,8 @@ import pytest
 from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolResultBlock,
                               ToolUseBlock, UserMessage)
 
-import theo.chat.agent as agent
+import theo.chat.session as agent
+import theo.chat.sessions as chats
 from theo.chat.links import NODE_LINK
 from theo.llm.llmproxy import Proxy
 from st.settings import load
@@ -146,31 +147,31 @@ def test_stop_marks_the_turn_interrupted(tmp_path):
 
 def test_a_readers_chat_hides_works_and_has_no_read_tool(tmp_path):
     from theo.accounts import User
-    s = agent.Sessions(PROXY).new(tmp_path, INDEX, user=User(7, "ben", "Ben", "friend"))
+    s = chats.Sessions(PROXY).new(tmp_path, INDEX, user=User(7, "ben", "Ben", "friend"))
     opts = s.client.options
     assert "wcf" in opts.env["ST_HIDE"].split(",") and "grudem" in opts.env["ST_HIDE"].split(",")
     assert "Read" not in opts.tools
     prompt = opts.system_prompt["append"]
     assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt
     assert opts.env["ANTHROPIC_BASE_URL"].endswith(s.key) and s.key != s.id
-    owner = agent.Sessions(PROXY).new(tmp_path, INDEX, user=User(1, "me", "Me", "owner"))
+    owner = chats.Sessions(PROXY).new(tmp_path, INDEX, user=User(1, "me", "Me", "owner"))
     assert "Read" in owner.client.options.tools and "not a developer" not in owner.client.options.system_prompt.get("append", "")
     assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
 
 
 def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp_path):
     FakeClient.turns = [turn("One.", 0.12), turn("Two.", 0.05)]
-    sessions = agent.Sessions(PROXY)
+    sessions = chats.Sessions(PROXY)
     s = sessions.new(tmp_path, INDEX)
     collect(s, "First?")
     first = s.client
-    s.last_used -= agent.SUSPEND_SECONDS + 1
+    s.last_used -= chats.SUSPEND_SECONDS + 1
     asyncio.run(sessions.reap())
     assert s.suspended and not s.connected and s.id in sessions.by_id      # process gone, chat kept
     done = collect(s, "Second?")[-1]
     assert s.client is not first and s.client.options.resume == "conv-1"  # same conversation
     assert done["answer"] == "Two." and done["cost_usd"] == pytest.approx(0.05)
-    s.last_used -= agent.IDLE_SECONDS + 1
+    s.last_used -= chats.IDLE_SECONDS + 1
     asyncio.run(sessions.reap())
     assert s.id not in sessions.by_id
 
@@ -178,7 +179,7 @@ def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp
 def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):
     from theo.llm import costs
     FakeClient.turns = [turn("Done.", 0.1)]
-    s = agent.Sessions(PROXY).new(tmp_path, INDEX)
+    s = chats.Sessions(PROXY).new(tmp_path, INDEX)
     done = collect(s, "Q?")[-1]
     t = done["timing"]
     assert set(t) == {"total", "start", "model", "tools", "turns", "tool_calls"}

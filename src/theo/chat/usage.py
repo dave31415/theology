@@ -226,7 +226,7 @@ def related(a: str, b: str) -> bool:
 
 
 def forget(data_dir: Path, conversation: str) -> int:
-    """Remove a deleted conversation's answers and what they read (theo.forget). Returns how many."""
+    """Remove a deleted conversation's answers and what they read (theo.chat.forget). Returns how many."""
     if not db_file(data_dir).exists():
         return 0
     with _db(data_dir) as db:

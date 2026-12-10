@@ -240,7 +240,7 @@ def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_onl
 
 @router.get("/api/admin/costs")
 def admin_costs(days: int = 7, _: User = Depends(owner_only), data_dir: Path = Depends(app_data_dir)):
-    """The owner's Usage dialog: API cost by user, purpose, model and day (theo.costs)."""
+    """The owner's Usage dialog: API cost by user, purpose, model and day (theo.llm.costs)."""
     return costs.report(data_dir, max(1, min(days, 365)))
 
 

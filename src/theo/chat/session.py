@@ -15,7 +15,7 @@ ask() yields plain dict events for the browser:
       later; settings is the reader's settings for this chat, in words ([[name, value], ...]);
       saved is False if the conversation should have been saved and wasn't (None: no save was due)
 
-Every answer's outcome is recorded (theo.costs.record_answer: the owner's admin page) and logged
+Every answer's outcome is recorded (theo.llm.costs.record_answer: the owner's admin page) and logged
 (theo.log), with its chat and Claude Code session, including answers that fail with an exception.
 """
 
@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import logging
 import time
 import uuid
@@ -31,127 +30,32 @@ from pathlib import Path
 
 from claude_agent_sdk import (
     AssistantMessage,
-    ClaudeAgentOptions,
     ClaudeSDKClient,
-    PermissionResultDeny,
     ResultMessage,
     StreamEvent,
     TextBlock,
     ToolResultBlock,
     ToolUseBlock,
     UserMessage,
-    get_session_info,
 )
 
-from st import catalog, conversation, licence
-from st import settings as st_settings
-from st.errors import NotFound, NotReady
-from st.index import query as Q
-from st.paths import ROOT
-from theo import config
+from st import conversation
 from theo.llm import costs, llmcache
 from theo.chat import usage
 from theo.llm.llmproxy import Proxy
 from theo import log as theo_log
-from theo.chat.links import activity, cited_ids, link_sources
+from theo.chat.links import activity
 from theo.reader.prefs import Prefs, describe, prompt_addition
+from theo.chat.options import READER, agent_options, alternatives_note
+from theo.chat.conversations import conversations_dir, saved_sessions
+from theo.chat.sources import citer, finish, open_index, tool_detail
 
-STUDY_DIR = ROOT / "study"
-# An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
-# transcript, when the reader next asks; the chat itself is forgotten after IDLE_SECONDS.
-SUSPEND_SECONDS = config.SUSPEND_MINUTES * 60
-IDLE_SECONDS = 12 * 60 * 60
+
 # After an answer, how long to wait for the Stop hook to have saved the conversation.
 SAVE_WAIT = 3.0
 
+
 log = logging.getLogger("theo.agent")
-
-
-READER = """# Who you are answering
-
-The reader is a member of the church using Theo, not a developer. Answer in the terms of the
-library and its books only: never mention commands, tools, node IDs, files, the index, Claude Code,
-or how Theo works inside. If something can't be found, say so plainly ("the library has nothing on
-this") rather than describing the search. Cite as usual."""
-
-
-def alternatives_note(hidden: frozenset[str]) -> str:
-    """For a chat that can't see some works: which public-domain texts stand in for them, so the
-    study instructions' examples (`st read wcf.11.1`) still lead somewhere, and which works named
-    in the instructions aren't here at all (Grudem, Bavinck), so the agent doesn't go looking."""
-    pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
-             if e.alternative_to in hidden and wid not in hidden]
-    replaced = {a for a, _ in pairs}
-    entries = catalog.entries()
-    # A work hidden only as a duplicate of one this chat sees (the owner's 1647 Westminster texts,
-    # beside the PCA's) isn't missing: listing it would tell the agent the Westminster Standards
-    # aren't here at all.
-    duplicates = {w for w in hidden if entries.get(w) and entries[w].alternative_to
-                  and entries[w].alternative_to not in hidden}
-    missing = [catalog.work(w).display for w in sorted(hidden - replaced - duplicates) if entries.get(w)]
-    if not pairs and not missing:
-        return ""
-    out = ["# Texts in this library"]
-    if pairs:
-        lines = [f"- `{a}` → `{b}` ({catalog.work(b).display})" for a, b in pairs]
-        out.append("Some works named in these instructions aren't available here; use the text listed in "
-                   "their place, with the same numbering (`" + pairs[0][0] + ".11.1` → `" + pairs[0][1]
-                   + ".11.1`):\n" + "\n".join(lines))
-    if missing:
-        out.append("These works named in these instructions aren't in this library at all: "
-                   + "; ".join(missing) + ". Don't search for them or cite them. If the reader asks for "
-                   "one, say it isn't available here and answer from the library's other books.")
-    return "\n\n".join(out)
-
-
-async def _deny(tool_name, tool_input, context):
-    """Anything the study settings don't already allow is refused; there is nobody to ask."""
-    return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
-
-
-def _options(llm_url: str, resume: str | None = None, append: str = "",
-             hidden: frozenset[str] = frozenset(), reader: bool = False,
-             settings: list[list[str]] | None = None) -> ClaudeAgentOptions:
-    """llm_url: the chat's secret path on the local API pass-through (never sent to the
-    browser). hidden: works this chat's `st` commands don't show. reader: someone other than
-    the owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
-    settings: the reader's settings in words (theo.prefs.describe); the Stop hook saves them with
-    each question of the conversation (st.conversation)."""
-    env = {"ANTHROPIC_BASE_URL": llm_url,
-           # Study mode has no use for the repo's git status, and it changes the prompt.
-           "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
-           **st_settings.for_agent(hidden, json.dumps(settings) if settings else "")}
-    return ClaudeAgentOptions(
-        env=env,
-        cwd=STUDY_DIR,
-        setting_sources=["project", "local"],
-        # The reader's answer preferences (theo.prefs) are appended to the study prompt.
-        system_prompt={"type": "preset", "preset": "claude_code", **({"append": append} if append else {})},
-        tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
-        can_use_tool=_deny,
-        include_partial_messages=True,
-        model=config.MODEL,
-        resume=resume,
-    )
-
-
-def open_index(index_db: Path, hidden: frozenset[str] = frozenset()):
-    """The library's index without the hidden works, or None if it isn't built."""
-    try:
-        return Q.connect(index_db, hidden)
-    except NotReady:
-        return None
-
-
-def citer(db):
-    """node ID -> its short citation, for the lookups' labels (None without an index)."""
-    return (lambda nid: Q.cite(db, nid)) if db else None
-
-
-def tool_detail(tool_input: dict) -> str:
-    """What a tool call did, for the details view: the command, file or skill."""
-    return (tool_input.get("command") or tool_input.get("file_path") or tool_input.get("skill")
-            or str(tool_input))
 
 
 def _tool_result_text(block: ToolResultBlock) -> str:
@@ -165,9 +69,9 @@ class Session:
     def __init__(self, proxy: Proxy, data_dir: Path, index_db: Path, resume: str | None = None,
                  prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
-        """proxy: this server's API pass-through (theo.llmproxy). data_dir, index_db: where Theo
+        """proxy: this server's API pass-through (theo.llm.llmproxy). data_dir, index_db: where Theo
         keeps its files and the library's index (theo.settings). resume: a Claude Code session
-        ID to continue (its earlier turns are the context). hidden, reader: see _options; a reader
+        ID to continue (its earlier turns are the context). hidden, reader: see agent_options; a reader
         also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
         self.proxy = proxy
@@ -184,7 +88,7 @@ class Session:
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader
         self.settings = describe(prefs)       # shown under each answer, and saved with it
-        self.client = ClaudeSDKClient(options=_options(proxy.url(self.key), resume, append, self.hidden, reader,
+        self.client = ClaudeSDKClient(options=agent_options(proxy.url(self.key), resume, append, self.hidden, reader,
                                                        self.settings))
         self.lock = asyncio.Lock()
         self.connected = False
@@ -271,7 +175,7 @@ class Session:
         self.proxy.stats.start_turn(self.key, bypass=refresh)
         if not self.connected:
             if self.suspended:              # resume the conversation in a new process
-                self.client = ClaudeSDKClient(options=_options(self.proxy.url(self.key), self.conversation,
+                self.client = ClaudeSDKClient(options=agent_options(self.proxy.url(self.key), self.conversation,
                                                                self._append, self.hidden, self._reader,
                                                                self.settings))
                 self.suspended = False
@@ -385,7 +289,7 @@ class Session:
                 f": {error}" if outcome == "error" else "")
         yield {"type": "done", "cost_usd": cost, "error": error if outcome == "error" else None,
                "cached": cached, "timing": timing, "conversation": self.conversation,
-               "settings": self.settings, "saved": saved, **_finish(shown_answer, commands, db, outputs)}
+               "settings": self.settings, "saved": saved, **finish(shown_answer, commands, db, outputs)}
 
 
 async def saved_since(session_id: str, since: float) -> bool:
@@ -423,115 +327,3 @@ def covered(spans: list[tuple[float, float]]) -> float:
             total += b - max(a, end)
             end = b
     return total
-
-
-def _finish(answer: str, commands: list[str], db, outputs: list[tuple[str, str]] = ()) -> dict:
-    """Link the Sources bullets, and list the passages read (conversation.passages_read: the
-    rule the saved conversation uses too), each with its source line. outputs: (command, output)."""
-    if not db:
-        return {"answer": answer, "read": []}
-    return link_answer(answer, commands, conversation.passages_read(commands, list(outputs)), db)
-
-
-def link_answer(answer: str, commands: list[str], read: list[str], db) -> dict:
-    """{"answer": with its Sources bullets linked, "read": [{id, line}]}, for an answer whose
-    commands and passages read (node IDs) are known (_finish; theo.saved)."""
-    lines: dict[str, str] = {}
-    for nid in cited_ids(commands) + read:
-        if nid in lines:
-            continue
-        try:
-            lines[nid] = Q.source_line(db, nid)
-        except NotFound:               # unknown node ID: nothing to link
-            pass
-    return {"answer": link_sources(answer, lines), "read": [{"id": n, "line": lines[n]} for n in read if n in lines]}
-
-
-class Sessions:
-    """Live chat sessions, closed after an hour idle (part of theo.state.AppState)."""
-
-    def __init__(self, proxy: Proxy) -> None:
-        """proxy: the API pass-through their agents call through."""
-        self.proxy = proxy
-        self.by_id: dict[str, Session] = {}
-
-    def new(self, data_dir: Path, index_db: Path, resume: str | None = None, prefs: Prefs | None = None,
-            user=None) -> Session:
-        owner = user is None or user.is_owner
-        s = Session(self.proxy, data_dir, index_db, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
-        s.user = user              # a theo.accounts.User; only they can use this chat
-        self.proxy.keys[s.key]["user_id"] = user.id if user else None
-        self.by_id[s.id] = s
-        return s
-
-    def get(self, sid: str) -> Session | None:
-        return self.by_id.get(sid)
-
-    async def drop(self, sid: str) -> None:
-        s = self.by_id.pop(sid, None)
-        if s:
-            await s.close()
-
-    async def reap(self) -> None:
-        now = time.monotonic()
-        for sid, s in list(self.by_id.items()):
-            if s.lock.locked() or s.busy:
-                continue
-            if now - s.last_used > IDLE_SECONDS:
-                del self.by_id[sid]
-                await s.close()
-            elif now - s.last_used > SUSPEND_SECONDS:
-                await s.suspend()
-
-    def sharing(self, conversation: str | None, but: "Session | None" = None) -> list["Session"]:
-        """Other live chats on the same conversation (the same reader on another device)."""
-        if not conversation:
-            return []
-        return [s for s in self.by_id.values() if s is not but and s.conversation == conversation]
-
-    def snapshot(self) -> dict:
-        """Right now: answers being written, and chats open (for the owner's Usage)."""
-        now = time.monotonic()
-        answering, open_ = [], []
-        for s in self.by_id.values():
-            who = s.user.name if s.user else "Local (no sign-in)"
-            if s.busy or s.lock.locked():
-                answering.append({"name": who, "question": s.questions[-1] if s.questions else "",
-                                  "seconds": round(now - (s.turn_started or now))})
-            else:
-                open_.append({"name": who, "idle_seconds": round(now - s.last_used), "questions": len(s.questions),
-                              "asleep": s.suspended or not s.connected})
-        answering.sort(key=lambda a: -a["seconds"])
-        open_.sort(key=lambda o: o["idle_seconds"])
-        return {"answering": answering, "open": open_}
-
-    def active(self) -> int:
-        """How many chats are answering right now (each runs a Claude Code process and its tools)."""
-        return sum(1 for s in self.by_id.values() if s.busy or s.lock.locked())
-
-    async def close_all(self) -> None:
-        for s in list(self.by_id.values()):
-            await s.close()
-        self.by_id.clear()
-
-
-def conversations_dir() -> Path:
-    return conversation.CONV_DIR
-
-
-def saved_sessions() -> dict[str, str]:
-    """Claude Code session ID -> saved conversation file name (kept by the Stop hook)."""
-    try:
-        return json.loads(conversation.SESSIONS.read_text())
-    except (OSError, ValueError):
-        return {}
-
-
-def resumable(session_id: str) -> bool:
-    """A session can be continued if it was saved as a conversation and its transcript exists."""
-    if session_id not in saved_sessions():
-        return False
-    try:
-        return get_session_info(session_id, directory=str(STUDY_DIR)) is not None
-    except Exception:
-        return False

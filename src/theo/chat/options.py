@@ -1,0 +1,87 @@
+"""How a chat's Claude Code process is set up: study mode's folder and settings, what the reader
+is told about themselves and the works they don't see, and where its API calls go."""
+
+from __future__ import annotations
+
+import json
+
+from claude_agent_sdk import (
+    ClaudeAgentOptions,
+    PermissionResultDeny,
+)
+
+from st import catalog
+from st import settings as st_settings
+from st.paths import ROOT
+from theo import config
+
+
+STUDY_DIR = ROOT / "study"
+
+
+READER = """# Who you are answering
+
+The reader is a member of the church using Theo, not a developer. Answer in the terms of the
+library and its books only: never mention commands, tools, node IDs, files, the index, Claude Code,
+or how Theo works inside. If something can't be found, say so plainly ("the library has nothing on
+this") rather than describing the search. Cite as usual."""
+
+
+def alternatives_note(hidden: frozenset[str]) -> str:
+    """For a chat that can't see some works: which public-domain texts stand in for them, so the
+    study instructions' examples (`st read wcf.11.1`) still lead somewhere, and which works named
+    in the instructions aren't here at all (Grudem, Bavinck), so the agent doesn't go looking."""
+    pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
+             if e.alternative_to in hidden and wid not in hidden]
+    replaced = {a for a, _ in pairs}
+    entries = catalog.entries()
+    # A work hidden only as a duplicate of one this chat sees (the owner's 1647 Westminster texts,
+    # beside the PCA's) isn't missing: listing it would tell the agent the Westminster Standards
+    # aren't here at all.
+    duplicates = {w for w in hidden if entries.get(w) and entries[w].alternative_to
+                  and entries[w].alternative_to not in hidden}
+    missing = [catalog.work(w).display for w in sorted(hidden - replaced - duplicates) if entries.get(w)]
+    if not pairs and not missing:
+        return ""
+    out = ["# Texts in this library"]
+    if pairs:
+        lines = [f"- `{a}` → `{b}` ({catalog.work(b).display})" for a, b in pairs]
+        out.append("Some works named in these instructions aren't available here; use the text listed in "
+                   "their place, with the same numbering (`" + pairs[0][0] + ".11.1` → `" + pairs[0][1]
+                   + ".11.1`):\n" + "\n".join(lines))
+    if missing:
+        out.append("These works named in these instructions aren't in this library at all: "
+                   + "; ".join(missing) + ". Don't search for them or cite them. If the reader asks for "
+                   "one, say it isn't available here and answer from the library's other books.")
+    return "\n\n".join(out)
+
+
+async def _deny(tool_name, tool_input, context):
+    """Anything the study settings don't already allow is refused; there is nobody to ask."""
+    return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
+
+
+def agent_options(llm_url: str, resume: str | None = None, append: str = "",
+             hidden: frozenset[str] = frozenset(), reader: bool = False,
+             settings: list[list[str]] | None = None) -> ClaudeAgentOptions:
+    """llm_url: the chat's secret path on the local API pass-through (never sent to the
+    browser). hidden: works this chat's `st` commands don't show. reader: someone other than
+    the owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
+    settings: the reader's settings in words (theo.reader.prefs.describe); the Stop hook saves them with
+    each question of the conversation (st.conversation)."""
+    env = {"ANTHROPIC_BASE_URL": llm_url,
+           # Study mode has no use for the repo's git status, and it changes the prompt.
+           "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+           **st_settings.for_agent(hidden, json.dumps(settings) if settings else "")}
+    return ClaudeAgentOptions(
+        env=env,
+        cwd=STUDY_DIR,
+        setting_sources=["project", "local"],
+        # The reader's answer preferences (theo.reader.prefs) are appended to the study prompt.
+        system_prompt={"type": "preset", "preset": "claude_code", **({"append": append} if append else {})},
+        tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
+        can_use_tool=_deny,
+        include_partial_messages=True,
+        model=config.MODEL,
+        resume=resume,
+    )

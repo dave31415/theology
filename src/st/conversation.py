@@ -61,7 +61,7 @@ def passages_read(commands: list[str], outputs: list[tuple[str, str]]) -> list[s
     `st sources`, as themselves or through a section around them or a paragraph inside them). A
     find across a whole work is a search; listing every hit would bury the passages actually used.
     commands: the Bash commands run; outputs: (command, its output) for those with one. The live
-    answer (theo.agent) and the saved conversation use this same rule."""
+    answer (theo.chat.session) and the saved conversation use this same rule."""
     read: list[str] = []
     cited: set[str] = set()
     for cmd in commands:

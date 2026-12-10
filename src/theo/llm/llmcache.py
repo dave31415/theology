@@ -108,7 +108,7 @@ def tag(data_dir: Path, chat: str, conversation: str) -> None:
 
 
 def forget(data_dir: Path, conversation: str) -> int:
-    """Remove a deleted conversation's cached responses (theo.forget). Returns how many."""
+    """Remove a deleted conversation's cached responses (theo.chat.forget). Returns how many."""
     if not db_file(data_dir).exists():
         return 0
     with _db(data_dir) as db:
