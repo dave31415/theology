@@ -257,6 +257,15 @@ Other?:
     deleted with the conversation). A conversation whose transcript is gone shows its Markdown.
     Passages read follow one rule, live and saved (`conversation.passages_read`): each `st read`,
     and the `st find` hits the answer cited.
+  - **Search past conversations (2026-12-10):** a box at the top of Past conversations
+    (`ConversationSearch`, `web/src/conversationSearch.ts`) searches, as the reader types, their own
+    conversations' questions, answers (Regular, Extended and any Terse kept) and sources: one result
+    per question, best first (BM25, the question weighted most), with the title, date and a snippet.
+    Filters: Questions only, and a date range. A result opens the conversation at that question
+    (`Chat`'s `focus`), its words highlighted for a moment. `GET /api/conversations/search`
+    (`theo/chat/search.py`, tables `conversation_fts` and `conversation_indexed` in app.db): the
+    index follows the conversations folder by each file's time, owner and Terse versions, brought up
+    to date before a search at most every 30 s; deleting a conversation drops it. No model calls.
   - **Side panel:** Passage, Bible and Commentary sections, each shown only when it has content.
   - **Commentaries:**
     - Calvin's 45 volumes and Henry on the whole Bible, split by passage (`st commentary`, the

@@ -103,6 +103,35 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .history-item:hover, .history-item.active { background: var(--surface); }
 .h-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-date { display: block; font-size: 0.75rem; color: var(--muted); }
+/* Searching past conversations (ConversationSearch) */
+.conv-search { display: flex; align-items: center; gap: 6px; }
+.conv-search input {
+  flex: 1; min-width: 0; font: inherit; font-size: max(16px, 0.875rem); padding: 5px 8px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+}
+.conv-filters-btn { font-size: 0.75rem; white-space: nowrap; }
+.conv-filters-btn.on { color: var(--accent); }
+.conv-filters { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; padding: 2px 2px 0; }
+.conv-filters label { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.conv-filters label.check { justify-content: flex-start; }
+.conv-filters input[type="date"] {
+  font: inherit; padding: 2px 4px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text);
+}
+.conv-hit .h-title { white-space: normal; font-weight: 600; font-size: 0.875rem; }
+.h-date-inline { font-weight: 400; color: var(--muted); font-size: 0.75rem; }
+.hit-question, .hit-snippet {
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8125rem; margin-top: 2px;
+}
+.hit-question { -webkit-line-clamp: 2; line-clamp: 2; }
+.hit-snippet { -webkit-line-clamp: 3; line-clamp: 3; color: var(--muted); }
+.conv-hit mark { background: none; color: var(--accent); font-weight: 600; }
+/* a search result opened: its question flashes and the words it matched are highlighted */
+.search-flash { animation: search-flash 2.5s ease-out; border-radius: 8px; }
+@keyframes search-flash { from { background: color-mix(in srgb, var(--accent) 14%, transparent); } to { background: transparent; } }
+::highlight(search-hit) { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+@media (prefers-reduced-motion: reduce) { .search-flash { animation: none; } }
+
 .settings { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
 .settings label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.875rem; }
 .settings label.check { justify-content: flex-start; }

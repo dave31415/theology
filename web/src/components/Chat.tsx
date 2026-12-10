@@ -8,6 +8,34 @@ import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { PublicLink } from "./PublicLink";
 import { Markdown } from "./Markdown";
+import { turnTarget, wordRanges } from "../conversationSearch";
+
+/** Open at this question (a search result's turn), with these words highlighted for a moment.
+ *  n: a new number each time, so opening the same result again scrolls again. */
+export type ChatFocus = { turn: number; marks: string[]; n: number };
+
+const HIGHLIGHT = "search-hit";
+const HIGHLIGHT_MS = 4000;
+
+/** Highlight the words in an element for a moment (the CSS Custom Highlight API, which leaves the
+ *  page's elements alone; browsers without it get only the question's flash). */
+function highlightWords(el: Element, words: string[]): () => void {
+  const css = (globalThis as { CSS?: { highlights?: Map<string, unknown> } }).CSS;
+  const Highlight = (globalThis as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+  if (!css?.highlights || !Highlight || !words.length) return () => {};
+  const ranges: Range[] = [];
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    for (const [s, e] of wordRanges(node.textContent ?? "", words)) {
+      const r = document.createRange();
+      r.setStart(node, s);
+      r.setEnd(node, e);
+      ranges.push(r);
+    }
+  }
+  css.highlights.set(HIGHLIGHT, new Highlight(...ranges));
+  return () => css.highlights?.delete(HIGHLIGHT);
+}
 
 export type Step =
   | { kind: "activity"; label: string; detail: string }
@@ -279,6 +307,7 @@ export function Chat({
   savedSession,
   continuing = false,
   canContinue = true,
+  focus = null,
 }: {
   turns: Turn[];
   busy: boolean;
@@ -295,6 +324,7 @@ export function Chat({
   savedSession?: string | null; // its Claude Code session (to publish from it)
   continuing?: boolean; // a saved conversation is shown: new questions continue it
   canContinue?: boolean;
+  focus?: ChatFocus | null; // a search result: the question to open at
 }) {
   // A fresh draw of example questions each time the welcome screen shows (a new chat).
   const empty = turns.length === 0;
@@ -320,6 +350,25 @@ export function Chat({
     const all = scroller.current?.querySelectorAll(".turn");
     all?.[all.length - 1]?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [count]);
+  // Opened from a search result: scroll to its question and highlight the words for a moment.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!focus || !root) return;
+    const el = turnTarget(root.querySelectorAll(".turn"), root.querySelectorAll(".saved-turn"), focus.turn);
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });
+    el.classList.add("search-flash");
+    const clear = highlightWords(el, focus.marks);
+    const t = setTimeout(() => {
+      el.classList.remove("search-flash");
+      clear();
+    }, HIGHLIGHT_MS);
+    return () => {
+      clearTimeout(t);
+      el.classList.remove("search-flash");
+      clear();
+    };
+  }, [focus]);
   const [below, setBelow] = useState(false);      // is the end of the conversation off screen?
   useEffect(() => {
     const root = scroller.current;

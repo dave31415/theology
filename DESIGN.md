@@ -475,6 +475,8 @@ A **hook** runs verification on each answer, so it does not depend on Claude rem
 
 Every conversation is saved as Markdown in `conversations/YYYY-MM-DD-<slug>.md`, with citations as links into `data/books/`. Saved conversations are your study notes, and they are also the evidence the improvement log points to.
 
+In Theo, a reader can search their own saved conversations (questions, answers and sources) from the top of Past conversations; the index is kept in `app.db` (`theo.chat.search`) and follows the folder.
+
 ---
 
 ## 10. Interface
