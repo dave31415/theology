@@ -275,7 +275,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st find "phrase" -i NODE_OR_WORK_OR_all [-n 5]` | The paragraphs inside a section, or a whole work, that contain a phrase or words, each with its page and citation. Use it to search within long lectures and chapters, to check a quote, or to get the page of a sentence. |
 | `uv run st near NODE` | Parent and neighbouring sections |
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
-| `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). |
+| `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). The IDs go in a `map` block (see "Maps"). |
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
@@ -386,6 +386,42 @@ Public-domain Bibles are available as an extra source, listed by `uv run st bibl
 - Whenever you quote, paraphrase or allude to a verse, put its reference right beside it, with
   book, chapter and verse ("Rom. 8:28", not "Romans 8" or "Paul says"). Readers can open
   references in a Bible reader.
+
+## Maps
+
+Theo draws a map wherever an answer contains a `map` block:
+
+```map
+title: Paul's second missionary journey
+route: antioch-1, derbe, lystra, troas, neapolis, philippi, thessalonica, berea, athens, corinth
+places: jerusalem
+```
+
+- `route:` places joined in order: a journey, the Exodus, an army's advance. It may appear more
+  than once (each line is a separate route).
+- `places:` separate markers.
+- `passage: Acts 16` adds every place a passage names.
+- `title:` the map's heading. Give one.
+- Use the place IDs that `uv run st places "REF"` and `uv run st place NAME` print. Look every
+  place up: never guess an ID. Where one name is several places (`antioch-1` is Antioch on the Orontes,
+  `antioch-2` Antioch in Pisidia), choose the right one by its site (`st place Antioch` lists them).
+
+When to draw one:
+- **When the reader asks** for a map, or asks to see where something was.
+- **Without being asked, when geography is the point**: a journey or route, a campaign, the
+  tribal allotments, the churches of Rev. 2–3, where an event took place.
+- **Offer instead** when places matter to the answer but aren't its point: end with one line,
+  e.g. "Would you like to see these places on a map?"
+- **Never** for doctrinal questions where places are incidental. One map per answer is usually
+  enough.
+- **Only the Bible lands.** Maps cover Spain to the Indus and the Black Sea to Sheba, and only
+  places the Bible names can be looked up. Don't offer maps for church history (Geneva,
+  Wittenberg, Nicaea); if asked for one, say Theo's maps cover the places in the Bible.
+
+Put the map where it helps the reading, usually after the paragraph that introduces the places,
+inside the main answer. Below it or in the text, say how certain the doubtful locations are
+(`st place` gives the certainty and the other proposed sites). The map credits OpenBible.info
+itself.
 
 ## Saving the conversation
 

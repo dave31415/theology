@@ -1,16 +1,25 @@
-// The map of the places named in a Bible passage, in the side panel's Map section ("map:<ref>"):
-// - the base map is drawn from one file of Natural Earth coastlines, lakes and rivers
-//   (public/maps/biblical-world.json), in the theme's colours, with no outside map service;
+// A map drawn from a ```map block in an answer (mapSpec.ts): small inside the answer (`compact`),
+// full size in the side panel's Map section ("map:<block>").
+// - the base map is Natural Earth's land coloured by elevation and climate, with shaded relief
+//   (public/maps/biblical-relief.webp), under its coastlines, lakes and rivers
+//   (public/maps/biblical-world.json), both built by scripts/basemap.py for the Bible lands
+//   (BOUNDS), with no outside map service. It is drawn in the same bright colours in light and
+//   dark themes: a lit picture in a dark app;
 // - each place is where OpenBible.info's best-supported identification puts it. Certain places
 //   are solid markers, probable ones lighter, and possible or uncertain ones hollow;
-// - choosing a place shows its other proposed sites on the map, every verse naming it and its
-//   Bible dictionary entries.
-// Leaflet is loaded only with this component (SidePanel loads it lazily).
+// - a route joins its places in order;
+// - in the side panel, choosing a place shows its other proposed sites on the map, every verse
+//   naming it and its Bible dictionary entries.
+// Leaflet is loaded only with this component (it is always loaded lazily).
 import type { Feature, FeatureCollection, Point } from "geojson";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getPlace, getPlaces, type MapPlace, type PlaceDetail } from "../api";
+import { mapTitle, parseMapSpec } from "../mapSpec";
+
+/** The area basemap.py builds the base map for: Spain to the Indus, Sheba to the Black Sea. */
+const BOUNDS = L.latLngBounds([12, -10], [48, 70]);
 
 let base: Promise<FeatureCollection> | null = null;
 const baseMap = () => (base ??= fetch("/maps/biblical-world.json").then((r) => r.json()));
@@ -30,100 +39,145 @@ function declutter(labels: HTMLElement[]) {
 }
 
 export default function MapView({
-  reference,
+  source,
+  compact = false,
   onOpen,
   onTitle,
 }: {
-  reference: string;
+  source: string; // the ```map block's text
+  compact?: boolean; // the small map inside an answer
   onOpen: (t: string) => void;
-  onTitle: (t: string) => void;
+  onTitle?: (t: string) => void;
 }) {
+  const spec = useMemo(() => parseMapSpec(source), [source]);
+  const title = mapTitle(spec);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markers = useRef<Map<string, L.CircleMarker>>(new Map());
   const extra = useRef<L.LayerGroup | null>(null);
+  const seaLabels = useRef<HTMLElement[]>([]); // sea names give way to place labels that overlap them
   const [places, setPlaces] = useState<MapPlace[] | null>(null);
+  const [missing, setMissing] = useState<string[]>([]);
   const [credit, setCredit] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
+  const openLarge = () => onOpen(`map:${source}`);
+  const openLargeRef = useRef(openLarge);
+  openLargeRef.current = openLarge;
 
-  useEffect(() => onTitle(reference), [reference, onTitle]);
+  useEffect(() => onTitle?.(title), [title, onTitle]);
 
   // the map itself, once
   useEffect(() => {
     if (!box.current) return;
-    const m = L.map(box.current, { zoomSnap: 0.25, attributionControl: true, minZoom: 3, maxZoom: 13 });
+    const m = L.map(box.current, {
+      zoomSnap: 0.25,
+      attributionControl: true,
+      minZoom: 3,
+      maxZoom: 13,
+      scrollWheelZoom: !compact, // inside an answer, scrolling scrolls the answer
+      maxBounds: BOUNDS.pad(0.05),
+      maxBoundsViscosity: 0.8,
+    });
+    // the relief in a pane of its own, below the coastlines and places whenever it loads
+    m.createPane("relief").style.zIndex = "350";
+    L.imageOverlay("/maps/biblical-relief.webp", BOUNDS, { pane: "relief", interactive: false }).addTo(m);
     m.attributionControl.setPrefix(false);
     m.setView([32, 36], 5);
     map.current = m;
     baseMap()
       .then((fc) => {
         const layer = (name: string) => ({ ...fc, features: fc.features.filter((f: Feature) => f.properties?.layer === name) });
-        L.geoJSON(layer("land"), { style: { className: "map-land" }, interactive: false }).addTo(m);
+        L.geoJSON(layer("land"), { style: { className: "map-coast" }, interactive: false }).addTo(m);
         L.geoJSON(layer("lake"), { style: { className: "map-lake" }, interactive: false }).addTo(m);
         L.geoJSON(layer("river"), { style: { className: "map-river" }, interactive: false }).addTo(m);
         for (const f of layer("sea").features) {
           const [lon, lat] = (f.geometry as Point).coordinates;
-          L.marker([lat, lon], {
+          const mk = L.marker([lat, lon], {
             interactive: false,
-            icon: L.divIcon({ className: "map-sea-label", html: f.properties?.name ?? "", iconSize: [120, 16] }),
+            icon: L.divIcon({ className: "map-sea-label", html: `<span>${f.properties?.name ?? ""}</span>`, iconSize: [120, 16] }),
           }).addTo(m);
+          const el = mk.getElement()?.firstElementChild; // the name itself, not its wider box
+          if (el instanceof HTMLElement) seaLabels.current.push(el);
         }
-        m.attributionControl.addAttribution("Base map: Natural Earth");
+        m.attributionControl.addAttribution("Base map and relief: Natural Earth");
       })
       .catch(() => {});
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(box.current);
     return () => {
       ro.disconnect();
+      seaLabels.current = [];
       m.remove();
       map.current = null;
     };
-  }, []);
+  }, [compact]);
 
-  // the places in the passage
+  // the places (waiting a moment, as the block may still be arriving while the answer streams)
+  const key = JSON.stringify([spec.places, spec.passage]);
   useEffect(() => {
     let live = true;
-    setPlaces(null);
     setError(null);
     setChosen(null);
-    getPlaces(reference)
-      .then((d) => {
-        if (!live) return;
-        setPlaces(d.places);
-        setCredit(d.credit);
-      })
-      .catch((e) => live && setError(errorText(e)));
+    if (!spec.places.length && !spec.passage) {
+      setPlaces([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      getPlaces(spec.places, spec.passage)
+        .then((d) => {
+          if (!live) return;
+          setPlaces(d.places);
+          setMissing(d.missing ?? []);
+          setCredit(d.credit);
+        })
+        .catch((e) => live && setError(errorText(e)));
+    }, 250);
     return () => {
       live = false;
+      clearTimeout(t);
     };
-  }, [reference]);
+  }, [key]);
 
-  // draw them
+  // draw them, and the routes
+  const routesKey = JSON.stringify(spec.routes);
   useEffect(() => {
     const m = map.current;
     if (!m || !places) return;
     const group = L.layerGroup().addTo(m);
     markers.current = new Map();
-    // the most-named places label first, so they keep their labels when crowded
-    const order = [...places].filter(shown).sort((a, b) => b.here.length - a.here.length || b.verses - a.verses);
+    const byId = new Map<string, MapPlace>();
+    for (const p of places) byId.set(p.id, p);
+    // a route may name a place by name, not ID: match those too
+    const find = (want: string) =>
+      byId.get(want) ?? places.find((p) => p.name.toLowerCase() === want.replace(/-/g, " ").toLowerCase());
+    for (const r of spec.routes) {
+      const pts = r.map(find).filter((p): p is MapPlace => !!p && shown(p)).map((p) => L.latLng(p.lat!, p.lon!));
+      if (pts.length > 1) L.polyline(pts, { className: "map-route", interactive: false }).addTo(group);
+    }
+    // places the block names label first (they're the point), then the most-named ones
+    const named = new Set(spec.places.map((w) => find(w)?.id));
+    const order = [...places]
+      .filter(shown)
+      .sort((a, b) => +named.has(b.id) - +named.has(a.id) || b.here.length - a.here.length || b.verses - a.verses);
     for (const p of order) {
       const mk = L.circleMarker([p.lat!, p.lon!], {
         radius: p.kind === "region" ? 7 : 5,
         className: `map-place ${p.certainty.replace(" ", "-")} ${p.kind === "region" ? "region" : ""}`,
       })
         .bindTooltip(p.name, { permanent: true, direction: "right", className: "map-label", offset: [6, 0] })
-        .on("click", () => setChosen(p.id))
+        .on("click", () => (compact ? openLargeRef.current() : setChosen(p.id)))
         .addTo(group);
       markers.current.set(p.id, mk);
     }
     const tidy = () =>
-      declutter(
-        order
+      declutter([
+        ...order
           .map((p) => markers.current.get(p.id)?.getTooltip()?.getElement())
           .filter((e): e is HTMLElement => !!e),
-      );
+        ...seaLabels.current,
+      ]);
     m.on("zoomend moveend", tidy);
     const pts = order.map((p) => L.latLng(p.lat!, p.lon!));
     m.invalidateSize(); // the panel may have just opened: fit to its real size
@@ -135,7 +189,7 @@ export default function MapView({
       group.remove();
       m.attributionControl.removeAttribution(credit);
     };
-  }, [places, credit]);
+  }, [places, credit, routesKey, compact]);
 
   // the chosen place: highlighted, its other proposed sites shown, its details below
   useEffect(() => {
@@ -169,12 +223,32 @@ export default function MapView({
   }, [chosen]);
 
   const unshown = places?.filter((p) => !shown(p)) ?? [];
+  const status = (
+    <>
+      {error && <p className="error small">{error}</p>}
+      {!places && !error && <p className="muted small">Finding the places…</p>}
+      {places && places.length === 0 && !error && <p className="muted small">No places to show.</p>}
+    </>
+  );
+
+  if (compact)
+    return (
+      <figure className="map-card">
+        <figcaption>
+          <span className="map-card-title">{title}</span>
+          <button className="link-btn small" onClick={openLarge}>
+            Larger map and details
+          </button>
+        </figcaption>
+        <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+        {status}
+      </figure>
+    );
+
   return (
     <div className="panel-body map-view">
-      <div className="map-box" ref={box} role="img" aria-label={`Map of the places named in ${reference}`} />
-      {error && <p className="error">{error}</p>}
-      {!places && !error && <p className="muted small">Finding the places…</p>}
-      {places && places.length === 0 && <p className="muted">No places are named in {reference}.</p>}
+      <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+      {status}
       {detail && (
         <div className="place-detail">
           <h3>
@@ -226,8 +300,8 @@ export default function MapView({
               </button>{" "}
               <span className="muted small">
                 {p.certainty}
-                {p.site && p.site !== p.name && p.lon !== null ? ` · at ${p.site}` : ""} · v.{" "}
-                {p.here.map(([, v]) => v).join(", ")}
+                {p.site && p.site !== p.name && p.lon !== null ? ` · at ${p.site}` : ""}
+                {p.here.length > 0 && ` · v. ${p.here.map(([, v]) => v).join(", ")}`}
               </span>
             </li>
           ))}
@@ -236,6 +310,7 @@ export default function MapView({
       {unshown.length > 0 && (
         <p className="muted small">Not on the map (no agreed location): {unshown.map((p) => p.name).join(", ")}.</p>
       )}
+      {missing.length > 0 && <p className="muted small">Not found: {missing.join(", ")}.</p>}
       <p className="muted small map-note">
         Locations from OpenBible.info: each place is shown at its best-supported identification. Solid markers are
         certain, hollow ones possible or uncertain. Regions are shown at a single point, not as borders.

@@ -11,7 +11,7 @@ const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a ma
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
  *  chapter, and a commentary on the Bible passage. An empty section isn't shown. Opening
  *  something fills its own section and opens it; the others collapse to their headers, except
- *  that the Bible stays open beside a commentary on it, or a map of it. */
+ *  that the Bible stays open beside a commentary on it or a map. */
 type Slot = "passage" | "bible" | "commentary" | "map";
 
 export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
@@ -26,8 +26,8 @@ export const EMPTY_PANEL: PanelState = {
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
- *  "explain:{…}" (a quick explanation of verses, also there), "map:<passage>" (the places it
- *  names), or a node ID (a passage). */
+ *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
+ *  from an answer, or a passage: the places it names), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   if (target.startsWith("bible:"))
     return { ...p, bible: target.slice(6), open: { passage: false, bible: true, commentary: false, map: false } };
@@ -133,7 +133,7 @@ export function SidePanel({
         "map",
         "Map",
         <Suspense fallback={<p className="muted panel-body">Loading the map…</p>}>
-          <MapView reference={state.map ?? ""} onOpen={onOpen} onTitle={setTitle("map")} />
+          <MapView source={state.map ?? ""} onOpen={onOpen} onTitle={setTitle("map")} />
         </Suspense>,
       )}
     </aside>

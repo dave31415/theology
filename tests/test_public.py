@@ -120,3 +120,10 @@ def test_the_owner_chooses_the_front_pages_examples(monkeypatch):
     owner.put(f"/api/admin/public/{k2}/featured", json={"on": False})
     assert [p["key"] for p in visitor.get("/api/public/featured").json()["pages"]] == [k1]
     assert owner.put("/api/admin/public/zzzzzzzz/featured", json={"on": True}).status_code == 404
+
+
+def test_a_map_in_an_answer_is_a_line_of_text_on_the_public_page():
+    md = "Paul went on.\n\n```map\ntitle: The second journey\nroute: antioch-1, derbe\nplaces: red-sea\n```\n"
+    t = public._for_visitors(md)
+    assert "```" not in t
+    assert "*Map: The second journey (Antioch → Derbe; Red Sea). Shown as a map in Theo.*" in t

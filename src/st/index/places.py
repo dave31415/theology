@@ -152,6 +152,24 @@ def get(db: sqlite3.Connection, place_id: str) -> dict | None:
     return d
 
 
+def by_ids(db: sqlite3.Connection, ids: list[str]) -> tuple[list[dict], list[str]]:
+    """The places with these IDs, in the order given (for a map in an answer), and the IDs not
+    found. An ID that isn't one may still be a place's name ('Antioch'): it then means the place
+    of that name the Bible names most often."""
+    db.row_factory = sqlite3.Row
+    found, missing, seen = [], [], set()
+    for want in ids:
+        r = db.execute("SELECT * FROM places WHERE id=?", (want,)).fetchone() or db.execute(
+            "SELECT * FROM places WHERE lower(name)=lower(?) ORDER BY verses DESC LIMIT 1",
+            (want.replace("-", " "),)).fetchone()
+        if not r:
+            missing.append(want)
+        elif r["id"] not in seen:
+            seen.add(r["id"])
+            found.append(_row(r) | {"here": []})
+    return found, missing
+
+
 def search(db: sqlite3.Connection, name: str, limit: int = 10) -> list[dict]:
     """Places whose name matches (exact names first, then by how often the Bible names them)."""
     db.row_factory = sqlite3.Row

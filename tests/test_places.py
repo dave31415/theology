@@ -37,3 +37,14 @@ def test_places_api():
     assert d["refs"][0] == "Acts 16:12" and d["certainty"] == "certain"
     assert c.get("/api/place/nowhere").status_code == 404
     assert c.get("/api/places", params={"ref": "Hezekiah 2"}).status_code == 400
+
+
+def test_places_api_by_ids_keeps_their_order_and_reports_the_missing():
+    from theo.api import app
+    c = TestClient(app)
+    r = c.get("/api/places", params={"ids": "philippi, jerusalem,atlantis"}).json()
+    assert [p["id"] for p in r["places"]] == ["philippi", "jerusalem"]
+    assert r["missing"] == ["atlantis"]
+    r = c.get("/api/places", params={"ids": "Emmaus", "ref": "Luke 24"}).json()
+    assert [p["id"] for p in r["places"]] == ["emmaus"]          # by name; not repeated from the passage
+    assert c.get("/api/places").status_code == 400

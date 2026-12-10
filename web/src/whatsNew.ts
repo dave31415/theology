@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-09",
+    items: [
+      "Maps in answers: ask Theo to show something on a map (\"Show Paul's second journey on a map\"), and the answer includes one. Theo also draws a map by itself when the places are the point, such as a journey or where an event happened, and offers one when they're only part of the story. The maps cover the lands of the Bible, from Spain to India, and show the terrain: mountains, valleys and deserts. Places whose location is uncertain are shown as uncertain. Choose \"Larger map and details\" to open it beside the conversation, where choosing a place shows the other sites proposed for it, every verse that names it and its Bible dictionary entries.",
+    ],
+  },
+  {
     date: "2026-12-08",
     items: [
       "Under each answer, the list of lookups Theo made is gone, leaving the answer, its sources and the passages read. While Theo is working, the line saying what it's looking up is still there.",

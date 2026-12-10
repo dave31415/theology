@@ -102,23 +102,31 @@ def commentary(ref: str, user: User = Depends(current_user)):
 
 
 @router.get("/api/places")
-def places_in(ref: str):
-    """The places named in a passage, for the reader's map (st.index.places)."""
+def places_in(ref: str = "", ids: str = ""):
+    """The places for a map in an answer (st.index.places): those with the given IDs
+    (comma-separated, in that order), then those a passage names. `missing` lists the IDs that
+    aren't places."""
     from st.bible import parse
     from st.index import places
+    want = [i.strip() for i in ids.split(",") if i.strip()]
+    if not want and not ref.strip():
+        raise HTTPException(400, "Give ids or ref")
     try:
-        refs = parse(ref)
+        refs = parse(ref) if ref.strip() else []
     except ValueError as e:
         raise HTTPException(400, str(e))
     try:
-        rows = places.for_refs(Q.connect(), refs)
+        db = Q.connect()
+        rows, missing = places.by_ids(db, want)
+        have = {p["id"] for p in rows}
+        rows += [p for p in (places.for_refs(db, refs) if refs else []) if p["id"] not in have]
     except NotReady as e:
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
-        rows = []                                  # an index built before the places table
+        rows, missing = [], want                   # an index built before the places table
     for p in rows:
         p["certainty"] = places.certainty(p["score"])
-    return {"places": rows, "credit": places.CREDIT}
+    return {"places": rows, "missing": missing, "credit": places.CREDIT}
 
 
 @router.get("/api/place/{place_id}")

@@ -690,8 +690,15 @@ export interface PlaceDetail extends Omit<MapPlace, "here"> {
   credit: string;
 }
 
-export async function getPlaces(ref: string): Promise<{ places: MapPlace[]; credit: string }> {
-  return json(await fetch(`/api/places?ref=${encodeURIComponent(ref)}`));
+/** The places for a map: those with these IDs, in order, then those a passage names. */
+export async function getPlaces(
+  ids: string[],
+  ref = "",
+): Promise<{ places: MapPlace[]; missing: string[]; credit: string }> {
+  const q = new URLSearchParams();
+  if (ids.length) q.set("ids", ids.join(","));
+  if (ref) q.set("ref", ref);
+  return json(await fetch(`/api/places?${q}`));
 }
 
 export async function getPlace(id: string): Promise<PlaceDetail> {

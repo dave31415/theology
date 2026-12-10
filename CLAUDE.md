@@ -75,9 +75,13 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
-  puts it in the `places` tables (`src/st/index/places.py`). The reader's Map
-  (`web/src/components/MapView.tsx`, Leaflet) draws on `web/public/maps/biblical-world.json`,
-  Natural Earth coastlines built by `web/scripts/basemap.py`. Credit OpenBible.info on every map.
+  puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the
+  agent writes a ```` ```map ```` block of place IDs (`study/CLAUDE.md` says when; parsed by
+  `web/src/mapSpec.ts`): a small map in the answer, a full one in the side panel
+  (`web/src/components/MapView.tsx`, Leaflet), drawn over the Bible lands only, on Natural Earth's
+  relief (`web/public/maps/biblical-relief.webp`) and coastlines (`biblical-world.json`), both built
+  by `web/scripts/basemap.py`, in the same bright colours in both themes. Credit OpenBible.info on
+  every map.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
