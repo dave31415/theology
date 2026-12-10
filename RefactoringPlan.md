@@ -413,7 +413,7 @@ list).
   A function with several queries names each for what it does.
 - Theo's three databases are objects (`theo.store`): `open_databases(data_dir)` gives
   `app`, `usage` and `cache`. A function takes the one it uses in place of the data
-  folder (`app: AppDb`), so mypy refuses the wrong one. One class, `SqliteFile`, does
+  folder (`app: AppDb`), so mypy refuses the wrong one. One class, `Database`, does
   the work; the three type names are `NewType`s. Tables, and columns added since, are
   made on first use, not at every connection.
 - Tests in `tests/test_settings.py` hold the three SQL rules; `tests/test_store.py`
