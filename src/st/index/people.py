@@ -16,6 +16,7 @@ parents, spouses, children by their other parent, siblings full and half).
 
 from __future__ import annotations
 
+import functools
 import json
 import sqlite3
 from pathlib import Path
@@ -241,6 +242,15 @@ def _half(explicit: sqlite3.Row | None, mine: set[str], theirs: set[str]) -> boo
     return None
 
 
+def _parents(db: sqlite3.Connection, x: str) -> list[str]:
+    return [r[0] for r in db.execute("SELECT a FROM person_links WHERE kind='parent' AND b=?", (x,))]
+
+
+def _who(db: sqlite3.Connection, x: str) -> dict:
+    """The person, or a stand-in carrying the ID for one the people table lacks."""
+    return get(db, x) or {"id": x, "name": x, "title": x, "aka": "", "gender": "", "verses": 0}
+
+
 def _group(r: sqlite3.Row, pid: str) -> str:
     """Which of pid's relatives a parent or spouse link gives."""
     if r["kind"] == "spouse":
@@ -266,20 +276,8 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:
     if not me:
         return None
     rel: dict[str, list] = {"parents": [], "spouses": [], "children": [], "siblings": []}
-    parent_of: dict[str, list[str]] = {}
-
-    def parents(x: str) -> list[str]:
-        if x not in parent_of:
-            parent_of[x] = [r[0] for r in db.execute(
-                "SELECT a FROM person_links WHERE kind='parent' AND b=?", (x,))]
-        return parent_of[x]
-
-    people: dict[str, dict] = {}
-
-    def who(x: str) -> dict:
-        if x not in people:
-            people[x] = get(db, x) or {"id": x, "name": x, "title": x, "aka": "", "gender": "", "verses": 0}
-        return people[x]
+    parents = functools.cache(functools.partial(_parents, db))
+    who = functools.cache(functools.partial(_who, db))
 
     explicit_sibs = {}
     for r in _links(db, pid):
