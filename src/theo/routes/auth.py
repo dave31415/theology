@@ -10,7 +10,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from st import licence
-from theo import accounts, costs
+from theo import accounts
+from theo.llm import costs
 from theo import settings as theo_settings
 from theo import state as theo_state
 from theo.accounts import AccountError, User

@@ -8,7 +8,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from theo import accounts, costs
+from theo import accounts
+from theo.llm import costs
 from tests.theo_app import app, configure, data_dir, state
 
 SSE = ('event: message_start\ndata: ' + json.dumps({"type": "message_start", "message": {

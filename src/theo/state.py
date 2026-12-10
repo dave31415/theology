@@ -9,10 +9,10 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 
-from theo.agent import Sessions
-from theo.llmproxy import Proxy
+from theo.chat.agent import Sessions
+from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
-from theo.summaries import Jobs
+from theo.scripture.summaries import Jobs
 
 
 @dataclass

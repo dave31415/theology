@@ -26,7 +26,7 @@ from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 from st.bible import parse
 from st.index import query as Q
 from theo import accounts, config
-from theo.llmproxy import Proxy
+from theo.llm.llmproxy import Proxy
 
 log = logging.getLogger("theo.summaries")
 

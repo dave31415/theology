@@ -20,8 +20,9 @@ from datetime import datetime, timedelta, timezone
 
 from st.bible import parse
 from st.index import query as Q
-from theo import config, reader, summaries
-from theo.prefs import Prefs
+from theo import config, reader
+from theo.scripture import summaries
+from theo.reader.prefs import Prefs
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS explanations (

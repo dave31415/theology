@@ -15,7 +15,7 @@ from collections import deque
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
 from theo import accounts, config
-from theo.llmproxy import Proxy
+from theo.llm.llmproxy import Proxy
 
 MODEL = config.LOOKUP_MODEL
 

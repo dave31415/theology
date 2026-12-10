@@ -54,5 +54,5 @@ def fresh_attempt_counter():
 @pytest.fixture(autouse=True)
 def no_save_wait(monkeypatch):
     """No Stop hook runs in tests, so don't wait for one to save the conversation after an answer."""
-    import theo.agent
-    monkeypatch.setattr(theo.agent, "SAVE_WAIT", 0)
+    import theo.chat.agent
+    monkeypatch.setattr(theo.chat.agent, "SAVE_WAIT", 0)

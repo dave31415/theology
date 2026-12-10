@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
 from theo import accounts, config, reader
-from theo.llmproxy import Proxy
+from theo.llm.llmproxy import Proxy
 
 
 MODEL = config.SUMMARY_MODEL

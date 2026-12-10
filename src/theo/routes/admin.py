@@ -7,9 +7,11 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from theo import accounts, costs, public, summaries
+from theo import accounts, public
+from theo.llm import costs
+from theo.scripture import summaries
 from theo.accounts import AccountError, User
-from theo.agent import conversations_dir, saved_sessions
+from theo.chat.agent import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
 from theo.routes.auth import app_data_dir, app_state, owner_only
 from theo.routes.chat import _title

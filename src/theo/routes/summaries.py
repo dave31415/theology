@@ -12,9 +12,10 @@ from pydantic import BaseModel, Field
 from st.bible import parse
 from st.errors import NotReady
 from st.index import query as Q
-from theo import accounts, explain, summaries
+from theo import accounts
+from theo.scripture import explain, summaries
 from theo.accounts import User
-from theo.prefs import Prefs
+from theo.reader.prefs import Prefs
 from theo.routes.auth import app_data_dir, app_index_db, app_state, current_user, hidden_for
 from theo.state import AppState
 

@@ -84,7 +84,7 @@ def test_usernames_and_passwords():
 
 
 def test_chats_belong_to_their_user(monkeypatch):
-    import theo.agent as agent
+    import theo.chat.agent as agent
     from tests.test_session import FakeClient, turn
     monkeypatch.setattr(agent, "ClaudeSDKClient", FakeClient)
     FakeClient.turns = [turn("An answer.", 0.1)]
@@ -413,7 +413,9 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     still counts against the reader's limit."""
     import json
 
-    from theo import llmcache, public, usage
+    from theo.llm import llmcache
+    from theo import public
+    from theo.chat import usage
     from theo.routes import chat
     conv = tmp_path / "conversations"
     conv.mkdir()

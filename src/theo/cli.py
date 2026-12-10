@@ -8,7 +8,9 @@ import typer
 import uvicorn
 
 from st.paths import ROOT
-from theo import accounts, bookqueue, costs, llmcache, usage
+from theo import accounts, bookqueue
+from theo.llm import costs, llmcache
+from theo.chat import usage
 from theo import settings as theo_settings
 from theo.api import create_app
 from theo.settings import Settings

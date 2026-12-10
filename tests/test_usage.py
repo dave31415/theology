@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from theo import usage
+from theo.chat import usage
 
 REPORT = '<theo-usage>{"used": [{"id": "wcf.7.2", "as": "quoted"}, {"id": "berkhof.part2.d1.ch4", "as": "informed"}], "wish": "federal vision"}</theo-usage>'
 

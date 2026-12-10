@@ -19,8 +19,10 @@ import re
 import shutil
 from pathlib import Path
 
-from theo import accounts, llmcache, public, usage
-from theo import summarize as summarizer
+from theo import accounts, public
+from theo.llm import llmcache
+from theo.chat import usage
+from theo.chat import summarize as summarizer
 
 ID = re.compile(r"^[\w-]+$")
 

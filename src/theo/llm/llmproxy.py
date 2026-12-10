@@ -18,7 +18,7 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import Response, StreamingResponse
 
-from theo import costs, llmcache
+from theo.llm import costs, llmcache
 from theo import settings as theo_settings
 
 HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "accept-encoding",

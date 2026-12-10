@@ -17,10 +17,11 @@ from datetime import datetime
 from pathlib import Path
 
 from st import conversation
-from theo import costs, public
-from theo import summarize as summarizer
-from theo.agent import citer, link_answer, tool_detail
-from theo.links import activity
+from theo.llm import costs
+from theo import public
+from theo.chat import summarize as summarizer
+from theo.chat.agent import citer, link_answer, tool_detail
+from theo.chat.links import activity
 
 
 def _when(ts: str | None) -> datetime | None:

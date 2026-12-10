@@ -15,9 +15,9 @@ from st.index import people, places
 from st.index import query as Q
 from st.index.scripture import chapter, outline
 from st.render import node_markdown
-from theo import lookup
+from theo.scripture import lookup
 from theo.accounts import User
-from theo.prefs import shelf_prompts
+from theo.reader.prefs import shelf_prompts
 from theo.routes.auth import app_data_dir, app_index_db, app_state, current_user, hidden_for
 from theo.state import AppState
 

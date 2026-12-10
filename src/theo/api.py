@@ -33,7 +33,8 @@ from fastapi.staticfiles import StaticFiles
 
 from st import licence
 from st.paths import ROOT
-from theo import llmproxy, lookups
+from theo.llm import llmproxy
+from theo import lookups
 from theo import state as theo_state
 from theo import log as theo_log
 from theo import settings as theo_settings

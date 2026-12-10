@@ -31,7 +31,7 @@ from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage
 
 from st import catalog, ccel_titles, conversation
 from st.paths import ROOT
-from theo import costs
+from theo.llm import costs
 
 log = logging.getLogger("theo.bookqueue")
 

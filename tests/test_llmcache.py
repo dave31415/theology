@@ -8,7 +8,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from theo import llmcache
+from theo.llm import llmcache
 from tests.theo_app import app, configure, data_dir, state
 
 SSE = (b'event: message_start\ndata: {"type":"message_start"}\n\n'

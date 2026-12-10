@@ -17,11 +17,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from theo import accounts, forget, saved
-from theo import summarize as summarizer
+from theo import accounts
+from theo.chat import forget, saved
+from theo.chat import summarize as summarizer
 from theo.accounts import User
-from theo.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
-from theo.prefs import Prefs
+from theo.chat.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
+from theo.reader.prefs import Prefs
 from theo.routes.auth import app_data_dir, app_index_db, app_settings, app_state, current_user, hidden_for
 from theo.settings import Settings
 from theo.state import AppState

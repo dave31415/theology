@@ -6,7 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from st.index import query as Q
-from theo import accounts, summaries
+from theo import accounts
+from theo.scripture import summaries
 from tests.theo_app import app, configure, data_dir, index_db
 
 

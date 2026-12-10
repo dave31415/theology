@@ -7,9 +7,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from st import conversation
-from theo import costs, forget, saved
-from theo import summarize as summarizer
-from theo.agent import open_index
+from theo.llm import costs
+from theo.chat import forget, saved
+from theo.chat import summarize as summarizer
+from theo.chat.agent import open_index
 from tests.theo_app import app, configure, data_dir, index_db
 from theo import settings as theo_settings
 

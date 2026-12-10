@@ -9,9 +9,9 @@ import pytest
 from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolResultBlock,
                               ToolUseBlock, UserMessage)
 
-import theo.agent as agent
-from theo.links import NODE_LINK
-from theo.llmproxy import Proxy
+import theo.chat.agent as agent
+from theo.chat.links import NODE_LINK
+from theo.llm.llmproxy import Proxy
 from st.settings import load
 
 PROXY = Proxy("http://127.0.0.1:8000/llm", "https://api.example")     # the API pass-through, never called
@@ -176,7 +176,7 @@ def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp
 
 
 def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):
-    from theo import costs
+    from theo.llm import costs
     FakeClient.turns = [turn("Done.", 0.1)]
     s = agent.Sessions(PROXY).new(tmp_path, INDEX)
     done = collect(s, "Q?")[-1]
@@ -252,7 +252,7 @@ def test_tool_time_counts_overlapping_calls_once():
 def records(monkeypatch, tmp_path):
     """A fresh app.db and conversations folder; returns a function listing the answer records."""
     import st.conversation as C
-    from theo import costs
+    from theo.llm import costs
     monkeypatch.setattr(C, "CONV_DIR", tmp_path / "conversations")
     monkeypatch.setattr(C, "SESSIONS", tmp_path / "conversations" / ".sessions.json")
     monkeypatch.setattr(C, "HOOK_ERRORS", tmp_path / "hook-errors.log")
@@ -280,7 +280,7 @@ def test_an_unsaved_conversation_is_reported_with_the_hooks_error(records, tmp_p
     assert done["saved"] is False and done["error"] is None      # the answer itself is fine
     (r,) = records()
     assert r["outcome"] == "ok" and r["saved"] == 0 and "JSONDecodeError" in r["error"]
-    from theo import costs
+    from theo.llm import costs
     report = costs.problems(tmp_path)
     assert report["unsaved"] == 1 and report["problems"][0]["what"] == "Not saved"
 

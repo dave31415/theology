@@ -48,11 +48,13 @@ from st import settings as st_settings
 from st.errors import NotFound, NotReady
 from st.index import query as Q
 from st.paths import ROOT
-from theo import config, costs, llmcache, usage
-from theo.llmproxy import Proxy
+from theo import config
+from theo.llm import costs, llmcache
+from theo.chat import usage
+from theo.llm.llmproxy import Proxy
 from theo import log as theo_log
-from theo.links import activity, cited_ids, link_sources
-from theo.prefs import Prefs, describe, prompt_addition
+from theo.chat.links import activity, cited_ids, link_sources
+from theo.reader.prefs import Prefs, describe, prompt_addition
 
 STUDY_DIR = ROOT / "study"
 # An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
