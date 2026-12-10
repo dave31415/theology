@@ -744,3 +744,63 @@ body.resizing { cursor: col-resize; user-select: none; }
 /* A button that deletes something: quiet until pointed at */
 .btn.danger { color: var(--error); }
 .btn.danger:hover:not(:disabled), .btn.danger:focus-visible { border-color: var(--error); }
+/* ---- Maps (MapView): one bright atlas palette over the relief, the same in light and dark themes ---- */
+.map-view { display: flex; flex-direction: column; gap: 8px; }
+.map-box {
+  --map-sea: #b9d3e2; --map-halo: #fbf6ea; --map-ink: #000000; --map-coast: #8a7a5c;
+  --map-river: #5f8fb2; --map-sealabel: #3d6a8a; --map-accent: #8b1e1e; --map-hollow: #fffaf0;
+  flex: none; height: min(380px, 48vh); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  background: var(--map-sea);
+}
+.map-box .leaflet-container, .map-box.leaflet-container { background: var(--map-sea); font: inherit; }
+.map-coast { fill: none; stroke: var(--map-coast); stroke-width: 0.7; stroke-opacity: 0.8; }
+.map-lake { fill: var(--map-sea); fill-opacity: 1; stroke: var(--map-coast); stroke-width: 0.5; stroke-opacity: 0.8; }
+.map-river { fill: none; stroke: var(--map-river); stroke-width: 1.1; }
+.map-sea-label {
+  color: var(--map-sealabel); font: italic 0.72rem var(--serif);
+  text-align: center; white-space: nowrap; pointer-events: none; opacity: 0.9;
+}
+.map-place { stroke: var(--map-accent); stroke-width: 1.6; fill: var(--map-accent); fill-opacity: 1; cursor: pointer; }
+.map-place.probable { fill-opacity: 0.45; }
+.map-place.possible, .map-place.uncertain { fill: var(--map-hollow); fill-opacity: 1; stroke-dasharray: 2 2; }
+.map-place.region { fill-opacity: 0.25; stroke-dasharray: 4 3; }
+.map-place.chosen { stroke-width: 3.2; stroke: var(--map-ink); }
+.map-place.alternative { stroke: var(--map-coast); fill: var(--map-hollow); fill-opacity: 1; stroke-dasharray: 2 2; }
+.map-route { fill: none; stroke: var(--map-accent); stroke-width: 2; stroke-opacity: 0.75; stroke-dasharray: 6 4; }
+.leaflet-tooltip.map-label {
+  background: none; border: 0; box-shadow: none; padding: 0 2px; color: var(--map-ink);
+  font: 600 0.88rem var(--serif);
+  /* a solid pale outline (not a soft glow), so the label reads over any terrain */
+  text-shadow: -1px -1px 0 var(--map-halo), 1px -1px 0 var(--map-halo), -1px 1px 0 var(--map-halo),
+    1px 1px 0 var(--map-halo), 0 0 3px var(--map-halo), 0 0 4px var(--map-halo);
+}
+.leaflet-tooltip.map-label::before { display: none; }
+/* the full map in the side panel: larger labels than the small map in an answer */
+.map-view .leaflet-tooltip.map-label { font-size: 1.05rem; }
+.map-view .map-sea-label { font-size: 0.82rem; }
+.leaflet-tooltip.map-label.alt { color: #5a4e3a; font-style: italic; }
+.map-box .leaflet-control-attribution { background: rgba(255, 252, 245, 0.8); color: #5a4e3a; font-size: 0.65rem; }
+.map-box .leaflet-control-attribution a { color: #2f5f80; }
+.map-box .leaflet-bar a { background: #fffcf5; color: var(--map-ink); border-color: #d6cbb2; }
+.place-list { list-style: none; margin: 0; padding: 0; columns: 2 14rem; column-gap: 1.2rem; }
+.place-list li { break-inside: avoid; padding: 1px 0; line-height: 1.35; }
+.place-list li.chosen > .link-btn { font-weight: 600; }
+.place-list .dot {
+  display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-right: 0.35em;
+  border: 1.5px solid var(--accent); background: var(--accent); vertical-align: 0.05em;
+}
+.place-list .dot.probable { background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.place-list .dot.possible, .place-list .dot.uncertain { background: var(--surface); border-style: dashed; }
+.place-detail { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; background: var(--surface); }
+.place-detail h3 { margin: 0 0 4px; font: 600 1rem var(--serif); display: flex; align-items: center; gap: 6px; }
+.place-detail h3 .icon-btn { margin-left: auto; }
+.place-detail p { margin: 4px 0; }
+.place-refs { max-height: 7.5em; overflow-y: auto; }
+.map-note { margin-top: 4px; }
+/* A map inside an answer (a ```map block): small, with a link to the full one in the side panel */
+.map-card { margin: 1em 0; }
+.map-card figcaption {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px;
+}
+.map-card-title { font: 600 0.95rem var(--serif); }
+.map-card .map-box { height: min(300px, 40vh); }

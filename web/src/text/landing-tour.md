@@ -18,3 +18,15 @@ reads before it writes.
 Read the Bible in the King James Version or the Berean Standard Bible, with the commentaries
 and Spurgeon's sermons on each chapter listed beside it, or an AI summary of what the
 commentaries say. Ask a follow-up question about any passage or verse.
+
+### See it on a map
+
+![An answer on Paul's second missionary journey with a map of his route, and Acts 15 and Ramsay's St. Paul the Traveller open beside it](/landing/map.webp)
+![An answer on Paul's second missionary journey with a map of his route from Antioch through Asia Minor and Greece](/landing/map-phone.webp)
+
+Ask Theo to show something on a map, such as Paul's journeys, the route of the Exodus or where
+an event took place, and the answer includes one. Theo also draws a map on its own when the
+places are the point of a question, and offers one when they're only part of the story. The
+maps cover the lands of the Bible, from Spain to India, with mountains, valleys and deserts
+shown, and a place whose location is uncertain is marked as uncertain. Open the larger map
+beside the answer to see every verse that names a place and the other sites proposed for it.

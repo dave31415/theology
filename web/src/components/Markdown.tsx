@@ -1,8 +1,20 @@
+import { lazy, Suspense } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { linkScripture, useScriptureReady } from "../scripture";
+
+const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
+
+/** The text of a ```map block, if this <pre> is one. */
+function mapBlock(node: unknown): string | null {
+  type El = { tagName?: string; properties?: { className?: unknown }; children?: { value?: string }[] };
+  const code = (node as { children?: El[] } | undefined)?.children?.[0];
+  const cls = code?.properties?.className;
+  if (code?.tagName !== "code" || !Array.isArray(cls) || !cls.includes("language-map")) return null;
+  return (code.children ?? []).map((c) => c.value ?? "").join("");
+}
 
 /** What a link opens in the side panel, if anything: a passage (`#node:ID` in live answers,
  *  `…data/books/<file>#ID` in saved conversations), or a Bible reference ("bible:Rom. 8:28"). */
@@ -30,6 +42,16 @@ export function Markdown({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize]}
         components={{
+          // A ```map block (study/CLAUDE.md, mapSpec.ts) is drawn as a small map.
+          pre({ node, children }) {
+            const block = mapBlock(node);
+            if (block === null) return <pre>{children}</pre>;
+            return (
+              <Suspense fallback={<p className="muted small">Loading the map…</p>}>
+                <MapView source={block.trim()} compact onOpen={onPassage} />
+              </Suspense>
+            );
+          },
           a({ href, children }) {
             const id = passageId(href);
             if (id)

@@ -203,8 +203,37 @@ def _plain_links(markdown: str) -> str:
     return _INNER_LINK.sub(lambda m: re.sub(r"\\(.)", r"\1", m.group(1)), markdown)
 
 
+_MAP_BLOCK = re.compile(r"^```map[ \t]*\n(.*?)^```[ \t]*$", re.S | re.M)
+
+
+def _place_name(place_id: str) -> str:
+    """'antioch-1' -> 'Antioch', 'red-sea' -> 'Red Sea': OpenBible's IDs are its names."""
+    return " ".join(w.capitalize() for w in re.sub(r"-\d+$", "", place_id.strip()).split("-"))
+
+
+def _map_as_text(m: re.Match) -> str:
+    """A ```map block, which the app draws, as a line naming its places: a public page has no map."""
+    title, lines = "", []
+    for line in m.group(1).splitlines():
+        key, _, value = line.partition(":")
+        key = key.strip().lower()
+        if key == "title":
+            title = value.strip()
+        elif key in ("route", "places", "place"):
+            names = [_place_name(x) for x in re.split(r",|→|->", value) if x.strip()]
+            lines.append((" → " if key == "route" else ", ").join(names))
+        elif key == "passage":
+            lines.append(f"places named in {value.strip()}")
+    what = "; ".join(x for x in lines if x)
+    return f"*Map{': ' + title if title else ''}{' (' + what + ')' if what else ''}. Shown as a map in Theo.*\n"
+
+
+def _for_visitors(markdown: str) -> str:
+    return _MAP_BLOCK.sub(_map_as_text, _plain_links(markdown))
+
+
 def _description(answer: str, n: int = 200) -> str:
-    text = re.sub(r"[#*_`>\[\]]|\(#[^)]*\)", "", _plain_links(answer))
+    text = re.sub(r"[#*_`>\[\]]|\(#[^)]*\)", "", _for_visitors(answer))
     text = " ".join(text.split())
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
 
@@ -232,7 +261,7 @@ def page(p: dict, site: str) -> str:
         for i, t in enumerate(turns):
             if i:                                     # a follow-up: its question, then its answer
                 parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
-            parts.append(f'<div class="answer">\n{_md.render(_plain_links(t["answer"]))}</div>')
+            parts.append(f'<div class="answer">\n{_md.render(_for_visitors(t["answer"]))}</div>')
         body = "\n".join(parts)
         description, when = _description(turns[0]["answer"]), f"Answered by Theo on {_date(p['created'])}."
     return f"""<!DOCTYPE html>

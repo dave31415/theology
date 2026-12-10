@@ -101,6 +101,53 @@ def commentary(ref: str, user: User = Depends(current_user)):
         return []                                  # an index built before the passages table
 
 
+@router.get("/api/places")
+def places_in(ref: str = "", ids: str = ""):
+    """The places for a map in an answer (st.index.places): those with the given IDs
+    (comma-separated, in that order), then those a passage names. `missing` lists the IDs that
+    aren't places."""
+    from st.bible import parse
+    from st.index import places
+    want = [i.strip() for i in ids.split(",") if i.strip()]
+    if not want and not ref.strip():
+        raise HTTPException(400, "Give ids or ref")
+    try:
+        refs = parse(ref) if ref.strip() else []
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = Q.connect()
+        rows, missing = places.by_ids(db, want)
+        have = {p["id"] for p in rows}
+        rows += [p for p in (places.for_refs(db, refs) if refs else []) if p["id"] not in have]
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        rows, missing = [], want                   # an index built before the places table
+    for p in rows:
+        p["certainty"] = places.certainty(p["score"])
+    return {"places": rows, "missing": missing, "credit": places.CREDIT}
+
+
+@router.get("/api/place/{place_id}")
+def place(place_id: str, user: User = Depends(current_user)):
+    """One place: where it is thought to be, the other proposals, every verse naming it and its
+    Bible dictionary entries."""
+    from st.index import places
+    try:
+        p = places.get(Q.connect(hidden_for(user)), place_id)
+    except (NotReady, sqlite3.OperationalError):
+        p = None
+    if not p:
+        raise HTTPException(404, f"No place {place_id!r}")
+    p["certainty"] = places.certainty(p["score"])
+    for a in p["alternatives"]:
+        a["certainty"] = places.certainty(a["score"])
+    p["refs"] = [places.ref_text(*r) for r in p["refs"]]
+    p["credit"] = places.CREDIT
+    return p
+
+
 def _coverage(book_ords: list[int]) -> str:
     """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
     names = [DISPLAY[n] for n, _ in BOOKS]

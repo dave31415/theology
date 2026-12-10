@@ -664,3 +664,43 @@ export type RightNow = {
 export async function getRightNow(): Promise<RightNow> {
   return json(await fetch("/api/admin/now"));
 }
+
+// ---- Places in the Bible, for maps (st.index.places; OpenBible.info) ----
+
+export type Certainty = "certain" | "probable" | "possible" | "uncertain" | "not located";
+
+export interface MapPlace {
+  id: string;
+  name: string;
+  kind: string; // settlement, region, mountain, river, …
+  lon: number | null;
+  lat: number | null;
+  site: string | null; // the modern site it's identified with
+  score: number | null;
+  certainty: Certainty;
+  alternatives: { site: string; lon: number; lat: number; score: number; certainty?: Certainty }[];
+  verses: number;
+  here: [number, number][]; // [chapter, verse] where the passage names it
+}
+
+export interface PlaceDetail extends Omit<MapPlace, "here"> {
+  precision_m: number | null;
+  refs: string[]; // every verse naming it: "Acts 16:12"
+  dictionary: { id: string; work_id: string; name: string }[]; // name: "Easton"
+  credit: string;
+}
+
+/** The places for a map: those with these IDs, in order, then those a passage names. */
+export async function getPlaces(
+  ids: string[],
+  ref = "",
+): Promise<{ places: MapPlace[]; missing: string[]; credit: string }> {
+  const q = new URLSearchParams();
+  if (ids.length) q.set("ids", ids.join(","));
+  if (ref) q.set("ref", ref);
+  return json(await fetch(`/api/places?${q}`));
+}
+
+export async function getPlace(id: string): Promise<PlaceDetail> {
+  return json(await fetch(`/api/place/${encodeURIComponent(id)}`));
+}

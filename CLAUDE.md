@@ -70,9 +70,18 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search` and `bibles`. Run `uv run st --help`. `st server` is the lookup
+  `sources`, `verse`, `bible-search`, `bibles`, `places` and `place`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
+- `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
+  `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
+  puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the
+  agent writes a ```` ```map ```` block of place IDs (`study/CLAUDE.md` says when; parsed by
+  `web/src/mapSpec.ts`): a small map in the answer, a full one in the side panel
+  (`web/src/components/MapView.tsx`, Leaflet), drawn over the Bible lands only, on Natural Earth's
+  relief (`web/public/maps/biblical-relief.webp`) and coastlines (`biblical-world.json`), both built
+  by `web/scripts/basemap.py`, in the same bright colours in both themes. Credit OpenBible.info on
+  every map.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
