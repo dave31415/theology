@@ -29,14 +29,8 @@ import uuid
 from pathlib import Path
 
 from claude_agent_sdk import (
-    AssistantMessage,
     ClaudeSDKClient,
     ResultMessage,
-    StreamEvent,
-    TextBlock,
-    ToolResultBlock,
-    ToolUseBlock,
-    UserMessage,
 )
 
 from st import conversation
@@ -44,11 +38,11 @@ from theo.llm import costs, llmcache
 from theo.chat import usage
 from theo.llm.llmproxy import Proxy
 from theo import log as theo_log
-from theo.chat.links import activity
+from theo.chat.reply import Reply, covered, outcome_of
 from theo.reader.prefs import Prefs, describe, prompt_addition
 from theo.chat.options import READER, agent_options, alternatives_note
 from theo.chat.conversations import conversations_dir, saved_sessions
-from theo.chat.sources import citer, finish, open_index, tool_detail
+from theo.chat.sources import finish, open_index
 
 
 # After an answer, how long to wait for the Stop hook to have saved the conversation.
@@ -56,13 +50,6 @@ SAVE_WAIT = 3.0
 
 
 log = logging.getLogger("theo.agent")
-
-
-def _tool_result_text(block: ToolResultBlock) -> str:
-    c = block.content
-    if isinstance(c, str):
-        return c
-    return "\n".join(x.get("text", "") for x in (c or []) if isinstance(x, dict))
 
 
 class Session:
@@ -163,7 +150,44 @@ class Session:
         except Exception:                            # the record must never break an answer
             log.exception("answer record failed")
 
-    async def _ask(self, text: str, refresh: bool):  # noqa: C901
+    async def _start(self) -> None:
+        """Connect to the Claude Code process, starting a new one that resumes the conversation if
+        the last was shut down while idle."""
+        if self.connected:
+            return
+        if self.suspended:
+            self.client = ClaudeSDKClient(options=agent_options(self.proxy.url(self.key), self.conversation,
+                                                                self._append, self.hidden, self._reader,
+                                                                self.settings))
+            self.suspended = False
+            self.cost_total = 0.0       # the new process counts its cost from zero
+        await self.client.connect()
+        self.connected = True
+
+    def _finished(self, msg: ResultMessage) -> tuple[float | None, str | None]:
+        """Take in the agent's closing message: the conversation's ID and the chat's running cost.
+        Returns (this turn's cost, its error)."""
+        self.conversation = msg.session_id or self.conversation
+        theo_log.set_session(self.conversation)
+        if self.conversation:                 # its cached responses, deleted with it
+            with contextlib.suppress(Exception):
+                llmcache.tag(self.data_dir, self.id, self.conversation)
+        cost = None
+        if msg.total_cost_usd is not None:   # a running total for the whole chat
+            cost = max(0.0, msg.total_cost_usd - self.cost_total)
+            self.cost_total = msg.total_cost_usd
+        return cost, (msg.result or msg.subtype) if msg.is_error else None
+
+    def _log_usage(self, text: str, reply: Reply, cost: float | None, answer: str, report) -> None:
+        try:
+            usage.record(self.data_dir, conversation=self.conversation, question=text,
+                         prefs=self.prefs.model_dump() if self.prefs else None,
+                         cost=None if cost is None else max(0.0, cost), answer=answer,
+                         report=report, calls=reply.outputs, commands=reply.commands)
+        except Exception:                       # logging must never break an answer
+            log.exception("usage log failed")
+
+    async def _ask(self, text: str, refresh: bool):
         t0 = time.monotonic()
         wall0 = time.time()                   # to tell a conversation saved by this turn's Stop hook
         self.last_used = t0
@@ -173,108 +197,37 @@ class Session:
             await self._drain()
         self.questions.append(text)
         self.proxy.stats.start_turn(self.key, bypass=refresh)
-        if not self.connected:
-            if self.suspended:              # resume the conversation in a new process
-                self.client = ClaudeSDKClient(options=agent_options(self.proxy.url(self.key), self.conversation,
-                                                               self._append, self.hidden, self._reader,
-                                                               self.settings))
-                self.suspended = False
-                self.cost_total = 0.0       # the new process counts its cost from zero
-            await self.client.connect()
-            self.connected = True
+        await self._start()
         started = time.monotonic() - t0       # starting (or resuming) the Claude Code process
-        db = open_index(self.index_db, self.hidden)
-        commands: list[str] = []
-        answer: list[str] = []
-        calls: dict[str, str] = {}             # tool_use id -> Bash command
-        tool_start: dict[str, float] = {}      # tool_use id -> when the tool was asked for
-        tool_spans: list[tuple[float, float]] = []   # (start, end) of each tool call
-        tool_calls = 0
-        api_seconds, turns = None, None
-        outputs: list[tuple[str, str]] = []    # (command, output) for the usage log
-        hide = usage.StreamFilter()            # keeps the usage block out of the stream
-        cost, error = None, None
+        reply = Reply(open_index(self.index_db, self.hidden))
+        api_seconds, turns, cost, error = None, None, None, None
         await self.client.query(text)
         self.dirty = True          # until the whole response has been read
         async for msg in self.client.receive_response():
-            if isinstance(msg, StreamEvent):
-                ev = msg.event
-                if (msg.parent_tool_use_id is None and ev.get("type") == "content_block_delta"
-                        and ev.get("delta", {}).get("type") == "text_delta"):
-                    shown = hide.feed(ev["delta"]["text"])
-                    if shown:
-                        yield {"type": "text", "text": shown}
-            elif isinstance(msg, AssistantMessage):
-                for b in msg.content:
-                    if isinstance(b, ToolUseBlock):
-                        tool_start[b.id] = time.monotonic()
-                        tool_calls += 1
-                        if b.name == "Bash":
-                            commands.append(b.input.get("command", ""))
-                            calls[b.id] = b.input.get("command", "")
-                        if msg.parent_tool_use_id is None:
-                            answer = []            # text before a lookup is a progress note
-                            hide.reset()
-                            yield {"type": "reset"}
-                        yield {"type": "activity", "tool": b.name,
-                               "label": activity(b.name, b.input, citer(db)),
-                               "detail": tool_detail(b.input)}
-                    elif isinstance(b, TextBlock) and msg.parent_tool_use_id is None:
-                        if b.text.strip():
-                            answer.append(b.text.strip())
-            elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
-                for b in msg.content:
-                    if isinstance(b, ToolResultBlock):
-                        if b.tool_use_id in tool_start:
-                            tool_spans.append((tool_start.pop(b.tool_use_id), time.monotonic()))
-                        output = _tool_result_text(b)
-                        if b.tool_use_id in calls:
-                            outputs.append((calls[b.tool_use_id], output))
-                        yield {"type": "result", "detail": output[:600]}
-            elif isinstance(msg, ResultMessage):
-                self.conversation = msg.session_id or self.conversation
-                theo_log.set_session(self.conversation)
-                if self.conversation:                 # its cached responses, deleted with it
-                    with contextlib.suppress(Exception):
-                        llmcache.tag(self.data_dir, self.id, self.conversation)
+            if isinstance(msg, ResultMessage):
                 api_seconds = msg.duration_api_ms / 1000 if msg.duration_api_ms is not None else None
                 turns = msg.num_turns
-                if msg.total_cost_usd is not None:   # a running total for the whole chat
-                    cost = max(0.0, msg.total_cost_usd - self.cost_total)
-                    self.cost_total = msg.total_cost_usd
-                if msg.is_error:
-                    error = msg.result or msg.subtype
+                cost, error = self._finished(msg)
+            for ev in reply.read(msg):
+                yield ev
         self.dirty = False
         self.last_used = time.monotonic()
         cached = self.proxy.stats.summary(self.key)
-        tail = hide.flush()
+        tail = reply.hide.flush()
         if tail:
             yield {"type": "text", "text": tail}
-        shown_answer, report = usage.split_report("\n\n".join(answer))
-        if outputs and cached != "all":            # a replay from the cache was logged the first time
-            try:
-                usage.record(self.data_dir, conversation=self.conversation, question=text,
-                             prefs=self.prefs.model_dump() if self.prefs else None,
-                             cost=None if cost is None else max(0.0, cost), answer=shown_answer,
-                             report=report, calls=outputs, commands=commands)
-            except Exception:                       # logging must never break an answer
-                log.exception("usage log failed")
+        shown_answer, report = usage.split_report("\n\n".join(reply.answer))
+        if reply.outputs and cached != "all":      # a replay from the cache was logged the first time
+            self._log_usage(text, reply, cost, shown_answer, report)
         if cached == "all":
             cost = 0.0          # Claude Code prices replayed responses as if they were new
         # Where the time went: starting the process, the model (Claude Code's time waiting on the API),
         # the tools (st commands), and the rest (Claude Code's own work, hooks, the network).
         total = time.monotonic() - t0
         timing = {"total": round(total, 1), "start": round(started, 1), "model": round(api_seconds, 1)
-                  if api_seconds is not None else None, "tools": round(covered(tool_spans), 1), "turns": turns,
-                  "tool_calls": tool_calls}
-        if error:
-            outcome = "error"
-        elif self.interrupted:
-            outcome = "stopped"
-        elif not shown_answer.strip():
-            outcome = "empty"
-        else:
-            outcome = "ok"
+                  if api_seconds is not None else None, "tools": round(covered(reply.tool_spans), 1), "turns": turns,
+                  "tool_calls": reply.tool_calls}
+        outcome = outcome_of(error, self.interrupted, shown_answer)
         # The Stop hook saves the conversation once the answer is written; nothing reports its
         # failures, so check the file was written by this turn.
         saved = await saved_since(self.conversation, wall0) if outcome == "ok" and self.conversation else None
@@ -285,11 +238,12 @@ class Session:
         level = logging.INFO if outcome in ("ok", "stopped") else logging.WARNING
         log.log(level, "%s %s in %.1fs (model %ss, tools %.1fs, %d tool calls), $%s, cache %s%s",
                 self.proxy.keys.get(self.key, {}).get("kind", "answer"), outcome, total, timing["model"],
-                timing["tools"], tool_calls, "?" if cost is None else f"{cost:.3f}", cached,
+                timing["tools"], reply.tool_calls, "?" if cost is None else f"{cost:.3f}", cached,
                 f": {error}" if outcome == "error" else "")
         yield {"type": "done", "cost_usd": cost, "error": error if outcome == "error" else None,
                "cached": cached, "timing": timing, "conversation": self.conversation,
-               "settings": self.settings, "saved": saved, **finish(shown_answer, commands, db, outputs)}
+               "settings": self.settings, "saved": saved,
+               **finish(shown_answer, reply.commands, reply.db, reply.outputs)}
 
 
 async def saved_since(session_id: str, since: float) -> bool:
@@ -316,14 +270,3 @@ def hook_error(since: float) -> str | None:
     except OSError:
         return None
     return lines[-1] if lines else None
-
-
-def covered(spans: list[tuple[float, float]]) -> float:
-    """Seconds during which at least one span was running: tool calls made together overlap, and
-    adding up their times counted the overlap twice (so Model + Tools came to more than Total)."""
-    total, end = 0.0, float("-inf")
-    for a, b in sorted(spans):
-        if b > end:
-            total += b - max(a, end)
-            end = b
-    return total

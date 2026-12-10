@@ -11,6 +11,7 @@ from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, Text
 
 import theo.chat.session as agent
 import theo.chat.sessions as chats
+from theo.chat.reply import covered
 from theo.chat.links import NODE_LINK
 from theo.llm.llmproxy import Proxy
 from st.settings import load
@@ -244,9 +245,9 @@ def test_a_quiet_answer_sends_heartbeats():
 
 
 def test_tool_time_counts_overlapping_calls_once():
-    assert agent.covered([]) == 0
-    assert agent.covered([(0, 4), (1, 3), (2, 6), (10, 11)]) == 7      # 0–6 and 10–11
-    assert agent.covered([(5, 6), (0, 1)]) == 2
+    assert covered([]) == 0
+    assert covered([(0, 4), (1, 3), (2, 6), (10, 11)]) == 7      # 0–6 and 10–11
+    assert covered([(5, 6), (0, 1)]) == 2
 
 
 @pytest.fixture
