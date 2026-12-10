@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import llmcache
-from tests.theo_app import app, configure, state
+from tests.theo_app import app, configure, data_dir, state
 
 SSE = (b'event: message_start\ndata: {"type":"message_start"}\n\n'
        b'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}\n\n'
@@ -47,8 +47,7 @@ def test_complete():
 @pytest.fixture
 def proxy(tmp_path, monkeypatch):
     """The proxy with a temporary cache and a fake upstream that counts calls."""
-    monkeypatch.setattr(llmcache, "DB_PATH", tmp_path / "cache.db")
-    configure(monkeypatch, cache=True)
+    configure(monkeypatch, cache=True, data=tmp_path)
     calls = {"n": 0, "reply": SSE, "status": 200}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -82,7 +81,7 @@ def test_second_identical_request_is_replayed(proxy):
     state.proxy.stats.start_turn("s1")
     post(c)
     assert state.proxy.stats.summary("s1") == "all"
-    assert llmcache.info()["entries"] == 1 and llmcache.info()["hits"] == 2
+    assert llmcache.info(data_dir())["entries"] == 1 and llmcache.info(data_dir())["hits"] == 2
 
 
 def test_incomplete_or_failed_responses_are_not_stored(proxy):
@@ -92,7 +91,7 @@ def test_incomplete_or_failed_responses_are_not_stored(proxy):
     assert calls["n"] == 2
     calls["reply"], calls["status"] = b'{"error":"overloaded"}', 529
     post(c, question="q2"); post(c, question="q2")
-    assert calls["n"] == 4 and llmcache.info()["entries"] == 0
+    assert calls["n"] == 4 and llmcache.info(data_dir())["entries"] == 0
 
 
 def test_refresh_bypasses_and_replaces(proxy):
@@ -109,10 +108,10 @@ def test_cache_off(proxy, monkeypatch):
     c, calls = proxy
     configure(monkeypatch, cache=False)
     post(c); post(c)
-    assert calls["n"] == 2 and llmcache.info()["entries"] == 0
+    assert calls["n"] == 2 and llmcache.info(data_dir())["entries"] == 0
 
 
 def test_clear(proxy):
     c, _ = proxy
     post(c); post(c, question="q2")
-    assert llmcache.clear() == 2 and llmcache.info()["entries"] == 0
+    assert llmcache.clear(data_dir()) == 2 and llmcache.info(data_dir())["entries"] == 0

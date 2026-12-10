@@ -26,7 +26,6 @@ from pathlib import Path
 import yaml
 
 from st.model import Node, Work, slugify
-from st.paths import BOOKS_DIR, ROOT  # noqa: F401  (ROOT re-exported for older imports)
 
 
 HEADING = re.compile(r"^(#{1,6}) (.*?) \{#([\w.-]+)\}\s*$")
@@ -56,7 +55,7 @@ def _render(n: Node, depth: int) -> list[str]:
     return out
 
 
-def write_work(work: Work, books_dir: Path = BOOKS_DIR) -> Path:
+def write_work(work: Work, books_dir: Path) -> Path:
     for old in books_dir.glob(f"**/{work.id}"):       # the work may have changed category
         if (old / "_book.yaml").exists():
             shutil.rmtree(old)
@@ -116,13 +115,13 @@ def _parse_file(path: Path) -> list[tuple[str, dict, str]]:
     return [(nid, meta, "\n".join(body).strip()) for nid, meta, body in nodes]
 
 
-def work_dir(work_id: str, books_dir: Path = BOOKS_DIR) -> Path:
+def work_dir(work_id: str, books_dir: Path) -> Path:
     for p in books_dir.glob(f"**/{work_id}/_book.yaml"):
         return p.parent
     raise FileNotFoundError(f"No work {work_id!r} under {books_dir}")
 
 
-def read_work(work_id: str, books_dir: Path = BOOKS_DIR) -> Work:
+def read_work(work_id: str, books_dir: Path) -> Work:
     wdir = work_dir(work_id, books_dir)
     man = yaml.safe_load((wdir / "_book.yaml").read_text())
     root = Node(id=work_id, level="Work", title=man["title"])
@@ -160,5 +159,5 @@ def read_work(work_id: str, books_dir: Path = BOOKS_DIR) -> Work:
                 tags=man.get("tags") or [])
 
 
-def work_ids(books_dir: Path = BOOKS_DIR) -> list[str]:
+def work_ids(books_dir: Path) -> list[str]:
     return sorted(p.parent.name for p in books_dir.glob("**/_book.yaml"))

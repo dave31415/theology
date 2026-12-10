@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from st.index import query as Q
 from st.conversation import passages_read
 from theo.agent import _finish
-from tests.theo_app import app, state
+from tests.theo_app import app, configure, data_dir, index_db, state
 from theo.links import NODE_LINK, activity, cited_ids, link_sources
 
 
@@ -76,7 +76,7 @@ def test_activity_labels():
 
 
 def test_finish_links_real_source_lines():
-    db = Q.connect()
+    db = Q.connect(index_db())
     line = Q.source_line(db, "hc.ld1.q1")
     answer = f"Our only comfort is …\n\n**Sources**\n- {line}"
     out = _finish(answer, ["uv run st read hc.ld1.q1", "uv run st sources hc.ld1.q1 no.such.node"], db)
@@ -109,7 +109,7 @@ def test_conversation_names_are_checked():
 def test_refresh_checks_the_turn():
     sessions = state.sessions
     c = TestClient(app)
-    s = sessions.new()
+    s = sessions.new(data_dir(), index_db())
     s.questions = ["What is justification?"]
     r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "Something else"})
     assert r.status_code == 409
@@ -121,7 +121,7 @@ def test_refresh_checks_the_turn():
 def test_busy_chat_refuses_a_second_question():
     sessions = state.sessions
     c = TestClient(app)
-    s = sessions.new()
+    s = sessions.new(data_dir(), index_db())
     s.busy = True                       # as if a reply had just been claimed
     assert c.post(f"/api/sessions/{s.id}/messages", json={"text": "again"}).status_code == 409
     s.questions = ["q"]
@@ -282,7 +282,7 @@ def test_bible_outline():
 def test_passage_index():
     from st.bible import parse
     from st.index import passages
-    db = Q.connect()
+    db = Q.connect(index_db())
     rows = passages.on(db, parse("Rom 8:28"))
     ids = [r["node_id"] for r in rows]
     assert "calvin_romans.ch8.x9.v28" in ids               # his comment on 8:28 (CCEL Commentary div)
@@ -348,8 +348,7 @@ def test_library_endpoint():
 
 
 def test_feedback(tmp_path, monkeypatch):
-    import theo.routes.feedback as api
-    monkeypatch.setattr(api, "FEEDBACK_FILE", tmp_path / "feedback.md")
+    configure(monkeypatch, data=tmp_path)
     c = TestClient(app)
     r = c.post("/api/feedback", json={"kind": "content", "text": "Gill is missing.\nPlease add him.",
                                      "context": {"question": "Who wrote on Song of Songs?", "answer": "Henry…",
@@ -366,7 +365,7 @@ def test_feedback(tmp_path, monkeypatch):
 def test_no_index_is_503_and_unknown_node_is_404(tmp_path, monkeypatch):
     c = TestClient(app)
     assert c.get("/api/node/no.such.node").status_code == 404
-    monkeypatch.setattr(Q, "DB_PATH", tmp_path / "missing.db")
+    configure(monkeypatch, index_db=tmp_path / "missing.db")
     r = c.get("/api/library")
     assert r.status_code == 503 and "st index" in r.json()["detail"]
 
@@ -374,14 +373,14 @@ def test_no_index_is_503_and_unknown_node_is_404(tmp_path, monkeypatch):
 def test_library_is_kept_per_index_build_and_audience():
     from theo.routes import library
     state.library_cache.clear()
-    a = library.library_data(state.library_cache, frozenset())
-    assert library.library_data(state.library_cache, frozenset()) is a                       # kept
-    b = library.library_data(state.library_cache, frozenset({"hc"}))
+    a = library.library_data(index_db(), state.library_cache, frozenset())
+    assert library.library_data(index_db(), state.library_cache, frozenset()) is a                       # kept
+    b = library.library_data(index_db(), state.library_cache, frozenset({"hc"}))
     assert b is not a and "'hc'" not in str(b)                          # another audience, worked out anew
-    assert library.library_data(state.library_cache, frozenset()) is a                       # both kept side by side
+    assert library.library_data(index_db(), state.library_cache, frozenset()) is a                       # both kept side by side
     state.library_cache[("an-older-build", frozenset())] = {}
     state.library_cache.pop(next(k for k in state.library_cache if k[1] == frozenset({"hc"})))
-    library.library_data(state.library_cache, frozenset({"hc"}))                            # a miss drops older builds' figures
+    library.library_data(index_db(), state.library_cache, frozenset({"hc"}))                            # a miss drops older builds' figures
     assert all(k[0] != "an-older-build" for k in state.library_cache)
 
 

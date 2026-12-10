@@ -18,11 +18,15 @@ import hashlib
 import json
 import re
 import sqlite3
+from pathlib import Path
 from datetime import datetime, timezone
 
-from st.paths import DATA
 
-DB_PATH = DATA / "llm_cache.db"
+
+
+def db_file(data_dir: Path) -> Path:
+    """The database, in Theo's data folder (theo.settings: data)."""
+    return data_dir / "llm_cache.db"
 KEY_HEADERS = ("anthropic-version", "anthropic-beta")
 DATE_LINE = re.compile(r"Today's date is \d{4}-\d{2}-\d{2}\.?")
 
@@ -62,9 +66,9 @@ def complete(content_type: str, payload: bytes) -> bool:
     return True
 
 
-def _db() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DB_PATH)
+def _db(data_dir: Path) -> sqlite3.Connection:
+    db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(db_file(data_dir))
     db.execute("""CREATE TABLE IF NOT EXISTS responses (
         key TEXT PRIMARY KEY, model TEXT, content_type TEXT, body BLOB,
         created TEXT, hits INTEGER DEFAULT 0, last_hit TEXT, chat TEXT, conversation TEXT)""")
@@ -79,55 +83,55 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def get(k: str) -> tuple[str, bytes] | None:
-    with _db() as db:
+def get(data_dir: Path, k: str) -> tuple[str, bytes] | None:
+    with _db(data_dir) as db:
         row = db.execute("SELECT content_type, body FROM responses WHERE key=?", (k,)).fetchone()
         if row:
             db.execute("UPDATE responses SET hits=hits+1, last_hit=? WHERE key=?", (_now(), k))
     return (row[0], row[1]) if row else None
 
 
-def put(k: str, model: str, content_type: str, payload: bytes, chat: str | None = None) -> None:
+def put(data_dir: Path, k: str, model: str, content_type: str, payload: bytes, chat: str | None = None) -> None:
     """Store a response; chat: the Theo chat it was for (tagged with its conversation later)."""
-    with _db() as db:
+    with _db(data_dir) as db:
         db.execute("INSERT OR REPLACE INTO responses (key, model, content_type, body, created, chat) "
                    "VALUES (?, ?, ?, ?, ?, ?)", (k, model, content_type, payload, _now(), chat))
 
 
-def tag(chat: str, conversation: str) -> None:
+def tag(data_dir: Path, chat: str, conversation: str) -> None:
     """Mark a chat's cached responses as its conversation's, once the conversation's ID is known,
     so deleting the conversation deletes them (forget)."""
-    if not DB_PATH.exists():
+    if not db_file(data_dir).exists():
         return
-    with _db() as db:
+    with _db(data_dir) as db:
         db.execute("UPDATE responses SET conversation=? WHERE chat=? AND conversation IS NULL", (conversation, chat))
 
 
-def forget(conversation: str) -> int:
+def forget(data_dir: Path, conversation: str) -> int:
     """Remove a deleted conversation's cached responses (theo.forget). Returns how many."""
-    if not DB_PATH.exists():
+    if not db_file(data_dir).exists():
         return 0
-    with _db() as db:
+    with _db(data_dir) as db:
         return db.execute("DELETE FROM responses WHERE conversation=?", (conversation,)).rowcount
 
 
-def info() -> dict:
-    if not DB_PATH.exists():
-        return {"entries": 0, "bytes": 0, "hits": 0, "oldest": None, "newest": None, "path": str(DB_PATH)}
-    with _db() as db:
+def info(data_dir: Path) -> dict:
+    if not db_file(data_dir).exists():
+        return {"entries": 0, "bytes": 0, "hits": 0, "oldest": None, "newest": None, "path": str(db_file(data_dir))}
+    with _db(data_dir) as db:
         n, size, hits, oldest, newest = db.execute(
             "SELECT COUNT(*), COALESCE(SUM(LENGTH(body)),0), COALESCE(SUM(hits),0), "
             "MIN(created), MAX(created) FROM responses").fetchone()
     return {"entries": n, "bytes": size, "hits": hits, "oldest": oldest, "newest": newest,
-            "path": str(DB_PATH)}
+            "path": str(db_file(data_dir))}
 
 
-def clear() -> int:
+def clear(data_dir: Path) -> int:
     """Deletes every entry; returns how many there were."""
-    if not DB_PATH.exists():
+    if not db_file(data_dir).exists():
         return 0
-    n = info()["entries"]
-    DB_PATH.unlink()
+    n = info(data_dir)["entries"]
+    db_file(data_dir).unlink()
     return n
 
 

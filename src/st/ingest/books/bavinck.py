@@ -24,7 +24,7 @@ STUDY_Q = re.compile(r"^\s*(Study\s+)?Questions\s+for\s+Re\w*ections?\s*$", re.M
 
 
 def build(texts_dir: Path) -> Work:
-    path = catalog.path("bavinck")
+    path = catalog.path(texts_dir, "bavinck")
     pages = [normalize(t) for t in page_texts(path)]
     items = [i for i in outline(path) if re.match(r"^\d+\.", i.title)]
     root = Node(id="bavinck", level="Work", title="The Wonderful Works of God")

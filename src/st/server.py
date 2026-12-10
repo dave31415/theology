@@ -34,20 +34,20 @@ from st.settings import Settings
 from st.settings import load as load_settings
 
 
-def _preload() -> None:
-    """What a command would otherwise load: the search model and the vectors. (The modules are
-    loaded already: the `st server` command, which calls serve(), imports them all.)"""
+def _preload(index_db: Path) -> None:
+    """What a command would otherwise load: the search model and this index's vectors. (The modules
+    are loaded already: the `st server` command, which calls serve(), imports them all.)"""
     try:
-        V._load()
+        V._load(index_db)
         V.embed_query("warm up")
     except Exception as e:                    # no index or vectors yet: commands will say so
         print(f"st server: vectors not loaded ({e})", file=sys.stderr, flush=True)
 
 
-def _vectors_stamp() -> tuple:
+def _vectors_stamp(index_db: Path) -> tuple:
     """When the vectors were last written: a rebuilt index (st index, deploy/push-data.sh) is
     reloaded before the next command, so no command reads stale vectors."""
-    return tuple(p.stat().st_mtime if p.exists() else 0 for p in (V.OUT, V.VECS))
+    return tuple(p.stat().st_mtime if p.exists() else 0 for p in V.files(index_db))
 
 
 def _run(conn: socket.socket, app: typer.Typer, mine: Settings) -> None:
@@ -87,8 +87,8 @@ def serve(app: typer.Typer, settings: Settings, path: Path | None = None) -> Non
     """Answer `st` commands, each run with `app` (the commands, st.cli.app) in a fork of this process."""
     path = path or settings.socket
     t = time.monotonic()
-    _preload()
-    stamp = _vectors_stamp()
+    _preload(settings.index_db)
+    stamp = _vectors_stamp(settings.index_db)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -101,10 +101,10 @@ def serve(app: typer.Typer, settings: Settings, path: Path | None = None) -> Non
     try:
         while True:
             conn, _ = srv.accept()
-            if _vectors_stamp() != stamp:     # the index was rebuilt: load the new vectors
+            if _vectors_stamp(settings.index_db) != stamp:     # the index was rebuilt: load the new vectors
                 V._load.cache_clear()
-                _preload()
-                stamp = _vectors_stamp()
+                _preload(settings.index_db)
+                stamp = _vectors_stamp(settings.index_db)
             if os.fork() == 0:                # the child answers this command and exits
                 srv.close()
                 # A command's own subprocesses must report their exit status as usual.

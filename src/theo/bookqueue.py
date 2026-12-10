@@ -40,7 +40,11 @@ IMPROVEMENTS = ROOT / "improvements"
 QUEUE = IMPROVEMENTS / "book-queue.md"
 DECISIONS = ROOT / "data" / "book-decisions.yaml"   # in git and in the image
 CACHE = IMPROVEMENTS / ".book-queue-cache.json"
-PUBLIC_DOMAIN_BEFORE = date.today().year - 95      # US: published 95+ years ago (1931 in 2026)
+
+def public_domain_before() -> int:
+    """US: published 95+ years ago is public domain (before 1931, in 2026)."""
+    return date.today().year - 95
+
 
 PROMPT = """You read the "Beyond your library" section of an answer from a theology study assistant
 and list the written works it recommends reading or adding to the library.
@@ -102,7 +106,7 @@ def _parse(reply: str) -> list[dict]:
     return [b for b in books if isinstance(b, dict) and b.get("title")]
 
 
-async def _ask(text: str) -> list[dict]:
+async def _ask(data_dir: Path, text: str) -> list[dict]:
 
     opts = ClaudeAgentOptions(
         model=MODEL, system_prompt=PROMPT, tools=[], setting_sources=[], max_turns=1,
@@ -115,16 +119,16 @@ async def _ask(text: str) -> list[dict]:
             parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
         elif isinstance(msg, ResultMessage) and msg.usage:
             try:
-                costs.record({"kind": "book queue"}, MODEL, msg.usage)
+                costs.record(data_dir, {"kind": "book queue"}, MODEL, msg.usage)
             except Exception as e:             # no app database here: the cost goes unrecorded
                 log.info("cost not recorded: %r", e)
     return _parse("".join(parts))
 
 
-def extract(found: list[tuple[str, str]], ask=None) -> tuple[list[tuple[str, list[dict]]], int]:
+def extract(data_dir: Path, found: list[tuple[str, str]], ask=None) -> tuple[list[tuple[str, list[dict]]], int]:
     """Each section's works, asking the model only about sections not seen before. Returns
     [(date, works)] and how many sections were new."""
-    ask = ask or (lambda text: asyncio.run(_ask(text)))
+    ask = ask or (lambda text: asyncio.run(_ask(data_dir, text)))
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     out, new = [], 0
     for day, text in found:
@@ -182,7 +186,7 @@ class Work:
     def status(self) -> str:
         if self.year is None:
             return "unknown"
-        return "public domain (probably)" if self.year < PUBLIC_DOMAIN_BEFORE else "in copyright"
+        return "public domain (probably)" if self.year < public_domain_before() else "in copyright"
 
 
 def library_match(author: str, title: str) -> str | None:
@@ -265,7 +269,7 @@ def render(works: list[Work], sections_seen: int) -> str:
         "library\" sections. Don't edit: record decisions in `data/book-decisions.yaml`.*",
         "",
         "Works that answers recommend adding, most often first. \"Copyright\" is a guess from the "
-        f"year (US: published before {PUBLIC_DOMAIN_BEFORE}); check each before adding.",
+        f"year (US: published before {public_domain_before()}); check each before adding.",
         "",
         f"## To consider ({len(todo)})",
         "",
@@ -298,10 +302,10 @@ def render(works: list[Work], sections_seen: int) -> str:
     return "\n".join(out)
 
 
-def run(folder: Path | None = None, ask=None) -> tuple[Path, int, int, int]:
+def run(data_dir: Path, folder: Path | None = None, ask=None) -> tuple[Path, int, int, int]:
     """Build the queue. Returns (path, sections, new sections, works to consider)."""
     found = sections(folder or conversation.CONV_DIR)
-    per_section, new = extract(found, ask)
+    per_section, new = extract(data_dir, found, ask)
     decisions = yaml.safe_load(DECISIONS.read_text()) if DECISIONS.exists() else {}
     works = merge(per_section, decisions or {})
     IMPROVEMENTS.mkdir(exist_ok=True)

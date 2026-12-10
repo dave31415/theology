@@ -3,6 +3,7 @@ the public page."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -11,7 +12,7 @@ from st import licence
 from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
-from theo.routes.auth import app_settings, app_state, current_user
+from theo.routes.auth import app_data_dir, app_index_db, app_settings, app_state, current_user
 from theo.settings import Settings
 from theo.state import AppState
 from theo.routes.chat import _mine
@@ -20,13 +21,13 @@ from theo.routes.library import library_data
 router = APIRouter()
 
 
-def _site(request: Request) -> str:
-    return accounts.site_url() or str(request.base_url).rstrip("/")
+def _site(data_dir: Path, request: Request) -> str:
+    return accounts.site_url(data_dir) or str(request.base_url).rstrip("/")
 
 
-def _conversation(conversation: str, user: User) -> None:
+def _conversation(data_dir: Path, conversation: str, user: User) -> None:
     """Only a chat's own reader may publish from it."""
-    if not conversation or not _mine(conversation, user, accounts.chat_users()):
+    if not conversation or not _mine(conversation, user, accounts.chat_users(data_dir)):
         raise HTTPException(404, "No such conversation.")
 
 
@@ -35,9 +36,9 @@ NOT_YET = "This answer can't be found in the conversation yet. Try again in a mo
 
 @router.get("/api/public/preview")
 def preview(conversation: str, question: str, user: User = Depends(current_user),
-            settings: Settings = Depends(app_settings)):
+            settings: Settings = Depends(app_settings), data_dir: Path = Depends(app_data_dir)):
     """The questions a link to this answer would hold, the earlier ones first."""
-    _conversation(conversation, user)
+    _conversation(data_dir, conversation, user)
     turns = public.choose(settings.claude_home, conversation, question)
     if not turns:
         raise HTTPException(409, NOT_YET)
@@ -53,33 +54,34 @@ class Share(BaseModel):
 
 @router.post("/api/public")
 def share(req: Share, request: Request, user: User = Depends(current_user),
-          settings: Settings = Depends(app_settings)):
+          settings: Settings = Depends(app_settings), data_dir: Path = Depends(app_data_dir)):
     """Publish the conversation up to this answer, as the server's transcript has it."""
-    _conversation(req.conversation, user)
+    _conversation(data_dir, req.conversation, user)
     turns = public.choose(settings.claude_home, req.conversation, req.question, req.earlier, req.extended)
     if not turns:
         raise HTTPException(409, NOT_YET)
-    key = public.publish(turns, user.id or None, req.conversation)
+    key = public.publish(data_dir, turns, user.id or None, req.conversation)
     path = f"/pub/{key}"
-    return {"key": key, "path": path, "url": _site(request) + path}
+    return {"key": key, "path": path, "url": _site(data_dir, request) + path}
 
 
 @router.get("/api/public/mine")
-def mine(request: Request, conversation: str | None = None, user: User = Depends(current_user)):
+def mine(request: Request, conversation: str | None = None, user: User = Depends(current_user),
+         data_dir: Path = Depends(app_data_dir)):
     """The reader's own public links, newest first (those from one conversation, if given: each
     answer shows the link made under it)."""
-    site = _site(request)
+    site = _site(data_dir, request)
     return {"pages": [p | {"url": f"{site}/pub/{p['key']}"}
-                      for p in public.everyone(user.id or None, conversation)]}
+                      for p in public.everyone(data_dir, user.id or None, conversation)]}
 
 
 @router.delete("/api/public/{key}")
-def unpublish(key: str, user: User = Depends(current_user)):
+def unpublish(key: str, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """Take a public page down: its maker's, or any of them for the owner."""
-    p = public.get(key)
+    p = public.get(data_dir, key)
     if not p or not (user.is_owner or (user.id and p["user_id"] == user.id)):
         raise HTTPException(404, "No such public link.")
-    public.unpublish(key)
+    public.unpublish(data_dir, key)
     return {"ok": True}
 
 
@@ -91,26 +93,26 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 
 
 @router.get("/api/library/public")
-def library_public(state: AppState = Depends(app_state)):
+def library_public(state: AppState = Depends(app_state), index_db: Path = Depends(app_index_db)):
     """The Sources page's data for the front page (no sign-in): what any reader who isn't the
     owner sees, so the owner's own copies of copyrighted works aren't listed."""
     try:
-        return library_data(state.library_cache, frozenset(licence.hidden(False)))
+        return library_data(index_db, state.library_cache, frozenset(licence.hidden(False)))
     except NotReady as e:
         raise HTTPException(503, str(e))
 
 
 @router.get("/api/public/featured")
-def featured():
+def featured(data_dir: Path = Depends(app_data_dir)):
     """The front page's examples (no sign-in): public pages the owner chose in Admin."""
-    return {"pages": public.featured()}
+    return {"pages": public.featured(data_dir)}
 
 
 @router.get("/pub/{key}", include_in_schema=False)
-def page(key: str, request: Request):
+def page(key: str, request: Request, data_dir: Path = Depends(app_data_dir)):
     """The public page: no sign-in. Rendered from the snapshot, so it never changes."""
-    p = public.get(key, count=True)
+    p = public.get(data_dir, key, count=True)
     if not p:
         return HTMLResponse(NOT_FOUND, status_code=404, headers={"X-Robots-Tag": "noindex"})
-    return HTMLResponse(public.page(p, _site(request)), status_code=410 if p.get("deleted") else 200,
+    return HTMLResponse(public.page(p, _site(data_dir, request)), status_code=410 if p.get("deleted") else 200,
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})

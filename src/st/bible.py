@@ -14,9 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from st import catalog
-from st.paths import TEXTS
 
-BIBLES_DIR = TEXTS / "bibles"
 
 # id, file (under texts/bibles/), label, note — files, labels and notes come from catalog.yaml
 _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgnt", "lxx", "lxx_en"]
@@ -24,11 +22,11 @@ _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgn
 
 @lru_cache(maxsize=1)
 def versions() -> list[tuple[str, str, str, str]]:
-    """The Bibles, in display order: (id, file under texts/bibles/, label, note)."""
+    """The Bibles, in display order: (id, file under the texts folder, label, note)."""
     out = []
     for vid in _ORDER:
         e = catalog.bible(vid)
-        out.append((vid, str(catalog.bible_path(vid).relative_to(BIBLES_DIR)), e.label, e.note))
+        out.append((vid, catalog.bible_file(vid), e.label, e.note))
     return out
 
 
@@ -293,21 +291,22 @@ def lxx_psalm(ch: int, v: int | None = None) -> int:
     return ch - 1
 
 
-def load(version: str) -> dict:
+def load(texts: Path, version: str) -> dict:
     file = next(f for v, f, _, _ in versions() if v == version)
-    return json.loads((BIBLES_DIR / file).read_text(encoding="utf-8"))
+    return json.loads((texts / file).read_text(encoding="utf-8"))
 
 
-def verse_rows():
-    """(version, book_ord, book, chapter, verse, text) for every verse of every version."""
+def verse_rows(texts: Path):
+    """(version, book_ord, book, chapter, verse, text) for every verse of every version, read from
+    the texts folder."""
     order = {name: i for i, (name, _) in enumerate(BOOKS, 1)}
     for vid, file, _, _ in versions():
-        if not (BIBLES_DIR / file).exists():
+        if not (texts / file).exists():
             continue
         if file.endswith(".txt"):
-            yield from _vpl_rows(vid, BIBLES_DIR / file)
+            yield from _vpl_rows(vid, texts / file)
             continue
-        for b in load(vid)["books"]:
+        for b in load(texts, vid)["books"]:
             if b["name"] not in order:     # apocrypha in the Statenvertaling
                 continue
             for c in b["chapters"]:

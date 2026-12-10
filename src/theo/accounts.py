@@ -23,13 +23,13 @@ import json
 import re
 import secrets
 import sqlite3
+from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
-from st import paths
 
 ROLES = ("owner", "friend")
 STATUSES = ("trial", "approved")
@@ -96,8 +96,8 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def connect() -> sqlite3.Connection:
-    db_path = paths.DATA / "app.db"
+def connect(data_dir: Path) -> sqlite3.Connection:
+    db_path = data_dir / "app.db"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
@@ -134,12 +134,12 @@ def _check(username: str, name: str, password: str) -> tuple[str, str]:
 
 # ---------------------------------------------------------------------- users
 
-def create_user(username: str, name: str, password: str, role: str = "friend",
+def create_user(data_dir: Path, username: str, name: str, password: str, role: str = "friend",
                 status: str = "approved") -> User:
     if role not in ROLES or status not in STATUSES:
         raise AccountError(f"Unknown role {role!r} or status {status!r}")
     username, name = _check(username, name, password)
-    with connect() as db:
+    with connect(data_dir) as db:
         try:
             cur = db.execute("INSERT INTO users (username, name, password, role, created, status) "
                              "VALUES (?,?,?,?,?,?)",
@@ -149,8 +149,8 @@ def create_user(username: str, name: str, password: str, role: str = "friend",
         return User(cur.lastrowid, username, name, role, status)
 
 
-def authenticate(username: str, password: str) -> User | None:
-    with connect() as db:
+def authenticate(data_dir: Path, username: str, password: str) -> User | None:
+    with connect(data_dir) as db:
         row = db.execute("SELECT * FROM users WHERE username=? AND disabled=0", (username.strip(),)).fetchone()
     if not row:
         _hasher.hash(password)               # same time taken whether or not the user exists
@@ -162,50 +162,50 @@ def authenticate(username: str, password: str) -> User | None:
     return _user(row)
 
 
-def set_password(username: str, password: str) -> None:
+def set_password(data_dir: Path, username: str, password: str) -> None:
     """A new password; every device signed in to the account is signed out (a lost phone, say)."""
     if len(password) < 10:
         raise AccountError("Choose a password of at least 10 characters.")
-    with connect() as db:
+    with connect(data_dir) as db:
         if not db.execute("UPDATE users SET password=? WHERE username=?",
                           (_hasher.hash(password), username)).rowcount:
             raise AccountError(f"No user {username!r}")
         db.execute("DELETE FROM logins WHERE user_id=(SELECT id FROM users WHERE username=?)", (username,))
 
 
-def set_disabled(username: str, disabled: bool) -> None:
-    with connect() as db:
+def set_disabled(data_dir: Path, username: str, disabled: bool) -> None:
+    with connect(data_dir) as db:
         if not db.execute("UPDATE users SET disabled=? WHERE username=?", (int(disabled), username)).rowcount:
             raise AccountError(f"No user {username!r}")
         if disabled:
             db.execute("DELETE FROM logins WHERE user_id=(SELECT id FROM users WHERE username=?)", (username,))
 
 
-def username_of(user_id: int) -> str:
-    with connect() as db:
+def username_of(data_dir: Path, user_id: int) -> str:
+    with connect(data_dir) as db:
         row = db.execute("SELECT username FROM users WHERE id=?", (user_id,)).fetchone()
     if not row:
         raise AccountError(f"No user {user_id}")
     return row["username"]
 
 
-def set_status(user_id: int, status: str) -> None:
+def set_status(data_dir: Path, user_id: int, status: str) -> None:
     """Approve someone ("approved"), or put them back on the trial ("trial")."""
     if status not in STATUSES:
         raise AccountError(f"Unknown status {status!r}")
     # approving starts the daily allowance afresh: free questions don't count against the first day
     approved_at = _now().isoformat() if status == "approved" else None
-    with connect() as db:
+    with connect(data_dir) as db:
         if not db.execute("UPDATE users SET status=?, approved_at=? WHERE id=?",
                           (status, approved_at, user_id)).rowcount:
             raise AccountError(f"No user {user_id}")
 
 
-def set_limit(user_id: int, limit: int | None) -> None:
+def set_limit(data_dir: Path, user_id: int, limit: int | None) -> None:
     """Questions a day for this person once approved (None: the default, the admin page's Questions a day)."""
     if limit is not None and not 0 <= limit <= 1000:
         raise AccountError("A daily limit is between 0 and 1000 questions.")
-    with connect() as db:
+    with connect(data_dir) as db:
         if not db.execute("UPDATE users SET daily_limit=? WHERE id=?", (limit, user_id)).rowcount:
             raise AccountError(f"No user {user_id}")
 
@@ -215,23 +215,23 @@ def new_password() -> str:
     return "-".join("".join(secrets.choice(CODE_ALPHABET.lower()) for _ in range(4)) for _ in range(4))
 
 
-def users() -> list[sqlite3.Row]:
-    with connect() as db:
+def users(data_dir: Path) -> list[sqlite3.Row]:
+    with connect(data_dir) as db:
         return db.execute("SELECT id, username, name, role, created, disabled, last_seen FROM users ORDER BY id").fetchall()
 
 
-def recently_active(hours: int = 24) -> list[dict]:
+def recently_active(data_dir: Path, hours: int = 24) -> list[dict]:
     """Accounts seen in the last `hours`, most recent first, with their questions in that time."""
     since = (_now() - timedelta(hours=hours)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         return [dict(r) for r in db.execute("""
             SELECT u.id, u.username, u.name, u.last_seen,
                    (SELECT count(*) FROM questions q WHERE q.user_id = u.id AND q.at > ?) AS questions
             FROM users u WHERE u.last_seen > ? ORDER BY u.last_seen DESC""", (since, since))]
 
 
-def owner() -> User | None:
-    with connect() as db:
+def owner(data_dir: Path) -> User | None:
+    with connect(data_dir) as db:
         return _user(db.execute("SELECT * FROM users WHERE role='owner' AND disabled=0 ORDER BY id").fetchone())
 
 
@@ -242,13 +242,13 @@ def _code(token: str) -> str:
     return "".join(token.split()).replace("-", "").upper()
 
 
-def invite(role: str = "friend", note: str = "", days: int = INVITE_DAYS) -> str:
+def invite(data_dir: Path, role: str = "friend", note: str = "", days: int = INVITE_DAYS) -> str:
     """A new invitation; returns its code, e.g. 7KQM-X4TP (shown once: only its hash is kept)."""
     if role not in ROLES:
         raise AccountError(f"Unknown role {role!r}")
     raw = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
     token = f"{raw[:4]}-{raw[4:]}"
-    with connect() as db:
+    with connect(data_dir) as db:
         db.execute("INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)",
                    (_hash(_code(token)), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat()))
     return token
@@ -260,22 +260,22 @@ def _invite_row(db, token: str):
             or db.execute("SELECT * FROM invites WHERE token=?", (_hash(token),)).fetchone())
 
 
-def invitation(token: str) -> sqlite3.Row | None:
+def invitation(data_dir: Path, token: str) -> sqlite3.Row | None:
     """The invitation, if it can still be used."""
-    with connect() as db:
+    with connect(data_dir) as db:
         row = _invite_row(db, token)
     if not row or row["used_by"] is not None or row["expires"] < _now().isoformat():
         return None
     return row
 
 
-def accept(token: str, username: str, name: str, password: str) -> User:
+def accept(data_dir: Path, token: str, username: str, name: str, password: str) -> User:
     """A new account from an invitation: approved from the start (no trial)."""
-    inv = invitation(token)
+    inv = invitation(data_dir, token)
     if not inv:
         raise AccountError("This invitation has expired or has already been used.")
-    user = create_user(username, name, password, inv["role"], "approved")
-    with connect() as db:
+    user = create_user(data_dir, username, name, password, inv["role"], "approved")
+    with connect(data_dir) as db:
         db.execute("UPDATE invites SET used_by=? WHERE token=?", (user.id, inv["token"]))
     return user
 
@@ -289,21 +289,21 @@ STREET_WORDS = {"street", "st", "str", "avenue", "ave", "av", "road", "rd", "lan
                 "boulevard", "blvd", "way", "place", "pl", "court", "ct", "terrace", "ter"}
 
 
-def setting(key: str, default: str = "") -> str:
-    with connect() as db:
+def setting(data_dir: Path, key: str, default: str = "") -> str:
+    with connect(data_dir) as db:
         row = db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
     return row["value"] if row else default
 
 
-def set_setting(key: str, value: str) -> None:
-    with connect() as db:
+def set_setting(data_dir: Path, key: str, value: str) -> None:
+    with connect(data_dir) as db:
         db.execute("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                    (key, value))
 
 
-def signup_question() -> tuple[str, str]:
+def signup_question(data_dir: Path) -> tuple[str, str]:
     """(question, answer); sign-up is open only when there is an answer."""
-    return setting("signup_question") or DEFAULT_QUESTION, setting("signup_answer")
+    return setting(data_dir, "signup_question") or DEFAULT_QUESTION, setting(data_dir, "signup_answer")
 
 
 # Limits the owner sets on the admin page (Settings), kept in the settings table; these are the
@@ -334,16 +334,16 @@ LIMITS: dict[str, dict] = {
 }
 
 
-def limit(key: str) -> int:
+def limit(data_dir: Path, key: str) -> int:
     """A limit's current value (LIMITS)."""
     spec = LIMITS[key]
     try:
-        return int(setting(key) or spec["default"])
+        return int(setting(data_dir, key) or spec["default"])
     except ValueError:
         return spec["default"]
 
 
-def set_limits(values: dict[str, int]) -> None:
+def set_limits(data_dir: Path, values: dict[str, int]) -> None:
     for key, value in values.items():
         spec = LIMITS.get(key)
         if not spec:
@@ -351,18 +351,18 @@ def set_limits(values: dict[str, int]) -> None:
         if not spec["min"] <= int(value) <= spec["max"]:
             raise AccountError(f"{spec['label']} must be between {spec['min']} and {spec['max']}.")
     for key, value in values.items():
-        set_setting(key, str(int(value)))
+        set_setting(data_dir, key, str(int(value)))
 
 
-def limits() -> list[dict]:
+def limits(data_dir: Path) -> list[dict]:
     """Every limit with its value, for the admin page."""
-    return [{"key": k, **spec, "value": limit(k)} for k, spec in LIMITS.items()]
+    return [{"key": k, **spec, "value": limit(data_dir, k)} for k, spec in LIMITS.items()]
 
 
-def site_url() -> str:
+def site_url(data_dir: Path) -> str:
     """Theo's own address, for invitation links made outside a browser (`theo invite`); set on the
     admin page (filled in from the browser the first time the owner opens it)."""
-    return setting("site_url").rstrip("/")
+    return setting(data_dir, "site_url").rstrip("/")
 
 
 def _plain(answer: str) -> str:
@@ -377,9 +377,9 @@ def answer_matches(given: str, expected: str) -> bool:
     return bool(_plain(expected)) and _plain(given) == _plain(expected)
 
 
-def sign_up(email: str, name: str, password: str, answer: str) -> User:
+def sign_up(data_dir: Path, email: str, name: str, password: str, answer: str) -> User:
     """A new account on the trial; the email address is its username."""
-    question, expected = signup_question()
+    question, expected = signup_question(data_dir)
     if not expected:
         raise AccountError("Sign-up isn't open. Ask for an invitation instead.")
     if not answer_matches(answer, expected):
@@ -388,7 +388,7 @@ def sign_up(email: str, name: str, password: str, answer: str) -> User:
     if not EMAIL.match(email):
         raise AccountError("Please give your email address.")
     try:
-        return create_user(email, name, password, "friend", "trial")
+        return create_user(data_dir, email, name, password, "friend", "trial")
     except AccountError as e:
         if "taken" in str(e):
             raise AccountError("There's already an account with that email address. Sign in instead.") from None
@@ -404,27 +404,27 @@ PREF_KEYS = ("answer", "profile")
 PREFS_MAX = 4000                         # bytes of JSON: a few choices, never free text
 
 
-def prefs(user_id: int) -> dict | None:
+def prefs(data_dir: Path, user_id: int) -> dict | None:
     """This reader's saved answer settings, or None if they haven't any yet."""
-    with connect() as db:
+    with connect(data_dir) as db:
         row = db.execute("SELECT value FROM prefs WHERE user_id=?", (user_id,)).fetchone()
     return json.loads(row["value"]) if row else None
 
 
-def set_prefs(user_id: int, value: dict) -> None:
+def set_prefs(data_dir: Path, user_id: int, value: dict) -> None:
     kept = {k: value[k] for k in PREF_KEYS if isinstance(value.get(k), dict)}
     text = json.dumps(kept, ensure_ascii=False)
     if len(text.encode()) > PREFS_MAX:
         raise AccountError("Those settings are too large.")
-    with connect() as db:
+    with connect(data_dir) as db:
         db.execute("INSERT INTO prefs VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET value=excluded.value, "
                    "updated=excluded.updated", (user_id, text, _now().isoformat()))
 
 
-def adopts_browser_prefs(user_id: int) -> bool:
+def adopts_browser_prefs(data_dir: Path, user_id: int) -> bool:
     """An account from before answer settings moved to the server, with none saved yet: it takes
     the ones its browser has (once). A newer account starts from the defaults."""
-    with connect() as db:
+    with connect(data_dir) as db:
         if db.execute("SELECT 1 FROM prefs WHERE user_id=?", (user_id,)).fetchone():
             return False
         row = db.execute("SELECT created FROM users WHERE id=?", (user_id,)).fetchone()
@@ -445,42 +445,42 @@ EVENT_KINDS = {
 EVENT_DAYS = 90
 
 
-def record_event(kind: str, address: str = "", who: str = "", detail: str = "") -> None:
+def record_event(data_dir: Path, kind: str, address: str = "", who: str = "", detail: str = "") -> None:
     """Log a sign-up, a refused sign-up (detail: why, and a wrong answer as given), a failed
     sign-in or invitation code, or an address blocked for too many failures."""
-    with connect() as db:
+    with connect(data_dir) as db:
         db.execute("DELETE FROM auth_events WHERE at < ?", ((_now() - timedelta(days=EVENT_DAYS)).isoformat(),))
         db.execute("INSERT INTO auth_events VALUES (?,?,?,?,?)",
                    (_now().isoformat(), kind, address[:64], who.strip()[:200], detail[:300]))
 
 
-def events(days: int = 30, most: int = 200) -> list[dict]:
+def events(data_dir: Path, days: int = 30, most: int = 200) -> list[dict]:
     """The latest sign-up and sign-in events, newest first."""
     since = (_now() - timedelta(days=days)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         rows = db.execute("SELECT * FROM auth_events WHERE at > ? ORDER BY at DESC LIMIT ?", (since, most)).fetchall()
     return [dict(r) | {"label": EVENT_KINDS.get(r["kind"], r["kind"])} for r in rows]
 
 
 # ---------------------------------------------------------------------- logins
 
-def login(user: User) -> str:
+def login(data_dir: Path, user: User) -> str:
     """A new login token for the cookie."""
     token = secrets.token_urlsafe(32)
-    with connect() as db:
+    with connect(data_dir) as db:
         db.execute("DELETE FROM logins WHERE expires < ?", (_now().isoformat(),))
         db.execute("INSERT INTO logins VALUES (?,?,?,?)", (_hash(token), user.id, _now().isoformat(),
                                                           (_now() + timedelta(days=LOGIN_DAYS)).isoformat()))
     return token
 
 
-def user_for(token: str | None) -> User | None:
+def user_for(data_dir: Path, token: str | None) -> User | None:
     """The signed-in user, extending the login to LOGIN_DAYS from now (at most once a day), so
     someone who keeps using Theo stays signed in."""
     if not token:
         return None
     now = _now()
-    with connect() as db:
+    with connect(data_dir) as db:
         row = db.execute("SELECT u.*, l.expires AS login_expires FROM logins l JOIN users u ON u.id = l.user_id "
                          "WHERE l.token=? AND l.expires > ? AND u.disabled=0",
                          (_hash(token), now.isoformat())).fetchone()
@@ -492,53 +492,53 @@ def user_for(token: str | None) -> User | None:
     return _user(row)
 
 
-def logout(token: str | None) -> None:
+def logout(data_dir: Path, token: str | None) -> None:
     if token:
-        with connect() as db:
+        with connect(data_dir) as db:
             db.execute("DELETE FROM logins WHERE token=?", (_hash(token),))
 
 
 # ---------------------------------------------------------------------- chats and quotas
 
-def record_chat(conversation: str, user: User) -> None:
-    with connect() as db:
+def record_chat(data_dir: Path, conversation: str, user: User) -> None:
+    with connect(data_dir) as db:
         db.execute("INSERT OR IGNORE INTO chats VALUES (?,?,?)", (conversation, user.id, _now().isoformat()))
 
 
-def chat_users() -> dict[str, int]:
+def chat_users(data_dir: Path) -> dict[str, int]:
     """Claude Code session ID -> the user it belongs to."""
-    with connect() as db:
+    with connect(data_dir) as db:
         return dict(db.execute("SELECT conversation, user_id FROM chats").fetchall())
 
 
-def trial_questions() -> int:
+def trial_questions(data_dir: Path) -> int:
     """Free questions for someone who signed up, before the owner approves them."""
-    return limit("trial_questions")
+    return limit(data_dir, "trial_questions")
 
 
-def daily_limit(user: User) -> int | None:
+def daily_limit(data_dir: Path, user: User) -> int | None:
     """Questions a day once approved (None: no limit): the person's own limit, or else the
     default set on the admin page. The owner has none."""
     if user.is_owner:
         return None
-    return user.own_limit if user.own_limit is not None else limit("daily_questions")
+    return user.own_limit if user.own_limit is not None else limit(data_dir, "daily_questions")
 
 
-def allowance(user: User) -> dict:
+def allowance(data_dir: Path, user: User) -> dict:
     """What the user may still ask: {"kind": "none" | "trial" | "daily", "used", "limit"}. On the
     trial, questions are counted over all time; once approved, over the last 24 hours, but not
     from before the approval (the free questions don't use up the first day)."""
     if user.is_owner:
-        return {"kind": "none", "used": questions_today(user), "limit": None}
+        return {"kind": "none", "used": questions_today(data_dir, user), "limit": None}
     if user.status == "trial":
-        return {"kind": "trial", "used": questions_in(user, 36500), "limit": trial_questions()}
-    return {"kind": "daily", "used": _questions_toward_today(user), "limit": daily_limit(user)}
+        return {"kind": "trial", "used": questions_in(data_dir, user, 36500), "limit": trial_questions(data_dir)}
+    return {"kind": "daily", "used": _questions_toward_today(data_dir, user), "limit": daily_limit(data_dir, user)}
 
 
-def people() -> list[dict]:
+def people(data_dir: Path) -> list[dict]:
     """Every account for the admin page, with its questions and whether it waits for approval."""
-    day, trial = (_now() - timedelta(days=1)).isoformat(), trial_questions()
-    with connect() as db:
+    day, trial = (_now() - timedelta(days=1)).isoformat(), trial_questions(data_dir)
+    with connect(data_dir) as db:
         rows = db.execute("""
             SELECT u.id, u.username, u.name, u.role, u.status, u.disabled, u.created, u.last_seen,
                    u.daily_limit,
@@ -549,15 +549,15 @@ def people() -> list[dict]:
             for r in rows]
 
 
-def questions_today(user: User) -> int:
-    return questions_in(user, 1)
+def questions_today(data_dir: Path, user: User) -> int:
+    return questions_in(data_dir, user, 1)
 
 
-def _questions_toward_today(user: User) -> int:
+def _questions_toward_today(data_dir: Path, user: User) -> int:
     """Questions in the last 24 hours since the account was approved (all of them, for an account
     approved from the start)."""
     since = (_now() - timedelta(days=1)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         row = db.execute("SELECT approved_at FROM users WHERE id=?", (user.id,)).fetchone()
         if row and row["approved_at"] and row["approved_at"] > since:
             since = row["approved_at"]
@@ -565,15 +565,15 @@ def _questions_toward_today(user: User) -> int:
                           (user.id, since)).fetchone()[0]
 
 
-def questions_in(user: User, days: int) -> int:
+def questions_in(data_dir: Path, user: User, days: int) -> int:
     """Questions (answers, Go deepers, refreshes) the user asked in the last `days` days."""
     since = _now() - timedelta(days=days)
-    with connect() as db:
+    with connect(data_dir) as db:
         return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
                           (user.id, since.isoformat())).fetchone()[0]
 
 
-def use_question(user: User, kind: str) -> None:
+def use_question(data_dir: Path, user: User, kind: str) -> None:
     """Count one question (an answer, Go deeper or a refresh) against the user's quota."""
-    with connect() as db:
+    with connect(data_dir) as db:
         db.execute("INSERT INTO questions VALUES (?,?,?)", (user.id, _now().isoformat(), kind))

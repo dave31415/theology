@@ -24,9 +24,8 @@ import yaml
 
 from st.bible import BOOKS, parse
 from st.index.places import ref_text
-from st.paths import ROOT, TEXTS
+from st.paths import ROOT
 
-PEOPLE = TEXTS / "people"
 CORRECTIONS = ROOT / "data" / "genealogy.yaml"
 CREDIT = "People: Theographic Bible Metadata (CC BY-SA 4.0)"
 KINDS = ("parent", "spouse", "sibling")
@@ -78,7 +77,7 @@ def _ref_texts(refs: list[str]) -> list[str]:
     return [str(r) for ref in refs for r in parse(ref)]
 
 
-def build(db: sqlite3.Connection, folder: Path = PEOPLE, corrections: Path = CORRECTIONS) -> int:  # noqa: C901
+def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS) -> int:  # noqa: C901
     """(Re)build the people tables from texts/people/ and data/genealogy.yaml. Returns how many
     people; 0 if the data hasn't been fetched (st fetch). A correction naming someone who isn't
     there is an error, so a typo can't pass unnoticed."""

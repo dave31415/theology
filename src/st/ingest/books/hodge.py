@@ -100,7 +100,7 @@ def heading_keys(title: str, number: str) -> set[str]:
 def build(texts_dir: Path) -> Work:
     root = Node(id="hodge", level="Work", title="Systematic Theology")
     for vol in VOLUMES:
-        path = catalog.path("hodge", f"vol{vol}")
+        path = catalog.path(texts_dir, "hodge", f"vol{vol}")
         pages = page_texts(path)
         items = outline(path)
         index_page = next(i.page for i in items if i.title == PRINT_INDEX)

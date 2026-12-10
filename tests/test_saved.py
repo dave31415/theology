@@ -7,10 +7,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from st import conversation
-from theo import accounts, costs, forget, saved
+from theo import costs, forget, saved
 from theo import summarize as summarizer
 from theo.agent import open_index
-from tests.theo_app import app, configure
+from tests.theo_app import app, configure, data_dir, index_db
 from theo import settings as theo_settings
 
 SID = "aaaaaaaa-2222-3333-4444-555555555555"
@@ -45,7 +45,7 @@ def claude_home():
 
 @pytest.fixture(autouse=True)
 def setup(monkeypatch, tmp_path):
-    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
+    configure(monkeypatch, data=tmp_path)
     configure(monkeypatch, claude_home=tmp_path / "claude")
     monkeypatch.setattr(conversation, "CONV_DIR", tmp_path / "conversations")
     monkeypatch.setattr(conversation, "SESSIONS", tmp_path / "conversations" / ".sessions.json")
@@ -73,7 +73,7 @@ def setup(monkeypatch, tmp_path):
     (d / "2026-12-08-what-is-our-only-comfort.md").write_text("# What is our only comfort?\n")
     conversation.SESSIONS.write_text(json.dumps({SID: "2026-12-08-what-is-our-only-comfort.md"}))
     conversation.SETTINGS.write_text(json.dumps({SID: [[["Bible", "KJV"]], None, None]}))
-    with costs.connect() as db:
+    with costs.connect(data_dir()) as db:
         for at, total, cost, outcome in (("2026-12-08T10:01:00+00:00", 41.0, 0.20, "ok"),
                                          ("2026-12-08T10:07:00+00:00", 95.0, 0.50, "ok"),
                                          ("2026-12-08T10:10:30+00:00", 3.0, 0.01, "stopped")):
@@ -83,7 +83,7 @@ def setup(monkeypatch, tmp_path):
 
 
 def test_each_question_as_the_chat_showed_it():
-    first, second = saved.turns(claude_home(), SID, open_index())
+    first, second = saved.turns(data_dir(), claude_home(), SID, open_index(index_db()))
     assert first["question"] == "What is our only comfort?"
     assert first["answer"].startswith("That we belong to Christ.") and "(#node:hc.ld1.q1)" in first["answer"]
     assert first["extended"] == "The thorough version."                 # Go deeper, folded in
@@ -94,7 +94,7 @@ def test_each_question_as_the_chat_showed_it():
     assert first["timing"]["total"] == 41.0 and first["cost"] == pytest.approx(0.70)
     assert first["settings"] == [["Bible", "KJV"]] and first["terse"] is None
     assert second["question"] == "And then?" and second["error"] == "The answer was stopped."
-    assert saved.turns(claude_home(), "no-such-session", None) is None                # transcript gone: the Markdown
+    assert saved.turns(data_dir(), claude_home(), "no-such-session", None) is None                # transcript gone: the Markdown
 
 
 def test_a_terse_version_is_kept_with_the_conversation(monkeypatch):
@@ -109,5 +109,5 @@ def test_a_terse_version_is_kept_with_the_conversation(monkeypatch):
     got = c.get("/api/conversations/2026-12-08-what-is-our-only-comfort.md").json()
     assert got["session"] == SID and got["markdown"].startswith("# What is our only comfort?")
     assert got["turns"][0]["terse"] == {"text": "Belonging to Christ [HC Q. 1].", "unverified": []}
-    removed = forget.delete(conversation.CONV_DIR / "2026-12-08-what-is-our-only-comfort.md", SID, claude_home())
-    assert removed["terse"] == 1 and summarizer.kept(SID) == {}
+    removed = forget.delete(data_dir(), conversation.CONV_DIR / "2026-12-08-what-is-our-only-comfort.md", SID, claude_home())
+    assert removed["terse"] == 1 and summarizer.kept(data_dir(), SID) == {}

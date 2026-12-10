@@ -193,7 +193,7 @@ class _Reader:
 def build(texts_dir: Path) -> Work:
     r = _Reader()
     for role in (None, "vol2", "vol3"):
-        doc = html.parse(str(catalog.path("strong", role)), html.HTMLParser(encoding="utf-8")).getroot()
+        doc = html.parse(str(catalog.path(texts_dir, "strong", role)), html.HTMLParser(encoding="utf-8")).getroot()
         r.node = None                       # each volume starts with Gutenberg's own pages
         r.walk(doc.find("body"))
     r.finish()

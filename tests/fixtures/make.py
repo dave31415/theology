@@ -18,6 +18,7 @@ from pathlib import Path
 from st import catalog
 from st.books import read_work, write_work
 from st.model import PAGE_MARKER
+from st.settings import load
 
 HERE = Path(__file__).resolve().parent
 WORDS = 120
@@ -70,26 +71,27 @@ def prune(node, roots: list[str]) -> bool:
 
 
 def main() -> None:
+    settings = load()                      # the real library, which the fixtures are cut from
     books = HERE / "books"
     shutil.rmtree(books, ignore_errors=True)
     for wid, roots in KEEP.items():
-        work = read_work(wid)
+        work = read_work(wid, settings.books_dir)
         work.root.children = [c for c in work.root.children if prune(c, roots)]
         write_work(work, books)
-    src = json.loads(catalog.bible_path("kjv").read_text())
+    src = json.loads((settings.texts / catalog.bible_file("kjv")).read_text())
     bible = {"translation": src.get("translation", "KJV"), "books": []}
     for b in src["books"]:
         if b["name"] in BIBLE:
             bible["books"].append({"name": b["name"], "chapters": [
                 c for c in b["chapters"] if c["chapter"] in BIBLE[b["name"]]]})
-    out = HERE / "texts" / catalog.bible_path("kjv").relative_to(catalog.TEXTS)
+    out = HERE / "texts" / catalog.bible_file("kjv")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(bible, ensure_ascii=False, indent=0))
-    people()
+    people(settings.texts)
 
 
-def people() -> None:
-    src = catalog.TEXTS / "people"
+def people(texts: Path) -> None:
+    src = texts / "people"
     records = json.loads((src / "Theographic_People.json").read_text())
     keep = {r["id"] for r in records if r["fields"]["personLookup"] in PEOPLE}
     verses = [v for v in json.loads((src / "Theographic_Verses.json").read_text())

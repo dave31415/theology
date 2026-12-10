@@ -16,14 +16,13 @@ from st.settings import load
 
 @pytest.fixture(scope="module")
 def db():
-    return Q.connect()
+    return Q.connect(load().index_db)
 
 
 # ------------------------------------------------------------------ the master copy
 
 def test_write_then_read_gives_the_same_tree(tmp_path):
-    from st.paths import BOOKS_DIR
-    work = read_work("hodge", BOOKS_DIR)
+    work = read_work("hodge", load().books_dir)
     write_work(work, tmp_path)
     again = read_work("hodge", tmp_path)
     flat = lambda w: [(n.id, n.level, n.number, n.title, n.text, n.page_start, n.page_end) for n in w.root.walk()]
@@ -177,7 +176,7 @@ def test_citation_style_comes_from_the_work_then_its_shelf(db):
 
 
 def test_hidden_works_disappear_everywhere(monkeypatch):
-    db = Q.connect({"hc"})
+    db = Q.connect(load().index_db, {"hc"})
     assert db.execute("SELECT count(*) FROM nodes WHERE work_id='hc'").fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM main.nodes WHERE work_id='hc'").fetchone()[0] > 0
     assert "hc" not in [w["id"] for w in Q.works(db)]
@@ -186,10 +185,10 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
     monkeypatch.setenv("ST_HIDE", "hc,calvin_romans")              # what Theo sets for a chat
     settings = load()
     assert settings.hidden == {"hc", "calvin_romans"}
-    db = Q.connect(settings.hidden)
+    db = Q.connect(settings.index_db, settings.hidden)
     assert not {h.work_id for h in Q.search(db, "comfort")} & {"hc"}
     assert [h.node_id for h in Q.search(db, "Rom 8:28")][:2] == ["henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
     r = runner.invoke(st_app, ["read", "hc.ld1.q1"], obj=settings)
     assert r.exit_code == 1 and "No such node" in r.output
     with pytest.raises(ValueError):
-        Q.connect({"x'; DROP TABLE nodes; --"})
+        Q.connect(load().index_db, {"x'; DROP TABLE nodes; --"})

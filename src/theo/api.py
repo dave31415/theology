@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -49,12 +50,12 @@ async def _reaper(sessions) -> None:
         await sessions.reap()
 
 
-def _warm_library(cache: dict) -> None:
+def _warm_library(index_db: Path, cache: dict) -> None:
     """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
     first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
     try:
         for owner in (True, False):
-            library.library_data(cache, frozenset(licence.hidden(owner)))
+            library.library_data(index_db, cache, frozenset(licence.hidden(owner)))
     except Exception as e:                       # no index yet, etc.: the page works it out later
         log.warning("library warm-up skipped: %r", e)
 
@@ -63,8 +64,9 @@ def _warm_library(cache: dict) -> None:
 async def lifespan(app: FastAPI):
     state = theo_state.of(app)
     task = asyncio.create_task(_reaper(state.sessions))
-    service = asyncio.create_task(lookups.supervise()) if theo_settings.of(app).lookups else None
-    asyncio.get_running_loop().run_in_executor(None, _warm_library, state.library_cache)
+    settings = theo_settings.of(app)
+    service = asyncio.create_task(lookups.supervise()) if settings.lookups else None
+    asyncio.get_running_loop().run_in_executor(None, _warm_library, settings.index_db, state.library_cache)
     try:
         yield
     finally:

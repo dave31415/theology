@@ -68,7 +68,14 @@ def _settings(ctx: typer.Context) -> Settings:
 
 def _db(ctx: typer.Context) -> Q.Connection:
     """The index, without the works this reader may not see."""
-    return Q.connect(_settings(ctx).hidden)
+    s = _settings(ctx)
+    return Q.connect(s.index_db, s.hidden)
+
+
+def _judge(ctx: typer.Context) -> R.Judge:
+    """Jev, asked with this run's key, remembering its answers beside this index."""
+    s = _settings(ctx)
+    return R.Judge(jev.credentials(s), s.index_db)
 
 
 @app.command()
@@ -79,17 +86,19 @@ def fetch(force: bool = typer.Option(False, "--force", help="Download again even
 
 
 @app.command()
-def ingest(works: list[str] = typer.Argument(None, help="Work IDs (default: all)")):
+def ingest(ctx: typer.Context, works: list[str] = typer.Argument(None, help="Work IDs (default: all)")):
     """Extract works from texts/<category>/ into data/books/<category>/ (applies data/corrections.yaml)."""
-    for line in ingest_works(works or None):
+    s = _settings(ctx)
+    for line in ingest_works(s.texts, s.books_dir, works or None):
         typer.echo(line)
 
 
 @app.command()
-def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
+def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no-vectors",
                                        help="Also update the local embedding vectors for hybrid search")):
     """Rebuild data/theology.db from data/books/, then the vectors (only changed chunks are re-embedded)."""
-    for wid, s in build().items():
+    settings = _settings(ctx)
+    for wid, s in build(settings.index_db, settings.books_dir, settings.texts).items():
         if wid == "bibles":
             typer.echo(f"bibles: {s['verses']:,} verses")
         elif wid == "passages":
@@ -103,12 +112,12 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
-        s = V.build()
+        s = V.build(settings.index_db)
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
 
 
 @app.command("catalog")
-def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):  # noqa: C901
+def catalog_cmd(ctx: typer.Context, check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):  # noqa: C901
     """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
     if not check:
         for e in [*catalog.entries().values(), *catalog.bibles()]:
@@ -116,7 +125,7 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
             typer.echo(f"- **{e.id}** ({e.kind}) — {e.display} [{lic}]")
         return
     problems = []
-    reg = registry()
+    reg = registry(_settings(ctx).texts)
     for wid in reg:
         if wid not in catalog.entries():
             problems.append(f"{wid}: in the importer registry but not in catalog.yaml")
@@ -129,13 +138,14 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
             problems.append(f"{wid}: category {e.category!r} is on no shelf (catalog.yaml shelves:)")
     for e in [*catalog.entries().values(), *catalog.bibles()]:
         problems += [f"{e.id}: {p}" for p in licence.problems(e)]
+    texts = _settings(ctx).texts
     for f in catalog.all_files():
-        if not f.abspath.exists():
+        if not f.under(texts).exists():
             problems.append(f"missing file: texts/{f.path}" + (" (user-supplied)" if f.user_supplied else ""))
-        elif f.sha256 and _sha(f.abspath.read_bytes()) != f.sha256:
+        elif f.sha256 and _sha(f.under(texts).read_bytes()) != f.sha256:
             problems.append(f"checksum differs: texts/{f.path}")
     for e, c in catalog.collections():
-        missing = sum(1 for n in c["files"] if not (catalog.TEXTS / c["dir"] / n).exists())
+        missing = sum(1 for n in c["files"] if not (texts / c["dir"] / n).exists())
         if missing:
             problems.append(f"{e.id}: {missing} of {len(c['files'])} collection files missing")
     typer.echo("\n".join(problems) or f"catalog OK: {len(catalog.entries())} works, {len(catalog.bibles())} Bibles, "
@@ -164,30 +174,32 @@ def topic(ctx: typer.Context,
                 typer.echo(f"- **{t['id']}**: {t['name']}")
         return
     t = T.lookup(name)
-    if not V.available():
+    settings = _settings(ctx)
+    if not V.available(settings.index_db):
         typer.echo("**`st topic` needs the vectors, which are out of date:** run `uv run st index`.")
         raise typer.Exit(1)
     # The agent often runs the same topic again to see more of it (| sed -n 70,200p), and working
     # one out takes seconds: a finished result is kept, and a repeat is served from it.
-    key = topic_cache.key(t.id, works, category, tag, k, threshold, _settings(ctx).hidden)
-    if (saved := topic_cache.get(key)) is not None:
+    kept = topic_cache.folder(settings.data)
+    key = topic_cache.key(settings.index_db, t.id, works, category, tag, k, threshold, settings.hidden)
+    if (saved := topic_cache.get(kept, key)) is not None:
         typer.echo(saved, nl=False)
         return
     out: list[str] = []
-    complete = _topic_text(_db(ctx), jev.credentials(_settings(ctx)), t, works, category, tag, k, threshold, out)
+    complete = _topic_text(_db(ctx), _judge(ctx), t, works, category, tag, k, threshold, out)
     text = "".join(out)
     typer.echo(text, nl=False)
-    topic_cache.put(key, text, complete)
+    topic_cache.put(kept, key, text, complete)
 
 
-def _topic_text(db: Q.Connection, creds: jev.Credentials, t, works, category, tag, k, threshold,
+def _topic_text(db: Q.Connection, judge: R.Judge, t, works, category, tag, k, threshold,
                 out: list[str]) -> bool:
     """`st topic`'s output, into `out`; False if it is incomplete (failed Jev judgments: it is
     kept only briefly)."""
     def echo(s: str = "") -> None:
         out.append(s + "\n")
     cats = None if category == "all" else category.split(",")
-    pairs, failed = T.find(db, creds, t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
+    pairs, failed = T.find(db, judge, t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
                            k=k, threshold=threshold)
     echo(f"# {t.name}\n\n{t.definition}\n")
     if failed:
@@ -225,7 +237,7 @@ def works(ctx: typer.Context):
         typer.echo(f"  {w['page_note']}{tags}")
 
 
-def rerank_search(db: Q.Connection, creds: jev.Credentials, query, works, within, k, include_apparatus, cats,
+def rerank_search(db: Q.Connection, judge: R.Judge, query, works, within, k, include_apparatus, cats,
                   tags, pool: int = 400):
     """Hybrid candidates, pooled round-robin across works (every work's best candidate first),
     then judged by Jev. Returns [(Hit, probability or None)]."""
@@ -236,7 +248,7 @@ def rerank_search(db: Q.Connection, creds: jev.Credentials, query, works, within
         rank_in_work[h.work_id] = rank_in_work.get(h.work_id, 0) + 1
         order.append((rank_in_work[h.work_id], -h.score, h))
     cand = [h for *_, h in sorted(order, key=lambda t: (t[0], t[1]))][:pool]
-    return rerank_hits(db, creds, query, cand, k, threads=16)
+    return rerank_hits(db, judge, query, cand, k, threads=16)
 
 
 @app.command()
@@ -268,13 +280,14 @@ def search(
     cats = None if category == "all" else category.split(",")
     wl = works.split(",") if works else None
     tl = tag.split(",") if tag else None
-    use_vectors = not keyword and V.available()
+    use_vectors = not keyword and V.available(_settings(ctx).index_db)
     db = _db(ctx)
     probs: list = []
     if rerank and use_vectors and not Q._refs(query):
-        pairs = rerank_search(db, jev.credentials(_settings(ctx)), query, wl, within, k, all_, cats, tl, pool)
+        judge = _judge(ctx)
+        pairs = rerank_search(db, judge, query, wl, within, k, all_, cats, tl, pool)
         hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
-        n_err, first = R.LAST_ERRORS
+        n_err, first = judge.failures
         if n_err:
             typer.echo(f"**Note: {n_err} of the Jev judgments failed** ({first}). Those candidates keep "
                        "their search order, marked *not judged*.\n")
@@ -640,7 +653,7 @@ def save_conversation(ctx: typer.Context):
     try:
         hook = json.load(sys.stdin)
         settings = _settings(ctx)
-        conversation.save(hook["session_id"], Path(hook["transcript_path"]), settings.hidden,
+        conversation.save(hook["session_id"], Path(hook["transcript_path"]), settings.index_db, settings.hidden,
                           settings.reader_settings)
     except Exception as e:                      # a hook must never break the chat
         conversation.HOOK_ERRORS.parent.mkdir(exist_ok=True)

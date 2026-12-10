@@ -26,9 +26,10 @@ def pytest_addoption(parser):
 def library():
     """The fixture library, ingested and indexed into ST_DATA."""
     from st.index.build import build
-    from st.paths import BOOKS_DIR, INDEX_DB
-    shutil.copytree(FIXTURES / "books", BOOKS_DIR)
-    stats = build(INDEX_DB, BOOKS_DIR)
+    from st.settings import load
+    settings = load()
+    shutil.copytree(FIXTURES / "books", settings.books_dir)
+    stats = build(settings.index_db, settings.books_dir, settings.texts)
     yield stats
     shutil.rmtree(_DATA, ignore_errors=True)
 

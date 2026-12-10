@@ -1197,7 +1197,8 @@ refactors after them are checked.
 - Rule: import at the top. Read a value that tests replace through its module
   (`conversation.CONV_DIR`), not with `from … import CONV_DIR`.
 
-**Step 10. Theo's live state out of module globals** *(backlog, 2026-12-07: to revisit)*
+**Step 10. Theo's live state out of module globals** *(done 2026-12-10: `theo.state.AppState`,
+`st.rerank.Judge`; see `RefactoringPlan.md`, phase 3. The paths and settings became arguments too.)*
 - Today the running state is module-level variables: `routes/chat.sessions` (open chats),
   `llmproxy.keys` and `_client` (whose API calls are whose, and the HTTP client),
   `llmcache.stats`, `summaries.jobs`, `routes/auth._failures` (failed sign-ins),

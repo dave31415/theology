@@ -46,7 +46,7 @@ def claude_files(claude_home: Path, session_id: str) -> list[Path]:
     return sorted(set(found))
 
 
-def delete(path: Path, session_id: str | None, claude_home: Path) -> dict:
+def delete(data_dir: Path, path: Path, session_id: str | None, claude_home: Path) -> dict:
     """Delete a saved conversation (its file in conversations/) and, if known, everything kept
     under its Claude Code session ID, in Theo's files and in Claude Code's folder (claude_home).
     Returns what was removed, for the log and the tests."""
@@ -66,10 +66,10 @@ def delete(path: Path, session_id: str | None, claude_home: Path) -> dict:
                 p.unlink(missing_ok=True)
             n += 1
         removed["claude_files"] = n
-        with accounts.connect() as db:
+        with accounts.connect(data_dir) as db:
             removed["owner"] = db.execute("DELETE FROM chats WHERE conversation=?", (session_id,)).rowcount
-        removed["answer_log"] = usage.forget(session_id)
-        removed["cached"] = llmcache.forget(session_id)
-        removed["terse"] = summarizer.forget(session_id)
-        removed["public_links"] = public.mark_deleted(session_id)
+        removed["answer_log"] = usage.forget(data_dir, session_id)
+        removed["cached"] = llmcache.forget(data_dir, session_id)
+        removed["terse"] = summarizer.forget(data_dir, session_id)
+        removed["public_links"] = public.mark_deleted(data_dir, session_id)
     return removed

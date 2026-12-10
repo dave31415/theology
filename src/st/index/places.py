@@ -18,9 +18,7 @@ import sqlite3
 from pathlib import Path
 
 from st.bible import BOOKS, DISPLAY
-from st.paths import TEXTS
 
-GEO = TEXTS / "geo"
 CREDIT = "Places: OpenBible.info (CC BY 4.0)"
 
 SCHEMA = """
@@ -49,7 +47,7 @@ def _lonlat(s: str | None) -> tuple[float, float] | None:
         return None
 
 
-def build(db: sqlite3.Connection, geo: Path = GEO) -> int:
+def build(db: sqlite3.Connection, geo: Path) -> int:
     """(Re)build the places tables from texts/geo/. Returns how many places; 0 if the data
     hasn't been fetched (st fetch)."""
     db.executescript(SCHEMA)

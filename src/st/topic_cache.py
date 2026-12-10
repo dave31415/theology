@@ -17,12 +17,9 @@ import os
 import time
 from pathlib import Path
 
-from st import paths
 from st.index import vectors as V
-from st.paths import DATA
 from st.topics import LOCI
 
-DIR = DATA / "cache" / "topics"
 PARTIAL_SECONDS = 30 * 60
 
 
@@ -30,14 +27,22 @@ def _stamp(p: Path) -> float:
     return p.stat().st_mtime if p.exists() else 0.0
 
 
-def key(topic_id: str, works, category, tag, k, threshold, hidden: frozenset[str]) -> str:
+def folder(data: Path) -> Path:
+    """Where the results are kept, in the data folder (st.settings: data)."""
+    return data / "cache" / "topics"
+
+
+def key(index_db: Path, topic_id: str, works, category, tag, k, threshold, hidden: frozenset[str]) -> str:
+    """The name a result is kept under: what was asked, who is asking, and the library's state
+    (when this index, its vectors and the topic map were last written)."""
     parts = {"topic": topic_id, "works": works, "category": category, "tag": tag, "k": k,
              "threshold": threshold, "hidden": sorted(hidden),
-             "library": [_stamp(p) for p in (paths.INDEX_DB, V.OUT, V.VECS, LOCI)]}
+             "library": [_stamp(p) for p in (index_db, *V.files(index_db), LOCI)]}
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:32]
 
 
-def get(k: str) -> str | None:
+def get(DIR: Path, k: str) -> str | None:
+    """The result kept in the folder DIR under this key, if there is one."""
     for name, max_age in ((f"{k}.md", None), (f"{k}.partial.md", PARTIAL_SECONDS)):
         p = DIR / name
         try:
@@ -49,8 +54,8 @@ def get(k: str) -> str | None:
     return None
 
 
-def put(k: str, text: str, complete: bool = True) -> None:
-    """Kept if it can be (a read-only library just goes without)."""
+def put(DIR: Path, k: str, text: str, complete: bool = True) -> None:
+    """Keep a result in the folder DIR, if it can be (a read-only library just goes without)."""
     try:
         DIR.mkdir(parents=True, exist_ok=True)
         tmp = DIR / f"{k}.{os.getpid()}.tmp"

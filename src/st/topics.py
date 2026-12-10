@@ -17,12 +17,12 @@ from functools import lru_cache
 
 import yaml
 
-from st import jev, licence
+from st import licence
 from st.errors import NotFound
 from st.index import query as Q
 from st.index import vectors as V
 from st.paths import ROOT
-from st.rerank import _load_cache, best_passage, judge
+from st.rerank import Judge, best_passage
 
 LOCI = ROOT / "data" / "loci.yaml"
 
@@ -82,7 +82,7 @@ def lookup(name: str) -> Topic:
     raise NotFound(f"No topic {name!r}. `uv run st topic` lists them.")
 
 
-def find(db: Q.Connection, creds: jev.Credentials, t: Topic, works=None, categories=None, tags=None,
+def find(db: Q.Connection, judge: Judge, t: Topic, works=None, categories=None, tags=None,
          k: int = 3, depth: int = 8,
          pool: int = 600, threshold: float = 0.5, threads: int = 16):
     """[(Hit, probability or None)], best works first: per work, up to k passages judged at or
@@ -101,19 +101,18 @@ def find(db: Q.Connection, creds: jev.Credentials, t: Topic, works=None, categor
     add(V.hybrid_search(db, phrases, works, None, depth, False, categories, tags))
     # the definition by meaning only: its everyday words would only add keyword noise
     wids, allowed = V._allowed_nodes(db, works, None, False, categories, tags)
-    add([V._hit_from_chunk(db, n, cid) for n, _, _, cid in V.search(definition, wids, depth, allowed)])
+    add([V._hit_from_chunk(db, n, cid) for n, _, _, cid in V.search(db.path, definition, wids, depth, allowed)])
     # every work's best candidates first, then the next best, up to the pool size
     cands = [h for _, h in sorted(rank.values(), key=lambda x: (x[0], x[1].work_id))][:pool]
     local = [h for h in cands if not licence.may_send(h.work_id, "judges")]
     send = [h for h in cands if licence.may_send(h.work_id, "judges")]
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]
-    _load_cache()
     stmt = t.statement()
 
     def one(p):
         try:
-            return judge(creds, stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic")
+            return judge.ask(stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic")
         except Exception:
             return None
     with ThreadPoolExecutor(threads) as ex:

@@ -6,10 +6,11 @@ from fastapi.testclient import TestClient
 from st.bible import parse
 from st.index import places
 from st.index import query as Q
+from st.settings import load
 
 
 def test_places_are_indexed_with_their_best_location_and_alternatives():
-    db = Q.connect()
+    db = Q.connect(load().index_db)
     p = places.get(db, "emmaus")
     assert p["name"] == "Emmaus" and p["site"] == "Qalunya"
     assert places.certainty(p["score"]) == "possible"           # disputed: shown as such
@@ -19,7 +20,7 @@ def test_places_are_indexed_with_their_best_location_and_alternatives():
 
 
 def test_places_named_in_a_passage():
-    db = Q.connect()
+    db = Q.connect(load().index_db)
     found = places.for_refs(db, parse("Acts 16"))
     assert [p["id"] for p in found] == ["philippi"]
     assert found[0]["here"] == [(16, 12)]

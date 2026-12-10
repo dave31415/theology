@@ -76,6 +76,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   Environment variables are read in two places only, `src/st/settings.py` and `src/theo/settings.py`
   (each lists its variables); an entry point loads the settings once and passes on what each function
   needs. `tests/test_settings.py` fails if anything else reads the environment.
+  The data and texts folders are settings too, passed as arguments (`settings.index_db`,
+  `settings.books_dir`): no module fixes a folder when imported. What a running Theo keeps in memory
+  (open chats, the API pass-through, jobs) is one object, `theo.state.AppState`; routes get it, the
+  settings, the data folder and the index with `Depends(...)` (`src/theo/routes/auth.py`).
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
   puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the

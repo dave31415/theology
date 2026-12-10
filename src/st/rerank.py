@@ -16,6 +16,7 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -29,8 +30,6 @@ def _held(wid: str) -> bool:
     """Not to be sent to a judge (st.licence)."""
     return not licence.may_send(wid, "judges")
 
-CACHE = V.OUT.parent / "rerank_cache.jsonl"
-
 INSTRUCTIONS = (
     "`question` is a question someone brought to a library of theology books and sermons. "
     "`passage` is an excerpt from one book, with its chapter headings first. Does this passage "
@@ -42,69 +41,75 @@ CRITERIA = {
     "false": "The passage is about something else, or mentions the subject only in passing.",
 }
 
-_lock = threading.Lock()
-_local = threading.local()
-_cache: dict[str, float] | None = None
-
-
-def _load_cache() -> dict[str, float]:
-    """Loaded once, under the lock, so worker threads never see a half-filled cache."""
-    global _cache
-    with _lock:
-        if _cache is None:
-            c = {}
-            if CACHE.exists():
-                for line in CACHE.read_text().splitlines():
-                    d = json.loads(line)
-                    c[d["key"]] = d["noul"]
-            _cache = c
-    return _cache
-
-
 def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
     return hashlib.sha256(f"{instructions}\x00{question}\x00{passage}".encode()).hexdigest()
 
 
-def _client(creds: jev.Credentials):
-    if not hasattr(_local, "c"):
-        _local.c = jev.client(creds)
-    return _local.c
+class Judge:
+    """Asks Jev whether a passage addresses a question, and remembers every answer in a file beside
+    the index's vectors, so asking again costs nothing. A command makes one and passes it to the
+    functions that judge; it is safe to use from several threads."""
 
+    def __init__(self, creds: jev.Credentials, index_db: Path) -> None:
+        self.creds = creds
+        self.file = V.files(index_db)[0].parent / "rerank_cache.jsonl"
+        # of the latest rerank_hits: how many of its calls to Jev failed, and the first error
+        self.failures: tuple[int, str] = (0, "")
+        self._lock = threading.Lock()
+        self._local = threading.local()
+        self._answers: dict[str, float] | None = None
 
-def judge(creds: jev.Credentials, question: str, passage: str, instructions: str = INSTRUCTIONS,
-          criteria: dict = CRITERIA, subject_key: str = "question") -> float:
-    """Jev's probability that `passage` addresses `question` (or, with other instructions, a topic).
-    Cached by instructions + question + passage."""
-    cache = _load_cache()
-    k = _key(question, passage, instructions)
-    if k in cache:
-        return cache[k]
-    from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
-    r = _client(creds).system_one(state={subject_key: question, "passage": passage},
-                             questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
-    p = float(r.nouls["addresses"].noul)
-    with _lock:
-        cache[k] = p
-        CACHE.parent.mkdir(parents=True, exist_ok=True)
-        with CACHE.open("a") as f:
-            f.write(json.dumps({"key": k, "noul": p}) + "\n")
-    return p
+    def _cache(self) -> dict[str, float]:
+        """Loaded once, under the lock, so worker threads never see a half-filled cache."""
+        with self._lock:
+            if self._answers is None:
+                c = {}
+                if self.file.exists():
+                    for line in self.file.read_text().splitlines():
+                        d = json.loads(line)
+                        c[d["key"]] = d["noul"]
+                self._answers = c
+        return self._answers
+
+    def _client(self):
+        if not hasattr(self._local, "c"):
+            self._local.c = jev.client(self.creds)
+        return self._local.c
+
+    def ask(self, question: str, passage: str, instructions: str = INSTRUCTIONS, criteria: dict = CRITERIA,
+            subject_key: str = "question") -> float:
+        """Jev's probability that `passage` addresses `question` (or, with other instructions, a
+        topic). Cached by instructions + question + passage."""
+        cache = self._cache()
+        k = _key(question, passage, instructions)
+        if k in cache:
+            return cache[k]
+        from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
+        r = self._client().system_one(state={subject_key: question, "passage": passage},
+                                      questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
+        p = float(r.nouls["addresses"].noul)
+        with self._lock:
+            cache[k] = p
+            self.file.parent.mkdir(parents=True, exist_ok=True)
+            with self.file.open("a") as f:
+                f.write(json.dumps({"key": k, "noul": p}) + "\n")
+        return p
 
 
 @lru_cache(maxsize=1)
-def _chunks_by_node() -> dict[str, np.ndarray]:
-    """node ID -> positions of its chunks in the vector arrays (built once per process)."""
-    _, nodes, _, _ = V._load()
+def _chunks_by_node(index_db: Path) -> dict[str, np.ndarray]:
+    """node ID -> positions of its chunks in this index's vector arrays (built once per process)."""
+    _, nodes, _, _ = V._load(index_db)
     order = np.argsort(nodes, kind="stable")
     keys, starts = np.unique(nodes[order], return_index=True)
     bounds = list(starts[1:]) + [len(order)]
     return {str(k): order[a:b] for k, a, b in zip(keys, starts, bounds)}
 
 
-def best_passage(db, node_id: str, qv: np.ndarray) -> str:
+def best_passage(db: Q.Connection, node_id: str, qv: np.ndarray) -> str:
     """The node's chunk nearest the query, with its heading path."""
-    ids, nodes, _, vecs = V._load()
-    idx = _chunks_by_node().get(node_id, np.array([], dtype=int))
+    ids, nodes, _, vecs = V._load(db.path)
+    idx = _chunks_by_node(db.path).get(node_id, np.array([], dtype=int))
     j = idx[np.argmax(vecs[idx] @ qv)] if len(idx) else None
     if j is None:
         return ""
@@ -113,7 +118,7 @@ def best_passage(db, node_id: str, qv: np.ndarray) -> str:
     return f"{row[0]}\n\n{row[1]}"
 
 
-def rerank(db: Q.Connection, creds: jev.Credentials, question: str, works: list[str], k_per_work: int = 10,
+def rerank(db: Q.Connection, judge: Judge, question: str, works: list[str], k_per_work: int = 10,
            candidates: int = 10, include_copyrighted: bool = False,
            threads: int = 8) -> list[tuple[str, str, float]]:
     qv = next(iter(V._model().query_embed([question])))
@@ -125,37 +130,34 @@ def rerank(db: Q.Connection, creds: jev.Credentials, question: str, works: list[
             out += [(n, w, s) for n, w, s in cands[:k_per_work]]
             continue
         passages = [best_passage(db, n, qv) for n, _, _ in cands]
-        _load_cache()
         with ThreadPoolExecutor(threads) as ex:
-            probs = list(ex.map(lambda p: judge(creds, question, p), passages))
+            probs = list(ex.map(lambda p: judge.ask(question, p), passages))
         # Jev's probability first; hybrid order breaks ties
         order = sorted(range(len(cands)), key=lambda i: (-round(probs[i], 3), i))
         out += [(cands[i][0], w, probs[i]) for i in order[:k_per_work]]
     return out
 
 
-def rerank_hits(db: Q.Connection, creds: jev.Credentials, question: str, hits: list, k_per_work: int,
+def rerank_hits(db: Q.Connection, judge: Judge, question: str, hits: list, k_per_work: int,
                 threads: int = 8, include_copyrighted: bool = False) -> list[tuple[object, float | None]]:
     """Rerank a library-wide candidate list (query.Hit objects) for `st search --rerank`.
 
     Within each work, candidates are ordered by Jev's probability; works are ordered by their
     best probability. Works not sent to the service (copyrighted) keep their search order and
-    come last, with probability None."""
-    global LAST_ERRORS
+    come last, with probability None. Calls that failed are counted in judge.failures."""
     qv = V.embed_query(question)
     send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]
-    _load_cache()
 
     def safe(p):
         try:
-            return judge(creds, question, p), None
+            return judge.ask(question, p), None
         except Exception as e:                 # network, rate limit, bad key, SDK error
             return None, e
     with ThreadPoolExecutor(threads) as ex:
         results = list(ex.map(safe, passages))
     failed = [e for _, e in results if e is not None]
-    LAST_ERRORS = (len(failed), repr(failed[0])[:160] if failed else "")
+    judge.failures = (len(failed), repr(failed[0])[:160] if failed else "")
     probs = {h.node_id: p for h, (p, _) in zip(send, results) if p is not None}
     by_work: dict[str, list] = {}
     for i, h in enumerate(hits):
@@ -173,6 +175,3 @@ def rerank_hits(db: Q.Connection, creds: jev.Credentials, question: str, hits: l
         ranked.append([(h, probs.get(h.node_id)) for _, h in items[:k_per_work]])
     ranked.sort(key=lambda grp: -(grp[0][1] or 0))
     return [x for grp in ranked for x in grp] + held
-
-
-LAST_ERRORS: tuple[int, str] = (0, "")

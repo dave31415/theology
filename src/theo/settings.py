@@ -18,6 +18,9 @@ The variables:
                        already set for Claude Code); else the Anthropic API
   THEO_LLM_LOG         a folder to write each API request's body to
   CLAUDE_CONFIG_DIR    Claude Code's folder (default ~/.claude), where its transcripts are
+
+Where the library is comes from st.settings (ST_DATA): Theo keeps its own files in the same data
+folder, and reads the library's index there.
 """
 
 from __future__ import annotations
@@ -26,6 +29,8 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+from st import settings as st_settings
 
 ANTHROPIC_API = "https://api.anthropic.com"
 
@@ -40,6 +45,10 @@ class Settings:
     upstream: str = ANTHROPIC_API     # where the agent's API calls are forwarded
     llm_log: Path | None = None       # a folder for each API request's body
     claude_home: Path = Path.home() / ".claude"
+    # Where Theo keeps its own files (accounts and costs in app.db, usage.db, llm_cache.db), and
+    # the library's index, which it only reads. Both in st's data folder unless set apart.
+    data: Path = st_settings.ROOT / "data"
+    index_db: Path = st_settings.ROOT / "data" / "theology.db"
 
     @property
     def llm_base(self) -> str:
@@ -50,6 +59,7 @@ class Settings:
 
 def load(env: Mapping[str, str] | None = None) -> Settings:
     env = os.environ if env is None else env
+    library = st_settings.load(env)
     # The agent's own ANTHROPIC_BASE_URL points back at this server (/llm/<key>): never upstream.
     gateway = env.get("ANTHROPIC_BASE_URL", "")
     upstream = env.get("THEO_UPSTREAM") or (gateway if "/llm/" not in gateway else None) or ANTHROPIC_API
@@ -62,6 +72,8 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         upstream=upstream.rstrip("/"),
         llm_log=Path(env["THEO_LLM_LOG"]) if env.get("THEO_LLM_LOG") else None,
         claude_home=Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
+        data=library.data,
+        index_db=library.index_db,
     )
 
 

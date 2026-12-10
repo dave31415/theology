@@ -22,7 +22,7 @@ dependencies = [
 
 [project.scripts]
 st = "st.client:main"
-theo = "theo.cli:app"
+theo = "theo.cli:run"
 
 [build-system]
 requires = ["hatchling"]

@@ -41,6 +41,17 @@ class Settings:
     typesafe_api_key: str = ""        # the key for Jev, if given directly
     typesafe_api_key_file: Path = DEFAULT_KEY_FILE
 
+    @property
+    def books_dir(self) -> Path:
+        """The works as Markdown, written by `st ingest`."""
+        return self.data / "books"
+
+    @property
+    def index_db(self) -> Path:
+        """The SQLite index, written by `st index`. The vectors and the caches sit beside it."""
+        return self.data / "theology.db"
+
+
 
 def for_agent(hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> dict[str, str]:
     """The variables to add to the environment of a chat's agent, so that its `st` commands load

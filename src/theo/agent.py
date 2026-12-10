@@ -133,10 +133,10 @@ def _options(llm_url: str, resume: str | None = None, append: str = "",
     )
 
 
-def open_index(hidden: frozenset[str] = frozenset()):
+def open_index(index_db: Path, hidden: frozenset[str] = frozenset()):
     """The library's index without the hidden works, or None if it isn't built."""
     try:
-        return Q.connect(hidden)
+        return Q.connect(index_db, hidden)
     except NotReady:
         return None
 
@@ -160,13 +160,16 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self, proxy: Proxy, resume: str | None = None, prefs: Prefs | None = None,
+    def __init__(self, proxy: Proxy, data_dir: Path, index_db: Path, resume: str | None = None,
+                 prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
-        """proxy: this server's API pass-through (theo.llmproxy). resume: a Claude Code session
+        """proxy: this server's API pass-through (theo.llmproxy). data_dir, index_db: where Theo
+        keeps its files and the library's index (theo.settings). resume: a Claude Code session
         ID to continue (its earlier turns are the context). hidden, reader: see _options; a reader
         also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
         self.proxy = proxy
+        self.data_dir, self.index_db = data_dir, index_db
         # The API pass-through path; never leaves the server. Its entry says whose calls they are.
         self.key = proxy.register(chat=self.id, user_id=None, kind="answer")
         self.resumed = resume
@@ -249,7 +252,7 @@ class Session:
     def _record(self, timing: dict, cost: float | None, cached: str, outcome: str,
                 error: str | None, saved: bool | None) -> None:
         try:
-            costs.record_answer(self.proxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
+            costs.record_answer(self.data_dir, self.proxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
                                 error=error, session=self.conversation, saved=saved)
         except Exception:                            # the record must never break an answer
             log.exception("answer record failed")
@@ -274,7 +277,7 @@ class Session:
             await self.client.connect()
             self.connected = True
         started = time.monotonic() - t0       # starting (or resuming) the Claude Code process
-        db = open_index(self.hidden)
+        db = open_index(self.index_db, self.hidden)
         commands: list[str] = []
         answer: list[str] = []
         calls: dict[str, str] = {}             # tool_use id -> Bash command
@@ -327,7 +330,7 @@ class Session:
                 theo_log.set_session(self.conversation)
                 if self.conversation:                 # its cached responses, deleted with it
                     with contextlib.suppress(Exception):
-                        llmcache.tag(self.id, self.conversation)
+                        llmcache.tag(self.data_dir, self.id, self.conversation)
                 api_seconds = msg.duration_api_ms / 1000 if msg.duration_api_ms is not None else None
                 turns = msg.num_turns
                 if msg.total_cost_usd is not None:   # a running total for the whole chat
@@ -344,7 +347,7 @@ class Session:
         shown_answer, report = usage.split_report("\n\n".join(answer))
         if outputs and cached != "all":            # a replay from the cache was logged the first time
             try:
-                usage.record(conversation=self.conversation, question=text,
+                usage.record(self.data_dir, conversation=self.conversation, question=text,
                              prefs=self.prefs.model_dump() if self.prefs else None,
                              cost=None if cost is None else max(0.0, cost), answer=shown_answer,
                              report=report, calls=outputs, commands=commands)
@@ -450,9 +453,10 @@ class Sessions:
         self.proxy = proxy
         self.by_id: dict[str, Session] = {}
 
-    def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
+    def new(self, data_dir: Path, index_db: Path, resume: str | None = None, prefs: Prefs | None = None,
+            user=None) -> Session:
         owner = user is None or user.is_owner
-        s = Session(self.proxy, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
+        s = Session(self.proxy, data_dir, index_db, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
         self.proxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s

@@ -6,22 +6,20 @@ the data folder on a server (`deploy/feedback.sh` fetches it)."""
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from st import paths
 from st.paths import ROOT
 from theo.accounts import User
-from theo.routes.auth import current_user
+from theo.routes.auth import app_data_dir, current_user
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
 FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "problem": "something went wrong",
                   "content": "wrong or missing content", "other": "other"}
-# in the repository's improvements/ when working here; in the data folder (the volume) on a server
-FEEDBACK_FILE = ROOT / "improvements" / "feedback.md" if paths.DATA == ROOT / "data" else paths.DATA / "feedback.md"
 # How useful an answer was, 1-5 ("up"/"down" were the first, short-lived scale).
 RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somewhat useful",
            "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}
@@ -35,8 +33,14 @@ CREATE INDEX IF NOT EXISTS feedback_user ON feedback(user_id, at);
 """
 
 
-def connect() -> sqlite3.Connection:
-    db_path = paths.DATA / "app.db"
+def feedback_file(data_dir: Path) -> Path:
+    """The Markdown copy of what readers send: in the repository's improvements/ when working here;
+    in the data folder (the volume) on a server."""
+    return ROOT / "improvements" / "feedback.md" if data_dir == ROOT / "data" else data_dir / "feedback.md"
+
+
+def connect(data_dir: Path) -> sqlite3.Connection:
+    db_path = data_dir / "app.db"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
@@ -75,27 +79,28 @@ def _snippet(t: str) -> str:
     return f"{s[:600]}{'…' if len(s) > 600 else ''}"
 
 
-def _append(heading: str, user: User, lines: list[str]) -> None:
+def _append(data_dir: Path, heading: str, user: User, lines: list[str]) -> None:
     """Add an entry to the triage file, in the improvement log's entry style."""
-    FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
-    if not FEEDBACK_FILE.exists():
-        FEEDBACK_FILE.write_text("# Feedback from Theo\n\nSent from the app's Feedback dialog and the row under each "
+    feedback_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
+    if not feedback_file(data_dir).exists():
+        feedback_file(data_dir).write_text("# Feedback from Theo\n\nSent from the app's Feedback dialog and the row under each "
                                  "answer; triaged in dev mode alongside improvements/log.md.\n", encoding="utf-8")
     entry = [f"\n### {date.today().isoformat()} · {heading} · open", f"**From:** {user.name} ({user.username})", *lines]
-    with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
+    with feedback_file(data_dir).open("a", encoding="utf-8") as f:
         f.write("\n".join(entry) + "\n")
 
 
-def _store(user: User, kind: str, text: str, rating=None, question=None, answer=None, conversation=None) -> dict:
+def _store(data_dir: Path, user: User, kind: str, text: str, rating=None, question=None, answer=None,
+           conversation=None) -> dict:
     now = datetime.now(timezone.utc).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         cur = db.execute("INSERT INTO feedback (at, user_id, kind, rating, text, question, answer, conversation) "
                          "VALUES (?,?,?,?,?,?,?,?)", (now, user.id, kind, rating, text, question, answer, conversation))
     return {"id": cur.lastrowid, "at": now, "kind": kind, "rating": rating, "text": text, "question": question}
 
 
 @router.post("/api/feedback")
-def feedback(req: Feedback, user: User = Depends(current_user)):
+def feedback(req: Feedback, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """A general message from the Feedback dialog."""
     kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
     c = req.context
@@ -106,14 +111,14 @@ def feedback(req: Feedback, user: User = Depends(current_user)):
             lines.append(f"**Answer (start):** {_snippet(c.answer)}")
         if c.conversation:
             lines.append(f"**Conversation:** {c.conversation}")
-    _append(kind, user, lines)
-    _store(user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
+    _append(data_dir, kind, user, lines)
+    _store(data_dir, user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
            answer=(c.answer or None) if c else None, conversation=c.conversation if c else None)
     return {"ok": True}
 
 
 @router.post("/api/answer-feedback")
-def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user)):
+def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """A note on one answer: how useful it was (1-5), a comment, or both."""
     rating = req.rating if req.rating in {"1", "2", "3", "4", "5"} else None
     text = _one(req.text)
@@ -128,26 +133,27 @@ def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user)):
         lines.append(f"**Answer (start):** {_snippet(req.answer)}")
     if req.conversation:
         lines.append(f"**Conversation:** {req.conversation}")
-    _append("answer", user, lines)
-    return _store(user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
+    _append(data_dir, "answer", user, lines)
+    return _store(data_dir, user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
 
 
 @router.get("/api/answer-feedback")
-def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user)):
+def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user),
+                         data_dir: Path = Depends(app_data_dir)):
     """What this reader has said about one answer (a question in a conversation), oldest first."""
     q = "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? AND kind='answer' AND question=?"
     args: list = [user.id, _one(question)]
     if conversation:
         q += " AND conversation=?"
         args.append(conversation)
-    with connect() as db:
+    with connect(data_dir) as db:
         return [dict(r) for r in db.execute(q + " ORDER BY at", args)]
 
 
-def everyone(days: int = 365, include_done: bool = True) -> list[dict]:
+def everyone(data_dir: Path, days: int = 365, include_done: bool = True) -> list[dict]:
     """All readers' feedback for the admin page, newest first, with who sent it."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         rows = db.execute(
             "SELECT f.id, f.at, f.kind, f.rating, f.text, f.question, f.answer, f.conversation, f.done, "
             "u.name, u.username FROM feedback f LEFT JOIN users u ON u.id = f.user_id "
@@ -156,16 +162,16 @@ def everyone(days: int = 365, include_done: bool = True) -> list[dict]:
     return [dict(r) | {"done": bool(r["done"])} for r in rows]
 
 
-def set_done(feedback_id: int, done: bool) -> None:
-    with connect() as db:
+def set_done(data_dir: Path, feedback_id: int, done: bool) -> None:
+    with connect(data_dir) as db:
         if not db.execute("UPDATE feedback SET done=? WHERE id=?", (int(done), feedback_id)).rowcount:
             raise HTTPException(404, "No such feedback.")
 
 
 @router.get("/api/my-feedback")
-def my_feedback(user: User = Depends(current_user)):
+def my_feedback(user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """Everything this reader has sent, newest first."""
-    with connect() as db:
+    with connect(data_dir) as db:
         return [dict(r) for r in db.execute(
             "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? ORDER BY at DESC LIMIT 500",
             (user.id,))]

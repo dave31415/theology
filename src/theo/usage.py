@@ -22,14 +22,18 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from pathlib import Path
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from st.errors import NotReady
 from st.index import query as Q
-from st.paths import DATA
 
-DB_PATH = DATA / "usage.db"
+
+
+def db_file(data_dir: Path) -> Path:
+    """The database, in Theo's data folder (theo.settings: data)."""
+    return data_dir / "usage.db"
 TAG = "theo-usage"
 ROLES = ("quoted", "cited", "informed", "navigated")
 
@@ -197,9 +201,9 @@ def quoted_in(answer: str, text: str) -> int:
 
 # ---------------------------------------------------------------- the log
 
-def _db() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DB_PATH)
+def _db(data_dir: Path) -> sqlite3.Connection:
+    db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(db_file(data_dir))
     cols = {r[1] for r in db.execute("PRAGMA table_info(answers)")}
     if cols and "report_asked" not in cols:            # logs from before the column existed
         db.execute("ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1")
@@ -221,18 +225,18 @@ def related(a: str, b: str) -> bool:
     return a == b or a.startswith(b + ".") or b.startswith(a + ".")
 
 
-def forget(conversation: str) -> int:
+def forget(data_dir: Path, conversation: str) -> int:
     """Remove a deleted conversation's answers and what they read (theo.forget). Returns how many."""
-    if not DB_PATH.exists():
+    if not db_file(data_dir).exists():
         return 0
-    with _db() as db:
+    with _db(data_dir) as db:
         ids = [r[0] for r in db.execute("SELECT id FROM answers WHERE conversation=?", (conversation,))]
         for table, col in (("calls", "answer_id"), ("chunks", "answer_id"), ("answers", "id")):
             db.executemany(f"DELETE FROM {table} WHERE {col}=?", [(i,) for i in ids])
     return len(ids)
 
 
-def record(*, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
+def record(data_dir: Path, *, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
            answer: str, report: dict | None, calls: list[tuple[str, str]], commands: list[str]) -> int:
     """Log one answer and its delivered chunks. Returns the answer's row id."""
     chunks = delivered(calls)
@@ -243,7 +247,7 @@ def record(*, conversation: str | None, question: str, prefs: dict | None, cost:
                 used[u["id"]] = u.get("as") if u.get("as") in ROLES else "informed"
     cites = cited(commands)
     ok = int(bool(report) and "malformed" not in report)
-    with _db() as db:
+    with _db(data_dir) as db:
         cur = db.execute(
             "INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
             "answer_chars, report_asked) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -265,12 +269,12 @@ def record(*, conversation: str | None, question: str, prefs: dict | None, cost:
 
 # ---------------------------------------------------------------- the report
 
-def report_text() -> str:
+def report_text(data_dir: Path, index_db: Path) -> str:
     """`theo usage`: what was delivered and what behaviour shows was used, then faults, then
     (if any answers asked for it) how far the self-report agrees with behaviour."""
-    if not DB_PATH.exists():
+    if not db_file(data_dir).exists():
         return "No usage logged yet (data/usage.db)."
-    db = _db()
+    db = _db(data_dir)
     n, cost = db.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM answers").fetchone()
     if not n:
         return "No usage logged yet."
@@ -300,7 +304,7 @@ def report_text() -> str:
     out.append("  " + "  ".join(f"#{r}: {u:.0%} of {k}" for r, k, u in rows) if rows else "  (none)")
     shelves = {}
     try:
-        shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect())}
+        shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect(index_db))}
     except NotReady:
         pass
     by_shelf: dict[str, list[int]] = {}

@@ -71,7 +71,7 @@ class Proxy:
             self.http = None
 
 
-def _record(meta: dict, path: str, ctype: str, payload: bytes, cached: bool = False) -> None:
+def _record(data_dir: Path, meta: dict, path: str, ctype: str, payload: bytes, cached: bool = False) -> None:
     """Log a finished Messages API call's tokens and cost (theo.costs) against what its path
     serves (`meta`); never fails the reply."""
     if not path.rstrip("/").endswith("v1/messages"):
@@ -79,7 +79,7 @@ def _record(meta: dict, path: str, ctype: str, payload: bytes, cached: bool = Fa
     try:
         found = costs.usage_from(ctype, payload)
         if found:
-            costs.record(meta, *found, cached=cached)
+            costs.record(data_dir, meta, *found, cached=cached)
     except Exception:                            # cost tracking must never break an answer
         log.exception("cost record failed", extra={"chat": meta.get("chat")})
 
@@ -103,6 +103,7 @@ async def forward(sid: str, path: str, request: Request):  # noqa: C901
     if sid not in keys:
         return Response(status_code=404)
     settings = theo_settings.of(request.app)
+    data_dir = settings.data
     body = await request.body()
     if request.method == "POST" and settings.llm_log:
         _log(settings.llm_log, next(proxy.logged), sid, path, body)
@@ -110,11 +111,11 @@ async def forward(sid: str, path: str, request: Request):  # noqa: C901
     k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
         if request.method == "POST" and settings.cache else None
     if k and sid not in stats.bypass:
-        cached = llmcache.get(k)
+        cached = llmcache.get(data_dir, k)
         if cached:
             stats.record(sid, hit=True)
             ctype, payload = cached
-            _record(keys[sid], path, ctype, payload, cached=True)
+            _record(data_dir, keys[sid], path, ctype, payload, cached=True)
             log.debug("%s %s: from the cache", request.method, path, extra={"chat": keys[sid].get("chat")})
             return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
     if k:
@@ -142,9 +143,9 @@ async def forward(sid: str, path: str, request: Request):  # noqa: C901
 
     def store(payload: bytes) -> None:
         if request.method == "POST" and r.status_code == 200:
-            _record(keys.get(sid) or {}, path, ctype, payload)
+            _record(data_dir, keys.get(sid) or {}, path, ctype, payload)
         if k and r.status_code == 200 and llmcache.complete(ctype, payload):
-            llmcache.put(k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
+            llmcache.put(data_dir, k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
 
     if "text/event-stream" in ctype:
         if r.status_code >= 400:

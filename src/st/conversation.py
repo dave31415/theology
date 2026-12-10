@@ -134,11 +134,13 @@ def _local_date(ts: str | None) -> str:
     return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d")
 
 
-def _source(node_id: str, hidden: frozenset[str]) -> str:
+def _source(index_db: Path | None, node_id: str, hidden: frozenset[str]) -> str:
     """Readable source line linking to the Markdown master copy; falls back to the bare ID (no
     index, or a work this reader doesn't see)."""
     try:
-        db = Q.connect(hidden)
+        if index_db is None:
+            return f"`{node_id}`"
+        db = Q.connect(index_db, hidden)
         row = Q.get(db, node_id)
         line = Q.source_line(db, node_id)
         return f"[{line}](../data/books/{row['file']})" if row and row["file"] else line
@@ -168,9 +170,10 @@ def short_title(question: str, limit: int = 50) -> str:
 
 
 def render(title: str | None, turns: list[dict], settings: list | None = None,
-           hidden: frozenset[str] = frozenset()) -> str:
+           index_db: Path | None = None, hidden: frozenset[str] = frozenset()) -> str:
     """settings: per turn, the reader's settings it was answered with ([[name, value], ...]) or
-    None; shown after Passages read. hidden: works whose passages are listed by ID only."""
+    None; shown after Passages read. index_db: the index the passages read are looked up in
+    (without it they are listed by ID only, as are those of `hidden` works)."""
     date = _local_date(turns[0]["time"])
     out = [f"# {title or short_title(turns[0]['q'])}", "", f"*{date}*", ""]
     for i, t in enumerate(turns):
@@ -183,7 +186,7 @@ def render(title: str | None, turns: list[dict], settings: list | None = None,
             out += ["\n\n".join(t["answer"]), ""]
         if t["read"]:
             out += ["<details><summary>Passages read</summary>", ""]
-            out += [f"- {_source(n, hidden)}" for n in t["read"]] + ["", "</details>", ""]
+            out += [f"- {_source(index_db, n, hidden)}" for n in t["read"]] + ["", "</details>", ""]
         used = settings[i] if settings and i < len(settings) else None
         if used:
             out += ["<details><summary>Settings used</summary>", ""]
@@ -211,9 +214,9 @@ def _settings(session_id: str, n: int, current: str) -> list:
     return kept
 
 
-def save(session_id: str, transcript: Path, hidden: frozenset[str] = frozenset(),
-         reader_settings: str = "") -> Path | None:
-    """Save the session as Markdown. hidden: the works this reader doesn't see. reader_settings:
+def save(session_id: str, transcript: Path, index_db: Path | None = None,
+         hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> Path | None:
+    """Save the session as Markdown. index_db: the index (see render). hidden: the works this reader doesn't see. reader_settings:
     the settings the latest answers were given with, as JSON (st.settings: THEO_SETTINGS)."""
     title, turns = parse(transcript)
     if not turns or not any(t["answer"] for t in turns):
@@ -235,6 +238,7 @@ def save(session_id: str, transcript: Path, hidden: frozenset[str] = frozenset()
         sessions[session_id] = name
         SESSIONS.write_text(json.dumps(sessions, indent=1))
     path = CONV_DIR / name
-    path.write_text(render(title, turns, _settings(session_id, len(turns), reader_settings), hidden),
+    path.write_text(render(title, turns, _settings(session_id, len(turns), reader_settings), index_db,
+                           hidden),
                     encoding="utf-8")
     return path

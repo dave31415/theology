@@ -12,8 +12,10 @@ from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, Text
 import theo.agent as agent
 from theo.links import NODE_LINK
 from theo.llmproxy import Proxy
+from st.settings import load
 
 PROXY = Proxy("http://127.0.0.1:8000/llm", "https://api.example")     # the API pass-through, never called
+INDEX = load().index_db                       # the fixture library's index
 
 
 class FakeClient:
@@ -87,10 +89,10 @@ SOURCES_LINE = ("*The Heidelberg Catechism* — Lord’s Day 1 › Q. 1. What is
                 "and death? (HC Q. 1 (LD 1))")
 
 
-def test_a_turn_streams_then_finishes_with_linked_sources():
+def test_a_turn_streams_then_finishes_with_linked_sources(tmp_path):
     answer = f"Our only comfort is that we belong to Christ.\n\n**Sources**\n- {SOURCES_LINE}"
     FakeClient.turns = [turn(answer, 0.12)]
-    s = agent.Session(PROXY)
+    s = agent.Session(PROXY, tmp_path, INDEX)
     events = collect(s, "What is our only comfort?")
     kinds = [e["type"] for e in events]
     assert kinds == ["text", "reset", "activity", "result", "text", "done"]
@@ -103,22 +105,22 @@ def test_a_turn_streams_then_finishes_with_linked_sources():
     assert done["error"] is None and not s.busy and not s.dirty
 
 
-def test_cost_is_per_turn_not_the_running_total():
+def test_cost_is_per_turn_not_the_running_total(tmp_path):
     FakeClient.turns = [turn("One.", 0.12), turn("Two.", 0.30)]
-    s = agent.Session(PROXY)
+    s = agent.Session(PROXY, tmp_path, INDEX)
     collect(s, "First?")
     assert collect(s, "Second?")[-1]["cost_usd"] == pytest.approx(0.18)
     assert s.questions == ["First?", "Second?"]
 
 
-def test_an_error_result_is_reported():
+def test_an_error_result_is_reported(tmp_path):
     FakeClient.turns = [[delta("Hm"), result(0.01, error=True)]]
-    assert collect(agent.Session(PROXY), "Q?")[-1]["error"] == "it broke"
+    assert collect(agent.Session(PROXY, tmp_path, INDEX), "Q?")[-1]["error"] == "it broke"
 
 
-def test_an_abandoned_turn_is_drained_before_the_next():
+def test_an_abandoned_turn_is_drained_before_the_next(tmp_path):
     FakeClient.turns = [turn("Old answer.", 0.10), turn("New answer.", 0.25)]
-    s = agent.Session(PROXY)
+    s = agent.Session(PROXY, tmp_path, INDEX)
 
     async def go():
         gen = s.ask("First?")
@@ -133,33 +135,33 @@ def test_an_abandoned_turn_is_drained_before_the_next():
     assert not s.dirty and not s.lock.locked()
 
 
-def test_stop_marks_the_turn_interrupted():
+def test_stop_marks_the_turn_interrupted(tmp_path):
     FakeClient.turns = [turn("A.", 0.1)]
-    s = agent.Session(PROXY)
+    s = agent.Session(PROXY, tmp_path, INDEX)
     asyncio.run(s.interrupt())                # before connecting: nothing to send yet
     assert s.interrupted and s.client.interrupts == 0
     collect(s, "Q?")
     assert not s.interrupted                  # a new turn clears it
 
 
-def test_a_readers_chat_hides_works_and_has_no_read_tool():
+def test_a_readers_chat_hides_works_and_has_no_read_tool(tmp_path):
     from theo.accounts import User
-    s = agent.Sessions(PROXY).new(user=User(7, "ben", "Ben", "friend"))
+    s = agent.Sessions(PROXY).new(tmp_path, INDEX, user=User(7, "ben", "Ben", "friend"))
     opts = s.client.options
     assert "wcf" in opts.env["ST_HIDE"].split(",") and "grudem" in opts.env["ST_HIDE"].split(",")
     assert "Read" not in opts.tools
     prompt = opts.system_prompt["append"]
     assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt
     assert opts.env["ANTHROPIC_BASE_URL"].endswith(s.key) and s.key != s.id
-    owner = agent.Sessions(PROXY).new(user=User(1, "me", "Me", "owner"))
+    owner = agent.Sessions(PROXY).new(tmp_path, INDEX, user=User(1, "me", "Me", "owner"))
     assert "Read" in owner.client.options.tools and "not a developer" not in owner.client.options.system_prompt.get("append", "")
     assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
 
 
-def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch):
+def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp_path):
     FakeClient.turns = [turn("One.", 0.12), turn("Two.", 0.05)]
     sessions = agent.Sessions(PROXY)
-    s = sessions.new()
+    s = sessions.new(tmp_path, INDEX)
     collect(s, "First?")
     first = s.client
     s.last_used -= agent.SUSPEND_SECONDS + 1
@@ -174,15 +176,14 @@ def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch):
 
 
 def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):
-    from theo import accounts, costs
-    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
+    from theo import costs
     FakeClient.turns = [turn("Done.", 0.1)]
-    s = agent.Sessions(PROXY).new()
+    s = agent.Sessions(PROXY).new(tmp_path, INDEX)
     done = collect(s, "Q?")[-1]
     t = done["timing"]
     assert set(t) == {"total", "start", "model", "tools", "turns", "tool_calls"}
     assert t["tool_calls"] == 1 and t["turns"] == 1 and t["model"] == 0.0 and t["total"] >= t["tools"] >= 0
-    row = costs.connect().execute("SELECT kind, tool_calls, cached FROM answer_times").fetchone()
+    row = costs.connect(tmp_path).execute("SELECT kind, tool_calls, cached FROM answer_times").fetchone()
     assert tuple(row) == ("answer", 1, "none")
 
 
@@ -252,13 +253,12 @@ def records(monkeypatch, tmp_path):
     """A fresh app.db and conversations folder; returns a function listing the answer records."""
     import st.conversation as C
     from theo import costs
-    monkeypatch.setattr(costs.paths, "DATA", tmp_path)
     monkeypatch.setattr(C, "CONV_DIR", tmp_path / "conversations")
     monkeypatch.setattr(C, "SESSIONS", tmp_path / "conversations" / ".sessions.json")
     monkeypatch.setattr(C, "HOOK_ERRORS", tmp_path / "hook-errors.log")
 
     def rows():
-        with costs.connect() as db:
+        with costs.connect(tmp_path) as db:
             return [dict(r) for r in db.execute("SELECT outcome, error, session, saved FROM answer_times ORDER BY at")]
     return rows
 
@@ -269,25 +269,25 @@ def test_a_saved_conversation_is_recorded_as_saved(records, tmp_path):
     (conv / ".sessions.json").write_text('{"conv-1": "2026-12-08-q.md"}')
     (conv / "2026-12-08-q.md").write_text("# Q")                 # as the Stop hook writes it
     FakeClient.turns = [turn("An answer.", 0.1)]
-    assert collect(agent.Session(PROXY), "Q?")[-1]["saved"] is True
+    assert collect(agent.Session(PROXY, tmp_path, INDEX), "Q?")[-1]["saved"] is True
     assert records() == [{"outcome": "ok", "error": None, "session": "conv-1", "saved": 1}]
 
 
 def test_an_unsaved_conversation_is_reported_with_the_hooks_error(records, tmp_path):
     (tmp_path / "hook-errors.log").write_text("2026-12-08 03:15:56 session ? save-conversation: JSONDecodeError(…)\n")
     FakeClient.turns = [turn("An answer.", 0.1)]
-    done = collect(agent.Session(PROXY), "Q?")[-1]
+    done = collect(agent.Session(PROXY, tmp_path, INDEX), "Q?")[-1]
     assert done["saved"] is False and done["error"] is None      # the answer itself is fine
     (r,) = records()
     assert r["outcome"] == "ok" and r["saved"] == 0 and "JSONDecodeError" in r["error"]
     from theo import costs
-    report = costs.problems()
+    report = costs.problems(tmp_path)
     assert report["unsaved"] == 1 and report["problems"][0]["what"] == "Not saved"
 
 
-def test_errors_and_stops_are_recorded(records):
+def test_errors_and_stops_are_recorded(records, tmp_path):
     FakeClient.turns = [[delta("Hm"), result(0.01, error=True)], turn("Half an answer", 0.2)]
-    s = agent.Session(PROXY)
+    s = agent.Session(PROXY, tmp_path, INDEX)
     collect(s, "Q?")
     s.interrupted = True                                          # as if Stop was pressed during it
 
@@ -303,8 +303,8 @@ def test_errors_and_stops_are_recorded(records):
                                                                           ("stopped", None, None)]
 
 
-def test_an_answer_that_crashes_is_still_recorded(records):
-    s = agent.Session(PROXY)
+def test_an_answer_that_crashes_is_still_recorded(records, tmp_path):
+    s = agent.Session(PROXY, tmp_path, INDEX)
 
     async def broken(text):
         raise RuntimeError("the agent's process died")

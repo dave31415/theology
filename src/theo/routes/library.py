@@ -4,6 +4,7 @@ library has on a Bible passage."""
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -17,7 +18,7 @@ from st.render import node_markdown
 from theo import lookup
 from theo.accounts import User
 from theo.prefs import shelf_prompts
-from theo.routes.auth import app_state, current_user, hidden_for
+from theo.routes.auth import app_data_dir, app_index_db, app_state, current_user, hidden_for
 from theo.state import AppState
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -37,10 +38,10 @@ def bible_books():
 
 
 @router.get("/api/bible/outline")
-def bible_outline(version: str = "kjv"):
+def bible_outline(version: str = "kjv", index_db: Path = Depends(app_index_db)):
     """The books, chapters and verse counts of a Bible, for the reader's pickers (st.index.scripture.outline)."""
     try:
-        return outline(Q.connect(), version)
+        return outline(Q.connect(index_db), version)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except NotReady as e:
@@ -49,7 +50,8 @@ def bible_outline(version: str = "kjv"):
 
 @router.get("/api/bible/find")
 async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user),
-                     state: AppState = Depends(app_state)):
+                     state: AppState = Depends(app_state), data_dir: Path = Depends(app_data_dir),
+                     index_db: Path = Depends(app_index_db)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
     asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
@@ -60,14 +62,14 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     found = resolve(text)
     if found:
         return {"ref": found[0], "how": "corrected" if found[1] else "exact"}
-    if not lookup.allowed(state.lookups_used, user.id or 0):
+    if not lookup.allowed(data_dir, state.lookups_used, user.id or 0):
         raise HTTPException(429, "That's as many passages as can be looked up by description today. "
                                  "References such as John 3:16 still work.")
     ref = await lookup.suggest(state.proxy, text, user_id=user.id or None)
     checked = resolve(ref) if ref else None
     if checked:
         try:
-            chapter(Q.connect(), checked[0], version)        # the passage exists in this Bible
+            chapter(Q.connect(index_db), checked[0], version)        # the passage exists in this Bible
             return {"ref": checked[0], "how": "described"}
         except (ValueError, NotFound, NotReady):
             pass
@@ -75,10 +77,10 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
 
 
 @router.get("/api/bible")
-def bible(ref: str, version: str = "kjv"):
+def bible(ref: str, version: str = "kjv", index_db: Path = Depends(app_index_db)):
     """The chapter `ref` starts in, for the Bible reader (st.index.scripture.chapter)."""
     try:
-        return chapter(Q.connect(), ref, version)
+        return chapter(Q.connect(index_db), ref, version)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except NotFound as e:
@@ -88,7 +90,7 @@ def bible(ref: str, version: str = "kjv"):
 
 
 @router.get("/api/commentary")
-def commentary(ref: str, user: User = Depends(current_user)):
+def commentary(ref: str, user: User = Depends(current_user), index_db: Path = Depends(app_index_db)):
     """The commentary sections and chapters, and sermons, on a passage overlapping `ref`
     (st.index.passages), most specific first within each work."""
     try:
@@ -96,7 +98,7 @@ def commentary(ref: str, user: User = Depends(current_user)):
     except ValueError as e:
         raise HTTPException(400, str(e))
     try:
-        db = Q.connect(hidden_for(user))
+        db = Q.connect(index_db, hidden_for(user))
         return Q.passage_listing(db, refs)
     except NotReady as e:
         raise HTTPException(503, str(e))
@@ -105,7 +107,7 @@ def commentary(ref: str, user: User = Depends(current_user)):
 
 
 @router.get("/api/places")
-def places_in(ref: str = "", ids: str = ""):
+def places_in(ref: str = "", ids: str = "", index_db: Path = Depends(app_index_db)):
     """The places for a map in an answer (st.index.places): those with the given IDs
     (comma-separated, in that order), then those a passage names. `missing` lists the IDs that
     aren't places."""
@@ -117,7 +119,7 @@ def places_in(ref: str = "", ids: str = ""):
     except ValueError as e:
         raise HTTPException(400, str(e))
     try:
-        db = Q.connect()
+        db = Q.connect(index_db)
         rows, missing = places.by_ids(db, want)
         have = {p["id"] for p in rows}
         rows += [p for p in (places.for_refs(db, refs) if refs else []) if p["id"] not in have]
@@ -131,13 +133,13 @@ def places_in(ref: str = "", ids: str = ""):
 
 
 @router.get("/api/people")
-def people_search(q: str = ""):
+def people_search(q: str = "", index_db: Path = Depends(app_index_db)):
     """People whose name, title or other names match (st.index.people), for the family
     explorer's search."""
     if not q.strip():
         raise HTTPException(400, "Give q")
     try:
-        return {"people": people.search(Q.connect(), q.strip(), 12), "credit": people.CREDIT}
+        return {"people": people.search(Q.connect(index_db), q.strip(), 12), "credit": people.CREDIT}
     except NotReady as e:
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
@@ -145,11 +147,11 @@ def people_search(q: str = ""):
 
 
 @router.get("/api/person/{want}")
-def person(want: str):
+def person(want: str, index_db: Path = Depends(app_index_db)):
     """One person (by ID, or by name: the most named of those who go by it) and their
     immediate family, each link with its evidence, for a family tree in an answer."""
     try:
-        db = Q.connect()
+        db = Q.connect(index_db)
         p = people.resolve(db, want)
         f = people.family(db, p["id"]) if p else None
     except NotReady as e:
@@ -163,11 +165,11 @@ def person(want: str):
 
 
 @router.get("/api/place/{place_id}")
-def place(place_id: str, user: User = Depends(current_user)):
+def place(place_id: str, user: User = Depends(current_user), index_db: Path = Depends(app_index_db)):
     """One place: where it is thought to be, the other proposals, every verse naming it and its
     Bible dictionary entries."""
     try:
-        p = places.get(Q.connect(hidden_for(user)), place_id)
+        p = places.get(Q.connect(index_db, hidden_for(user)), place_id)
     except (NotReady, sqlite3.OperationalError):
         p = None
     if not p:
@@ -195,21 +197,22 @@ def _coverage(book_ords: list[int]) -> str:
 
 
 @router.get("/api/library")
-def library(user: User = Depends(current_user), state: AppState = Depends(app_state)):
+def library(user: User = Depends(current_user), state: AppState = Depends(app_state),
+            index_db: Path = Depends(app_index_db)):
     """Every work by shelf (in st's shelf order), with what a commentary covers and how many
     sermons a collection holds; and the Bibles."""
     try:
-        return library_data(state.library_cache, hidden_for(user))
+        return library_data(index_db, state.library_cache, hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
 
 
-def library_data(cache: dict, hidden: frozenset[str]) -> dict:
+def library_data(index_db: Path, cache: dict, hidden: frozenset[str]) -> dict:
     """The Sources page's data for readers who don't see `hidden`. Working it out reads through the
     node table (seconds while the index isn't in memory), and it changes only when the index is
     rebuilt, so it is kept in `cache` (theo.state.AppState.library_cache) per index build
     (meta.build_id) and per set of hidden works."""
-    db = Q.connect(hidden)
+    db = Q.connect(index_db, hidden)
     row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
     key = (row[0] if row else "", hidden)
     if key not in cache:
@@ -256,9 +259,9 @@ def _compute_library(db) -> dict:
 
 
 @router.get("/api/node/{node_id}")
-def node(node_id: str, user: User = Depends(current_user)):
+def node(node_id: str, user: User = Depends(current_user), index_db: Path = Depends(app_index_db)):
     try:
-        db = Q.connect(hidden_for(user))
+        db = Q.connect(index_db, hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
     try:

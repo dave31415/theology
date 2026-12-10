@@ -3,7 +3,7 @@ citation style, licence and source files. Everything else reads per-work facts f
 
     from st import catalog
     catalog.work("hodge").display          # 'Charles Hodge, Systematic Theology (1871–73)'
-    catalog.path("hodge", "vol2")          # texts/theology/systematic/Hodge_Systematic-Theology_Vol-2.pdf
+    catalog.path(texts, "hodge", "vol2")   # texts/theology/systematic/Hodge_Systematic-Theology_Vol-2.pdf
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 
 from st.errors import CatalogError, NotFound
-from st.paths import ROOT, TEXTS
+from st.paths import ROOT
 
 CATALOG = ROOT / "catalog.yaml"
 
@@ -31,9 +31,9 @@ class File:
     note: str | None = None
     was: str | None = None          # previous path, migrated by st fetch
 
-    @property
-    def abspath(self) -> Path:
-        return TEXTS / self.path
+    def under(self, texts: Path) -> Path:
+        """Where the file is, given the texts folder (st.settings: texts)."""
+        return texts / self.path
 
 
 @dataclass
@@ -128,20 +128,21 @@ def bible(vid: str) -> Entry:
         raise NotFound(f"Bible {vid!r} is not in catalog.yaml") from None
 
 
-def _file(e: Entry, role: str | None) -> Path:
+def _file(e: Entry, role: str | None) -> File:
     for f in e.files:
         if f.role == role:
-            return f.abspath
+            return f
     raise CatalogError(f"catalog.yaml: {e.kind} {e.id} has no file with role {role!r}")
 
 
-def path(wid: str, role: str | None = None) -> Path:
-    """The file of a work with this role (None = its main file)."""
-    return _file(work(wid), role)
+def path(texts: Path, wid: str, role: str | None = None) -> Path:
+    """The file of a work with this role (None = its main file), in the texts folder."""
+    return _file(work(wid), role).under(texts)
 
 
-def bible_path(vid: str) -> Path:
-    return _file(bible(vid), None)
+def bible_file(vid: str) -> str:
+    """A Bible's file, as its path under the texts folder."""
+    return _file(bible(vid), None).path
 
 
 def all_files() -> list[File]:

@@ -2,7 +2,7 @@
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
 `RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phases 0
-and 1 done, phase 2 done except item 4 (2026-12-10).** See "Progress" at the end.
+to 3 done (2026-12-10); phase 4 next.** See "Progress" at the end.
 
 ## Scope and agreed decisions
 
@@ -234,7 +234,7 @@ Still done at import, and left for phases 2 and 3 where they belong:
 - `theo.bookqueue.PUBLIC_DOMAIN_BEFORE` reads today's date at import, so a server left
   running over New Year keeps last year's cut-off (phase 3).
 
-### Phase 2: done except item 4 (2026-12-10)
+### Phase 2: done (2026-12-10; item 4 done with phase 3)
 
 - `st.settings` and `theo.settings` are the only modules that read the environment. Each
   has a frozen `Settings` and one `load()`, and lists its variables at the top.
@@ -267,6 +267,47 @@ Still done at import, and left for phases 2 and 3 where they belong:
   `--no-auth --reload`; each answered as it should. Not tried: a real question through
   the agent (it spends API credit).
 
-Item 4 (the folders) is the part still to do. `st.paths` no longer reads the environment
-itself, but it still fixes `DATA` and `TEXTS` when first imported, by calling
-`st.settings.load()`. 32 places in `src/` use those constants, and 17 tests replace them.
+### Phase 3: done (2026-12-10), with phase 2's item 4
+
+State:
+
+- Theo: `theo.state.AppState` holds what a running app keeps in memory. `create_app` makes
+  it; routes get it with `Depends(app_state)`. Its parts:
+  - `proxy` (`llmproxy.Proxy`): the secret paths in use, each chat's cache counts, and the
+    HTTP client to the real API;
+  - `sessions` (`agent.Sessions`): the open chats;
+  - `jobs` (`summaries.Jobs`): summaries and explanations being written;
+  - failed sign-in counts, lookup counts, and the Sources page cache.
+- `st`: `rerank.Judge` holds the Jev key, its answer cache and the failures of the last
+  rerank. A command makes one and passes it to `rerank_hits` and `topics.find`.
+- No `global` statement is left in `src/`.
+- `bookqueue.public_domain_before()` reads the date when called, not at import.
+
+Folders (phase 2, item 4):
+
+- `st.paths` has only `ROOT`. `DATA`, `TEXTS`, `BOOKS_DIR`, `INDEX_DB` and the constants
+  built from them (`DB_PATH`, `OUT`, `VECS`, `CACHE`, `DIR`, `BIBLES_DIR`, `GEO`,
+  `PEOPLE`, `FEEDBACK_FILE`) are gone.
+- `st`: functions take the folder or file they use. `Q.connect(index_db, hidden)`;
+  `build(index_db, books_dir, texts)`; `ingest(texts, books_dir, works)`;
+  `catalog.path(texts, work)`. A connection knows its file (`db.path`), and the vectors
+  are found beside it (`vectors.files(index_db)`).
+- Theo: the settings carry `data` (Theo's own files) and `index_db`. Every function that
+  opens `app.db`, `usage.db` or the response cache takes `data_dir` as its first argument
+  (173 functions), and routes get it with `Depends(app_data_dir)`. A script added the
+  argument and passed it at each call; mypy with `--check-untyped-defs` confirmed that no
+  call was missed.
+- The `theo` command loads its settings once (`theo.cli.run`) and gives them to its
+  commands, as `st` does.
+- Tests no longer replace module constants to move files: they pass a folder, or use
+  `configure(monkeypatch, data=tmp_path)`.
+
+Checks: 293 tests pass; `./check` passes; the full library rebuild matches `data/`;
+`theo serve` was started by hand in three modes and a spread of endpoints answered on the
+real library. Not tried: a real question through the agent, and `st search --rerank` or
+`st topic` against Jev (both spend credit; their logic is covered with Jev faked).
+
+Still fixed at import, by choice: paths under `ROOT` that are part of the repository
+(`catalog.yaml`, `data/loci.yaml`, `conversations/`, `study/`). They are not settings.
+
+Noticed, not changed: `st fetch` always downloads into `ROOT/texts`, ignoring `ST_TEXTS`.

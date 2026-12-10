@@ -17,6 +17,7 @@ import json
 import logging
 import re
 import tempfile
+from pathlib import Path
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -62,8 +63,8 @@ about the chapter. Summarise them; add nothing of your own.
   headings, no closing summary, nothing about these instructions."""
 
 
-def connect():
-    db = accounts.connect()
+def connect(data_dir: Path):
+    db = accounts.connect(data_dir)
     db.executescript(SCHEMA)
     return db
 
@@ -77,8 +78,8 @@ def short_name(author: str) -> str:
     return author.split()[-1]
 
 
-def saved(book: str, chapter: int) -> dict | None:
-    with connect() as db:
+def saved(data_dir: Path, book: str, chapter: int) -> dict | None:
+    with connect(data_dir) as db:
         row = db.execute("SELECT * FROM summaries WHERE book=? AND chapter=?", (book, chapter)).fetchone()
     return _record(row) if row else None
 
@@ -159,10 +160,10 @@ class Jobs:
         return job if job and not job.done else None
 
 
-def written_today(jobs: Jobs, user_id: int) -> int:
+def written_today(data_dir: Path, jobs: Jobs, user_id: int) -> int:
     """Summaries this reader set writing in the last 24 hours (saved, or being written)."""
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         n = db.execute("SELECT count(*) FROM summaries WHERE user_id=? AND created > ?", (user_id, since)).fetchone()[0]
     return n + sum(1 for j in jobs.by_key.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
 
@@ -180,7 +181,7 @@ def run(jobs: Jobs, key: tuple, user_id: int | None, sources: list[dict], system
     return job
 
 
-def start(jobs: Jobs, db, book: str, chapter: int, user_id: int | None) -> Job:
+def start(data_dir: Path, jobs: Jobs, db, book: str, chapter: int, user_id: int | None) -> Job:
     """The job writing this chapter's summary: the one already running, or a new one."""
     key = ("summary", book, chapter)
     already = jobs.running(key)
@@ -193,7 +194,7 @@ def start(jobs: Jobs, db, book: str, chapter: int, user_id: int | None) -> Job:
         return job
 
     def save(job: Job) -> None:
-        with connect() as db:
+        with connect(data_dir) as db:
             db.execute("INSERT OR REPLACE INTO summaries VALUES (?,?,?,?,?,?,?,0)",
                        (book, chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                         datetime.now(timezone.utc).isoformat(), job.user_id))
@@ -257,21 +258,21 @@ async def follow(job: Job):
         await job.changed.wait()
 
 
-def all_saved() -> list[dict]:
+def all_saved(data_dir: Path) -> list[dict]:
     """Every summary, newest first, for the admin page."""
-    with connect() as db:
+    with connect(data_dir) as db:
         rows = db.execute("SELECT s.*, u.name FROM summaries s LEFT JOIN users u ON u.id = s.user_id "
                           "ORDER BY s.created DESC").fetchall()
     return [_record(r) | {"name": r["name"]} for r in rows]
 
 
-def set_hidden(book: str, chapter: int, hidden: bool) -> bool:
-    with connect() as db:
+def set_hidden(data_dir: Path, book: str, chapter: int, hidden: bool) -> bool:
+    with connect(data_dir) as db:
         return bool(db.execute("UPDATE summaries SET hidden=? WHERE book=? AND chapter=?",
                                (int(hidden), book, chapter)).rowcount)
 
 
-def forget(book: str, chapter: int) -> bool:
+def forget(data_dir: Path, book: str, chapter: int) -> bool:
     """Delete a summary, so the next reader to ask has it written again."""
-    with connect() as db:
+    with connect(data_dir) as db:
         return bool(db.execute("DELETE FROM summaries WHERE book=? AND chapter=?", (book, chapter)).rowcount)

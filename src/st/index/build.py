@@ -17,8 +17,6 @@ from st import bible
 from st.books import read_work, work_ids
 from st.index import passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
-from st.paths import BOOKS_DIR
-from st.paths import INDEX_DB as DB_PATH
 
 CHUNK_WORDS = 500
 
@@ -100,7 +98,9 @@ def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]
     return chunks
 
 
-def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
+def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
+    """Write the index at db_path from the works in books_dir and, from texts, the Bibles, the
+    places and the people (st.settings: index_db, books_dir, texts)."""
     tmp = db_path.with_suffix(".db.tmp")
     if tmp.exists():
         tmp.unlink()
@@ -140,12 +140,12 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
         add(work.root, None, 0, 0, [])
         stats[wid] = {"nodes": seq, "chunks": n_chunks, "words": work.root.total_words}
     db.executemany("INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,?,?,?,?)",
-                   bible.verse_rows())
+                   bible.verse_rows(texts))
     db.execute("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')")
     stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
-    stats["places"] = {"rows": places.build(db)}          # places in the Bible, for maps
-    stats["people"] = {"rows": people.build(db)}          # people in the Bible, for family trees
+    stats["places"] = {"rows": places.build(db, texts / "geo")}          # places in the Bible, for maps
+    stats["people"] = {"rows": people.build(db, texts / "people")}          # people in the Bible, for family trees
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
     db.execute("ANALYZE")                 # statistics, so the query planner picks the indexes

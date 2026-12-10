@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
@@ -89,30 +90,30 @@ CREATE TABLE IF NOT EXISTS terse_answers (
 """
 
 
-def _connect():
-    db = accounts.connect()
+def _connect(data_dir: Path):
+    db = accounts.connect(data_dir)
     db.executescript(SCHEMA)
     return db
 
 
-def keep(conversation: str, question: str, summary: dict) -> None:
+def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> None:
     """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
     the latest summary of a question asked twice replaces the first."""
-    with _connect() as db:
+    with _connect(data_dir) as db:
         db.execute("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
                    "VALUES (?,?,?,?,?)", (conversation, question.strip(), summary["text"],
                                           json.dumps(summary.get("unverified") or []),
                                           datetime.now(timezone.utc).isoformat(timespec="seconds")))
 
 
-def kept(conversation: str) -> dict[str, dict]:
+def kept(data_dir: Path, conversation: str) -> dict[str, dict]:
     """question -> {"text", "unverified"}: the summaries kept for a conversation."""
-    with _connect() as db:
+    with _connect(data_dir) as db:
         rows = db.execute("SELECT question, text, unverified FROM terse_answers WHERE conversation=?",
                           (conversation,)).fetchall()
     return {r["question"]: {"text": r["text"], "unverified": json.loads(r["unverified"] or "[]")} for r in rows}
 
 
-def forget(conversation: str) -> int:
-    with _connect() as db:
+def forget(data_dir: Path, conversation: str) -> int:
+    with _connect(data_dir) as db:
         return db.execute("DELETE FROM terse_answers WHERE conversation=?", (conversation,)).rowcount

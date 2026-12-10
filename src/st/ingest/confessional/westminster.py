@@ -118,8 +118,8 @@ def _footnoted(text: str, proofs: dict[str, str], prefix: str) -> str:
     return with_footnotes(text, {local[k]: proofs[k] for k in keys if proofs.get(k)}, prefix)
 
 
-def build_wcf(src: Path) -> Work:
-    text, proofs = parse([catalog.path("wcf")], WCF)
+def build_wcf(texts: Path) -> Work:
+    text, proofs = parse([catalog.path(texts, "wcf")], WCF)
     text = text[text.index("Chapter 1 "):]
     root = Node(id="wcf", level="Work", title="The Westminster Confession of Faith")
     chapters = list(re.finditer(r"Chapter (\d+) ", text))
@@ -163,11 +163,11 @@ def _questions(text: str, prefix: str) -> list[tuple[int, str, str]]:
     return out
 
 
-def build_catechism(src: Path, which: str) -> Work:
+def build_catechism(texts: Path, which: str) -> Work:
     if which == "wsc":
-        pdfs, title, wid = [catalog.path("wsc")], "The Westminster Shorter Catechism", "wsc"
+        pdfs, title, wid = [catalog.path(texts, "wsc")], "The Westminster Shorter Catechism", "wsc"
     else:
-        pdfs = [catalog.path("wlc"), catalog.path("wlc", "part2")]
+        pdfs = [catalog.path(texts, "wlc"), catalog.path(texts, "wlc", "part2")]
         title, wid = "The Westminster Larger Catechism", "wlc"
     root = Node(id=wid, level="Work", title=title)
     seen: dict[int, Node] = {}

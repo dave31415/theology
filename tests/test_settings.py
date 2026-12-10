@@ -21,6 +21,13 @@ def test_only_the_settings_modules_touch_the_environment():
     assert not found, "read settings in st.settings or theo.settings and pass them in:\n" + "\n".join(found)
 
 
+def test_no_module_keeps_state_in_a_global():
+    found = [f"{p.relative_to(SRC)}:{n}: {line.strip()}" for p in sorted(SRC.rglob("*.py"))
+             for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+             if re.match(r"\s*global\s", line)]
+    assert not found, "keep state in an object its owner holds (theo.state.AppState):\n" + "\n".join(found)
+
+
 def test_st_settings_defaults_and_each_variable(tmp_path):
     s = st_settings.load({})
     assert (s.data, s.texts, s.socket) == (st_settings.ROOT / "data", st_settings.ROOT / "texts",

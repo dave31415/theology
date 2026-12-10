@@ -4,6 +4,7 @@ the owner) making invitations. Every other endpoint requires a signed-in user (c
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -32,10 +33,21 @@ def app_state(request: Request) -> AppState:
     return theo_state.of(request.app)
 
 
+def app_data_dir(request: Request) -> Path:
+    """The folder Theo keeps its own files in (theo.settings: data), for the functions that read
+    or write them."""
+    return theo_settings.of(request.app).data
+
+
+def app_index_db(request: Request) -> Path:
+    """The library's index (theo.settings: index_db), for the functions that open it."""
+    return theo_settings.of(request.app).index_db
+
+
 def current_user(request: Request) -> User:
     if not app_settings(request).auth:      # theo serve --no-auth: one local user, the owner
         return LOCAL_OWNER
-    user = accounts.user_for(request.cookies.get(COOKIE))
+    user = accounts.user_for(app_data_dir(request), request.cookies.get(COOKIE))
     if not user:
         raise HTTPException(401, "Please sign in.")
     return user
@@ -52,23 +64,23 @@ def owner_only(user: User = Depends(current_user)) -> User:
     return user
 
 
-def _me(user: User, auth: bool) -> dict:
+def _me(data_dir: Path, user: User, auth: bool) -> dict:
     """auth: whether readers sign in (theo.settings)."""
     me = {"username": user.username, "name": user.name, "role": user.role,
-          "quota": accounts.allowance(user), "auth": auth}
+          "quota": accounts.allowance(data_dir, user), "auth": auth}
     if user.is_owner and auth:
-        me["waiting"] = sum(p["waiting"] for p in accounts.people())    # for the Admin button
+        me["waiting"] = sum(p["waiting"] for p in accounts.people(data_dir))    # for the Admin button
     # answer settings: the account's, or None (then adopt_browser: take the browser's, once)
-    me["prefs"] = accounts.prefs(user.id)
+    me["prefs"] = accounts.prefs(data_dir, user.id)
     if me["prefs"] is None:
-        me["adopt_browser"] = accounts.adopts_browser_prefs(user.id)
+        me["adopt_browser"] = accounts.adopts_browser_prefs(data_dir, user.id)
     return me
 
 
-def _sign_in(response: Response, request: Request, user: User) -> dict:
-    response.set_cookie(COOKIE, accounts.login(user), max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
+def _sign_in(data_dir: Path, response: Response, request: Request, user: User) -> dict:
+    response.set_cookie(COOKIE, accounts.login(data_dir, user), max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
                         samesite="lax", secure=request.url.scheme == "https", path="/")
-    return _me(user, app_settings(request).auth)
+    return _me(data_dir, user, app_settings(request).auth)
 
 
 class Prefs(BaseModel):
@@ -77,10 +89,10 @@ class Prefs(BaseModel):
 
 
 @router.put("/api/prefs")
-def save_prefs(req: Prefs, user: User = Depends(current_user)):
+def save_prefs(req: Prefs, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """The reader's answer settings (Settings › Answers and About you), kept with the account."""
     try:
-        accounts.set_prefs(user.id, req.model_dump())
+        accounts.set_prefs(data_dir, user.id, req.model_dump())
     except AccountError as e:
         raise HTTPException(400, str(e))
     return {"ok": True}
@@ -110,26 +122,27 @@ class NewInvite(BaseModel):
 
 
 @router.get("/api/me")
-def me(request: Request, response: Response, user: User = Depends(current_user)):
+def me(request: Request, response: Response, user: User = Depends(current_user),
+       data_dir: Path = Depends(app_data_dir)):
     token = request.cookies.get(COOKIE)
     if token:                          # renew the cookie too, as user_for renewed the login
         response.set_cookie(COOKIE, token, max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
                             samesite="lax", secure=request.url.scheme == "https", path="/")
-    return _me(user, app_settings(request).auth)
+    return _me(data_dir, user, app_settings(request).auth)
 
 
 def _client(request: Request) -> str:
     return request.client.host if request.client else "?"
 
 
-def _check_attempts(request: Request, who: str = "") -> None:
+def _check_attempts(data_dir: Path, request: Request, who: str = "") -> None:
     """Refuse after MAX_FAILURES failed sign-ins, sign-ups or invitation codes from one address in
     WINDOW (and log the first refusal of each run, for the admin page)."""
     address, failures = _client(request), app_state(request).sign_in_failures
     recent = failures[address] = [t for t in failures.get(address, []) if t > time.time() - WINDOW]
     if len(recent) >= MAX_FAILURES:
         if len(recent) == MAX_FAILURES:
-            accounts.record_event("blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
+            accounts.record_event(data_dir, "blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
             recent.append(time.time())                   # log a block once, not each refused try
         raise HTTPException(429, "Too many failed attempts. Try again in a few minutes.")
 
@@ -139,39 +152,39 @@ def _failed(request: Request) -> None:
 
 
 @router.post("/api/login")
-def login(req: Login, request: Request, response: Response):
-    _check_attempts(request, req.username)
-    user = accounts.authenticate(req.username, req.password)
+def login(req: Login, request: Request, response: Response, data_dir: Path = Depends(app_data_dir)):
+    _check_attempts(data_dir, request, req.username)
+    user = accounts.authenticate(data_dir, req.username, req.password)
     if not user:
         _failed(request)
-        known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people())
-        accounts.record_event("login_failed", _client(request), req.username,
+        known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people(data_dir))
+        accounts.record_event(data_dir, "login_failed", _client(request), req.username,
                               "wrong password" if known else "no such account")
         raise HTTPException(401, "That username and password don't match.")
     app_state(request).sign_in_failures.pop(_client(request), None)
-    return _sign_in(response, request, user)
+    return _sign_in(data_dir, response, request, user)
 
 
 @router.post("/api/logout")
-def logout(request: Request, response: Response):
-    accounts.logout(request.cookies.get(COOKIE))
+def logout(request: Request, response: Response, data_dir: Path = Depends(app_data_dir)):
+    accounts.logout(data_dir, request.cookies.get(COOKIE))
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
 
 
 @router.get("/api/signup")
-def signup_open():
+def signup_open(data_dir: Path = Depends(app_data_dir)):
     """Whether anyone may sign up, and the question they must answer (not the answer)."""
-    question, answer = accounts.signup_question()
-    return {"open": bool(answer), "question": question, "trial": accounts.trial_questions()}
+    question, answer = accounts.signup_question(data_dir)
+    return {"open": bool(answer), "question": question, "trial": accounts.trial_questions(data_dir)}
 
 
 @router.post("/api/signup")
-def sign_up(req: SignUp, request: Request, response: Response):
+def sign_up(req: SignUp, request: Request, response: Response, data_dir: Path = Depends(app_data_dir)):
     who = f"{' '.join(req.name.split())} <{req.email.strip()}>"
-    _check_attempts(request, who)
+    _check_attempts(data_dir, request, who)
     try:
-        user = accounts.sign_up(req.email, req.name, req.password, req.answer)
+        user = accounts.sign_up(data_dir, req.email, req.name, req.password, req.answer)
     except AccountError as e:
         msg = str(e)
         wrong = "isn't the answer" in msg
@@ -181,66 +194,67 @@ def sign_up(req: SignUp, request: Request, response: Response):
                   else "sign-up closed" if "isn't open" in msg
                   else "email already has an account" if "already" in msg
                   else msg)
-        accounts.record_event("signup_failed", _client(request), who, reason)
+        accounts.record_event(data_dir, "signup_failed", _client(request), who, reason)
         raise HTTPException(400, msg)
-    accounts.record_event("signup", _client(request), who)
-    return _sign_in(response, request, user)
+    accounts.record_event(data_dir, "signup", _client(request), who)
+    return _sign_in(data_dir, response, request, user)
 
 
 @router.get("/api/invitations/{token}")
-def invitation(token: str, request: Request):
-    _check_attempts(request)
-    if not accounts.invitation(token):
+def invitation(token: str, request: Request, data_dir: Path = Depends(app_data_dir)):
+    _check_attempts(data_dir, request)
+    if not accounts.invitation(data_dir, token):
         _failed(request)
-        accounts.record_event("invite_failed", _client(request), "", "expired, used or unknown code")
+        accounts.record_event(data_dir, "invite_failed", _client(request), "", "expired, used or unknown code")
         raise HTTPException(404, "This invitation has expired or has already been used.")
     return {"ok": True}
 
 
 @router.post("/api/invitations/{token}")
-def accept(token: str, req: Accept, request: Request, response: Response):
-    _check_attempts(request)
-    if not accounts.invitation(token):
+def accept(token: str, req: Accept, request: Request, response: Response, data_dir: Path = Depends(app_data_dir)):
+    _check_attempts(data_dir, request)
+    if not accounts.invitation(data_dir, token):
         _failed(request)
         raise HTTPException(400, "This invitation has expired or has already been used.")
     try:
-        user = accounts.accept(token, req.username, req.name, req.password)
+        user = accounts.accept(data_dir, token, req.username, req.name, req.password)
     except AccountError as e:
         raise HTTPException(400, str(e))
-    return _sign_in(response, request, user)
+    return _sign_in(data_dir, response, request, user)
 
 
 @router.post("/api/invitations")
-def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_only)):
+def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_only),
+                   data_dir: Path = Depends(app_data_dir)):
     try:
-        token = accounts.invite(req.role, req.note)
+        token = accounts.invite(data_dir, req.role, req.note)
     except AccountError as e:
         raise HTTPException(400, str(e))
     # the browser builds the link from its own address (path); link is for anything else
-    base = accounts.site_url() or str(request.base_url).rstrip("/")
+    base = accounts.site_url(data_dir) or str(request.base_url).rstrip("/")
     friend = User(-1, "", "", req.role)
     return {"link": f"{base}/join/{token}", "path": f"/join/{token}", "days": accounts.INVITE_DAYS,
-            "daily_questions": accounts.daily_limit(friend)}
+            "daily_questions": accounts.daily_limit(data_dir, friend)}
 
 
 @router.get("/api/admin/costs")
-def admin_costs(days: int = 7, _: User = Depends(owner_only)):
+def admin_costs(days: int = 7, _: User = Depends(owner_only), data_dir: Path = Depends(app_data_dir)):
     """The owner's Usage dialog: API cost by user, purpose, model and day (theo.costs)."""
-    return costs.report(max(1, min(days, 365)))
+    return costs.report(data_dir, max(1, min(days, 365)))
 
 
 @router.get("/api/costs")
-def my_costs(days: int = 30, user: User = Depends(current_user)):
+def my_costs(days: int = 30, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """A reader's own usage: what their questions cost (the owner pays), and today's quota."""
-    r = costs.report(max(1, min(days, 365)), user_id=user.id)
+    r = costs.report(data_dir, max(1, min(days, 365)), user_id=user.id)
     mine = r["users"][0] if r["users"] else {"cost": 0.0, "calls": 0}
-    return {"days": r["days"], "cost": mine["cost"], "questions": accounts.questions_in(user, r["days"]),
+    return {"days": r["days"], "cost": mine["cost"], "questions": accounts.questions_in(data_dir, user, r["days"]),
             "kinds": [{"label": k["label"], "cost": k["cost"]} for k in r["kinds"]],
             "daily": [{"day": d["day"], "cost": d["cost"]} for d in r["daily"]],
-            "quota": accounts.allowance(user)}
+            "quota": accounts.allowance(data_dir, user)}
 
 
 @router.get("/api/typical-times")
-def typical_times(_: User = Depends(current_user)):
+def typical_times(_: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """How long answers usually take, so the page can tell readers what to expect."""
-    return costs.typical_times()
+    return costs.typical_times(data_dir)

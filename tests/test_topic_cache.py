@@ -19,11 +19,11 @@ from st.settings import load
 @pytest.fixture
 def worked_out(monkeypatch, tmp_path):
     """T.find made deterministic and counted (the real one asks Jev)."""
-    monkeypatch.setattr(topic_cache, "DIR", tmp_path / "topics")
-    monkeypatch.setattr(V, "available", lambda: True)
+    monkeypatch.setattr(topic_cache, "folder", lambda data: tmp_path / "topics")
+    monkeypatch.setattr(V, "available", lambda index_db: True)
     calls = SimpleNamespace(n=0, failed=0)
 
-    def find(db, creds, t, works, cats, tags, k, threshold):
+    def find(db, judge, t, works, cats, tags, k, threshold):
         calls.n += 1
         hit = SimpleNamespace(node_id="hc.ld1.q1", work_id="hc", level="Question", words=120,
                               cite="Heidelberg Q. 1", path="Lord's Day 1 › Q. 1")

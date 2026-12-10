@@ -118,7 +118,7 @@ def _chapter_node(parent: Node, el, ordinal: int) -> Node:
 
 
 def build(texts_dir: Path) -> Work:
-    tree = etree.parse(str(catalog.path("berkhof")))
+    tree = etree.parse(str(catalog.path(texts_dir, "berkhof")))
     body = tree.find(".//ThML.body")
     root = Node(id="berkhof", level="Work", title="Systematic Theology")
     for d1 in body.findall("div1"):

@@ -66,7 +66,7 @@ def test_sections_found():
 
 def test_queue_merges_ranks_and_asks_once(tmp_path, monkeypatch):
     ask, asked = _setup(tmp_path, monkeypatch)
-    path, n, new, todo = bq.run(tmp_path / "conv", ask)
+    path, n, new, todo = bq.run(tmp_path, tmp_path / "conv", ask)
     assert (n, new) == (2, 2)
     text = path.read_text()
     # the two wordings of Hell Under Fire are one work, suggested twice, so it comes first
@@ -76,14 +76,14 @@ def test_queue_merges_ranks_and_asks_once(tmp_path, monkeypatch):
     # Owen is in the catalog, so it isn't queued
     assert "→ `owen_justification`" in text and todo == 2
     # a second run asks the model nothing
-    bq.run(tmp_path / "conv", ask)
+    bq.run(tmp_path, tmp_path / "conv", ask)
     assert len(asked) == 2
 
 
 def test_decisions_take_works_off_the_list(tmp_path, monkeypatch):
     ask, _ = _setup(tmp_path, monkeypatch, decisions='"C. S. Lewis: The Great Divorce":\n  status: rejected\n'
                                                      '  note: In copyright, and fiction.\n')
-    _, _, _, todo = bq.run(tmp_path / "conv", ask)
+    _, _, _, todo = bq.run(tmp_path, tmp_path / "conv", ask)
     text = (tmp_path / "book-queue.md").read_text()
     assert todo == 1 and "**rejected:** C. S. Lewis, *The Great Divorce*" in text
 

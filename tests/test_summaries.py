@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from st.index import query as Q
 from theo import accounts, summaries
-from tests.theo_app import app, configure
+from tests.theo_app import app, configure, data_dir, index_db
 
 
 class FakeEvent:
@@ -18,7 +18,7 @@ class FakeEvent:
 @pytest.fixture(autouse=True)
 def fake_model(monkeypatch, tmp_path):
     """Each test: a fresh app.db, and a 'model' that writes two pieces of text."""
-    monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
+    configure(monkeypatch, data=tmp_path)
     seen = {}
 
     async def query(prompt, options):
@@ -35,7 +35,7 @@ def events(r):
 
 
 def test_gather_reads_each_commentator_within_its_share():
-    items, text = summaries.gather(Q.connect(), "Romans", 8)
+    items, text = summaries.gather(Q.connect(index_db()), "Romans", 8)
     assert {i["work_id"] for i in items} == {"calvin_romans", "henry_nt"}
     assert "## Calvin: John Calvin" in text and "## Henry: Matthew Henry" in text
     assert summaries.short_name("Robert Jamieson, A. R. Fausset and David Brown") == "JFB"
@@ -60,7 +60,7 @@ def test_written_once_then_read_by_everyone(fake_model):
 def test_a_chapter_without_commentary():
     evs = events(TestClient(app).post("/api/summary", json={"ref": "Obadiah 1"}))
     assert evs[-1]["error"].startswith("No commentary")
-    assert summaries.saved("Obadiah", 1) is None
+    assert summaries.saved(data_dir(), "Obadiah", 1) is None
 
 
 def test_the_owner_hides_it_or_has_it_written_again():
@@ -77,8 +77,8 @@ def test_the_owner_hides_it_or_has_it_written_again():
 
 def test_new_summaries_a_day(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user("anna", "Anna", "a long password")
-    accounts.set_limits({"summaries_per_day": 1})
+    accounts.create_user(data_dir(), "anna", "Anna", "a long password")
+    accounts.set_limits(data_dir(), {"summaries_per_day": 1})
     c = TestClient(app)
     c.post("/api/login", json={"username": "anna", "password": "a long password"})
     assert events(c.post("/api/summary", json={"ref": "Romans 8"}))[-1]["error"] is None
@@ -113,12 +113,12 @@ def test_a_question_is_answered_fresh(fake_model):
 
 def test_quick_explanations_have_their_own_allowance(monkeypatch):
     configure(monkeypatch, auth=True)
-    anna = accounts.create_user("anna", "Anna", "a long password")
-    accounts.set_limits({"explains_per_day": 1})
+    anna = accounts.create_user(data_dir(), "anna", "Anna", "a long password")
+    accounts.set_limits(data_dir(), {"explains_per_day": 1})
     c = TestClient(app)
     c.post("/api/login", json={"username": "anna", "password": "a long password"})
     assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[-1]["error"] is None
     r = c.post("/api/explain", json={"ref": "Romans 8:29"})
     assert r.status_code == 429 and "quick explanations" in r.json()["detail"]
-    assert accounts.allowance(anna)["used"] == 0                     # not a question
+    assert accounts.allowance(data_dir(), anna)["used"] == 0                     # not a question
     assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[0]["type"] == "text"   # kept: free

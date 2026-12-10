@@ -15,6 +15,7 @@ new one counts against the reader's quick explanations a day (accounts.LIMITS).
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from st.bible import parse
@@ -57,8 +58,8 @@ You are given the verses and what several commentaries in the library say about 
   summary, nothing about these instructions."""
 
 
-def connect():
-    db = summaries.connect()
+def connect(data_dir: Path):
+    db = summaries.connect(data_dir)
     db.executescript(SCHEMA)
     return db
 
@@ -73,15 +74,15 @@ def variant(p: Prefs) -> str:
     return f"v{VERSION}|{p.audience}|{p.tradition}|{p.lens}|{p.bible}"
 
 
-def saved(ref: str, p: Prefs) -> dict | None:
-    with connect() as db:
+def saved(data_dir: Path, ref: str, p: Prefs) -> dict | None:
+    with connect(data_dir) as db:
         row = db.execute("SELECT * FROM explanations WHERE ref=? AND variant=?", (ref, variant(p))).fetchone()
     return {"text": row["text"], "sources": json.loads(row["sources"])} if row else None
 
 
-def written_today(user_id: int) -> int:
+def written_today(data_dir: Path, user_id: int) -> int:
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-    with connect() as db:
+    with connect(data_dir) as db:
         return db.execute("SELECT count(*) FROM explain_uses WHERE user_id=? AND at > ?",
                           (user_id, since)).fetchone()[0]
 
@@ -94,7 +95,7 @@ def _verses(db, refs, version: str) -> str:
     return "\n".join(lines)
 
 
-def start(jobs: summaries.Jobs, db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
+def start(data_dir: Path, jobs: summaries.Jobs, db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
     """The job explaining these verses: a new one, or the one already writing the same kept
     explanation. Raises ValueError for a reference that isn't one."""
     refs = parse(ref)
@@ -105,7 +106,7 @@ def start(jobs: summaries.Jobs, db, ref: str, question: str, p: Prefs, user_id: 
         return already
     items, commentary = summaries.gather_refs(db, refs, TOTAL_WORDS, MIN_SHARE)
     if user_id:
-        with connect() as c:
+        with connect(data_dir) as c:
             c.execute("INSERT INTO explain_uses VALUES (?,?)", (user_id, datetime.now(timezone.utc).isoformat()))
     who = reader.section(p.audience, p.tradition, p.lens, "")
     system = PROMPT + ("\n\n" + who if who else "")
@@ -118,7 +119,7 @@ def start(jobs: summaries.Jobs, db, ref: str, question: str, p: Prefs, user_id: 
     def save(job: summaries.Job) -> None:
         if question:
             return
-        with connect() as c:
+        with connect(data_dir) as c:
             c.execute("INSERT OR REPLACE INTO explanations VALUES (?,?,?,?,?,?,?)",
                       (ref, variant(p), job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                        datetime.now(timezone.utc).isoformat(), user_id))

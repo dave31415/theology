@@ -17,19 +17,26 @@ import sqlite3
 import sys
 import time
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from st.errors import NotReady
-from st.index.build import DB_PATH
 from st.index import query as Q
 
 MODEL = "BAAI/bge-small-en-v1.5"
 DIM = 384
-OUT = DB_PATH.parent / "vectors" / (MODEL.split("/")[-1] + ".npz")
 # The vectors themselves, apart from OUT, as a plain float16 array that every process memory-maps:
 # the operating system keeps one copy in memory however many `st` commands run at once.
-VECS = OUT.with_suffix(".vecs.npy")
+
+
+def files(index_db: Path) -> tuple[Path, Path]:
+    """Where the vectors of this index are kept, beside it: (out, vecs). `out` holds the chunk
+    IDs, nodes, works, text hashes and the index build they belong to; `vecs` the vectors alone."""
+    out = index_db.parent / "vectors" / (MODEL.split("/")[-1] + ".npz")
+    return out, out.with_suffix(".vecs.npy")
+
+
 BLOCK = 16_384
 RRF_K = 60
 
@@ -66,8 +73,9 @@ def _model():
     return TextEmbedding(MODEL, threads=1)
 
 
-def build(db_path=DB_PATH, quiet: bool = False) -> dict:
-    """Embed every chunk, reusing cached vectors for unchanged text."""
+def build(db_path: Path, quiet: bool = False) -> dict:
+    """Embed every chunk of this index, reusing cached vectors for unchanged text."""
+    OUT, VECS = files(db_path)
     db = sqlite3.connect(db_path)
     rows = _rows(db)
     hashes = [_hash(r[3]) for r in rows]
@@ -103,7 +111,7 @@ def build(db_path=DB_PATH, quiet: bool = False) -> dict:
     return {"chunks": len(rows), "embedded": len(todo), "seconds": round(time.time() - t)}
 
 
-def _build_id(db_path=DB_PATH) -> str:
+def _build_id(db_path: Path) -> str:
     """The index build these vectors must match (written by st index)."""
     try:
         row = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True).execute(
@@ -114,13 +122,14 @@ def _build_id(db_path=DB_PATH) -> str:
 
 
 @lru_cache(maxsize=1)
-def available() -> bool:
-    """Vectors exist and belong to the current index build. Checked cheaply, by build ID, so a
+def available(index_db: Path) -> bool:
+    """Vectors exist and belong to this index's current build. Checked cheaply, by build ID, so a
     search never re-reads the chunks; when they don't match, search falls back to keywords."""
+    OUT, VECS = files(index_db)
     if not OUT.exists() or not VECS.exists():
         return False
     with np.load(OUT) as z:
-        ok = "build_id" in z.files and str(z["build_id"]) == _build_id() != ""
+        ok = "build_id" in z.files and str(z["build_id"]) == _build_id(index_db) != ""
     if not ok:
         print("(vectors are out of date with the index, so this is keyword search only: "
               "run `uv run st index`)", file=sys.stderr)
@@ -128,10 +137,12 @@ def available() -> bool:
 
 
 @lru_cache(maxsize=1)
-def _load():
+def _load(index_db: Path):
+    """(chunk IDs, their nodes, their works, the vectors) of this index, read once per process."""
+    OUT, VECS = files(index_db)
     if not OUT.exists():
         raise NotReady("No vectors yet. Run: uv run st index")
-    if not available():
+    if not available(index_db):
         raise NotReady("The vectors are out of date with the index: run `uv run st index`")
     z = np.load(OUT)
     if not VECS.exists():
@@ -153,11 +164,12 @@ def embed_query(q: str) -> np.ndarray:
     return v / np.linalg.norm(v)
 
 
-def search(q: str, works: list[str] | None = None, k_per_work: int = 10,
+def search(index_db: Path, q: str, works: list[str] | None = None, k_per_work: int = 10,
            allowed: set[str] | None = None) -> list[tuple[str, str, float, int]]:
-    """[(node_id, work_id, cosine, chunk_id)] ranked by each node's best chunk, top k per work.
-    `allowed` restricts to a set of node IDs (filters applied by the caller)."""
-    ids, nodes, wks, vecs = _load()
+    """[(node_id, work_id, cosine, chunk_id)] ranked by each node's best chunk, top k per work,
+    from the vectors of this index. `allowed` restricts to a set of node IDs (filters applied by
+    the caller)."""
+    ids, nodes, wks, vecs = _load(index_db)
     qv = embed_query(q)
     mask = np.isin(wks, works) if works else np.ones(len(ids), bool)
     if allowed is not None:
@@ -186,7 +198,7 @@ def hybrid(db: Q.Connection, q: str, works: list[str], k_per_work: int = 10,
         score: dict[str, float] = {}
         for rank, h in enumerate(Q.search(db, q, works=[w], k_per_work=depth), 1):
             score[h.node_id] = score.get(h.node_id, 0) + 1 / (RRF_K + rank)
-        for rank, (n, _, _, _) in enumerate(search(q, [w], depth), 1):
+        for rank, (n, _, _, _) in enumerate(search(db.path, q, [w], depth), 1):
             score[n] = score.get(n, 0) + 1 / (RRF_K + rank)
         out += [(n, w, s) for n, s in sorted(score.items(), key=lambda x: -x[1])[:k_per_work]]
     return out
@@ -240,7 +252,7 @@ def hybrid_search(db: Q.Connection, q: str, works: list[str] | None = None, with
     if wids is not None and not wids:
         return []
     bm = Q.search(db, q, works, within, depth, include_apparatus, categories, tags)
-    vec = search(q, wids, depth, allowed)
+    vec = search(db.path, q, wids, depth, allowed)
     score: dict[str, float] = {}
     best_chunk: dict[str, int] = {}
     by_id = {h.node_id: h for h in bm}
@@ -283,6 +295,3 @@ def _hit_from_chunk(db, node_id: str, chunk_id: int) -> Q.Hit:
                  path=Q.path_str(db, node_id), level=node["level"], words=node["total_words"],
                  page=page, snippet=snip, score=0.0, cite=Q.cite(db, node_id, page))
 
-
-if __name__ == "__main__":
-    print(build())
