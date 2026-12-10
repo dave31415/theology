@@ -82,47 +82,61 @@ def passages_read(commands: list[str], outputs: list[tuple[str, str]]) -> list[s
     return read
 
 
-def parse(transcript: Path) -> tuple[str | None, list[dict]]:  # noqa: C901
+def _entries(transcript: Path):
+    """The transcript's lines as dicts, skipping any that aren't JSON."""
+    for line in transcript.open(encoding="utf-8"):
+        try:
+            yield json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+
+def _tool_results(content: list, pending: dict[str, tuple[int, str]], turns: list[dict]) -> None:
+    """Give each Bash output in a user message to the turn whose command it answers."""
+    for b in content:
+        if b.get("type") == "tool_result" and b.get("tool_use_id") in pending:
+            i, cmd = pending.pop(b["tool_use_id"])
+            turns[i]["outputs"].append((cmd, _result_text(b)))
+
+
+def _assistant(content: list, pending: dict[str, tuple[int, str]], turns: list[dict]) -> None:
+    """Add an assistant message's text and tool calls to the latest turn."""
+    turn = turns[-1]
+    for b in content:
+        if b.get("type") == "text" and b.get("text", "").strip():
+            text = USAGE_BLOCK.sub("\n", b["text"]).strip()   # Theo's hidden usage report
+            if text:
+                turn["answer"].append(text)
+        elif b.get("type") == "tool_use":
+            turn["answer"] = []      # text before a lookup is a progress note
+            turn["tools"].append((b.get("name", ""), b.get("input") or {}))
+            if b.get("name") == "Bash":
+                cmd = (b.get("input") or {}).get("command", "")
+                turn["commands"].append(cmd)
+                pending[b.get("id")] = (len(turns) - 1, cmd)
+
+
+def parse(transcript: Path) -> tuple[str | None, list[dict]]:
     """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids], tools:
     [(name, input)]}: read by passages_read, tools every tool call the answer made, in order."""
     title, turns = None, []
     pending: dict[str, tuple[int, str]] = {}    # tool_use id of a Bash call -> (turn index, command)
-    for line in transcript.open(encoding="utf-8"):
-        try:
-            d = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for d in _entries(transcript):
         t = d.get("type")
         if t == "ai-title":
             title = d.get("aiTitle") or title
-        if d.get("isSidechain") or d.get("isMeta") or t not in ("user", "assistant"):
-            continue
         content = (d.get("message") or {}).get("content")
-        if content is None:
+        if d.get("isSidechain") or d.get("isMeta") or t not in ("user", "assistant") or content is None:
             continue
-        if t == "user" and isinstance(content, list):
-            for b in content:
-                if b.get("type") == "tool_result" and b.get("tool_use_id") in pending:
-                    i, cmd = pending.pop(b["tool_use_id"])
-                    turns[i]["outputs"].append((cmd, _result_text(b)))
         if t == "user":
+            if isinstance(content, list):
+                _tool_results(content, pending, turns)
             q = _user_text(content)
             if q:
                 turns.append({"q": q, "time": d.get("timestamp"), "answer": [], "tools": [], "commands": [],
                               "outputs": []})
         elif turns and isinstance(content, list):
-            for b in content:
-                if b.get("type") == "text" and b.get("text", "").strip():
-                    text = USAGE_BLOCK.sub("\n", b["text"]).strip()   # Theo's hidden usage report
-                    if text:
-                        turns[-1]["answer"].append(text)
-                elif b.get("type") == "tool_use":
-                    turns[-1]["answer"] = []      # text before a lookup is a progress note
-                    turns[-1]["tools"].append((b.get("name", ""), b.get("input") or {}))
-                    if b.get("name") == "Bash":
-                        cmd = (b.get("input") or {}).get("command", "")
-                        turns[-1]["commands"].append(cmd)
-                        pending[b.get("id")] = (len(turns) - 1, cmd)
+            _assistant(content, pending, turns)
     for t in turns:
         t["read"] = passages_read(t["commands"], t.pop("outputs"))
     return title, turns

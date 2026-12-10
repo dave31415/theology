@@ -77,24 +77,19 @@ def _ref_texts(refs: list[str]) -> list[str]:
     return [str(r) for ref in refs for r in parse(ref)]
 
 
-def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS) -> int:  # noqa: C901
-    """(Re)build the people tables from texts/people/ and data/genealogy.yaml. Returns how many
-    people; 0 if the data hasn't been fetched (st fetch). A correction naming someone who isn't
-    there is an error, so a typo can't pass unnoticed."""
-    db.executescript(SCHEMA)
-    for t in ("people", "person_verses", "person_links"):
-        db.execute(f"DELETE FROM {t}")
-    people_file, verses_file = folder / "Theographic_People.json", folder / "Theographic_Verses.json"
-    if not people_file.exists() or not verses_file.exists():
-        return 0
+def _verse_refs(verses_file: Path) -> dict[str, tuple[int, int, int]]:
+    """Theographic's verse record ID -> (book number, chapter, verse)."""
     refs = {}
     for v in json.loads(verses_file.read_text(encoding="utf-8")):
         vid = str(v["fields"].get("verseID", ""))
         if len(vid) == 8 and vid.isdigit():
             refs[v["id"]] = (int(vid[:2]), int(vid[2:5]), int(vid[5:]))
-    records = json.loads(people_file.read_text(encoding="utf-8"))
+    return refs
+
+
+def _data_links(records: list[dict]) -> dict[tuple[str, str, str], dict]:
+    """The family links Theographic gives: (kind, a, b) -> {half, refs, note}."""
     ids = {r["id"]: r["fields"]["personLookup"] for r in records}
-    verses: dict[str, list[tuple[int, int, int]]] = {}
     links: dict[tuple[str, str, str], dict] = {}
 
     def link(kind, a, b, half=None):
@@ -105,22 +100,19 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
     for r in records:
         f = r["fields"]
         pid = f["personLookup"]
-        verses[pid] = sorted({refs[v] for v in f.get("verses", []) if v in refs})
-        db.execute("INSERT INTO people VALUES (?,?,?,?,?,?)", (
-            pid, f.get("name", ""), f.get("displayTitle") or f.get("name", ""),
-            f.get("alsoCalled") or "", f.get("gender") or "", len(verses[pid])))
-        db.executemany("INSERT INTO person_verses VALUES (?,?,?,?)", [(pid, *v) for v in verses[pid]])
-        for rel in ("father", "mother"):
-            for p in f.get(rel, []):
-                link("parent", ids[p], pid)
+        for p in f.get("father", []) + f.get("mother", []):
+            link("parent", ids[p], pid)
         for p in f.get("partners", []):
             link("spouse", pid, ids[p])
         for p in f.get("siblings", []):
             link("sibling", pid, ids[p], half=0)   # Theographic's `siblings` are full siblings
-        for rel in ("halfSiblingsSameFather", "halfSiblingsSameMother"):
-            for p in f.get(rel, []):
-                link("sibling", pid, ids[p], half=1)
-    known = set(verses)
+        for p in f.get("halfSiblingsSameFather", []) + f.get("halfSiblingsSameMother", []):
+            link("sibling", pid, ids[p], half=1)
+    return links
+
+
+def _correct(links: dict[tuple[str, str, str], dict], corrections: Path, known: set[str]) -> None:
+    """Apply data/genealogy.yaml to the links: remove, add, or change one's half, refs or note."""
     for e in load_corrections(corrections):
         for pid in (e["a"], e["b"]):
             if pid not in known:
@@ -137,6 +129,30 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
         if e.get("note"):
             cur["note"] = " ".join(str(e["note"]).split())
 
+
+def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS) -> int:
+    """(Re)build the people tables from texts/people/ and data/genealogy.yaml. Returns how many
+    people; 0 if the data hasn't been fetched (st fetch). A correction naming someone who isn't
+    there is an error, so a typo can't pass unnoticed."""
+    db.executescript(SCHEMA)
+    for t in ("people", "person_verses", "person_links"):
+        db.execute(f"DELETE FROM {t}")
+    people_file, verses_file = folder / "Theographic_People.json", folder / "Theographic_Verses.json"
+    if not people_file.exists() or not verses_file.exists():
+        return 0
+    refs = _verse_refs(verses_file)
+    records = json.loads(people_file.read_text(encoding="utf-8"))
+    verses: dict[str, list[tuple[int, int, int]]] = {}
+    for r in records:
+        f = r["fields"]
+        pid = f["personLookup"]
+        verses[pid] = sorted({refs[v] for v in f.get("verses", []) if v in refs})
+        db.execute("INSERT INTO people VALUES (?,?,?,?,?,?)", (
+            pid, f.get("name", ""), f.get("displayTitle") or f.get("name", ""),
+            f.get("alsoCalled") or "", f.get("gender") or "", len(verses[pid])))
+        db.executemany("INSERT INTO person_verses VALUES (?,?,?,?)", [(pid, *v) for v in verses[pid]])
+    links = _data_links(records)
+    _correct(links, corrections, set(verses))
     rows = []
     for (kind, a, b), v in links.items():
         given = v["refs"] is not None
@@ -212,7 +228,36 @@ def _evidence(r: sqlite3.Row | None) -> dict:
     return {"refs": json.loads(r["refs"] or "[]"), "given": bool(r["given"]), "note": r["note"]}
 
 
-def family(db: sqlite3.Connection, pid: str) -> dict | None:  # noqa: C901
+def _half(explicit: sqlite3.Row | None, mine: set[str], theirs: set[str]) -> bool | None:
+    """Whether a sibling is a half sibling: as the data says, or else from the parents known
+    (both shared: full; one shared and the others known to differ: half), or None if unknown."""
+    shared = mine & theirs
+    if explicit is not None and explicit["half"] is not None:
+        return bool(explicit["half"])
+    if len(shared) >= 2:
+        return False
+    if shared and len(mine) >= 2 and len(theirs) >= 2:
+        return True
+    return None
+
+
+def _group(r: sqlite3.Row, pid: str) -> str:
+    """Which of pid's relatives a parent or spouse link gives."""
+    if r["kind"] == "spouse":
+        return "spouses"
+    return "parents" if r["b"] == pid else "children"
+
+
+def _sibling_candidates(db: sqlite3.Connection, pid: str, mine: set[str], explicit: set[str]) -> set[str]:
+    """Everyone who may be pid's sibling: those the data links, and the other children of pid's parents."""
+    out = set(explicit)
+    for p in mine:
+        out |= {r[0] for r in db.execute("SELECT b FROM person_links WHERE kind='parent' AND a=?", (p,))}
+    out.discard(pid)
+    return out
+
+
+def family(db: sqlite3.Connection, pid: str) -> dict | None:
     """One person and their immediate family, each relative with the evidence for the link:
     parents; spouses; children, grouped by their other parent (Jacob's by Leah, Rachel, Bilhah
     and Zilpah); siblings, full, half or unknown, found through shared parents and the links the
@@ -220,7 +265,7 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:  # noqa: C901
     me = get(db, pid)
     if not me:
         return None
-    rel = {"parents": [], "spouses": [], "children": [], "siblings": []}
+    rel: dict[str, list] = {"parents": [], "spouses": [], "children": [], "siblings": []}
     parent_of: dict[str, list[str]] = {}
 
     def parents(x: str) -> list[str]:
@@ -239,39 +284,19 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:  # noqa: C901
     explicit_sibs = {}
     for r in _links(db, pid):
         other = r["b"] if r["a"] == pid else r["a"]
-        ev = _evidence(r)
-        if r["kind"] == "parent" and r["b"] == pid:
-            rel["parents"].append({**who(other), "link": ev})
-        elif r["kind"] == "parent":
-            rel["children"].append({**who(other), "link": ev})
-        elif r["kind"] == "spouse":
-            rel["spouses"].append({**who(other), "link": ev})
-        else:
+        if r["kind"] == "sibling":
             explicit_sibs[other] = r
+        else:
+            rel[_group(r, pid)].append({**who(other), "link": _evidence(r)})
     for c in rel["children"]:
         c["with"] = next((p for p in parents(c["id"]) if p != pid), None)
     mine = set(parents(pid))
-    candidates = set(explicit_sibs)
-    for p in mine:
-        candidates |= {r[0] for r in db.execute("SELECT b FROM person_links WHERE kind='parent' AND a=?", (p,))}
-    candidates.discard(pid)
-    for s in candidates:
-        theirs = set(parents(s))
-        shared = mine & theirs
-        r = explicit_sibs.get(s)
-        if r is not None and r["half"] is not None:
-            half = bool(r["half"])
-        elif len(shared) >= 2:
-            half = False
-        elif shared and len(mine) >= 2 and len(theirs) >= 2:
-            half = True                              # one parent shared, the other known and different
-        else:
-            half = None
-        ev = _evidence(r)
-        rel["siblings"].append({**who(s), "half": half, "via": sorted(shared), "link": ev})
-    order = lambda x: (-x["verses"], x["title"])  # noqa: E731 - the most-named first
+    for s in _sibling_candidates(db, pid, mine, set(explicit_sibs)):
+        theirs, r = set(parents(s)), explicit_sibs.get(s)
+        rel["siblings"].append({**who(s), "half": _half(r, mine, theirs), "via": sorted(mine & theirs),
+                                "link": _evidence(r)})
     for k in rel:
-        rel[k].sort(key=order)
+        rel[k].sort(key=lambda x: (-x["verses"], x["title"]))      # the most-named first
     return {**me, **rel, "names": {x: who(x)["title"] for x in
                                    {c["with"] for c in rel["children"] if c["with"]}
                                    | {v for s in rel["siblings"] for v in s["via"]}}}

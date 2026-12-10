@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 
+from pathlib import Path
+
 import typer
 
 from st import catalog, licence
@@ -53,16 +55,10 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
 
 
-@app.command("catalog")
-def catalog_cmd(ctx: typer.Context, check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):  # noqa: C901
-    """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
-    if not check:
-        for e in [*catalog.entries().values(), *catalog.bibles()]:
-            lic = e.licence.get("status", "?") + ("" if "judges" in (e.licence.get("send_to") or []) else ", no judges")
-            typer.echo(f"- **{e.id}** ({e.kind}) — {e.display} [{lic}]")
-        return
+def _entry_problems(texts: Path) -> list[str]:
+    """Works the importers and catalog.yaml disagree on, or that lack a name, a shelf or a licence."""
     problems = []
-    reg = registry(_settings(ctx).texts)
+    reg = registry(texts)
     for wid in reg:
         if wid not in catalog.entries():
             problems.append(f"{wid}: in the importer registry but not in catalog.yaml")
@@ -75,7 +71,12 @@ def catalog_cmd(ctx: typer.Context, check: bool = typer.Option(False, "--check",
             problems.append(f"{wid}: category {e.category!r} is on no shelf (catalog.yaml shelves:)")
     for e in [*catalog.entries().values(), *catalog.bibles()]:
         problems += [f"{e.id}: {p}" for p in licence.problems(e)]
-    texts = _settings(ctx).texts
+    return problems
+
+
+def _file_problems(texts: Path) -> list[str]:
+    """Source files that are missing or whose checksum differs."""
+    problems = []
     for f in catalog.all_files():
         if not f.under(texts).exists():
             problems.append(f"missing file: texts/{f.path}" + (" (user-supplied)" if f.user_supplied else ""))
@@ -85,6 +86,22 @@ def catalog_cmd(ctx: typer.Context, check: bool = typer.Option(False, "--check",
         missing = sum(1 for n in c["files"] if not (texts / c["dir"] / n).exists())
         if missing:
             problems.append(f"{e.id}: {missing} of {len(c['files'])} collection files missing")
+    return problems
+
+
+def _catalog_problems(texts: Path) -> list[str]:
+    return _entry_problems(texts) + _file_problems(texts)
+
+
+@app.command("catalog")
+def catalog_cmd(ctx: typer.Context, check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):
+    """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
+    if not check:
+        for e in [*catalog.entries().values(), *catalog.bibles()]:
+            lic = e.licence.get("status", "?") + ("" if "judges" in (e.licence.get("send_to") or []) else ", no judges")
+            typer.echo(f"- **{e.id}** ({e.kind}) — {e.display} [{lic}]")
+        return
+    problems = _catalog_problems(_settings(ctx).texts)
     typer.echo("\n".join(problems) or f"catalog OK: {len(catalog.entries())} works, {len(catalog.bibles())} Bibles, "
                                        f"{len(catalog.all_files())} files")
     if problems:
