@@ -301,7 +301,7 @@ Other?:
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
     Westminster text to the owner; friends get the 1647 Westminster text instead
     (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
-    `query.connect`), so the agent and the library pages follow the same rule.
+    `IndexDb.connect`), so the agent and the library pages follow the same rule.
   - **Friends' chats:** plain-language answers with no internals, no Read tool (everything comes
     through `st`), and no technical-details view.
   - **Hardening:** the agent's API pass-through answers only secret per-chat keys; study mode

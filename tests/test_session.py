@@ -9,6 +9,7 @@ import pytest
 from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolResultBlock,
                               ToolUseBlock, UserMessage)
 
+from st.index.database import IndexDb
 from theo.store import AppDb, CacheDb, UsageDb
 import theo.chat.session as agent
 import theo.chat.sessions as chats
@@ -18,7 +19,7 @@ from theo.llm.llmproxy import Proxy
 from st.settings import load
 
 PROXY = Proxy("http://127.0.0.1:8000/llm", "https://api.example")     # the API pass-through, never called
-INDEX = load().index_db                       # the fixture library's index
+INDEX = IndexDb(load().index_db)                      # the fixture library's index
 
 
 class FakeClient:

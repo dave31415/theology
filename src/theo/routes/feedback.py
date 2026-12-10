@@ -26,7 +26,6 @@ RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somew
            "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}
 
 
-
 def feedback_file(data_dir: Path) -> Path:
     """The Markdown copy of what readers send: in the repository's improvements/ when working here;
     in the data folder (the volume) on a server."""

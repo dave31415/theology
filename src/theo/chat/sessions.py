@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 import time
-from pathlib import Path
 
 
 from st import licence
+from st.index.database import IndexDb
 from theo import config
 from theo.llm.llmproxy import Proxy
 from theo.reader.prefs import Prefs
@@ -29,7 +29,7 @@ class Sessions:
         self.proxy = proxy
         self.by_id: dict[str, Session] = {}
 
-    def new(self, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: Path,
+    def new(self, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: IndexDb,
             resume: str | None = None, prefs: Prefs | None = None,
             user=None) -> Session:
         owner = user is None or user.is_owner

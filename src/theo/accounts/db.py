@@ -1,6 +1,6 @@
 """The accounts in data/app.db (its tables are in theo/store/app.sql): the User a row becomes, and
-the checks on a new username and password. The other modules of theo.accounts open the database
-with connect()."""
+the checks on a new username and password. The other modules of theo.accounts take the database
+(app: AppDb, theo.store)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,6 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from argon2 import PasswordHasher
-
-
 
 
 ROLES = ("owner", "friend")
@@ -22,7 +20,6 @@ INVITE_DAYS = 14
 # address (theo.routes.auth), a live invitation can't be found by guessing.
 CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 _hasher = PasswordHasher()
-
 
 
 @dataclass

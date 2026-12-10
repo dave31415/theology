@@ -3,12 +3,12 @@ the public page."""
 
 from __future__ import annotations
 
-from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from st import licence
+from st.index.database import IndexDb
 from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
@@ -94,7 +94,7 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 
 
 @router.get("/api/library/public")
-def library_public(state: AppState = Depends(app_state), index_db: Path = Depends(app_index_db)):
+def library_public(state: AppState = Depends(app_state), index_db: IndexDb = Depends(app_index_db)):
     """The Sources page's data for the front page (no sign-in): what any reader who isn't the
     owner sees, so the owner's own copies of copyrighted works aren't listed."""
     try:

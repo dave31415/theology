@@ -5,19 +5,19 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable, Sequence
-from pathlib import Path
 
 
 from st import conversation
+from st.index.database import IndexDb
 from st.errors import NotFound, NotReady
 from st.index import query as Q
 from theo.chat.links import cited_ids, link_sources
 
 
-def open_index(index_db: Path, hidden: frozenset[str] = frozenset()) -> Q.Connection | None:
+def open_index(index_db: IndexDb, hidden: frozenset[str] = frozenset()) -> Q.Connection | None:
     """The library's index without the hidden works, or None if it isn't built."""
     try:
-        return Q.connect(index_db, hidden)
+        return index_db.connect(hidden)
     except NotReady:
         return None
 

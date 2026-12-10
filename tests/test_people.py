@@ -8,13 +8,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from st.bible import parse
+from st.index.database import IndexDb
 from st.index import people
-from st.index import query as Q
 from st.settings import load
 
 
 def test_names_resolve_to_the_most_named_person_who_goes_by_them():
-    db = Q.connect(load().index_db)
+    db = IndexDb(load().index_db).connect()
     assert people.resolve(db, "abraham_58")["id"] == "abraham_58"
     assert people.resolve(db, "Abram")["id"] == "abraham_58"          # another name
     assert people.resolve(db, "Jacob")["id"] == "israel_682"          # the patriarch, not Joseph's grandfather
@@ -23,7 +23,7 @@ def test_names_resolve_to_the_most_named_person_who_goes_by_them():
 
 
 def test_a_family_groups_children_by_their_other_parent():
-    f = people.family(Q.connect(load().index_db), "abraham_58")
+    f = people.family(IndexDb(load().index_db).connect(), "abraham_58")
     assert [p["id"] for p in f["parents"]] == ["terah_2841"]
     assert {p["id"] for p in f["spouses"]} == {"sarah_2473", "hagar_1348", "keturah_1782"}
     by = {c["id"]: f["names"].get(c["with"]) for c in f["children"]}
@@ -31,7 +31,7 @@ def test_a_family_groups_children_by_their_other_parent():
 
 
 def test_link_evidence_is_where_both_are_named_or_the_passages_given():
-    f = people.family(Q.connect(load().index_db), "abraham_58")
+    f = people.family(IndexDb(load().index_db).connect(), "abraham_58")
     isaac = next(c for c in f["children"] if c["id"] == "isaac_616")
     assert not isaac["link"]["given"] and "Genesis 21:3" in isaac["link"]["refs"]
     medan = next(c for c in f["children"] if c["id"] == "medan_1978")
@@ -40,7 +40,7 @@ def test_link_evidence_is_where_both_are_named_or_the_passages_given():
 
 
 def test_corrections_make_sarah_abrahams_half_sister():
-    db = Q.connect(load().index_db)
+    db = IndexDb(load().index_db).connect()
     f = people.family(db, "abraham_58")
     sarah = next(s for s in f["siblings"] if s["id"] == "sarah_2473")
     assert sarah["half"] is True and sarah["link"]["given"] and sarah["link"]["refs"] == ["Genesis 20:12"]
@@ -52,7 +52,7 @@ def test_corrections_make_sarah_abrahams_half_sister():
 
 
 def test_disputed_readings_are_kept_with_a_note():
-    f = people.family(Q.connect(load().index_db), "jesus_905")
+    f = people.family(IndexDb(load().index_db).connect(), "jesus_905")
     joseph = next(p for p in f["parents"] if p["id"] == "joseph_1715")
     assert "law" in joseph["link"]["note"] and "Luke 3:23" in joseph["link"]["refs"]
     james = next(s for s in f["siblings"] if s["id"] == "james_719")
@@ -70,7 +70,7 @@ def test_a_correction_naming_no_one_is_an_error(tmp_path):
 
 
 def test_people_named_in_a_passage():
-    found = people.in_passage(Q.connect(load().index_db), parse("Gen 25:1-2"))
+    found = people.in_passage(IndexDb(load().index_db).connect(), parse("Gen 25:1-2"))
     assert [p["id"] for p in found][:2] == ["abraham_58", "keturah_1782"]
     assert found[0]["here"] == [(25, 1)]
 

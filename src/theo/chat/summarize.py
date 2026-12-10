@@ -84,7 +84,6 @@ async def summarize(proxy: Proxy, text: str, user_id: int | None = None, audienc
 # ---- kept summaries, for saved conversations
 
 
-
 def keep(app: AppDb, conversation: str, question: str, summary: dict) -> None:
     """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
     the latest summary of a question asked twice replaces the first."""

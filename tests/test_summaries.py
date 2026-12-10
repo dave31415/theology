@@ -5,7 +5,6 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from st.index import query as Q
 from theo import accounts
 from theo.scripture import summaries
 from tests.theo_app import app, app_db, configure, index_db
@@ -36,7 +35,7 @@ def events(r):
 
 
 def test_gather_reads_each_commentator_within_its_share():
-    items, text = summaries.gather(Q.connect(index_db()), "Romans", 8)
+    items, text = summaries.gather(index_db().connect(), "Romans", 8)
     assert {i["work_id"] for i in items} == {"calvin_romans", "henry_nt"}
     assert "## Calvin: John Calvin" in text and "## Henry: Matthew Henry" in text
     assert summaries.short_name("Robert Jamieson, A. R. Fausset and David Brown") == "JFB"

@@ -24,7 +24,6 @@ from st.bible import BOOKS, DISPLAY
 CREDIT = "Places: OpenBible.info (CC BY 4.0)"
 
 
-
 def _lonlat(s: str | None) -> tuple[float, float] | None:
     try:
         lon, lat = (float(x) for x in (s or "").split(","))

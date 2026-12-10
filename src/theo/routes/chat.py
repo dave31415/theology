@@ -11,13 +11,13 @@ import asyncio
 import json
 import logging
 import re
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from theo import accounts
+from st.index.database import IndexDb
 from theo.chat import forget, saved
 from theo.chat import summarize as summarizer
 from theo.accounts import User
@@ -123,7 +123,7 @@ def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
 async def new_session(req: NewSession | None = None, user: User = Depends(current_user),
                       state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
                       usage: UsageDb = Depends(usage_db), cache: CacheDb = Depends(cache_db),
-                      index_db: Path = Depends(app_index_db)):
+                      index_db: IndexDb = Depends(app_index_db)):
     sessions = state.sessions
     resume = req.resume if req else None
     if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users(app))):
@@ -267,7 +267,7 @@ async def summarize(req: Summarize, user: User = Depends(current_user), state: A
 @router.post("/api/sessions/{sid}/refresh")
 async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), state: AppState = Depends(app_state),
                   app: AppDb = Depends(app_db), usage: UsageDb = Depends(usage_db), cache: CacheDb = Depends(cache_db),
-                  index_db: Path = Depends(app_index_db)):
+                  index_db: IndexDb = Depends(app_index_db)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     sessions = state.sessions
@@ -332,7 +332,7 @@ def conversations(user: User = Depends(current_user), app: AppDb = Depends(app_d
 
 @router.get("/api/conversations/{name}")
 def conversation(name: str, user: User = Depends(current_user), settings: Settings = Depends(app_settings),
-                 app: AppDb = Depends(app_db), index_db: Path = Depends(app_index_db)):
+                 app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
     path = conversations_dir() / name
     by_name = {n: sid for sid, n in saved_sessions().items()}
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users(app)):

@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from st.index.database import IndexDb
 from st import licence
 from theo import accounts
 from theo.llm import costs
@@ -56,9 +57,9 @@ def cache_db(request: Request) -> CacheDb:
     return theo_state.of(request.app).cache_db(app_data_dir(request))
 
 
-def app_index_db(request: Request) -> Path:
+def app_index_db(request: Request) -> IndexDb:
     """The library's index (theo.settings: index_db), for the functions that open it."""
-    return theo_settings.of(request.app).index_db
+    return IndexDb(theo_settings.of(request.app).index_db)
 
 
 def current_user(request: Request) -> User:

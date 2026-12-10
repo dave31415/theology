@@ -41,6 +41,7 @@ QUEUE = IMPROVEMENTS / "book-queue.md"
 DECISIONS = REPO_DATA / "book-decisions.yaml"   # in git and in the image
 CACHE = IMPROVEMENTS / ".book-queue-cache.json"
 
+
 def public_domain_before() -> int:
     """US: published 95+ years ago is public domain (before 1931, in 2026)."""
     return date.today().year - 95

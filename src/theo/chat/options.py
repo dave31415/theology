@@ -17,8 +17,6 @@ from theo.paths import STUDY_DIR
 from theo import config
 
 
-
-
 READER = """# Who you are answering
 
 The reader is a member of the church using Theo, not a developer. Answer in the terms of the

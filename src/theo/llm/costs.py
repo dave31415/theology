@@ -35,6 +35,7 @@ KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answe
          "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
          "explain": "Quick explanations", "other": "Other"}
 
+
 def price(model: str) -> tuple[float, float, float] | None:
     """The model's prices, also for an ID with a date or other suffix."""
     for name in sorted(PRICES, key=len, reverse=True):

@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+from st.index.database import IndexDb
 from theo import settings as theo_settings
 from theo import state as theo_state
 from theo.api import create_app
@@ -31,9 +32,9 @@ def data_dir() -> Path:
     return theo_settings.of(app).data
 
 
-def index_db() -> Path:
+def index_db() -> IndexDb:
     """The library's index the app reads: the fixture library's."""
-    return theo_settings.of(app).index_db
+    return IndexDb(theo_settings.of(app).index_db)
 
 
 def app_db() -> AppDb:

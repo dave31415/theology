@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from theo.store.database import Database
 
+
 class AppDb(Database):
     """app.db in Theo's data folder (theo.settings: data)."""
 

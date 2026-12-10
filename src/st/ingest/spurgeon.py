@@ -31,6 +31,7 @@ def _folder(texts_dir: Path) -> Path:
     c = next(c for e, c in catalog.collections() if e.id == "spurgeon_mtp")
     return texts_dir / c["dir"]
 
+
 SERMON_TAG = re.compile(r"^Sermons?\s*#\s*\d+[\w\-–—, ]*$", re.I)
 VOLUME = re.compile(r"^Volume\s+(\d+)$", re.I)
 # 'NO. 1000', 'NO 1406', 'N0. 165', 'NOS. 141-142', 'NO. 1451A', 'NO. 388-A', 'SERMON NO. 2001-A'
@@ -49,10 +50,14 @@ SKIP = {
 
 class NotASermon(ValueError):
     """A preface, notice or address by someone else: skipped, not an error."""
+
+
 EDITORIAL = re.compile(r"^Taken from The (?:Metropolitan Tabernacle|New Park Street) Pulpit", re.I)
 END_MATTER = re.compile(r"^(PORTION[S]? OF SCRIPTURE READ|HYMNS? FROM|EXPOSITION BY)", re.I)
 HEAD = re.compile(r"^([IVXL]+)\.\s+(.*)", re.S)
 HEAD_LINE = re.compile(r"^[IVXL]+\.\s+\S")
+
+
 def _is_marker(line: str) -> bool:
     s = line.strip()
     return s.isdigit() or bool(SERMON_TAG.match(s)) or bool(VOLUME.match(s)) \

@@ -34,20 +34,20 @@ from st.settings import Settings
 from st.settings import load as load_settings
 
 
-def _preload(index_db: Path) -> None:
+def _preload(index_path: Path) -> None:
     """What a command would otherwise load: the search model and this index's vectors. (The modules
     are loaded already: the `st server` command, which calls serve(), imports them all.)"""
     try:
-        V._load(index_db)
+        V._load(index_path)
         V.embed_query("warm up")
     except Exception as e:                    # no index or vectors yet: commands will say so
         print(f"st server: vectors not loaded ({e})", file=sys.stderr, flush=True)
 
 
-def _vectors_stamp(index_db: Path) -> tuple:
+def _vectors_stamp(index_path: Path) -> tuple:
     """When the vectors were last written: a rebuilt index (st index, deploy/push-data.sh) is
     reloaded before the next command, so no command reads stale vectors."""
-    return tuple(p.stat().st_mtime if p.exists() else 0 for p in V.files(index_db))
+    return tuple(p.stat().st_mtime if p.exists() else 0 for p in V.files(index_path))
 
 
 def _run(conn: socket.socket, app: typer.Typer, mine: Settings) -> None:

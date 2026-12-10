@@ -418,6 +418,12 @@ list).
   since. The server makes each once and keeps it (`AppState`); a chat and deleting
   a conversation take all three. Tables, and columns added since, are made on first
   use, not at every connection.
+- The library's index is an object in the same style: `IndexDb(settings.index_db)`
+  in `st/index/database.py`, with `connect(hidden)` in place of `Q.connect(path,
+  hidden)`. What reads the index takes it (`index_db: IndexDb`). It shares no base
+  class with Theo's: it is read-only and makes no tables (`st index` writes a new
+  file). Where only the files beside the index are wanted (the vectors, a cache),
+  the argument is its path, named `index_path`.
 - Tests in `tests/test_settings.py` hold the three SQL rules; `tests/test_store.py`
   covers the database objects.
 

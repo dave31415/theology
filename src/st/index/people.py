@@ -35,7 +35,6 @@ KINDS = ("parent", "spouse", "sibling")
 BOTH_MAX = 6  # verses naming both people kept as a link's evidence
 
 
-
 def _key(kind: str, a: str, b: str) -> tuple[str, str, str]:
     lo, hi = sorted((a, b))
     return (kind, a, b) if kind == "parent" else (kind, lo, hi)

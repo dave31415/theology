@@ -26,7 +26,6 @@ import contextlib
 import logging
 import time
 import uuid
-from pathlib import Path
 
 from claude_agent_sdk import (
     ClaudeSDKClient,
@@ -34,6 +33,7 @@ from claude_agent_sdk import (
 )
 
 from st import conversation
+from st.index.database import IndexDb
 from theo.llm import costs, llmcache
 from theo.chat import usage
 from theo.llm.llmproxy import Proxy
@@ -54,7 +54,7 @@ log = logging.getLogger("theo.agent")
 
 
 class Session:
-    def __init__(self, proxy: Proxy, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: Path,
+    def __init__(self, proxy: Proxy, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: IndexDb,
                  resume: str | None = None, prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
         """proxy: this server's API pass-through (theo.llm.llmproxy). app_db, usage_db,

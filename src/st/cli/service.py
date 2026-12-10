@@ -9,6 +9,7 @@ from pathlib import Path
 
 import typer
 
+from st.index.database import IndexDb
 from st import conversation
 from st.paths import ROOT
 from st.server import serve
@@ -52,7 +53,7 @@ def save_conversation(ctx: typer.Context):
     try:
         hook = json.load(sys.stdin)
         settings = _settings(ctx)
-        conversation.save(hook["session_id"], Path(hook["transcript_path"]), settings.index_db, settings.hidden,
+        conversation.save(hook["session_id"], Path(hook["transcript_path"]), IndexDb(settings.index_db), settings.hidden,
                           settings.reader_settings)
     except Exception as e:                      # a hook must never break the chat
         conversation.HOOK_ERRORS.parent.mkdir(exist_ok=True)

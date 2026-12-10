@@ -85,6 +85,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's three databases
   (`app.db`, `usage.db`, `llm_cache.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
   function takes the one it uses (`app: AppDb`), and mypy refuses the wrong one.
+  The library's index is one too, in `st`: `IndexDb(settings.index_db)` (`src/st/index/database.py`);
+  what reads the index takes it (`index_db: IndexDb`) and opens it with `index_db.connect(hidden)`.
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
   puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the

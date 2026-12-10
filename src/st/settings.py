@@ -52,7 +52,6 @@ class Settings:
         return self.data / "theology.db"
 
 
-
 def for_agent(hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> dict[str, str]:
     """The variables to add to the environment of a chat's agent, so that its `st` commands load
     these settings (the works to hide; the reader's settings as JSON, saved with the conversation)."""

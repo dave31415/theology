@@ -12,8 +12,6 @@ from tests.theo_app import app, configure, dbs, index_db, state
 from theo.chat.links import NODE_LINK, activity, cited_ids, link_sources
 
 
-
-
 def test_ids_from_commands():
     cmds = ['uv run st search "justification" -c standards',
             "uv run st read wcf.11.1",
@@ -76,7 +74,7 @@ def test_activity_labels():
 
 
 def test_finish_links_real_source_lines():
-    db = Q.connect(index_db())
+    db = index_db().connect()
     line = Q.source_line(db, "hc.ld1.q1")
     answer = f"Our only comfort is …\n\n**Sources**\n- {line}"
     out = _finish(answer, ["uv run st read hc.ld1.q1", "uv run st sources hc.ld1.q1 no.such.node"], db)
@@ -282,7 +280,7 @@ def test_bible_outline():
 def test_passage_index():
     from st.bible import parse
     from st.index import passages
-    db = Q.connect(index_db())
+    db = index_db().connect()
     rows = passages.on(db, parse("Rom 8:28"))
     ids = [r["node_id"] for r in rows]
     assert "calvin_romans.ch8.x9.v28" in ids               # his comment on 8:28 (CCEL Commentary div)

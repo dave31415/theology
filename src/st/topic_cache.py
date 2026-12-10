@@ -32,12 +32,12 @@ def folder(data: Path) -> Path:
     return data / "cache" / "topics"
 
 
-def key(index_db: Path, topic_id: str, works, category, tag, k, threshold, hidden: frozenset[str]) -> str:
+def key(index_path: Path, topic_id: str, works, category, tag, k, threshold, hidden: frozenset[str]) -> str:
     """The name a result is kept under: what was asked, who is asking, and the library's state
     (when this index, its vectors and the topic map were last written)."""
     parts = {"topic": topic_id, "works": works, "category": category, "tag": tag, "k": k,
              "threshold": threshold, "hidden": sorted(hidden),
-             "library": [_stamp(p) for p in (index_db, *V.files(index_db), LOCI)]}
+             "library": [_stamp(p) for p in (index_path, *V.files(index_path), LOCI)]}
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:32]
 
 

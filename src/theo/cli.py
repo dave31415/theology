@@ -7,6 +7,7 @@ from dataclasses import replace
 import typer
 import uvicorn
 
+from st.index.database import IndexDb
 from theo.paths import SOURCE, WEB_DIST
 from theo import accounts, bookqueue
 from theo.llm import costs, llmcache
@@ -100,7 +101,7 @@ def cache_clear(ctx: typer.Context, yes: bool = typer.Option(False, "--yes", "-y
 def usage_report(ctx: typer.Context):
     """What context the agent was sent and what it used (data/usage.db)."""
     usage_db = UsageDb(_settings(ctx).data)
-    index_db = _settings(ctx).index_db
+    index_db = IndexDb(_settings(ctx).index_db)
     typer.echo(usage.report_text(usage_db, index_db))
 
 

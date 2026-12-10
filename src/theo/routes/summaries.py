@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from st.bible import parse
+from st.index.database import IndexDb
 from st.errors import NotReady
-from st.index import query as Q
 from theo import accounts
 from theo.scripture import explain, summaries
 from theo.accounts import User
@@ -51,7 +50,7 @@ class Ask(BaseModel):
 
 @router.post("/api/summary")
 async def write(req: Ask, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                app: AppDb = Depends(app_db), index_db: Path = Depends(app_index_db)):
+                app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
     """The chapter's summary as NDJSON: the saved one at once, or one being written as it grows
     (a new one counts against the reader's summaries a day). Leaving doesn't stop it being saved."""
     book, chapter = _chapter(req.ref)
@@ -68,7 +67,7 @@ async def write(req: Ask, user: User = Depends(current_user), state: AppState = 
                 raise HTTPException(429, f"You've asked for {per_day} new summaries today. Ones already "
                                          "written are still there to read; try a new one tomorrow.")
             try:
-                job = summaries.start(app, state.jobs, Q.connect(index_db, hidden_for(user)), book, chapter, user.id or None)
+                job = summaries.start(app, state.jobs, index_db.connect(hidden_for(user)), book, chapter, user.id or None)
             except NotReady as e:
                 raise HTTPException(503, str(e))
         events = summaries.follow(job)
@@ -87,7 +86,7 @@ class Explain(BaseModel):
 
 @router.post("/api/explain")
 async def explain_verses(req: Explain, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                         app: AppDb = Depends(app_db), index_db: Path = Depends(app_index_db)):
+                         app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
     """A quick explanation of verses chosen in the reader, as NDJSON (text as it's written, then
     done with the commentaries it drew on). "What do they mean?" is kept and shared; a new one
     counts against the reader's quick explanations a day, not their questions."""
@@ -102,7 +101,7 @@ async def explain_verses(req: Explain, user: User = Depends(current_user), state
             raise HTTPException(429, f"You've had {per_day} quick explanations today. You can still ask Theo "
                                      "in depth, or try again tomorrow.")
         try:
-            job = explain.start(app, state.jobs, Q.connect(index_db, hidden_for(user)), ref, question, p, user.id or None)
+            job = explain.start(app, state.jobs, index_db.connect(hidden_for(user)), ref, question, p, user.id or None)
         except ValueError:
             raise HTTPException(400, f"Not a Bible reference: {ref!r}")
         except NotReady as e:

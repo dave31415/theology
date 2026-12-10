@@ -26,6 +26,7 @@ from pathlib import Path
 import yaml
 
 from st import jev
+from st.index.database import IndexDb
 from st.index import query as Q
 from st.rerank import Judge
 from st.settings import load as load_settings
@@ -91,7 +92,7 @@ def main() -> None:
     POOL = a.pool
     qs = yaml.safe_load(Path(a.file).read_text())["questions"]
     settings = load_settings()
-    db = Q.connect(settings.index_db, settings.hidden)
+    db = IndexDb(settings.index_db).connect(settings.hidden)
     judge = Judge(jev.credentials(settings), settings.index_db)
     groups: dict[str, list[int | None]] = defaultdict(list)
     misses = []

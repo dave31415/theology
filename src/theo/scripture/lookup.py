@@ -27,6 +27,7 @@ Reply with only the reference of the one passage they most likely mean, like "Lu
 "1 Corinthians 13", using the book names of the 66-book Protestant Bible. No other words.
 If it doesn't describe a passage in the Bible, reply with only: NONE"""
 
+
 def allowed(app: AppDb, used: dict[int, deque], user_id: int) -> bool:
     """Whether this reader has lookups left in the last 24 hours (and count this one). used: when
     each reader's recent lookups were (theo.state.AppState.lookups_used)."""

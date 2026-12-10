@@ -25,6 +25,7 @@ from st.errors import NotFound
 from st.model import strip_markers
 from st.text import CAPS_RUN, tidy_title
 
+
 @dataclass(frozen=True)
 class _Catalog:
     """What catalog.yaml says about citing each work."""

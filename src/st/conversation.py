@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from st.index import query as Q
+from st.index.database import IndexDb
 from st.model import slugify
 from st.paths import ROOT
 
@@ -150,13 +151,13 @@ def _local_date(ts: str | None) -> str:
     return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d")
 
 
-def _source(index_db: Path | None, node_id: str, hidden: frozenset[str]) -> str:
+def _source(index_db: IndexDb | None, node_id: str, hidden: frozenset[str]) -> str:
     """Readable source line linking to the Markdown master copy; falls back to the bare ID (no
     index, or a work this reader doesn't see)."""
     try:
         if index_db is None:
             return f"`{node_id}`"
-        db = Q.connect(index_db, hidden)
+        db = index_db.connect(hidden)
         row = Q.get(db, node_id)
         line = Q.source_line(db, node_id)
         return f"[{line}](../data/books/{row['file']})" if row and row["file"] else line
@@ -186,7 +187,7 @@ def short_title(question: str, limit: int = 50) -> str:
 
 
 def render(title: str | None, turns: list[dict], settings: list | None = None,
-           index_db: Path | None = None, hidden: frozenset[str] = frozenset()) -> str:
+           index_db: IndexDb | None = None, hidden: frozenset[str] = frozenset()) -> str:
     """settings: per turn, the reader's settings it was answered with ([[name, value], ...]) or
     None; shown after Passages read. index_db: the index the passages read are looked up in
     (without it they are listed by ID only, as are those of `hidden` works)."""
@@ -257,7 +258,7 @@ def _settings(session_id: str, n: int, current: str) -> list:
     return kept
 
 
-def save(session_id: str, transcript: Path, index_db: Path | None = None,
+def save(session_id: str, transcript: Path, index_db: IndexDb | None = None,
          hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> Path | None:
     """Save the session as Markdown. index_db: the index (see render). hidden: the works this reader doesn't see. reader_settings:
     the settings the latest answers were given with, as JSON (st.settings: THEO_SETTINGS)."""

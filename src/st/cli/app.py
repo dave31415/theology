@@ -10,6 +10,7 @@ import typer
 from typer.core import TyperGroup
 
 from st import jev
+from st.index.database import IndexDb
 from st import rerank as R
 from st.errors import StError
 from st.index import query as Q
@@ -45,7 +46,7 @@ def _settings(ctx: typer.Context) -> Settings:
 def _db(ctx: typer.Context) -> Q.Connection:
     """The index, without the works this reader may not see."""
     s = _settings(ctx)
-    return Q.connect(s.index_db, s.hidden)
+    return IndexDb(s.index_db).connect(s.hidden)
 
 
 def _judge(ctx: typer.Context) -> R.Judge:

@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 from st import catalog
 from theo.reader import profile as reader
 
+
 def shelf_prompts() -> dict[str, str]:
     """Shelf ID → how the agent is told the reader favours it (catalog.yaml `shelves:`)."""
     return {s.id: s.prompt for s in catalog.shelves()}

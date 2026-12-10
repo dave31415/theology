@@ -30,6 +30,7 @@ def _held(wid: str) -> bool:
     """Not to be sent to a judge (st.licence)."""
     return not licence.may_send(wid, "judges")
 
+
 INSTRUCTIONS = (
     "`question` is a question someone brought to a library of theology books and sermons. "
     "`passage` is an excerpt from one book, with its chapter headings first. Does this passage "
@@ -41,6 +42,7 @@ CRITERIA = {
     "false": "The passage is about something else, or mentions the subject only in passing.",
 }
 
+
 def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
     return hashlib.sha256(f"{instructions}\x00{question}\x00{passage}".encode()).hexdigest()
 
@@ -50,9 +52,9 @@ class Judge:
     the index's vectors, so asking again costs nothing. A command makes one and passes it to the
     functions that judge; it is safe to use from several threads."""
 
-    def __init__(self, creds: jev.Credentials, index_db: Path) -> None:
+    def __init__(self, creds: jev.Credentials, index_path: Path) -> None:
         self.creds = creds
-        self.file = V.files(index_db)[0].parent / "rerank_cache.jsonl"
+        self.file = V.files(index_path)[0].parent / "rerank_cache.jsonl"
         # of the latest rerank_hits: how many of its calls to Jev failed, and the first error
         self.failures: tuple[int, str] = (0, "")
         self._lock = threading.Lock()
@@ -97,9 +99,9 @@ class Judge:
 
 
 @lru_cache(maxsize=1)
-def _chunks_by_node(index_db: Path) -> dict[str, np.ndarray]:
+def _chunks_by_node(index_path: Path) -> dict[str, np.ndarray]:
     """node ID -> positions of its chunks in this index's vector arrays (built once per process)."""
-    _, nodes, _, _ = V._load(index_db)
+    _, nodes, _, _ = V._load(index_path)
     order = np.argsort(nodes, kind="stable")
     keys, starts = np.unique(nodes[order], return_index=True)
     bounds = list(starts[1:]) + [len(order)]

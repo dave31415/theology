@@ -6,6 +6,7 @@ and renamed into place, so readers never see a half-built index.
 
 from __future__ import annotations
 
+from st.index.database import IndexDb
 from st.index import schema
 
 import json
@@ -21,7 +22,6 @@ from st.index import passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
-
 
 
 def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]]:
@@ -56,10 +56,11 @@ def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]
     return chunks
 
 
-def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
-    """Write the index at db_path from the works in books_dir and, from texts, the Bibles, the
-    places and the people (st.settings: index_db, books_dir, texts)."""
-    tmp = db_path.with_suffix(".db.tmp")
+def build(index_db: IndexDb, books_dir: Path, texts: Path) -> dict:
+    """Write the index from the works in books_dir and, from texts, the Bibles, the places and the
+    people (st.settings: index_db, books_dir, texts): into a new file, put in place of the old one
+    when it is complete."""
+    tmp = index_db.path.with_suffix(".db.tmp")
     if tmp.exists():
         tmp.unlink()
     db = sqlite3.connect(tmp)
@@ -118,5 +119,5 @@ def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
     db.execute(insert_meta, (uuid.uuid4().hex,))
     db.commit()
     db.close()
-    os.replace(tmp, db_path)
+    os.replace(tmp, index_db.path)
     return stats

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import typer
 
+from st.index.database import IndexDb
 from st import catalog, licence
 from st.fetch import _sha
 from st.fetch import fetch as fetch_texts
@@ -37,7 +38,7 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
                                        help="Also update the local embedding vectors for hybrid search")):
     """Rebuild data/theology.db from data/books/, then the vectors (only changed chunks are re-embedded)."""
     settings = _settings(ctx)
-    for wid, s in build(settings.index_db, settings.books_dir, settings.texts).items():
+    for wid, s in build(IndexDb(settings.index_db), settings.books_dir, settings.texts).items():
         if wid == "bibles":
             typer.echo(f"bibles: {s['verses']:,} verses")
         elif wid == "passages":
@@ -51,7 +52,7 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
-        s = V.build(settings.index_db)
+        s = V.build(IndexDb(settings.index_db))
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")
 
 

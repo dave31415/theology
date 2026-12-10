@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from st.bible import book_name, parse
+from st.index.database import IndexDb
 from st.books import read_work, write_work
 from st.cli import app as st_app
 from st.index import query as Q
@@ -16,7 +17,7 @@ from st.settings import load
 
 @pytest.fixture(scope="module")
 def db():
-    return Q.connect(load().index_db)
+    return IndexDb(load().index_db).connect()
 
 
 # ------------------------------------------------------------------ the master copy
@@ -176,7 +177,7 @@ def test_citation_style_comes_from_the_work_then_its_shelf(db):
 
 
 def test_hidden_works_disappear_everywhere(monkeypatch):
-    db = Q.connect(load().index_db, {"hc"})
+    db = IndexDb(load().index_db).connect({"hc"})
     assert db.execute("SELECT count(*) FROM nodes WHERE work_id='hc'").fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM main.nodes WHERE work_id='hc'").fetchone()[0] > 0
     assert "hc" not in [w["id"] for w in Q.works(db)]
@@ -185,13 +186,13 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
     monkeypatch.setenv("ST_HIDE", "hc,calvin_romans")              # what Theo sets for a chat
     settings = load()
     assert settings.hidden == {"hc", "calvin_romans"}
-    db = Q.connect(settings.index_db, settings.hidden)
+    db = IndexDb(settings.index_db).connect(settings.hidden)
     assert not {h.work_id for h in Q.search(db, "comfort")} & {"hc"}
     assert [h.node_id for h in Q.search(db, "Rom 8:28")][:2] == ["henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
     r = runner.invoke(st_app, ["read", "hc.ld1.q1"], obj=settings)
     assert r.exit_code == 1 and "No such node" in r.output
     with pytest.raises(ValueError):
-        Q.connect(load().index_db, {"x'; DROP TABLE nodes; --"})
+        IndexDb(load().index_db).connect({"x'; DROP TABLE nodes; --"})
 
 
 def test_a_reference_nothing_is_written_on_falls_back_to_its_words(db):
@@ -210,8 +211,8 @@ def test_a_work_and_the_figures_for_the_sources_page(db):
 
 def test_a_hidden_work_has_no_row_and_no_figures():
     index = load().index_db
-    wid = Q.works(Q.connect(index))[0]["id"]
-    hidden = Q.connect(index, frozenset({wid}))
+    wid = Q.works(IndexDb(index).connect())[0]["id"]
+    hidden = IndexDb(index).connect(frozenset({wid}))
     assert Q.work(hidden, wid) is None
     assert wid not in Q.work_stats(hidden).words
 

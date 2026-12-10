@@ -10,7 +10,6 @@ from theo.accounts import AccountError
 from tests.theo_app import app, app_db, cache_db, configure, dbs, index_db, state, usage_db
 
 
-
 @pytest.fixture(autouse=True)
 def sign_in_on(monkeypatch, tmp_path):
     configure(monkeypatch, auth=True)
@@ -220,7 +219,6 @@ def test_too_many_answers_at_once(monkeypatch):
     assert r.status_code == 503 and "busy" in r.json()["detail"]
     assert anna.get("/api/me").json()["quota"]["used"] == 0   # not counted against the quota
     state.sessions.get(busy).busy = False
-
 
 
 def test_invitation_codes_are_short_and_forgiving():

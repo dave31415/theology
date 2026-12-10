@@ -25,13 +25,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from st import licence
+from st.index.database import IndexDb
 from theo.paths import WEB_DIST
 from theo.llm import llmproxy
 from theo import lookups
@@ -50,7 +50,7 @@ async def _reaper(sessions) -> None:
         await sessions.reap()
 
 
-def _warm_library(index_db: Path, cache: dict) -> None:
+def _warm_library(index_db: IndexDb, cache: dict) -> None:
     """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
     first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
     try:
@@ -66,7 +66,7 @@ async def lifespan(app: FastAPI):
     task = asyncio.create_task(_reaper(state.sessions))
     settings = theo_settings.of(app)
     service = asyncio.create_task(lookups.supervise()) if settings.lookups else None
-    asyncio.get_running_loop().run_in_executor(None, _warm_library, settings.index_db, state.library_cache)
+    asyncio.get_running_loop().run_in_executor(None, _warm_library, IndexDb(settings.index_db), state.library_cache)
     try:
         yield
     finally:
@@ -92,6 +92,7 @@ class _HashedAssets(StaticFiles):
 # re-check it each time (a cheap 304 when unchanged); otherwise it can keep an old index.html
 # that points at the previous build's CSS and JS.
 REVALIDATE = {"cache-control": "no-cache"}
+
 
 def _serve_web(app: FastAPI) -> None:
     """Serve the built front end (web/dist) at /, when it has been built."""

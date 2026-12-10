@@ -22,15 +22,14 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from st.errors import NotReady
+from st.index.database import IndexDb
 from st.index import query as Q
 
 from theo.store import UsageDb
-
 
 
 TAG = "theo-usage"
@@ -251,7 +250,7 @@ def record(usage: UsageDb, *, conversation: str | None, question: str, prefs: di
 
 # ---------------------------------------------------------------- the report
 
-def report_text(usage: UsageDb, index_db: Path) -> str:
+def report_text(usage: UsageDb, index_db: IndexDb) -> str:
     """`theo usage`: what was delivered and what behaviour shows was used, then faults, then
     (if any answers asked for it) how far the self-report agrees with behaviour."""
     if not usage.path.exists():
@@ -290,7 +289,7 @@ def report_text(usage: UsageDb, index_db: Path) -> str:
     out.append("  " + "  ".join(f"#{r}: {u:.0%} of {k}" for r, k, u in rows) if rows else "  (none)")
     shelves = {}
     try:
-        shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(Q.connect(index_db))}
+        shelves = {w["id"]: w["category"].split("/")[0] for w in Q.works(index_db.connect())}
     except NotReady:
         pass
     by_shelf: dict[str, list[int]] = {}

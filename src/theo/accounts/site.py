@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 
-
 from theo.accounts.db import AccountError
 from theo.store import AppDb
 
