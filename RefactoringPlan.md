@@ -1,0 +1,176 @@
+# Refactoring plan
+
+A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
+`RefactoringPreferences.md`. Status: **proposed, not started.** Work happens on the
+`refactor` branch.
+
+## Scope and agreed decisions
+
+- Python only. `web/` is left for later.
+- FastAPI route decorators and Typer command decorators stay as they are for now.
+- No change to what users or the study agent see:
+  - the output of every `st` command;
+  - the HTTP API that `web/` calls;
+  - node IDs, the layout of `data/books/` and the database schemas;
+  - the command-line flags of `st` and `theo`.
+- No new runtime dependencies. Two dev tools are proposed in phase 0.
+- No line in `web/src/whatsNew.ts`: none of this is visible to readers.
+- Nothing is deployed as part of this work.
+
+## Where the code stands (measured 2026-12-10)
+
+- 76 Python files, 12,753 lines. 201 tests pass in about 10 seconds.
+- `theo` imports `st`; `st` never imports `theo`. That direction is right.
+- One import cycle: `st.bible` ↔ `st.index.query` ↔ `st.index.passages`. A second,
+  `st.cli` ↔ `st.server`, is hidden by imports inside functions.
+- 30 imports inside functions, in 12 files.
+- 32 reads of 18 environment variables, in 15 files.
+- Modules that read files or the environment when imported:
+  - `st.paths` (the data and text folders, from `ST_DATA` and `ST_TEXTS`);
+  - `st.cite`, `st.index.query`, `st.bible`, `theo.prefs` (they load the catalog);
+  - `theo.llmproxy` (the upstream address);
+  - `theo.api` (sets up logging, builds the app, mounts the web build).
+- Mutable module-level state: `llmproxy._client`, `rerank._cache` and `LAST_ERRORS`,
+  `lookup._used`, `routes.auth._failures`, `routes.chat.sessions`, `llmcache.stats`.
+- 4 files over 400 lines: `st/cli.py` (639), `theo/accounts.py` (579), `theo/agent.py`
+  (531), `st/ingest/thml.py` (437).
+- 19 functions with cyclomatic complexity over 10. The worst: `theo.agent._ask` (32),
+  `st.index.people.build` (23), `theo.links.activity` (22).
+- `src/theo/` holds 23 modules in one folder and `src/st/` 20.
+- No type checker. Ruff checks real errors only.
+- Tests reach the code mostly through the HTTP API and the index. The ingest importers
+  (except `web_essay`) and most `st` commands have no tests of their own.
+
+## Phases, in the suggested order
+
+Each phase is a few commits on `refactor`. `./check` passes after every commit. I stop
+at the end of each phase and report before starting the next.
+
+### Phase 0: safety net (small)
+
+Nothing else is safe without this.
+
+1. Golden-output tests for the `st` commands, run against the fixture library: `works`,
+   `search`, `toc`, `read`, `near`, `cite`, `sources`, `verse`, `bible-search`, `places`,
+   `place`, `people`, `person`, `commentary`. They record today's output exactly.
+2. Characterization tests for the importers that the fixtures can exercise (`thml`,
+   `pdf` assembly, `spurgeon` headers, `westminster`), using small sample inputs.
+3. A complexity report: ruff's `C901` at 10, with the 19 known functions listed as
+   exceptions. New code must pass; the list shrinks in phase 5.
+4. A rule against new imports inside functions (ruff `PLC0415`), with today's 30 listed
+   the same way.
+5. A type checker in report-only mode, to see how much it finds. I suggest mypy, not
+   strict. Whether it becomes a gate is decided in phase 6.
+
+### Phase 1: imports (small)
+
+1. Break the `bible` / `index.query` / `index.passages` cycle by moving the shared piece
+   to the module that owns it.
+2. Stop loading the catalog at import in `st.cite`, `st.index.query`, `st.bible` and
+   `theo.prefs`: turn those tables into functions that load on first use.
+3. Move function-level imports to the top of the file. Kept, with a comment saying why:
+   the fast path in `st/client.py` and the preload in `st/server.py`, which exist so a
+   command starts quickly when the lookup service is running.
+
+### Phase 2: settings (medium to large; the main change)
+
+1. `st.settings.Settings` and `theo.settings.Settings`: frozen dataclasses holding
+   everything now read from the environment. One `load()` function each, called once at
+   the entry point (`st` and `theo` command lines, the lookup service, the API app).
+2. Pass the settings object down. Remove the other 30 reads of `os.environ`.
+3. `theo serve` builds the app from settings (`create_app(settings)`) and no longer
+   writes `THEO_PORT`, `THEO_CACHE` and `THEO_AUTH` into its own environment.
+4. `st.paths` stops deciding folders at import. Its 26 importers get the folders from
+   settings.
+5. The lookup service (`st/server.py`) builds settings per request from what the client
+   sent, and no longer replaces `os.environ` for each request.
+
+All 18 variables keep their names and meanings. Two kinds have to stay environment
+variables whatever is decided later about a settings file:
+
+- secrets: `TYPESAFE_API_KEY` (and its `_FILE` form);
+- messages from a parent process to a child: `ST_SOCKET`, `ST_HIDE`, `THEO_SETTINGS`,
+  `ANTHROPIC_BASE_URL`, `CLAUDE_CONFIG_DIR`. Theo sets these for the agent's process,
+  and `st` reads them when the agent runs it.
+
+Item 4 is the costly part: it touches most of `st`. I would do items 1–3 and 5 first,
+then propose the shape of item 4 with a short sample before doing all of it.
+
+### Phase 3: state (medium)
+
+1. One `AppState` object for Theo, created when the app starts and passed to routes with
+   FastAPI's dependency injection. It owns the chat sessions, the HTTP client, the
+   sign-in failure counts, the lookup rate counts and the cache statistics.
+2. Remove the four `global` statements.
+3. In `st`, the reranker's cache and `LAST_ERRORS` become fields of an object the caller
+   holds.
+4. The `lru_cache` loaders (catalog, topics, vectors) stay: they cache read-only data.
+   After phase 2 they take the settings they depend on as arguments.
+
+### Phase 4: structure (medium; mostly moving code)
+
+1. `st/cli.py` becomes a package, one module per group of commands (library, Bible,
+   places and people, building). `st/cli/__init__.py` exposes `app`.
+2. Group `src/theo/` into subpackages with `__init__.py` as the public interface. A first
+   sketch, to be confirmed against the import graph when the phase starts:
+   - `accounts/`: accounts, prefs, the sign-in rules;
+   - `chat/`: agent, saved, usage, costs, summarize, forget, links;
+   - `reader/`: reader, lookup, lookups, summaries, explain;
+   - `llm/`: llmproxy, llmcache;
+   - `public`, `bookqueue`, `log`, `config`, `cli`, `api` stay at the top.
+3. Split `theo/accounts.py` and `theo/agent.py` along the responsibilities found in
+   them. `st/ingest/thml.py` is split only if it has a natural seam.
+4. Update `CLAUDE.md`, `DESIGN.md`, `FRONTEND.md`, `README.md` and the `add-book` skill
+   for every path that moved.
+
+### Phase 5: complexity (medium)
+
+Reduce the 19 functions over 10, worst first, each behind a test from phase 0:
+
+- first: `theo.agent._ask`, `theo.links.activity`, `theo.llmproxy.forward`,
+  `st.index.query.search`, `st.conversation.parse`, `st.index.people.build` and
+  `family`;
+- then the importers (`thml`, `grudem`, `spurgeon`, `pdf`, `westminster`,
+  `web_essay`). These are parsers for one source each. Where the branching follows the
+  source's quirks, I'll leave the function whole and keep it on the exceptions list.
+
+### Phase 6: types (small to medium)
+
+Fix what the type checker reports, add missing signatures on public functions, then make
+the checker part of `./check`.
+
+## Why this order
+
+- Phase 0 first, because "preserve behaviour" can't be checked without it.
+- Phase 1 is cheap and removes the import-time work that makes phase 2 harder.
+- Phase 2 before phase 3: state objects need the settings they are built from.
+- Phase 4 after 2 and 3, so files are moved once, in their final shape.
+- Phase 5 late, because several complex functions get simpler once settings and state
+  are passed in.
+- Phase 6 last, so types are written against the final structure.
+
+A natural stopping point is after phase 3: by then the settings, state and import rules
+are met, and what remains is layout and tidying.
+
+## Risks
+
+- **Start-up time of `st`.** The agent runs `st` many times per answer. Moving imports to
+  the top could slow the fast path. I'll time `st` before and after phase 1.
+- **The reload mode of `./run`.** With `--reload`, uvicorn starts the app in a second
+  process, so `create_app(settings)` cannot be handed an object. That process has to
+  load settings itself, from a file or from the environment.
+- **Phase 2 item 4** changes many function signatures in `st`. It may turn out better to
+  pass one `Library` object (folders, catalog, database) than loose settings.
+- **Thin tests for the importers.** A change there can only be fully checked by running
+  `st ingest` on the real library and comparing `data/books/` before and after. I'll do
+  that comparison at the end of any phase that touches `st/ingest/`.
+
+## Decisions made (2026-12-10)
+
+1. **Settings source.** Keep today's environment variables for now; a settings file can
+   come later. Each variable is read in exactly one place, the `load()` function of its
+   package's settings module. Phase 2 ends with a test that fails if `os.environ` or
+   `os.getenv` appears anywhere else in `src/`.
+2. **Type checker.** mypy, report-only from phase 0, a gate in phase 6.
+3. **Merging.** `refactor` is merged into `main` once, at the end. No feature work
+   happens on `main` in the meantime.

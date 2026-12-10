@@ -1,6 +1,13 @@
 Follow these principles when asked explicitly to perform a global
-refactoring of the codebase
+refactoring of the codebase. If something feel strange or awkward to apply 
+to a specific situation, feel free to raise the issue. Use common sense. Don't 
+blindly follow the rules when exceptions clearly make more sense.
 
+If any of the principle described here seem contradictory or (to your knowledge)
+against best practices, feel free to raise it in discussion or push back.
+
+If refactoring surfaces a need to make a major change to the technology stack
+or anything else major, raise for discussion first.
 
 # Codebase Refactoring and Architectural Principles
 
@@ -33,7 +40,8 @@ the entire system.
 
 ## 3. Dependency management
 
-- Make the dependency graph explicit, simple, and preferably acyclic.
+- Make the dependency graph explicit, simple, and acyclic.
+- Don't put imports inside functions unless there is very strong reason for it
 - Minimize coupling between components.
 - Each component should know only what it needs to perform its responsibility.
 - Components should not need to understand the broader problem being solved
@@ -52,6 +60,8 @@ the entire system.
 - Push side effects toward the boundaries of the system.
 - Avoid maintaining multiple representations of the same state unless
   necessary.
+- If state must be managed, try to make it all managed in one place rather 
+  than sprinkled throughout the codebase
 
 ## 5. Separation of concerns
 
@@ -138,3 +148,26 @@ The refactoring is successful when:
 
 Optimize for cognitive simplicity, not conformity to fashionable software
 engineering patterns.
+
+## Other preferences
+
+- I prefer to avoid global variables and environment variables.
+  Use config files or settings files instead. Inject settings objects at 
+  top level. If env vars or globals need to be ingested do it once up 
+  front and pass the settings object in. Don't reach for stateful 
+  objects all over the codebase.
+- Importing a python module should not run code. Put everything into functions
+  or classes.
+- I lean against decorator patterns which register things via meta programming
+  at import time. There some exceptions which are hard to avoid. Ask if the 
+  exception seems warranted. (Examples of such patterns: FastAPI, SQLAlchemy).
+- Aim for low cyclomatic complexity. Try to measure it and minimize it.
+- Ideally files should not be very long (like > 400 LOC). Try to break them 
+  up into smaller pieces.
+- Use file system hierarchy (subdirectories) to collect common pieces of 
+  functionality.
+- Sometimes it might make sense to use __init__.py as the public interface 
+  for code inside a branch in the subdirectory hierarchy rather than far away
+  files reaching deep into another branch.
+- When writing Markdown files or JSON/YAML, try to keep them human-readable.
+  For example limit them to 90 characters per line. Try to be succinct and clear.
