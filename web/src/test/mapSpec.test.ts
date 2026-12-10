@@ -19,6 +19,15 @@ passage: Acts 16`);
     expect(s.places).toEqual([]);
     expect(mapTitle(s)).toBe("Acts 16:6-12");
   });
+  it("reads symbols, with their meanings for the legend", () => {
+    const s = parseMapSpec(`route: nazareth, cana, capernaum
+star (miracles): cana, capernaum
+stars: nain
+square: jerusalem`);
+    expect(s.symbols).toEqual({ cana: "star", capernaum: "star", nain: "star", jerusalem: "square" });
+    expect(s.legend).toEqual([{ symbol: "star", label: "miracles" }]);
+    expect(s.places).toEqual(["nazareth", "cana", "capernaum", "nain", "jerusalem"]);
+  });
   it("ignores unknown lines once there are keys", () => {
     expect(parseMapSpec("place: bethel\nnote: hi").places).toEqual(["bethel"]);
   });

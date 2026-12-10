@@ -6,7 +6,8 @@
 //   (BOUNDS), with no outside map service. It is drawn in the same bright colours in light and
 //   dark themes: a lit picture in a dark app;
 // - each place is where OpenBible.info's best-supported identification puts it. Certain places
-//   are solid markers, probable ones lighter, and possible or uncertain ones hollow;
+//   are solid markers, probable ones lighter, and possible or uncertain ones hollow. A place the
+//   block gives a symbol (`star:` …) is drawn with it instead of a dot, with a legend for meanings;
 // - a route joins its places in order;
 // - in the side panel, choosing a place shows its other proposed sites on the map, every verse
 //   naming it and its Bible dictionary entries.
@@ -16,7 +17,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getPlace, getPlaces, type MapPlace, type PlaceDetail } from "../api";
-import { mapTitle, parseMapSpec } from "../mapSpec";
+import { mapTitle, parseMapSpec, symbolSvg, type MapSpec, type MapSymbol } from "../mapSpec";
 
 /** The area basemap.py builds the base map for: Spain to the Indus, Sheba to the Black Sea. */
 const BOUNDS = L.latLngBounds([12, -10], [48, 70]);
@@ -53,7 +54,7 @@ export default function MapView({
   const title = mapTitle(spec);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
-  const markers = useRef<Map<string, L.CircleMarker>>(new Map());
+  const markers = useRef<Map<string, L.CircleMarker | L.Marker>>(new Map());
   const extra = useRef<L.LayerGroup | null>(null);
   const seaLabels = useRef<HTMLElement[]>([]); // sea names give way to place labels that overlap them
   const [places, setPlaces] = useState<MapPlace[] | null>(null);
@@ -141,7 +142,7 @@ export default function MapView({
   }, [key]);
 
   // draw them, and the routes
-  const routesKey = JSON.stringify(spec.routes);
+  const routesKey = JSON.stringify([spec.routes, spec.symbols]);
   useEffect(() => {
     const m = map.current;
     if (!m || !places) return;
@@ -158,14 +159,27 @@ export default function MapView({
     }
     // places the block names label first (they're the point), then the most-named ones
     const named = new Set(spec.places.map((w) => find(w)?.id));
+    const symbols = symbolsById(spec, find);
     const order = [...places]
       .filter(shown)
       .sort((a, b) => +named.has(b.id) - +named.has(a.id) || b.here.length - a.here.length || b.verses - a.verses);
     for (const p of order) {
-      const mk = L.circleMarker([p.lat!, p.lon!], {
-        radius: p.kind === "region" ? 7 : 5,
-        className: `map-place ${p.certainty.replace(" ", "-")} ${p.kind === "region" ? "region" : ""}`,
-      })
+      const look = `map-place ${p.certainty.replace(" ", "-")} ${p.kind === "region" ? "region" : ""}`;
+      const symbol = symbols.get(p.id);
+      const size = compact ? 16 : 20;
+      const mk = (
+        symbol
+          ? L.marker([p.lat!, p.lon!], {
+              icon: L.divIcon({
+                className: "map-symbol-icon",
+                html: symbolSvg(symbol, size, `${look} map-symbol`),
+                iconSize: [size, size],
+                tooltipAnchor: [size / 2 - 4, 0],
+              }),
+              zIndexOffset: 500, // above the dots
+            })
+          : L.circleMarker([p.lat!, p.lon!], { radius: p.kind === "region" ? 7 : 5, className: look })
+      )
         .bindTooltip(p.name, { permanent: true, direction: "right", className: "map-label", offset: [6, 0] })
         .on("click", () => (compact ? openLargeRef.current() : setChosen(p.id)))
         .addTo(group);
@@ -198,7 +212,10 @@ export default function MapView({
     for (const [id, mk] of markers.current) {
       const el = mk.getElement();
       el?.classList.toggle("chosen", id === chosen);
-      if (id === chosen) mk.bringToFront();
+      if (id === chosen) {
+        if (mk instanceof L.CircleMarker) mk.bringToFront();
+        else mk.setZIndexOffset(1000);
+      } else if (mk instanceof L.Marker) mk.setZIndexOffset(500);
     }
     setDetail(null);
     if (!m || !chosen) return;
@@ -223,6 +240,17 @@ export default function MapView({
   }, [chosen]);
 
   const unshown = places?.filter((p) => !shown(p)) ?? [];
+  const legend = spec.legend.length > 0 && (
+    <ul className="map-legend">
+      {spec.legend.map((e) => (
+        <li key={`${e.symbol}:${e.label}`}>
+          <span dangerouslySetInnerHTML={{ __html: symbolSvg(e.symbol, 14, "map-legend-symbol") }} />
+          {e.label}
+        </li>
+      ))}
+    </ul>
+  );
+  const listSymbols = places ? symbolsById(spec, (w) => places.find((p) => p.id === w || p.name.toLowerCase() === w.replace(/-/g, " ").toLowerCase())) : new Map<string, MapSymbol>();
   const status = (
     <>
       {error && <p className="error small">{error}</p>}
@@ -241,6 +269,7 @@ export default function MapView({
           </button>
         </figcaption>
         <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+        {legend}
         {status}
       </figure>
     );
@@ -248,6 +277,7 @@ export default function MapView({
   return (
     <div className="panel-body map-view">
       <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+      {legend}
       {status}
       {detail && (
         <div className="place-detail">
@@ -295,7 +325,14 @@ export default function MapView({
           {places.map((p) => (
             <li key={p.id} className={p.id === chosen ? "chosen" : ""}>
               <button className="link-btn" onClick={() => setChosen(p.id === chosen ? null : p.id)}>
-                <span className={`dot ${p.certainty.replace(" ", "-")}`} aria-hidden="true" />
+                {listSymbols.has(p.id) ? (
+                  <span
+                    className={`list-symbol ${p.certainty.replace(" ", "-")}`}
+                    dangerouslySetInnerHTML={{ __html: symbolSvg(listSymbols.get(p.id)!, 12) }}
+                  />
+                ) : (
+                  <span className={`dot ${p.certainty.replace(" ", "-")}`} aria-hidden="true" />
+                )}
                 {p.name}
               </button>{" "}
               <span className="muted small">
@@ -313,10 +350,20 @@ export default function MapView({
       {missing.length > 0 && <p className="muted small">Not found: {missing.join(", ")}.</p>}
       <p className="muted small map-note">
         Locations from OpenBible.info: each place is shown at its best-supported identification. Solid markers are
-        certain, hollow ones possible or uncertain. Regions are shown at a single point, not as borders.
+        certain, hollow ones possible or uncertain; a symbol in place of a dot follows the same rule. Regions are shown at a single point, not as borders.
       </p>
     </div>
   );
+}
+
+/** Each place's symbol, by place ID (the block may name a place by name). */
+function symbolsById(spec: MapSpec, find: (want: string) => { id: string } | undefined): Map<string, MapSymbol> {
+  const out = new Map<string, MapSymbol>();
+  for (const [want, symbol] of Object.entries(spec.symbols)) {
+    const id = find(want)?.id;
+    if (id) out.set(id, symbol);
+  }
+  return out;
 }
 
 function where(d: PlaceDetail): string {

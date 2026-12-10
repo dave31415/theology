@@ -766,6 +766,16 @@ body.resizing { cursor: col-resize; user-select: none; }
 .map-place.region { fill-opacity: 0.25; stroke-dasharray: 4 3; }
 .map-place.chosen { stroke-width: 3.2; stroke: var(--map-ink); }
 .map-place.alternative { stroke: var(--map-coast); fill: var(--map-hollow); fill-opacity: 1; stroke-dasharray: 2 2; }
+.map-symbol-icon { background: none; border: 0; }
+.map-symbol { display: block; overflow: visible; stroke-linejoin: round; }
+.map-symbol-icon.chosen .map-symbol { stroke-width: 3.2; stroke: var(--map-ink); }
+.map-legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; }
+.map-legend li { display: flex; align-items: center; gap: 5px; }
+.map-legend-symbol { fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.place-list .list-symbol { display: inline-block; margin-right: 0.3em; vertical-align: -0.05em; }
+.place-list .list-symbol svg { fill: var(--accent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.place-list .list-symbol.probable svg { fill-opacity: 0.45; }
+.place-list .list-symbol.possible svg, .place-list .list-symbol.uncertain svg { fill: var(--surface); stroke-dasharray: 3 2; }
 .map-route { fill: none; stroke: var(--map-accent); stroke-width: 2; stroke-opacity: 0.75; stroke-dasharray: 6 4; }
 .leaflet-tooltip.map-label {
   background: none; border: 0; box-shadow: none; padding: 0 2px; color: var(--map-ink);

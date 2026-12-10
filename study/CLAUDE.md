@@ -400,7 +400,10 @@ places: jerusalem
 - `route:` places joined in order: a journey, the Exodus, an army's advance. It may appear more
   than once (each line is a separate route).
 - `places:` separate markers.
-- `passage: Acts 16` adds every place a passage names.
+- `star:`, `square:`, `triangle:` or `diamond:` draws those places with that symbol instead of a
+  dot (they may be on a route too). Put what the symbol means in brackets, for the map's legend:
+  `star (miracles): cana, capernaum, nain`. Use them when the reader asks to mark some places
+  differently, or when two kinds of place need telling apart; one or two symbols per map.
 - `title:` the map's heading. Give one.
 - Use the place IDs that `uv run st places "REF"` and `uv run st place NAME` print. Look every
   place up: never guess an ID. Where one name is several places (`antioch-1` is Antioch on the Orontes,
