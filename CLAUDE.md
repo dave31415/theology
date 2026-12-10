@@ -83,7 +83,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   SQL: tables are defined in `.sql` files (`src/st/index/sql/`, `src/theo/store/`), and queries are
   written only in the modules that own a table, each named before it is run (`sql = "…"`, then
   `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's three databases
-  (`app.db`, `usage.db`, `llm_cache.db`) are objects from `theo.store.open_databases(data_dir)`: a
+  (`app.db`, `usage.db`, `llm_cache.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
   function takes the one it uses (`app: AppDb`), and mypy refuses the wrong one.
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`

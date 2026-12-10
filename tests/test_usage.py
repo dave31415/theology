@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from theo.store import open_databases
+from theo.store import UsageDb
 from theo.chat import usage
 
 REPORT = '<theo-usage>{"used": [{"id": "wcf.7.2", "as": "quoted"}, {"id": "berkhof.part2.d1.ch4", "as": "informed"}], "wish": "federal vision"}</theo-usage>'
@@ -60,7 +60,7 @@ def test_record(tmp_path, monkeypatch):
     calls = [('uv run st search "covenant of works" -k 2', SEARCH_OUT), ("uv run st read wcf.7.2", READ_OUT)]
     answer = 'It "was a covenant of works, wherein life was promised to Adam" [WCF 7.2].'
     _, report = usage.split_report(answer + REPORT)
-    usage.record(open_databases(tmp_path).usage, conversation="c1", question="What is the covenant of works?", prefs=None, cost=0.2,
+    usage.record(UsageDb(tmp_path), conversation="c1", question="What is the covenant of works?", prefs=None, cost=0.2,
                  answer=answer, report=report, calls=calls,
                  commands=[c for c, _ in calls] + ["uv run st sources wcf.7.2"])
     db = sqlite3.connect(tmp_path / "usage.db")

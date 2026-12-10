@@ -13,7 +13,7 @@ from pathlib import Path
 from theo.chat.sessions import Sessions
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
-from theo.store import Databases, open_databases
+from theo.store import Databases
 from theo.scripture.summaries import Jobs
 
 
@@ -33,7 +33,7 @@ class AppState:
 
     def databases(self, data_dir: Path) -> Databases:
         if data_dir not in self._databases:
-            self._databases[data_dir] = open_databases(data_dir)
+            self._databases[data_dir] = Databases(data_dir)
         return self._databases[data_dir]
 
 

@@ -411,11 +411,12 @@ list).
   in `st` became `st.index.query` functions.
 - Every query is named before it is run: `sql = "..."`, then `db.execute(sql, args)`.
   A function with several queries names each for what it does.
-- Theo's three databases are objects (`theo.store`): `open_databases(data_dir)` gives
-  `app`, `usage` and `cache`. A function takes the one it uses in place of the data
-  folder (`app: AppDb`), so mypy refuses the wrong one. One class, `Database`, does
-  the work; the three type names are `NewType`s. Tables, and columns added since, are
-  made on first use, not at every connection.
+- Theo's three databases are classes (`theo.store`): `AppDb(data_dir)`, `UsageDb`,
+  `CacheDb`. A function takes the one it uses in place of the data folder
+  (`app: AppDb`), so mypy refuses the wrong one. One class, `Database`, does the
+  work; each of the three only names its file, its tables and the columns added
+  since. `Databases(data_dir)` holds all three, for the server. Tables, and columns
+  added since, are made on first use, not at every connection.
 - Tests in `tests/test_settings.py` hold the three SQL rules; `tests/test_store.py`
   covers the database objects.
 

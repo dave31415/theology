@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from theo.store import open_databases
+from theo.store import AppDb, CacheDb, UsageDb
 
 from dataclasses import replace
 
@@ -52,10 +52,10 @@ def serve(ctx: typer.Context, port: int = typer.Option(8000, "--port", "-p"),
     # The port: the agent's API calls come back through this server.
     settings = replace(settings, port=port, cache=settings.cache and not no_cache,
                        auth=settings.auth and not no_auth)
-    if settings.auth and accounts.owner(open_databases(settings.data).app) is None:
+    if settings.auth and accounts.owner(AppDb(settings.data)) is None:
         typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
                    "(or use --no-auth on this machine).")
-    typer.echo(f"API response cache: {'on' if settings.cache else 'off'} ({open_databases(settings.data).cache.path})")
+    typer.echo(f"API response cache: {'on' if settings.cache else 'off'} ({CacheDb(settings.data).path})")
     if not (WEB_DIST / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")
@@ -76,8 +76,8 @@ app.add_typer(cache_app, name="cache")
 @cache_app.command("info")
 def cache_info(ctx: typer.Context):
     """How many responses are cached, their size, and how often they were reused."""
-    dbs = open_databases(_settings(ctx).data)
-    i = llmcache.info(dbs.cache)
+    cache_db = CacheDb(_settings(ctx).data)
+    i = llmcache.info(cache_db)
     typer.echo(f"{i['path']}\n{i['entries']:,} responses, {i['bytes'] / 1e6:.1f} MB, reused {i['hits']:,} times (counts restart when Refresh replaces a response)"
                + (f"\noldest {i['oldest']}, newest {i['newest']}" if i["entries"] else ""))
     typer.echo(f"cache is {'on' if _settings(ctx).cache else 'off (THEO_CACHE=0)'}")
@@ -86,23 +86,23 @@ def cache_info(ctx: typer.Context):
 @cache_app.command("clear")
 def cache_clear(ctx: typer.Context, yes: bool = typer.Option(False, "--yes", "-y", help="Don't ask for confirmation")):
     """Delete every cached response."""
-    dbs = open_databases(_settings(ctx).data)
-    n = llmcache.info(dbs.cache)["entries"]
+    cache_db = CacheDb(_settings(ctx).data)
+    n = llmcache.info(cache_db)["entries"]
     if not n:
         typer.echo("The cache is already empty.")
         return
     if not yes:
         typer.confirm(f"Delete all {n:,} cached responses?", abort=True)
-    llmcache.clear(dbs.cache)
+    llmcache.clear(cache_db)
     typer.echo(f"Deleted {n:,} cached responses.")
 
 
 @app.command("usage")
 def usage_report(ctx: typer.Context):
     """What context the agent was sent and what it used (data/usage.db)."""
-    dbs = open_databases(_settings(ctx).data)
+    usage_db = UsageDb(_settings(ctx).data)
     index_db = _settings(ctx).index_db
-    typer.echo(usage.report_text(dbs.usage, index_db))
+    typer.echo(usage.report_text(usage_db, index_db))
 
 
 user_app = typer.Typer(no_args_is_help=True, help="Accounts (data/app.db).")
@@ -118,9 +118,9 @@ def user_add(ctx: typer.Context, username: str,
              name: str = typer.Option(None, "--name", help="Display name (default: the username)"),
              owner: bool = typer.Option(False, "--owner", help="The owner: every work, no quota, can invite")):
     """Create an account directly (the owner's, usually; friends join by invitation)."""
-    dbs = open_databases(_settings(ctx).data)
+    app_db = AppDb(_settings(ctx).data)
     try:
-        u = accounts.create_user(dbs.app, username, name or username, _new_password(), "owner" if owner else "friend")
+        u = accounts.create_user(app_db, username, name or username, _new_password(), "owner" if owner else "friend")
     except accounts.AccountError as e:
         raise typer.BadParameter(str(e))
     typer.echo(f"Created {u.role} {u.username}.")
@@ -129,8 +129,8 @@ def user_add(ctx: typer.Context, username: str,
 @user_app.command("list")
 def user_list(ctx: typer.Context):
     """Every account, with its role, status, questions and whether it is disabled."""
-    dbs = open_databases(_settings(ctx).data)
-    for u in accounts.people(dbs.app):
+    app_db = AppDb(_settings(ctx).data)
+    for u in accounts.people(app_db):
         typer.echo(f"- {u['username']} ({u['name']}) · {u['role']} · {u['status']}"
                    + (" (waiting for approval)" if u["waiting"] else "")
                    + f" · {u['total']} questions · since {u['created'][:10]}"
@@ -141,12 +141,12 @@ def user_list(ctx: typer.Context):
 def user_approve(ctx: typer.Context, username: str,
                  limit: int = typer.Option(None, "--limit", help="Questions a day (default: the admin page's Questions a day)")):
     """Approve someone who signed up: from their free trial to the daily limit."""
-    dbs = open_databases(_settings(ctx).data)
+    app_db = AppDb(_settings(ctx).data)
     try:
-        uid = next(u["id"] for u in accounts.people(dbs.app) if u["username"].lower() == username.lower())
-        accounts.set_status(dbs.app, uid, "approved")
+        uid = next(u["id"] for u in accounts.people(app_db) if u["username"].lower() == username.lower())
+        accounts.set_status(app_db, uid, "approved")
         if limit is not None:
-            accounts.set_limit(dbs.app, uid, limit)
+            accounts.set_limit(app_db, uid, limit)
     except StopIteration:
         raise typer.BadParameter(f"No user {username!r}")
     except accounts.AccountError as e:
@@ -157,9 +157,9 @@ def user_approve(ctx: typer.Context, username: str,
 @user_app.command("password")
 def user_password(ctx: typer.Context, username: str):
     """Set a new password for an account."""
-    dbs = open_databases(_settings(ctx).data)
+    app_db = AppDb(_settings(ctx).data)
     try:
-        accounts.set_password(dbs.app, username, _new_password())
+        accounts.set_password(app_db, username, _new_password())
     except accounts.AccountError as e:
         raise typer.BadParameter(str(e))
     typer.echo("Password changed.")
@@ -169,9 +169,9 @@ def user_password(ctx: typer.Context, username: str):
 def user_disable(ctx: typer.Context, username: str,
                  enable: bool = typer.Option(False, "--enable", help="Enable it again")):
     """Stop an account signing in (and sign it out everywhere), or --enable it again."""
-    dbs = open_databases(_settings(ctx).data)
+    app_db = AppDb(_settings(ctx).data)
     try:
-        accounts.set_disabled(dbs.app, username, not enable)
+        accounts.set_disabled(app_db, username, not enable)
     except accounts.AccountError as e:
         raise typer.BadParameter(str(e))
     typer.echo(f"{username} {'enabled' if enable else 'disabled'}.")
@@ -182,9 +182,9 @@ def invite(ctx: typer.Context,
            note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
            url: str = typer.Option(None, "--url", help="Theo's address (default: the admin page's Site address, else localhost)")):
     """Make an invitation link for a friend (valid for 14 days, usable once)."""
-    dbs = open_databases(_settings(ctx).data)
-    token = accounts.invite(dbs.app, "friend", note)
-    base = (url or accounts.site_url(dbs.app) or "http://127.0.0.1:8000").rstrip("/")
+    app_db = AppDb(_settings(ctx).data)
+    token = accounts.invite(app_db, "friend", note)
+    base = (url or accounts.site_url(app_db) or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/join/{token}")
 
 
@@ -194,30 +194,30 @@ def signup(ctx: typer.Context,
            close: bool = typer.Option(False, "--close", help="Close sign-up (invitations still work)")):
     """Open sign-up: set the question new readers must answer, and its answer (asked for here, so
     it stays out of the shell history; kept in data/app.db, never in the repository)."""
-    dbs = open_databases(_settings(ctx).data)
+    app_db = AppDb(_settings(ctx).data)
     if close:
-        accounts.set_setting(dbs.app, "signup_answer", "")
+        accounts.set_setting(app_db, "signup_answer", "")
         typer.echo("Sign-up is closed.")
         return
     if question:
-        accounts.set_setting(dbs.app, "signup_question", question)
-    q, _ = accounts.signup_question(dbs.app)
+        accounts.set_setting(app_db, "signup_question", question)
+    q, _ = accounts.signup_question(app_db)
     answer = typer.prompt(f"Answer to \"{q}\"", hide_input=True)
-    accounts.set_setting(dbs.app, "signup_answer", " ".join(answer.split()))
-    typer.echo(f"Sign-up is open. New readers answer \"{q}\" and get {accounts.trial_questions(dbs.app)} free questions.")
+    accounts.set_setting(app_db, "signup_answer", " ".join(answer.split()))
+    typer.echo(f"Sign-up is open. New readers answer \"{q}\" and get {accounts.trial_questions(app_db)} free questions.")
 
 
 @app.command("costs")
 def costs_report(ctx: typer.Context, days: int = typer.Option(7, "--days", "-d", help="How many days back")):
     """What the API cost, by user, purpose, model and day (data/app.db; the Console has the bill)."""
-    dbs = open_databases(_settings(ctx).data)
-    typer.echo(costs.report_text(dbs.app, days))
+    app_db = AppDb(_settings(ctx).data)
+    typer.echo(costs.report_text(app_db, days))
 
 
 @app.command("book-queue")
 def book_queue(ctx: typer.Context):
     """Gather the books answers recommend adding into improvements/book-queue.md, most often first
     (theo.bookqueue). Asks a small model only about sections it hasn't seen."""
-    dbs = open_databases(_settings(ctx).data)
-    path, n, new, todo = bookqueue.run(dbs.app)
+    app_db = AppDb(_settings(ctx).data)
+    path, n, new, todo = bookqueue.run(app_db)
     typer.echo(f"{path}: {todo} works to consider, from {n} sections ({new} new).")
