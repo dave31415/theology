@@ -2,7 +2,7 @@
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
 `RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phases 0
-to 3 done (2026-12-10); phase 4 next.** See "Progress" at the end.
+to 5 done (2026-12-10); phase 6 (types) next, then the merge.** See "Progress" at the end.
 
 ## Scope and agreed decisions
 
@@ -311,3 +311,47 @@ Still fixed at import, by choice: paths under `ROOT` that are part of the reposi
 (`catalog.yaml`, `data/loci.yaml`, `conversations/`, `study/`). They are not settings.
 
 Noticed, not changed: `st fetch` always downloads into `ROOT/texts`, ignoring `ST_TEXTS`.
+
+### Phase 4: done (2026-12-10)
+
+Only moves: no function's behaviour changed.
+
+- `st/cli.py` (760 lines) is the package `st/cli/`, one module per group of commands:
+  `build` (fetch, ingest, index, catalog), `library` (topic, works, search, toc, read,
+  find, near, sources, cite), `scripture`, `gazetteer` (places and people), `service`.
+  `app.py` holds the Typer app and what the commands share.
+- Theo's modules are grouped: `llm/` (llmproxy, llmcache, costs), `chat/`, `reader/`
+  (profile, prefs), `scripture/` (lookup, summaries, explain).
+- `theo/accounts.py` (1,000 lines) is the package `accounts/`: db, users, invitations,
+  signup, site, events, quotas. Its `__init__` is the interface, so callers still write
+  `accounts.something`.
+- `theo/agent.py` (537 lines) is five modules in `chat/`: `options` (how the agent is
+  set up), `session` (one chat), `sessions` (the open chats), `conversations` (those
+  saved on disk), `sources` (an answer's Sources).
+- Logger names (`theo.agent` and so on) are unchanged, so the logs read as before.
+- No import cycles. One file is still over 400 lines: `st/ingest/thml.py` (437), a
+  single parser with no natural seam.
+
+One visible change: in `st --help`, `cite` is now listed after `sources` (it was last).
+
+### Phase 5: done (2026-12-10)
+
+Ten of the 19 functions are now within the limit, each split into named steps:
+
+- `theo.chat.session._ask` (was 32): a new `Reply` object (`chat/reply.py`) reads the
+  agent's messages and makes the browser's events; `_ask` keeps the order of the turn;
+- `theo.chat.links.activity` (22), `theo.llm.llmproxy.forward` (17);
+- `st.index.query.search` (18), `st.conversation.parse` (18);
+- `st.index.people.build` (23) and `family` (17);
+- `st catalog --check` (16), `st.fetch.fetch` (11), `st.bible.parse` (11).
+
+Nine stay on the exceptions list (`# noqa: C901`), all parsers of one source's layout,
+where the branches are the source's quirks and read best in one place: `thml._fill` and
+`_split_table`, `grudem.build`, `spurgeon._header`, `sermon` and `build`,
+`pdf.assemble`, `westminster.parse`, `web_essay.build`.
+
+A bug found and fixed: since phase 2, a search for a Bible reference that matched
+nothing (`st search "Obadiah 1:3"`) crashed, because its fallback to a word search was
+called without the index. No test covered it; one does now.
+
+Checks: 295 tests pass; `./check` passes; the full library rebuild matches `data/`.

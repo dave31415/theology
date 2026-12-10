@@ -57,7 +57,30 @@ def migrate(root: Path = ROOT) -> list[str]:
     return report
 
 
-def fetch(force: bool = False, root: Path = ROOT) -> list[str]:  # noqa: C901
+def _download(f, zips: dict[str, bytes]) -> bytes:
+    """One file's bytes: the URL itself, or one member of a zip (each zip fetched once)."""
+    if not f.zip_member:
+        return _get(f.url)
+    if f.url not in zips:
+        zips[f.url] = _get(f.url)
+    with zipfile.ZipFile(io.BytesIO(zips[f.url])) as z:
+        return z.read(f.zip_member)
+
+
+def _fetch_file(f, dest: Path, zips: dict[str, bytes]) -> str:
+    """Download one file to dest. Returns its line for the report."""
+    try:
+        data = _download(f, zips)
+    except Exception as e:                       # keep going; report at the end
+        return f"FAILED    {f.path}: {e}"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    ok = not f.sha256 or _sha(data) == f.sha256
+    return (f"{'fetched ' if ok else 'fetched*'}  {f.path}"
+            + ("" if ok else "  (* upstream file has changed since catalog.yaml was written)"))
+
+
+def fetch(force: bool = False, root: Path = ROOT) -> list[str]:
     report = migrate(root)
     texts = root / "texts"
     files = catalog.all_files()
@@ -68,26 +91,10 @@ def fetch(force: bool = False, root: Path = ROOT) -> list[str]:  # noqa: C901
         if dest.exists() and not force:
             if f.sha256 and _sha(dest.read_bytes()) != f.sha256:
                 report.append(f"changed   {f.path} (differs from the recorded version)")
-            continue
-        if f.user_supplied or not f.url:
+        elif f.user_supplied or not f.url:
             missing_supplied.append(f)
-            continue
-        try:
-            if f.zip_member:
-                if f.url not in zips:
-                    zips[f.url] = _get(f.url)
-                with zipfile.ZipFile(io.BytesIO(zips[f.url])) as z:
-                    data = z.read(f.zip_member)
-            else:
-                data = _get(f.url)
-        except Exception as e:                       # keep going; report at the end
-            report.append(f"FAILED    {f.path}: {e}")
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
-        ok = not f.sha256 or _sha(data) == f.sha256
-        report.append(f"{'fetched ' if ok else 'fetched*'}  {f.path}"
-                      + ("" if ok else "  (* upstream file has changed since catalog.yaml was written)"))
+        else:
+            report.append(_fetch_file(f, dest, zips))
     for f in missing_supplied:
         lic = next((e.licence.get("terms") for e in [*catalog.entries().values(), *catalog.bibles()]
                     if f in e.files), "")

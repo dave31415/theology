@@ -130,7 +130,25 @@ REF = re.compile(r"""^\s*(?P<book>(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z][A-Za-z .]*?
 NEW_BOOK = re.compile(r"^(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z]{2}", re.I)    # '1 Cor. 6:17', 'Gal 2:20'
 
 
-def parse(ref: str) -> list[Ref]:  # noqa: C901
+def _piece(piece: str, book: str, ch: int | None, after_verse: bool, ref: str) -> tuple[Ref, int | None]:
+    """One piece of a reference ('5:12-21', '23', '18') in `book`, after chapter `ch`. after_verse:
+    the piece before it named a verse. Returns the Ref and the chapter that later pieces are in."""
+    piece = piece.replace(".", ":").rstrip("ab")   # "23.1" → "23:1"; "5a" → "5"
+    mm = re.fullmatch(r"(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?(?:\s*ff?:?)?", piece)
+    if not mm:
+        raise ValueError(f"Can't read {piece!r} in {ref!r}")
+    a, b, c, d = (int(x) if x else None for x in mm.groups())
+    if b is None and ch is not None and ":" not in piece and after_verse:
+        # "John 3:16, 18" → verse 18 of chapter 3; "3:16-18, 20-22" likewise
+        return Ref(book, ch, a, ch, c or a), ch
+    if b is None:                 # whole chapter(s): "Ps 23", "Isa 52-53"
+        return Ref(book, a, None, c or a, None), c or a
+    if d is not None:             # "1:1-2:3"
+        return Ref(book, a, b, c, d), c
+    return Ref(book, a, b, a, c or b), a           # "5:12" or "5:12-21"
+
+
+def parse(ref: str) -> list[Ref]:
     """'Rom. 5:12-21', '1 Cor 13', 'John 3:16, 18; 4:24', 'Gen 1:1-2:3', 'Ps. 23.1', and lists that
     change book: 'John 15:5; 1 Cor. 6:17; Gal. 2:20'."""
     m = REF.match(ref)
@@ -141,32 +159,15 @@ def parse(ref: str) -> list[Ref]:  # noqa: C901
         raise ValueError(f"Unknown book: {m.group('book')!r}")
     out: list[Ref] = []
     ch = None
-    for part in re.split(r"\s*;\s*", m.group("rest").replace("–", "-").replace("—", "-")):
-        for piece in re.split(r"\s*,\s*", part):
-            if not piece:
-                continue
-            if NEW_BOOK.match(piece) and not re.fullmatch(r"ff?\.?", piece, re.I):
-                out += parse(piece)           # another book: '…; 1 Cor. 6:17'
-                book, ch = out[-1].book, out[-1].ch2       # and what follows is in it
-                continue
-            piece = piece.replace(".", ":").rstrip("ab")   # "23.1" → "23:1"; "5a" → "5"
-            mm = re.fullmatch(r"(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?(?:\s*ff?:?)?", piece)
-            if not mm:
-                raise ValueError(f"Can't read {piece!r} in {ref!r}")
-            a, b, c, d = (int(x) if x else None for x in mm.groups())
-            if b is None and ch is not None and ":" not in piece and out and out[-1].v1 is not None:
-                # "John 3:16, 18" → verse 18 of chapter 3; "3:16-18, 20-22" likewise
-                out.append(Ref(book, ch, a, ch, c or a))
-                continue
-            if b is None:                 # whole chapter(s): "Ps 23", "Isa 52-53"
-                ch = c or a
-                out.append(Ref(book, a, None, c or a, None))
-            elif d is not None:           # "1:1-2:3"
-                ch = c
-                out.append(Ref(book, a, b, c, d))
-            else:                         # "5:12" or "5:12-21"
-                ch = a
-                out.append(Ref(book, a, b, a, c or b))
+    for piece in re.split(r"\s*[;,]\s*", m.group("rest").replace("–", "-").replace("—", "-")):
+        if not piece:
+            continue
+        if NEW_BOOK.match(piece) and not re.fullmatch(r"ff?\.?", piece, re.I):
+            out += parse(piece)           # another book: '…; 1 Cor. 6:17'
+            book, ch = out[-1].book, out[-1].ch2       # and what follows is in it
+            continue
+        r, ch = _piece(piece, book, ch, bool(out) and out[-1].v1 is not None, ref)
+        out.append(r)
     return out
 
 
