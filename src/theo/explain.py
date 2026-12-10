@@ -94,7 +94,7 @@ def _verses(db, refs, version: str) -> str:
     return "\n".join(lines)
 
 
-def start(db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
+def start(llm_base: str, db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
     """The job explaining these verses: a new one, or the one already writing the same kept
     explanation. Raises ValueError for a reference that isn't one."""
     refs = parse(ref)
@@ -121,4 +121,4 @@ def start(db, ref: str, question: str, p: Prefs, user_id: int | None) -> summari
             c.execute("INSERT OR REPLACE INTO explanations VALUES (?,?,?,?,?,?,?)",
                       (ref, variant(p), job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                        datetime.now(timezone.utc).isoformat(), user_id))
-    return summaries.run(key, user_id, summaries.sources_of(items), system, prompt, "explain", save)
+    return summaries.run(llm_base, key, user_id, summaries.sources_of(items), system, prompt, "explain", save)

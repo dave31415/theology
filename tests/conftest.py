@@ -37,7 +37,8 @@ def library():
 def no_sign_in(monkeypatch):
     """API tests run as the local owner (`theo serve --no-auth`); tests/test_accounts.py turns
     sign-in back on."""
-    monkeypatch.setenv("THEO_AUTH", "off")
+    from tests.theo_app import configure    # here: the app's modules read ST_DATA when imported
+    configure(monkeypatch, auth=False)
 
 
 @pytest.fixture(autouse=True)

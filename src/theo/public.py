@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import html
 import json
-import os
 import re
 import secrets
 from datetime import datetime, timezone
@@ -57,17 +56,16 @@ def connect():
 
 # ---- the conversation, from its transcript
 
-def transcript(session_id: str) -> Path | None:
-    """Claude Code's transcript of a chat (~/.claude/projects/<folder>/<session>.jsonl)."""
+def transcript(claude_home: Path, session_id: str) -> Path | None:
+    """Claude Code's transcript of a chat (<claude_home>/projects/<folder>/<session>.jsonl)."""
     if not re.fullmatch(r"[\w-]+", session_id or ""):
         return None
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    return next(home.glob(f"projects/*/{session_id}.jsonl"), None)
+    return next(claude_home.glob(f"projects/*/{session_id}.jsonl"), None)
 
 
-def thread(session_id: str) -> list[dict]:
+def thread(claude_home: Path, session_id: str) -> list[dict]:
     """The chat's answered questions in order: [{question, answer, deeper (or None)}]."""
-    path = transcript(session_id)
+    path = transcript(claude_home, session_id)
     if not path:
         return []
     out: list[dict] = []
@@ -82,10 +80,11 @@ def thread(session_id: str) -> list[dict]:
     return out
 
 
-def choose(session_id: str, question: str, earlier: bool = True, extended: bool = False) -> list[dict] | None:
+def choose(claude_home: Path, session_id: str, question: str, earlier: bool = True,
+           extended: bool = False) -> list[dict] | None:
     """The turns to publish for the answer to `question` (its latest asking): those before it too,
     unless not `earlier`; Go deeper's version of that answer if `extended`. None if not found."""
-    turns = thread(session_id)
+    turns = thread(claude_home, session_id)
     i = next((i for i in range(len(turns) - 1, -1, -1) if turns[i]["question"] == question.strip()), None)
     if i is None:
         return None

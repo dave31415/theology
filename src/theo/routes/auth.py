@@ -3,7 +3,6 @@ the owner) making invitations. Every other endpoint requires a signed-in user (c
 
 from __future__ import annotations
 
-import os
 import time
 from collections import defaultdict
 
@@ -12,7 +11,9 @@ from pydantic import BaseModel, Field
 
 from st import licence
 from theo import accounts, costs
+from theo import settings as theo_settings
 from theo.accounts import AccountError, User
+from theo.settings import Settings
 
 router = APIRouter()
 COOKIE = "theo_login"
@@ -21,13 +22,13 @@ _failures: dict[str, list[float]] = defaultdict(list)     # client address -> re
 MAX_FAILURES, WINDOW = 10, 15 * 60
 
 
-def auth_off() -> bool:
-    """`theo serve --no-auth` (THEO_AUTH=off): one local user, the owner, no sign-in."""
-    return os.environ.get("THEO_AUTH", "on") == "off"
+def app_settings(request: Request) -> Settings:
+    """The settings the app was built with (a dependency for the routes that need them)."""
+    return theo_settings.of(request.app)
 
 
 def current_user(request: Request) -> User:
-    if auth_off():
+    if not app_settings(request).auth:      # theo serve --no-auth: one local user, the owner
         return LOCAL_OWNER
     user = accounts.user_for(request.cookies.get(COOKIE))
     if not user:
@@ -46,10 +47,11 @@ def owner_only(user: User = Depends(current_user)) -> User:
     return user
 
 
-def _me(user: User) -> dict:
+def _me(user: User, auth: bool) -> dict:
+    """auth: whether readers sign in (theo.settings)."""
     me = {"username": user.username, "name": user.name, "role": user.role,
-          "quota": accounts.allowance(user), "auth": not auth_off()}
-    if user.is_owner and not auth_off():
+          "quota": accounts.allowance(user), "auth": auth}
+    if user.is_owner and auth:
         me["waiting"] = sum(p["waiting"] for p in accounts.people())    # for the Admin button
     # answer settings: the account's, or None (then adopt_browser: take the browser's, once)
     me["prefs"] = accounts.prefs(user.id)
@@ -61,7 +63,7 @@ def _me(user: User) -> dict:
 def _sign_in(response: Response, request: Request, user: User) -> dict:
     response.set_cookie(COOKIE, accounts.login(user), max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
                         samesite="lax", secure=request.url.scheme == "https", path="/")
-    return _me(user)
+    return _me(user, app_settings(request).auth)
 
 
 class Prefs(BaseModel):
@@ -108,7 +110,7 @@ def me(request: Request, response: Response, user: User = Depends(current_user))
     if token:                          # renew the cookie too, as user_for renewed the login
         response.set_cookie(COOKIE, token, max_age=accounts.LOGIN_DAYS * 86400, httponly=True,
                             samesite="lax", secure=request.url.scheme == "https", path="/")
-    return _me(user)
+    return _me(user, app_settings(request).auth)
 
 
 def _client(request: Request) -> str:

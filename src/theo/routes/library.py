@@ -17,7 +17,8 @@ from st.render import node_markdown
 from theo import lookup
 from theo.accounts import User
 from theo.prefs import shelf_prompts
-from theo.routes.auth import current_user, hidden_for
+from theo.routes.auth import app_settings, current_user, hidden_for
+from theo.settings import Settings
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -47,7 +48,8 @@ def bible_outline(version: str = "kjv"):
 
 
 @router.get("/api/bible/find")
-async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user)):
+async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user),
+                     settings: Settings = Depends(app_settings)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
     asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
@@ -61,7 +63,7 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     if not lookup.allowed(user.id or 0):
         raise HTTPException(429, "That's as many passages as can be looked up by description today. "
                                  "References such as John 3:16 still work.")
-    ref = await lookup.suggest(text, user_id=user.id or None)
+    ref = await lookup.suggest(settings.llm_base, text, user_id=user.id or None)
     checked = resolve(ref) if ref else None
     if checked:
         try:

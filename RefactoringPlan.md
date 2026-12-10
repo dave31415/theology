@@ -2,7 +2,7 @@
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
 `RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phases 0
-and 1 done (2026-12-10); phase 2 next.** See "Progress" at the end.
+and 1 done, phase 2 done except item 4 (2026-12-10).** See "Progress" at the end.
 
 ## Scope and agreed decisions
 
@@ -214,7 +214,8 @@ lookup service costs 16 ms.
     `st.cli`. The service is started with `python -m st.client server` (what `st server`
     runs); `python -m st.server` is gone.
 - Nothing reads `catalog.yaml` at import any more. `bible.VERSIONS`,
-  `query.CATEGORY_ORDER`, `prefs.SHELVES` and the tables in `st.cite` are now functions that load on first use
+  `query.CATEGORY_ORDER`, `prefs.SHELVES` and the tables in `st.cite` are now functions
+  that load on first use
   (`bible.versions()`, `catalog.category_order()`, `prefs.shelf_prompts()`). The catalog
   file was also being parsed twice; it is parsed once.
 - Imports inside functions: 27 down to 5, each with its reason in a comment:
@@ -232,3 +233,40 @@ Still done at import, and left for phases 2 and 3 where they belong:
 - `theo.api` sets up logging and builds the app (phase 2, `create_app`).
 - `theo.bookqueue.PUBLIC_DOMAIN_BEFORE` reads today's date at import, so a server left
   running over New Year keeps last year's cut-off (phase 3).
+
+### Phase 2: done except item 4 (2026-12-10)
+
+- `st.settings` and `theo.settings` are the only modules that read the environment. Each
+  has a frozen `Settings` and one `load()`, and lists its variables at the top.
+  `tests/test_settings.py` fails if `os.environ` or `os.getenv` appears anywhere else in
+  `src/`. All 18 variables keep their names and meanings.
+- `st`:
+  - The `st` command loads the settings once (`st.client`) and gives them to the
+    commands as the Typer context's object: `app(obj=settings)`.
+  - The library functions take what they need as arguments. `Q.search`,
+    `V.hybrid_search`, `rerank_hits` and `topics.find` take the open index, so hiding a
+    reader's works (`ST_HIDE`) is no longer a hidden default of `Q.connect()`. The Jev
+    functions take the key (`jev.Credentials`). `conversation.save` takes the hidden
+    works and the reader's settings.
+  - The lookup service reads each command's settings from the environment its client
+    sent, and no longer replaces its own environment for each command.
+- Theo:
+  - `theo.api.create_app(settings)` builds the app; the app keeps its settings and the
+    routes pass on what is needed (`Depends(app_settings)`): the address of the API
+    pass-through, Claude Code's folder, whether readers sign in, whether the cache is on.
+  - `theo serve` passes the app to uvicorn directly. With `--reload`, uvicorn starts the
+    app in another process, so the options go through the environment:
+    `theo.settings.export` writes them and `create_app()` loads them. That is the one
+    place Theo writes to its own environment.
+  - What Theo sets for a chat's agent (`ST_HIDE`, `THEO_SETTINGS`) is written by
+    `st.settings.for_agent`, beside the `load()` that reads it back.
+- Tests no longer set environment variables to configure Theo: they share one app
+  (`tests/theo_app.py`) and change a setting for one test with
+  `configure(monkeypatch, …)`.
+- 293 tests pass. `theo serve` was started by hand signed-in, with `--no-auth`, and with
+  `--no-auth --reload`; each answered as it should. Not tried: a real question through
+  the agent (it spends API credit).
+
+Item 4 (the folders) is the part still to do. `st.paths` no longer reads the environment
+itself, but it still fixes `DATA` and `TEXTS` when first imported, by calling
+`st.settings.load()`. 32 places in `src/` use those constants, and 17 tests replace them.

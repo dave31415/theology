@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import llmcache, llmproxy
-from theo.api import app
+from tests.theo_app import app, configure
 
 SSE = (b'event: message_start\ndata: {"type":"message_start"}\n\n'
        b'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}\n\n'
@@ -48,7 +48,7 @@ def test_complete():
 def proxy(tmp_path, monkeypatch):
     """The proxy with a temporary cache and a fake upstream that counts calls."""
     monkeypatch.setattr(llmcache, "DB_PATH", tmp_path / "cache.db")
-    monkeypatch.delenv("THEO_CACHE", raising=False)
+    configure(monkeypatch, cache=True)
     calls = {"n": 0, "reply": SSE, "status": 200}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -107,7 +107,7 @@ def test_refresh_bypasses_and_replaces(proxy):
 
 def test_cache_off(proxy, monkeypatch):
     c, calls = proxy
-    monkeypatch.setenv("THEO_CACHE", "0")
+    configure(monkeypatch, cache=False)
     post(c); post(c)
     assert calls["n"] == 2 and llmcache.info()["entries"] == 0
 

@@ -15,7 +15,6 @@ keeps what they sent. Nightly backups age out after 30 days (deploy/backup.sh)."
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 from pathlib import Path
@@ -24,10 +23,6 @@ from theo import accounts, llmcache, public, usage
 from theo import summarize as summarizer
 
 ID = re.compile(r"^[\w-]+$")
-
-
-def _claude_home() -> Path:
-    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
 
 
 def _drop_key(path: Path, key: str) -> None:
@@ -40,20 +35,21 @@ def _drop_key(path: Path, key: str) -> None:
         path.write_text(json.dumps(data, indent=1))
 
 
-def claude_files(session_id: str) -> list[Path]:
+def claude_files(claude_home: Path, session_id: str) -> list[Path]:
     """Claude Code's files for one session: its transcript, and anything named after it in the
     folders beside (session-env/<id>, todos/<id>-…, a projects/*/<id>/ folder of tool results)."""
     if not ID.match(session_id or ""):
         return []
-    home = _claude_home()
+    home = claude_home
     found = list(home.glob(f"projects/*/{session_id}.jsonl")) + list(home.glob(f"projects/*/{session_id}"))
     found += [p for p in home.glob(f"*/{session_id}*") if p.parent.name not in ("projects", "plugins", "backups")]
     return sorted(set(found))
 
 
-def delete(path: Path, session_id: str | None) -> dict:
+def delete(path: Path, session_id: str | None, claude_home: Path) -> dict:
     """Delete a saved conversation (its file in conversations/) and, if known, everything kept
-    under its Claude Code session ID. Returns what was removed, for the log and the tests."""
+    under its Claude Code session ID, in Theo's files and in Claude Code's folder (claude_home).
+    Returns what was removed, for the log and the tests."""
     sessions_file, settings_file = path.parent / ".sessions.json", path.parent / ".settings.json"
     removed: dict[str, int] = {}
     if path.is_file():
@@ -63,7 +59,7 @@ def delete(path: Path, session_id: str | None) -> dict:
         _drop_key(sessions_file, session_id)
         _drop_key(settings_file, session_id)
         n = 0
-        for p in claude_files(session_id):
+        for p in claude_files(claude_home, session_id):
             if p.is_dir():
                 shutil.rmtree(p, ignore_errors=True)
             else:

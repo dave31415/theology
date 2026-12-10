@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 from st.index import query as Q
 from st.conversation import passages_read
 from theo.agent import _finish
-from theo.api import app
+from tests.theo_app import app
 from theo.links import NODE_LINK, activity, cited_ids, link_sources
+
+LLM = "http://127.0.0.1:8000/llm"       # where a chat's agent would send its API calls
 
 
 
@@ -108,7 +110,7 @@ def test_conversation_names_are_checked():
 def test_refresh_checks_the_turn():
     from theo.api import sessions
     c = TestClient(app)
-    s = sessions.new()
+    s = sessions.new(LLM)
     s.questions = ["What is justification?"]
     r = c.post(f"/api/sessions/{s.id}/refresh", json={"turn": 0, "question": "Something else"})
     assert r.status_code == 409
@@ -120,7 +122,7 @@ def test_refresh_checks_the_turn():
 def test_busy_chat_refuses_a_second_question():
     from theo.api import sessions
     c = TestClient(app)
-    s = sessions.new()
+    s = sessions.new(LLM)
     s.busy = True                       # as if a reply had just been claimed
     assert c.post(f"/api/sessions/{s.id}/messages", json={"text": "again"}).status_code == 409
     s.questions = ["q"]
@@ -253,7 +255,7 @@ def test_bible_find(monkeypatch):
     c = TestClient(app)
     asked = []
 
-    async def suggest(text, user_id=None):
+    async def suggest(llm_base, text, user_id=None):
         asked.append(text)
         return {"the golden chain": "Romans 8:28-30", "a made-up one": "Hezekiah 4:1"}.get(text)
     monkeypatch.setattr(lookup, "suggest", suggest)

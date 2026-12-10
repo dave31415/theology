@@ -15,7 +15,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import re
 import secrets
 import tempfile
@@ -157,19 +156,20 @@ def written_today(user_id: int) -> int:
     return n + sum(1 for j in jobs.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
 
 
-def run(key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str, kind: str,
-        save=None) -> Job:
+def run(llm_base: str, key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str,
+        kind: str, save=None) -> Job:
     """Write `prompt` (one call, no tools) as a job of its own, or join the one already writing
-    under `key`. save(job): called with the finished text, before anyone is told it's done."""
+    under `key`. save(job): called with the finished text, before anyone is told it's done.
+    llm_base: this server's API pass-through (theo.settings)."""
     if key in jobs and not jobs[key].done:
         return jobs[key]
     job = Job(key, user_id, sources=sources)
     jobs[key] = job
-    asyncio.get_running_loop().create_task(_write(job, system, prompt, kind, save))
+    asyncio.get_running_loop().create_task(_write(llm_base, job, system, prompt, kind, save))
     return job
 
 
-def start(db, book: str, chapter: int, user_id: int | None) -> Job:
+def start(llm_base: str, db, book: str, chapter: int, user_id: int | None) -> Job:
     """The job writing this chapter's summary: the one already running, or a new one."""
     key = ("summary", book, chapter)
     if key in jobs and not jobs[key].done:
@@ -186,11 +186,10 @@ def start(db, book: str, chapter: int, user_id: int | None) -> Job:
                        (book, chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                         datetime.now(timezone.utc).isoformat(), job.user_id))
     prompt = f"Study notes on {book} {chapter}, from these commentaries:\n\n{text}"
-    return run(key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
+    return run(llm_base, key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
 
 
-def _options(key: str, system: str) -> ClaudeAgentOptions:
-    port = os.environ.get("THEO_PORT", "8000")
+def _options(llm_base: str, key: str, system: str) -> ClaudeAgentOptions:
     return ClaudeAgentOptions(
         model=config.NOTES_MODEL,
         system_prompt=system,
@@ -199,7 +198,7 @@ def _options(key: str, system: str) -> ClaudeAgentOptions:
         max_turns=1,
         include_partial_messages=True,         # the text as it is written
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache, costed
+        env={"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",   # through the cache, costed
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
              # one call, at the plain input price: no session title (Claude Code would send the
              # whole commentary again to name it) and no prompt caching (never reused; the cache
@@ -208,10 +207,10 @@ def _options(key: str, system: str) -> ClaudeAgentOptions:
     )
 
 
-async def _write(job: Job, system: str, prompt: str, kind: str, save) -> None:
+async def _write(llm_base: str, job: Job, system: str, prompt: str, kind: str, save) -> None:
     key = llmproxy.register(secrets.token_hex(16), user_id=job.user_id, chat=None, kind=kind)
     try:
-        async for msg in query(prompt=prompt, options=_options(key, system)):
+        async for msg in query(prompt=prompt, options=_options(llm_base, key, system)):
             if isinstance(msg, StreamEvent):
                 ev = msg.event
                 if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":

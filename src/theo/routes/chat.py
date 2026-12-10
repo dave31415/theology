@@ -21,7 +21,8 @@ from theo import summarize as summarizer
 from theo.accounts import User
 from theo.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
 from theo.prefs import Prefs
-from theo.routes.auth import current_user, hidden_for
+from theo.routes.auth import app_settings, current_user, hidden_for
+from theo.settings import Settings
 
 router = APIRouter(dependencies=[Depends(current_user)])
 sessions = Sessions()
@@ -114,13 +115,14 @@ def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
 
 
 @router.post("/api/sessions")
-async def new_session(req: NewSession | None = None, user: User = Depends(current_user)):
+async def new_session(req: NewSession | None = None, user: User = Depends(current_user),
+                      settings: Settings = Depends(app_settings)):
     resume = req.resume if req else None
     if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users())):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
     if resume:
         await _one_device(resume)
-    return {"id": sessions.new(resume, req.prefs if req else None, user=user).id}
+    return {"id": sessions.new(settings.llm_base, resume, req.prefs if req else None, user=user).id}
 
 
 @router.post("/api/sessions/{sid}/messages")
@@ -239,17 +241,18 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
 
 
 @router.post("/api/summarize")
-async def summarize(req: Summarize, user: User = Depends(current_user)):
+async def summarize(req: Summarize, user: User = Depends(current_user), settings: Settings = Depends(app_settings)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
-    out = await summarizer.summarize(req.text, user_id=user.id, audience=req.audience)
+    out = await summarizer.summarize(settings.llm_base, req.text, user_id=user.id, audience=req.audience)
     if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users()):
         summarizer.keep(req.conversation, req.question, out)
     return out
 
 
 @router.post("/api/sessions/{sid}/refresh")
-async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
+async def refresh(sid: str, req: Refresh, user: User = Depends(current_user),
+                  settings: Settings = Depends(app_settings)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     old = _session(sid, user)
@@ -263,7 +266,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user)):
     _room()
     _spend(user, "refresh")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new(prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
+    new = sessions.new(settings.llm_base, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
@@ -312,19 +315,20 @@ def conversations(user: User = Depends(current_user)):
 
 
 @router.get("/api/conversations/{name}")
-def conversation(name: str, user: User = Depends(current_user)):
+def conversation(name: str, user: User = Depends(current_user), settings: Settings = Depends(app_settings)):
     path = conversations_dir() / name
     by_name = {n: sid for sid, n in saved_sessions().items()}
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation")
     sid = by_name.get(name)
     # Each question as the chat showed it (theo.saved), when its transcript is still here.
-    turns = saved.turns(sid, open_index(hidden_for(user))) if sid else None
+    turns = saved.turns(settings.claude_home, sid, open_index(hidden_for(user))) if sid else None
     return {"name": name, "markdown": path.read_text(encoding="utf-8"), "session": sid, "turns": turns}
 
 
 @router.delete("/api/conversations/{name}")
-async def delete_conversation(name: str, user: User = Depends(current_user)):
+async def delete_conversation(name: str, user: User = Depends(current_user),
+                              settings: Settings = Depends(app_settings)):
     """Delete one of the reader's saved conversations, everywhere it is kept (theo.forget). Any
     live chat on it is closed first, so it can't be saved again; refused while one is answering."""
     path = conversations_dir() / name
@@ -337,6 +341,6 @@ async def delete_conversation(name: str, user: User = Depends(current_user)):
                                  "then delete it.")
     for s in live:
         await sessions.drop(s.id)
-    removed = forget.delete(path, sid)
+    removed = forget.delete(path, sid, settings.claude_home)
     log.info("deleted conversation %s for user %s: %s", name, user.id, removed)
     return {"ok": True}

@@ -13,7 +13,6 @@ the conversation deletes them (theo.forget).
 from __future__ import annotations
 
 import json
-import os
 import re
 import secrets
 import tempfile
@@ -40,8 +39,7 @@ Rules:
 - Output only the paragraph: no heading, no preamble, no Sources list."""
 
 
-def _options(key: str, audience: str = "") -> ClaudeAgentOptions:
-    port = os.environ.get("THEO_PORT", "8000")
+def _options(llm_base: str, key: str, audience: str = "") -> ClaudeAgentOptions:
     note = reader.summary_note(audience)          # e.g. a child's summary stays in a child's words
     return ClaudeAgentOptions(
         model=MODEL,
@@ -50,7 +48,7 @@ def _options(key: str, audience: str = "") -> ClaudeAgentOptions:
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache
+        env={"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",   # through the cache
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
              # one call: no session title (a second call with the whole prompt) and no prompt
              # caching (a one-off request; caching would only add the write's premium)
@@ -65,13 +63,14 @@ def unverified(summary: str, original: str) -> list[str]:
     return [c for c in CITATION.findall(summary) if norm(c) not in have]
 
 
-async def summarize(text: str, user_id: int | None = None, audience: str = "") -> dict:
-    """{"text": the summary, "unverified": citations not found in the original}."""
+async def summarize(llm_base: str, text: str, user_id: int | None = None, audience: str = "") -> dict:
+    """{"text": the summary, "unverified": citations not found in the original}. llm_base: this
+    server's API pass-through (theo.settings)."""
     parts: list[str] = []
     # a pass-through path for this call alone, so its cost is logged against the reader
     key = llmproxy.register(secrets.token_hex(16), user_id=user_id, chat=None, kind="summary")
     try:
-        async for msg in query(prompt=text, options=_options(key, audience)):
+        async for msg in query(prompt=text, options=_options(llm_base, key, audience)):
             if isinstance(msg, AssistantMessage):
                 parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
     finally:

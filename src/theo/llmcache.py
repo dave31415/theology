@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import sqlite3
 from datetime import datetime, timezone
@@ -26,10 +25,6 @@ from st.paths import DATA
 DB_PATH = DATA / "llm_cache.db"
 KEY_HEADERS = ("anthropic-version", "anthropic-beta")
 DATE_LINE = re.compile(r"Today's date is \d{4}-\d{2}-\d{2}\.?")
-
-
-def enabled() -> bool:
-    return os.environ.get("THEO_CACHE", "1") not in ("0", "false", "off", "no")
 
 
 def _strip_dates(x):

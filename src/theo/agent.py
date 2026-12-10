@@ -25,7 +25,6 @@ import asyncio
 import contextlib
 import json
 import logging
-import os
 import secrets
 import time
 import uuid
@@ -46,6 +45,7 @@ from claude_agent_sdk import (
 )
 
 from st import catalog, conversation, licence
+from st import settings as st_settings
 from st.errors import NotFound, NotReady
 from st.index import query as Q
 from st.paths import ROOT
@@ -107,22 +107,18 @@ async def _deny(tool_name, tool_input, context):
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options(key: str, resume: str | None = None, append: str = "",
+def _options(llm_base: str, key: str, resume: str | None = None, append: str = "",
              hidden: frozenset[str] = frozenset(), reader: bool = False,
              settings: list[list[str]] | None = None) -> ClaudeAgentOptions:
-    """key: the chat's secret path on the local API pass-through (never sent to the browser).
-    hidden: works this chat's `st` commands don't show (ST_HIDE). reader: someone other than the
-    owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
+    """llm_base, key: the local API pass-through and the chat's secret path on it (never sent to
+    the browser). hidden: works this chat's `st` commands don't show. reader: someone other than
+    the owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
     settings: the reader's settings in words (theo.prefs.describe); the Stop hook saves them with
-    each question of the conversation (THEO_SETTINGS, read by st.conversation)."""
-    port = os.environ.get("THEO_PORT", "8000")
-    env = {"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",
+    each question of the conversation (st.conversation)."""
+    env = {"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",
            # Study mode has no use for the repo's git status, and it changes the prompt.
-           "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"}
-    if hidden:
-        env["ST_HIDE"] = ",".join(sorted(hidden))
-    if settings:
-        env["THEO_SETTINGS"] = json.dumps(settings)
+           "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+           **st_settings.for_agent(hidden, json.dumps(settings) if settings else "")}
     return ClaudeAgentOptions(
         env=env,
         cwd=STUDY_DIR,
@@ -164,11 +160,13 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self, resume: str | None = None, prefs: Prefs | None = None,
+    def __init__(self, llm_base: str, resume: str | None = None, prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
-        """resume: a Claude Code session ID to continue (its earlier turns are the context).
-        hidden, reader: see _options; a reader also gets answers in plain language (READER)."""
+        """llm_base: this server's API pass-through (theo.settings). resume: a Claude Code session
+        ID to continue (its earlier turns are the context). hidden, reader: see _options; a reader
+        also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
+        self._llm_base = llm_base
         # The API pass-through path; never leaves the server. Its entry says whose calls they are.
         self.key = llmproxy.register(secrets.token_hex(16), chat=self.id, user_id=None, kind="answer")
         self.resumed = resume
@@ -181,7 +179,7 @@ class Session:
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader
         self.settings = describe(prefs)       # shown under each answer, and saved with it
-        self.client = ClaudeSDKClient(options=_options(self.key, resume, append, self.hidden, reader,
+        self.client = ClaudeSDKClient(options=_options(llm_base, self.key, resume, append, self.hidden, reader,
                                                        self.settings))
         self.lock = asyncio.Lock()
         self.connected = False
@@ -269,8 +267,9 @@ class Session:
         llmcache.stats.start_turn(self.key, bypass=refresh)
         if not self.connected:
             if self.suspended:              # resume the conversation in a new process
-                self.client = ClaudeSDKClient(options=_options(self.key, self.conversation, self._append,
-                                                               self.hidden, self._reader, self.settings))
+                self.client = ClaudeSDKClient(options=_options(self._llm_base, self.key, self.conversation,
+                                                               self._append, self.hidden, self._reader,
+                                                               self.settings))
                 self.suspended = False
                 self.cost_total = 0.0       # the new process counts its cost from zero
             await self.client.connect()
@@ -450,9 +449,9 @@ class Sessions:
     def __init__(self) -> None:
         self.by_id: dict[str, Session] = {}
 
-    def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
+    def new(self, llm_base: str, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
         owner = user is None or user.is_owner
-        s = Session(resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
+        s = Session(llm_base, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
         llmproxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s

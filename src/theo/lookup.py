@@ -6,7 +6,6 @@ exists before the reader goes there.
 
 from __future__ import annotations
 
-import os
 import re
 import secrets
 import tempfile
@@ -41,8 +40,7 @@ def allowed(user_id: int) -> bool:
     return True
 
 
-def _options(key: str) -> ClaudeAgentOptions:
-    port = os.environ.get("THEO_PORT", "8000")
+def _options(llm_base: str, key: str) -> ClaudeAgentOptions:
     return ClaudeAgentOptions(
         model=MODEL,
         system_prompt=PROMPT,
@@ -50,7 +48,7 @@ def _options(key: str) -> ClaudeAgentOptions:
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/llm/{key}",   # through the cache
+        env={"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",   # through the cache
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
              # one call: no session title (a second call with the whole prompt) and no prompt
              # caching (a one-off request; caching would only add the write's premium)
@@ -58,13 +56,14 @@ def _options(key: str) -> ClaudeAgentOptions:
     )
 
 
-async def suggest(text: str, user_id: int | None = None) -> str | None:
-    """The model's reference for `text`, unchecked, or None if it found no passage."""
+async def suggest(llm_base: str, text: str, user_id: int | None = None) -> str | None:
+    """The model's reference for `text`, unchecked, or None if it found no passage. llm_base: this
+    server's API pass-through (theo.settings)."""
     parts: list[str] = []
     # a pass-through path for this call alone, so its cost is logged against the reader
     key = llmproxy.register(secrets.token_hex(16), user_id=user_id, chat=None, kind="lookup")
     try:
-        async for msg in query(prompt=text[:200], options=_options(key)):
+        async for msg in query(prompt=text[:200], options=_options(llm_base, key)):
             if isinstance(msg, AssistantMessage):
                 parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
     finally:

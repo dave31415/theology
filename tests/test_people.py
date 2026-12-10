@@ -75,7 +75,7 @@ def test_people_named_in_a_passage():
 
 
 def test_people_api():
-    from theo.api import app
+    from tests.theo_app import app
     c = TestClient(app)
     f = c.get("/api/person/Abram").json()
     assert f["id"] == "abraham_58" and "Theographic" in f["credit"]

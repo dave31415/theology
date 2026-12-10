@@ -34,11 +34,12 @@ from st import licence
 from st.paths import ROOT
 from theo import llmproxy, lookups
 from theo import log as theo_log
+from theo import settings as theo_settings
 from theo.routes import admin, auth, chat, feedback, library, public, summaries
 from theo.routes.chat import sessions  # noqa: F401  (used by tests)
+from theo.settings import Settings
 
 WEB_DIST = ROOT / "web" / "dist"
-theo_log.setup()
 log = logging.getLogger("theo.api")
 
 
@@ -61,7 +62,7 @@ def _warm_library() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(_reaper())
-    service = asyncio.create_task(lookups.supervise()) if lookups.enabled() else None
+    service = asyncio.create_task(lookups.supervise()) if theo_settings.of(app).lookups else None
     asyncio.get_running_loop().run_in_executor(None, _warm_library)
     try:
         yield
@@ -73,17 +74,6 @@ async def lifespan(app: FastAPI):
                 await service
         await chat.sessions.close_all()
         await llmproxy.close()
-
-
-app = FastAPI(title="Theo", lifespan=lifespan)
-app.include_router(llmproxy.router)
-app.include_router(auth.router)
-app.include_router(admin.router)
-app.include_router(summaries.router)
-app.include_router(public.router)
-app.include_router(chat.router)
-app.include_router(library.router)
-app.include_router(feedback.router)
 
 
 class _HashedAssets(StaticFiles):
@@ -100,7 +90,10 @@ class _HashedAssets(StaticFiles):
 # that points at the previous build's CSS and JS.
 REVALIDATE = {"cache-control": "no-cache"}
 
-if WEB_DIST.exists():
+def _serve_web(app: FastAPI) -> None:
+    """Serve the built front end (web/dist) at /, when it has been built."""
+    if not WEB_DIST.exists():
+        return
     app.mount("/assets", _HashedAssets(directory=WEB_DIST / "assets"), name="assets")
 
     @app.get("/{rest:path}", include_in_schema=False)
@@ -111,3 +104,16 @@ if WEB_DIST.exists():
         if rest and f.is_file() and WEB_DIST in f.resolve().parents:
             return FileResponse(f, headers=REVALIDATE)
         return FileResponse(WEB_DIST / "index.html", headers=REVALIDATE)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Theo, run as `settings` say. Without them they are loaded from the environment: that is
+    how `theo serve --reload` starts the app, in a process uvicorn makes (theo.cli)."""
+    settings = settings or theo_settings.load()
+    theo_log.setup(settings.log_level)
+    app = FastAPI(title="Theo", lifespan=lifespan)
+    app.state.settings = settings
+    for routes in (llmproxy, auth, admin, summaries, public, chat, library, feedback):
+        app.include_router(routes.router)
+    _serve_web(app)
+    return app

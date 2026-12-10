@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from pathlib import Path
 
 from st import conversation
 from theo import costs, public
@@ -47,10 +48,10 @@ def _timing(row: dict | None) -> dict | None:
     return {k: row[k] for k in ("total", "start", "model", "tools", "turns", "tool_calls")}
 
 
-def turns(session: str, db) -> list[dict] | None:
+def turns(claude_home: Path, session: str, db) -> list[dict] | None:
     """The saved conversation's questions, as the chat showed them; None if its transcript is gone.
     db: the index as this reader sees it (source lines, lookups' citations), or None."""
-    path = public.transcript(session)
+    path = public.transcript(claude_home, session)
     if not path:
         return None
     raw = conversation.parse(path)[1]

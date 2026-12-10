@@ -7,13 +7,15 @@ from fastapi.testclient import TestClient
 
 from theo import accounts
 from theo.accounts import AccountError
-from theo.api import app
+from tests.theo_app import app, configure
+
+LLM = "http://127.0.0.1:8000/llm"       # where a chat's agent would send its API calls
 
 
 @pytest.fixture(autouse=True)
 def sign_in_on(monkeypatch, tmp_path):
     from theo.routes import auth
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     monkeypatch.setattr(accounts.paths, "DATA", tmp_path)         # a fresh app.db per test
     auth._failures.clear()
 
@@ -273,7 +275,7 @@ def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
     user = accounts.authenticate("anna", "correct horse battery")
     accounts.record_chat("conv-x", user)
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
-    phone = chat.sessions.new(resume="conv-x", user=user)          # open on the phone
+    phone = chat.sessions.new(LLM, resume="conv-x", user=user)          # open on the phone
     phone.connected = True
 
     async def no_disconnect():
@@ -313,7 +315,7 @@ def test_right_now_shows_who_is_using_theo():
     assert anna.get("/api/admin/now").status_code == 403                    # the owner's view only
     anna.get("/api/me")                                                       # seen
     user = accounts.authenticate("anna", "correct horse battery")
-    s = chat.sessions.new(user=user)
+    s = chat.sessions.new(LLM, user=user)
     s.questions.append("What is union with Christ?")
     s.busy = True
     now = boss.get("/api/admin/now").json()
@@ -432,7 +434,7 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     (home / "projects" / "-app-study" / "s-union.jsonl").write_text("{}\n")
     (home / "projects" / "-app-study" / "s-other.jsonl").write_text("{}\n")
     (home / "session-env" / "s-union").mkdir(parents=True)
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    configure(monkeypatch, claude_home=home)
     monkeypatch.setattr(chat, "conversations_dir", lambda: conv)
     monkeypatch.setattr(chat, "saved_sessions", lambda: json.loads((conv / ".sessions.json").read_text()))
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
@@ -453,7 +455,7 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
 
     assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
     assert anna.delete("/api/conversations/.sessions.json").status_code == 404
-    live = chat.sessions.new("s-union", user=user)
+    live = chat.sessions.new(LLM, "s-union", user=user)
     live.busy = True                                                                    # answering right now
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 409
     live.busy = False

@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import accounts, costs
-from theo.api import app
+from tests.theo_app import app, configure
 
 SSE = ('event: message_start\ndata: ' + json.dumps({"type": "message_start", "message": {
            "model": "claude-opus-5-5", "usage": {"input_tokens": 1000, "cache_creation_input_tokens": 20000,
@@ -48,7 +48,7 @@ def test_the_pass_through_logs_each_call_against_its_user(monkeypatch):
     import httpx
     from theo import llmcache, llmproxy
     monkeypatch.setattr(llmcache, "DB_PATH", accounts.paths.DATA / "cache.db")
-    monkeypatch.delenv("THEO_CACHE", raising=False)
+    configure(monkeypatch, cache=True)
     monkeypatch.setattr(llmproxy, "keys", {"k1": {"user_id": 7, "chat": "c1", "kind": "deeper"}})
     monkeypatch.setattr(llmproxy, "_client", httpx.AsyncClient(
         transport=httpx.MockTransport(lambda r: httpx.Response(200, stream=httpx.ByteStream(SSE),
@@ -84,7 +84,7 @@ def test_report_by_user_purpose_and_day():
 
 
 def test_only_the_owner_sees_costs(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     accounts.create_user("boss", "Boss", "a long password", "owner")
     accounts.create_user("anna", "Anna", "a long password")
     for name, status in (("anna", 403), ("boss", 200)):
@@ -94,7 +94,7 @@ def test_only_the_owner_sees_costs(monkeypatch):
 
 
 def test_a_reader_sees_only_their_own_usage(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     anna = accounts.create_user("anna", "Anna", "a long password")
     ben = accounts.create_user("ben", "Ben", "a long password")
     costs.record({"user_id": anna.id, "kind": "answer"}, "claude-opus-5-5", {"input_tokens": 100_000})   # $0.40

@@ -286,7 +286,8 @@ Other?:
     constants in `src/theo/config.py`. The environment holds only secrets (API keys), `ST_DATA`,
     what `theo serve` passes to its own reloading process (`THEO_PORT`, `THEO_AUTH`,
     `THEO_CACHE`), what each chat's Claude Code process is given (`ST_HIDE`, `THEO_SETTINGS`,
-    `ANTHROPIC_BASE_URL`), and two developer switches (`THEO_UPSTREAM`, `THEO_LLM_LOG`).
+    `ANTHROPIC_BASE_URL`), and two developer switches (`THEO_UPSTREAM`, `THEO_LLM_LOG`). Since
+    2026-12-10 they are read in one place each (`st.settings`, `theo.settings`) and passed in.
   - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
     for approval (with their latest conversation titles), every account with its questions, cost
     and last visit, approve, disable, a daily limit per person, a new password (shown once), the

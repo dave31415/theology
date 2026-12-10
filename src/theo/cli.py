@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-import os
+from dataclasses import replace
 
 import typer
 import uvicorn
 
 from st.paths import ROOT
 from theo import accounts, bookqueue, costs, llmcache, usage
+from theo import settings as theo_settings
+from theo.api import create_app
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Theo, the study library's web app.")
 
@@ -27,23 +29,27 @@ def serve(port: int = typer.Option(8000, "--port", "-p"),
           no_auth: bool = typer.Option(False, "--no-auth",
                                        help="No sign-in: you are the owner (this machine only)")):
     """Serve Theo on http://127.0.0.1:PORT (this machine only, unless --host)."""
-    os.environ["THEO_PORT"] = str(port)    # the agent's API calls come back through this server
-    if no_cache:
-        os.environ["THEO_CACHE"] = "0"
-    if no_auth:
-        if host not in ("127.0.0.1", "localhost"):
-            raise typer.BadParameter("--no-auth only works with --host 127.0.0.1", param_hint="--no-auth")
-        os.environ["THEO_AUTH"] = "off"
-    elif os.environ.get("THEO_AUTH", "on") != "off":
-        if accounts.owner() is None:
-            typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
-                       "(or use --no-auth on this machine).")
-    typer.echo(f"API response cache: {'on' if llmcache.enabled() else 'off'} ({llmcache.DB_PATH})")
+    if no_auth and host not in ("127.0.0.1", "localhost"):
+        raise typer.BadParameter("--no-auth only works with --host 127.0.0.1", param_hint="--no-auth")
+    settings = theo_settings.load()
+    # The port: the agent's API calls come back through this server.
+    settings = replace(settings, port=port, cache=settings.cache and not no_cache,
+                       auth=settings.auth and not no_auth)
+    if settings.auth and accounts.owner() is None:
+        typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
+                   "(or use --no-auth on this machine).")
+    typer.echo(f"API response cache: {'on' if settings.cache else 'off'} ({llmcache.DB_PATH})")
     if not (ROOT / "web" / "dist" / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")
-    uvicorn.run("theo.api:app", host=host, port=port, reload=reload,
-                reload_dirs=[str(ROOT / "src")] if reload else None)
+    if reload:
+        # uvicorn starts the app afresh, in another process, on each change: it is given the app's
+        # name, and the settings go by the environment (create_app loads them there).
+        theo_settings.export(settings)
+        uvicorn.run("theo.api:create_app", factory=True, host=host, port=port, reload=True,
+                    reload_dirs=[str(ROOT / "src")])
+    else:
+        uvicorn.run(create_app(settings), host=host, port=port)
 
 
 cache_app = typer.Typer(no_args_is_help=True, help="The API response cache (data/llm_cache.db).")
@@ -56,7 +62,7 @@ def cache_info():
     i = llmcache.info()
     typer.echo(f"{i['path']}\n{i['entries']:,} responses, {i['bytes'] / 1e6:.1f} MB, reused {i['hits']:,} times (counts restart when Refresh replaces a response)"
                + (f"\noldest {i['oldest']}, newest {i['newest']}" if i["entries"] else ""))
-    typer.echo(f"cache is {'on' if llmcache.enabled() else 'off (THEO_CACHE=0)'}")
+    typer.echo(f"cache is {'on' if theo_settings.load().cache else 'off (THEO_CACHE=0)'}")
 
 
 @cache_app.command("clear")

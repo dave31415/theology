@@ -11,7 +11,8 @@ from st import licence
 from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
-from theo.routes.auth import current_user
+from theo.routes.auth import app_settings, current_user
+from theo.settings import Settings
 from theo.routes.chat import _mine
 from theo.routes.library import library_data
 
@@ -32,10 +33,11 @@ NOT_YET = "This answer can't be found in the conversation yet. Try again in a mo
 
 
 @router.get("/api/public/preview")
-def preview(conversation: str, question: str, user: User = Depends(current_user)):
+def preview(conversation: str, question: str, user: User = Depends(current_user),
+            settings: Settings = Depends(app_settings)):
     """The questions a link to this answer would hold, the earlier ones first."""
     _conversation(conversation, user)
-    turns = public.choose(conversation, question)
+    turns = public.choose(settings.claude_home, conversation, question)
     if not turns:
         raise HTTPException(409, NOT_YET)
     return {"questions": [t["question"] for t in turns]}
@@ -49,10 +51,11 @@ class Share(BaseModel):
 
 
 @router.post("/api/public")
-def share(req: Share, request: Request, user: User = Depends(current_user)):
+def share(req: Share, request: Request, user: User = Depends(current_user),
+          settings: Settings = Depends(app_settings)):
     """Publish the conversation up to this answer, as the server's transcript has it."""
     _conversation(req.conversation, user)
-    turns = public.choose(req.conversation, req.question, req.earlier, req.extended)
+    turns = public.choose(settings.claude_home, req.conversation, req.question, req.earlier, req.extended)
     if not turns:
         raise HTTPException(409, NOT_YET)
     key = public.publish(turns, user.id or None, req.conversation)

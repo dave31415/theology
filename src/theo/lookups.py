@@ -1,21 +1,16 @@
 """Theo runs the lookup service (st.server) beside itself, so the agent's `st` commands start warm:
-started with Theo, restarted if it stops, stopped with Theo. THEO_LOOKUPS=0 leaves it out (each
-`st` command then loads everything itself, as before)."""
+started with Theo, restarted if it stops, stopped with Theo. THEO_LOOKUPS=0 leaves it out
+(theo.settings: each `st` command then loads everything itself, as before)."""
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
 import logging
-import os
 import sys
 
 RESTART_AFTER = 5.0      # seconds, after the service stops unexpectedly
 log = logging.getLogger("theo.lookups")
-
-
-def enabled() -> bool:
-    return os.environ.get("THEO_LOOKUPS", "1") != "0"
 
 
 async def supervise() -> None:

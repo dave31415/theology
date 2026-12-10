@@ -73,6 +73,9 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people` and `person`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
+  Environment variables are read in two places only, `src/st/settings.py` and `src/theo/settings.py`
+  (each lists its variables); an entry point loads the settings once and passes on what each function
+  needs. `tests/test_settings.py` fails if anything else reads the environment.
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
   puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the

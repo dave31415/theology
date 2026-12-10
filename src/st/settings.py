@@ -42,6 +42,17 @@ class Settings:
     typesafe_api_key_file: Path = DEFAULT_KEY_FILE
 
 
+def for_agent(hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> dict[str, str]:
+    """The variables to add to the environment of a chat's agent, so that its `st` commands load
+    these settings (the works to hide; the reader's settings as JSON, saved with the conversation)."""
+    env = {}
+    if hidden:
+        env["ST_HIDE"] = ",".join(sorted(hidden))
+    if reader_settings:
+        env["THEO_SETTINGS"] = reader_settings
+    return env
+
+
 def environment() -> dict[str, str]:
     """This process's environment, as the client sends it to the lookup service with a command:
     the service reads the command's settings from it with load()."""

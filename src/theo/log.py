@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import contextvars
 import logging
-import os
 
 _chat: contextvars.ContextVar[str | None] = contextvars.ContextVar("theo_chat", default=None)
 _session: contextvars.ContextVar[str | None] = contextvars.ContextVar("theo_session", default=None)
@@ -31,9 +30,9 @@ class _Formatter(logging.Formatter):
 FORMAT = "%(asctime)s %(levelname)-7s %(name)s %(about)s%(message)s"
 
 
-def setup() -> None:
-    """Send the theo and st loggers to stderr in Theo's format (once; safe to call again)."""
-    level = os.environ.get("THEO_LOG_LEVEL", "INFO").upper()
+def setup(level: str = "INFO") -> None:
+    """Send the theo and st loggers to stderr in Theo's format, at this level (theo.settings; once;
+    safe to call again)."""
     handler = logging.StreamHandler()
     handler.setFormatter(_Formatter(FORMAT, datefmt="%Y-%m-%d %H:%M:%S"))
     for name in ("theo", "st"):

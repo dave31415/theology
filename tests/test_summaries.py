@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from st.index import query as Q
 from theo import accounts, summaries
-from theo.api import app
+from tests.theo_app import app, configure
 
 
 class FakeEvent:
@@ -76,7 +76,7 @@ def test_the_owner_hides_it_or_has_it_written_again():
 
 
 def test_new_summaries_a_day(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     accounts.create_user("anna", "Anna", "a long password")
     accounts.set_limits({"summaries_per_day": 1})
     c = TestClient(app)
@@ -112,7 +112,7 @@ def test_a_question_is_answered_fresh(fake_model):
 
 
 def test_quick_explanations_have_their_own_allowance(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     anna = accounts.create_user("anna", "Anna", "a long password")
     accounts.set_limits({"explains_per_day": 1})
     c = TestClient(app)

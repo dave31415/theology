@@ -28,7 +28,7 @@ def test_places_named_in_a_passage():
 
 
 def test_places_api():
-    from theo.api import app
+    from tests.theo_app import app
     c = TestClient(app)
     r = c.get("/api/places", params={"ref": "Luke 24"}).json()
     assert [p["id"] for p in r["places"]] == ["emmaus"]          # (the sample keeps few verses)
@@ -40,7 +40,7 @@ def test_places_api():
 
 
 def test_places_api_by_ids_keeps_their_order_and_reports_the_missing():
-    from theo.api import app
+    from tests.theo_app import app
     c = TestClient(app)
     r = c.get("/api/places", params={"ids": "philippi, jerusalem,atlantis"}).json()
     assert [p["id"] for p in r["places"]] == ["philippi", "jerusalem"]

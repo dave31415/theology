@@ -11,7 +11,6 @@ from __future__ import annotations
 import itertools
 import json
 import logging
-import os
 from pathlib import Path
 
 import httpx
@@ -19,12 +18,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import Response, StreamingResponse
 
 from theo import costs, llmcache
+from theo import settings as theo_settings
 
-# Where calls really go: THEO_UPSTREAM, else a gateway the user already set for Claude Code
-# (ANTHROPIC_BASE_URL in theo's own environment; the agent's copy points back here), else the API.
-UPSTREAM = (os.environ.get("THEO_UPSTREAM")
-            or (os.environ.get("ANTHROPIC_BASE_URL") if "/llm/" not in os.environ.get("ANTHROPIC_BASE_URL", "") else None)
-            or "https://api.anthropic.com").rstrip("/")
 HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "accept-encoding",
        "proxy-authorization", "te", "upgrade"}
 RESP_DROP = {"content-length", "connection", "keep-alive", "transfer-encoding", "content-encoding"}
@@ -56,10 +51,11 @@ _client: httpx.AsyncClient | None = None
 _seq = itertools.count(1)
 
 
-def client() -> httpx.AsyncClient:
+def client(upstream: str) -> httpx.AsyncClient:
+    """The connection to where calls really go (theo.settings: upstream), opened on first use."""
     global _client
     if _client is None:
-        _client = httpx.AsyncClient(base_url=UPSTREAM, timeout=httpx.Timeout(600, connect=20))
+        _client = httpx.AsyncClient(base_url=upstream, timeout=httpx.Timeout(600, connect=20))
     return _client
 
 
@@ -70,8 +66,8 @@ async def close() -> None:
         _client = None
 
 
-def _log(sid: str, path: str, body: bytes) -> None:
-    d = os.environ.get("THEO_LLM_LOG")
+def _log(d: Path | None, sid: str, path: str, body: bytes) -> None:
+    """Write the request's body to the folder `d`, if one is set (theo.settings: llm_log)."""
     if not d:
         return
     Path(d).mkdir(parents=True, exist_ok=True)
@@ -88,12 +84,13 @@ def _log(sid: str, path: str, body: bytes) -> None:
 async def forward(sid: str, path: str, request: Request):  # noqa: C901
     if sid not in keys:
         return Response(status_code=404)
+    settings = theo_settings.of(request.app)
     body = await request.body()
     if request.method == "POST":
-        _log(sid, path, body)
+        _log(settings.llm_log, sid, path, body)
     headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP}
     k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
-        if request.method == "POST" and llmcache.enabled() else None
+        if request.method == "POST" and settings.cache else None
     if k and sid not in llmcache.stats.bypass:
         cached = llmcache.get(k)
         if cached:
@@ -112,11 +109,11 @@ async def forward(sid: str, path: str, request: Request):  # noqa: C901
             pass
 
     headers["accept-encoding"] = "identity"
-    upstream = client().build_request(request.method, "/" + path, params=request.query_params,
+    upstream = client(settings.upstream).build_request(request.method, "/" + path, params=request.query_params,
                                       headers=headers, content=body)
     about = {"chat": keys[sid].get("chat")}
     try:
-        r = await client().send(upstream, stream=True)
+        r = await client(settings.upstream).send(upstream, stream=True)
     except httpx.HTTPError as e:                 # Claude Code sees a failed request and retries
         log.warning("%s %s: no response from the API (%s: %s)", request.method, path, type(e).__name__, e,
                     extra=about)

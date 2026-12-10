@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import accounts, public
-from theo.api import app
+from tests.theo_app import app, configure
 
 SID = "11111111-2222-3333-4444-555555555555"
 FIRST = """Justification is God's act of declaring a sinner righteous. <script>alert(1)</script>
@@ -32,7 +32,7 @@ def transcript(path, turns):
 @pytest.fixture(autouse=True)
 def setup(monkeypatch, tmp_path):
     monkeypatch.setattr(accounts.paths, "DATA", tmp_path)
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    configure(monkeypatch, claude_home=tmp_path / "claude")
     transcript(tmp_path / "claude" / "projects" / "study" / f"{SID}.jsonl", [
         ("What is justification?", FIRST),
         ("And sanctification?", "Sanctification is God's work of making us holy."),
@@ -71,7 +71,7 @@ def test_just_the_one_answer_or_its_go_deeper_version():
 
 
 def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     accounts.create_user("owner", "Owner", "owner password", role="owner")
     anna = accounts.create_user("anna", "Anna", "a long password")
     accounts.create_user("ruth", "Ruth", "ruth's password")
@@ -99,7 +99,7 @@ def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
 
 
 def test_the_owner_chooses_the_front_pages_examples(monkeypatch):
-    monkeypatch.setenv("THEO_AUTH", "on")
+    configure(monkeypatch, auth=True)
     accounts.create_user("owner", "Owner", "owner password", role="owner")
     anna = accounts.create_user("anna", "Anna", "a long password")
     accounts.record_chat(SID, anna)
