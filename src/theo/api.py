@@ -38,7 +38,7 @@ from theo import lookups
 from theo import state as theo_state
 from theo import log as theo_log
 from theo import settings as theo_settings
-from theo.routes import admin, auth, chat, feedback, library, public, summaries
+from theo.routes import admin, auth, chat, export, feedback, library, public, summaries
 from theo.settings import Settings
 
 log = logging.getLogger("theo.api")
@@ -118,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Theo", lifespan=lifespan)
     app.state.settings = settings
     app.state.theo = theo_state.create(settings)
-    for routes in (llmproxy, auth, admin, summaries, public, chat, library, feedback):
+    for routes in (llmproxy, auth, admin, summaries, public, export, chat, library, feedback):
         app.include_router(routes.router)
     _serve_web(app)
     return app
