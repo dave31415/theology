@@ -73,23 +73,8 @@ _VERBS = {
 }
 
 
-def activity(tool: str, tool_input: dict, cite=None) -> str:  # noqa: C901
-    """A short, non-technical status line for one tool call. cite(node_id) -> str is optional
-    and turns node IDs into readable citations."""
-    if tool == "Skill":
-        return "Doing a thorough lookup across the library"
-    if tool == "Read":
-        return "Reading a book"
-    if tool != "Bash":
-        return "Working"
-    cmd = tool_input.get("command", "")
-    try:
-        lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
-        lex.whitespace_split = True
-        tokens = list(lex)
-    except ValueError:
-        return "Looking something up"
-    # Drop redirections (`2>&1`, `>/dev/null`, `2> err`): their numbers and targets aren't arguments.
+def _without_redirections(tokens: list[str]) -> list[str]:
+    """Drop redirections (`2>&1`, `>/dev/null`, `2> err`): their numbers and targets aren't arguments."""
     clean: list[str] = []
     skip_target = False
     for tok in tokens:
@@ -102,27 +87,42 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:  # noqa: C901
             skip_target = True
             continue
         clean.append(tok)
-    tokens = clean
-    # The first `st` command in a chain like `uv run st read X && uv run st sources X`.
-    argv = []
+    return clean
+
+
+def _is_st(argv: list[str]) -> bool:
+    return "st" in argv and argv.index("st") + 1 < len(argv)
+
+
+def _first_st_command(tokens: list[str]) -> list[str] | None:
+    """The first `st` command in a chain like `uv run st read X && uv run st sources X`: what
+    follows `st` (the subcommand and its arguments), or None if there is none."""
+    argv: list[str] = []
     for tok in tokens + [";"]:
         if tok and all(c in "();<>|&" for c in tok):
-            if "st" in argv and argv.index("st") + 1 < len(argv):
+            if _is_st(argv):
                 break
             argv = []
         else:
             argv.append(tok)
-    if "st" not in argv or argv.index("st") + 1 >= len(argv):
-        return "Looking something up"
-    rest = argv[argv.index("st") + 1:]
-    sub, args, skip = rest[0], [], False
-    for a in rest[1:]:                 # positional arguments only: drop options and their values
+    return argv[argv.index("st") + 1:] if _is_st(argv) else None
+
+
+def _positional(args: list[str]) -> list[str]:
+    """The positional arguments only: options and their values dropped."""
+    out, skip = [], False
+    for a in args:
         if skip:
             skip = False
         elif a.startswith("-"):
             skip = a in _VALUED and "=" not in a
         else:
-            args.append(a)
+            out.append(a)
+    return out
+
+
+def _st_label(sub: str, args: list[str], cite) -> str:
+    """The status line for one `st` subcommand with these positional arguments."""
     verb = _VERBS.get(sub, "Looking something up")
     if sub == "topic" and not args:
         return "Listing the topics"
@@ -139,3 +139,24 @@ def activity(tool: str, tool_input: dict, cite=None) -> str:  # noqa: C901
     if sub in ("search", "bible-search", "topic"):
         target = f"“{target}”"
     return f"{verb} {target}"
+
+
+def activity(tool: str, tool_input: dict, cite=None) -> str:
+    """A short, non-technical status line for one tool call. cite(node_id) -> str is optional
+    and turns node IDs into readable citations."""
+    if tool == "Skill":
+        return "Doing a thorough lookup across the library"
+    if tool == "Read":
+        return "Reading a book"
+    if tool != "Bash":
+        return "Working"
+    try:
+        lex = shlex.shlex(tool_input.get("command", ""), posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        return "Looking something up"
+    rest = _first_st_command(_without_redirections(tokens))
+    if not rest:
+        return "Looking something up"
+    return _st_label(rest[0], _positional(rest[1:]), cite)

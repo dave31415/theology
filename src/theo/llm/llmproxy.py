@@ -95,61 +95,32 @@ def _log(d: Path, n: int, sid: str, path: str, body: bytes) -> None:
     (Path(d) / name).write_text(json.dumps(data, indent=1, ensure_ascii=False))
 
 
-@router.api_route("/llm/{sid}/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH"],
-                  include_in_schema=False)
-async def forward(sid: str, path: str, request: Request):  # noqa: C901
-    proxy: Proxy = request.app.state.theo.proxy          # theo.state.AppState (which imports this module)
-    keys, stats = proxy.keys, proxy.stats
-    if sid not in keys:
-        return Response(status_code=404)
-    settings = theo_settings.of(request.app)
-    data_dir = settings.data
-    body = await request.body()
-    if request.method == "POST" and settings.llm_log:
-        _log(settings.llm_log, next(proxy.logged), sid, path, body)
-    headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP}
-    k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
-        if request.method == "POST" and settings.cache else None
-    if k and sid not in stats.bypass:
-        cached = llmcache.get(data_dir, k)
-        if cached:
-            stats.record(sid, hit=True)
-            ctype, payload = cached
-            _record(data_dir, keys[sid], path, ctype, payload, cached=True)
-            log.debug("%s %s: from the cache", request.method, path, extra={"chat": keys[sid].get("chat")})
-            return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
-    if k:
-        stats.record(sid, hit=False)
-    model = ""
-    if k:
-        try:
-            model = json.loads(body).get("model", "")
-        except ValueError:
-            pass
+def _replay(data_dir: Path, proxy: Proxy, sid: str, path: str, k: str, method: str) -> Response | None:
+    """The cached response to this request, if there is one (counted, and costed as cached)."""
+    cached = llmcache.get(data_dir, k)
+    if not cached:
+        return None
+    proxy.stats.record(sid, hit=True)
+    ctype, payload = cached
+    _record(data_dir, proxy.keys[sid], path, ctype, payload, cached=True)
+    log.debug("%s %s: from the cache", method, path, extra={"chat": proxy.keys[sid].get("chat")})
+    return Response(payload, status_code=200, headers={"content-type": ctype, "x-theo-cache": "hit"})
 
-    headers["accept-encoding"] = "identity"
-    upstream = proxy.client().build_request(request.method, "/" + path, params=request.query_params,
-                                            headers=headers, content=body)
-    about = {"chat": keys[sid].get("chat")}
+
+def _model(body: bytes) -> str:
     try:
-        r = await proxy.client().send(upstream, stream=True)
-    except httpx.HTTPError as e:                 # Claude Code sees a failed request and retries
-        log.warning("%s %s: no response from the API (%s: %s)", request.method, path, type(e).__name__, e,
-                    extra=about)
-        raise
-    log.debug("%s %s: %d", request.method, path, r.status_code, extra=about)
-    out_headers = {k_: v for k_, v in r.headers.items() if k_.lower() not in RESP_DROP}
-    ctype = r.headers.get("content-type", "")
+        return json.loads(body).get("model", "")
+    except ValueError:
+        return ""
 
-    def store(payload: bytes) -> None:
-        if request.method == "POST" and r.status_code == 200:
-            _record(data_dir, keys.get(sid) or {}, path, ctype, payload)
-        if k and r.status_code == 200 and llmcache.complete(ctype, payload):
-            llmcache.put(data_dir, k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
 
-    if "text/event-stream" in ctype:
+async def _relay(r: httpx.Response, store, what: str, about: dict) -> Response:
+    """Pass the API's response `r` on, streamed if it is a stream, and give its whole body to
+    store() when it has all arrived. what: the request, for the log."""
+    out_headers = {k: v for k, v in r.headers.items() if k.lower() not in RESP_DROP}
+    if "text/event-stream" in r.headers.get("content-type", ""):
         if r.status_code >= 400:
-            log.warning("%s %s: the API answered %d", request.method, path, r.status_code, extra=about)
+            log.warning("%s: the API answered %d", what, r.status_code, extra=about)
 
         async def stream():
             buf = bytearray()
@@ -166,7 +137,51 @@ async def forward(sid: str, path: str, request: Request):  # noqa: C901
     content = await r.aread()
     await r.aclose()
     if r.status_code >= 400:
-        log.warning("%s %s: the API answered %d: %s", request.method, path, r.status_code,
+        log.warning("%s: the API answered %d: %s", what, r.status_code,
                     content[:300].decode("utf-8", "replace"), extra=about)
     store(content)
     return Response(content, status_code=r.status_code, headers=out_headers)
+
+
+@router.api_route("/llm/{sid}/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH"],
+                  include_in_schema=False)
+async def forward(sid: str, path: str, request: Request):
+    proxy: Proxy = request.app.state.theo.proxy          # theo.state.AppState (which imports this module)
+    keys = proxy.keys
+    if sid not in keys:
+        return Response(status_code=404)
+    settings = theo_settings.of(request.app)
+    data_dir, post, what = settings.data, request.method == "POST", f"{request.method} {path}"
+    body = await request.body()
+    if post and settings.llm_log:
+        _log(settings.llm_log, next(proxy.logged), sid, path, body)
+    k = llmcache.key(path, body, {h.lower(): v for h, v in request.headers.items()}) \
+        if post and settings.cache else None
+    if k and sid not in proxy.stats.bypass:
+        replayed = _replay(data_dir, proxy, sid, path, k, request.method)
+        if replayed:
+            return replayed
+    if k:
+        proxy.stats.record(sid, hit=False)
+    model = _model(body) if k else ""
+
+    headers = {h: v for h, v in request.headers.items() if h.lower() not in HOP}
+    headers["accept-encoding"] = "identity"
+    upstream = proxy.client().build_request(request.method, "/" + path, params=request.query_params,
+                                            headers=headers, content=body)
+    about = {"chat": keys[sid].get("chat")}
+    try:
+        r = await proxy.client().send(upstream, stream=True)
+    except httpx.HTTPError as e:                 # Claude Code sees a failed request and retries
+        log.warning("%s: no response from the API (%s: %s)", what, type(e).__name__, e, extra=about)
+        raise
+    log.debug("%s: %d", what, r.status_code, extra=about)
+    ctype = r.headers.get("content-type", "")
+
+    def store(payload: bytes) -> None:
+        if post and r.status_code == 200:
+            _record(data_dir, keys.get(sid) or {}, path, ctype, payload)
+        if k and r.status_code == 200 and llmcache.complete(ctype, payload):
+            llmcache.put(data_dir, k, model, ctype, payload, chat=keys.get(sid, {}).get("chat"))
+
+    return await _relay(r, store, what, about)

@@ -127,17 +127,11 @@ def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
     return out
 
 
-def search(db: Connection, q: str, works: list[str] | None = None, within: str | None = None,  # noqa: C901
-           k_per_work: int = 3, include_apparatus: bool = False,
-           categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
-    """Keyword search. A query that is a Bible reference first lists the nodes preached on or
-    headed by that passage, then text matches for the reference as a phrase."""
-    refs = _refs(q)
-    where = ["chunks_fts MATCH ?"]
-    if refs:
-        args: list = [_ref_query(refs)]
-    else:
-        args = [_fts_query(q)]
+def _filters(works, within, include_apparatus, categories, tags) -> tuple[list[str], list]:
+    """The SQL conditions (on nodes n) that narrow a search to these works, shelves and tags, and
+    their arguments."""
+    where: list[str] = []
+    args: list = []
     if categories and not works and not within:
         cond = " OR ".join("category = ? OR category LIKE ?" for _ in categories)
         where.append(f"n.work_id IN (SELECT id FROM works WHERE {cond})")
@@ -155,50 +149,73 @@ def search(db: Connection, q: str, works: list[str] | None = None, within: str |
         args += within_args(within)
     if not include_apparatus:
         where.append("n.kind = 'body'")
-    text_hits = []
-    if refs:
-        filt = "".join(f" AND {w}" for w in where[1:])
-        per: dict[str, int] = {}
-        for h in _text_hits(db, refs, filt, args[1:]):     # -k applies to these too
-            if per.get(h.work_id, 0) < k_per_work:
-                per[h.work_id] = per.get(h.work_id, 0) + 1
-                text_hits.append(h)
-    # The excerpt (snippet) is made only for the hits kept, below: making one for every row of
+    return where, args
+
+
+def _capped(hits: list[Hit], k_per_work: int) -> list[Hit]:
+    """The first k hits of each work, in order."""
+    per: dict[str, int] = {}
+    out = []
+    for h in hits:
+        if per.get(h.work_id, 0) < k_per_work:
+            per[h.work_id] = per.get(h.work_id, 0) + 1
+            out.append(h)
+    return out
+
+
+def _matches(db: Connection, match: str, where: list[str], args: list, skip: set[str]) -> list[sqlite3.Row]:
+    """The best-matching chunk of each node whose text matches, best first, leaving out `skip`."""
+    # The excerpt (snippet) is made only for the hits kept (_hit): making one for every row of
     # this query (up to 2,000) took more than half of a search's time.
     sql = f"""
       SELECT c.id AS chunk, c.node_id, n.work_id, c.page, bm25(chunks_fts, 2.0, 1.0) AS score
       FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid
       JOIN nodes n ON n.id = c.node_id
-      WHERE {' AND '.join(where)}
+      WHERE {' AND '.join(["chunks_fts MATCH ?"] + where)}
       ORDER BY score LIMIT 2000
     """
     best: dict[str, sqlite3.Row] = {}
-    seen = {h.node_id for h in text_hits}
-    for r in db.execute(sql, args):
-        if r["node_id"] in seen:
-            continue
-        if r["node_id"] not in best:          # rows arrive best-first
+    for r in db.execute(sql, [match] + args):
+        if r["node_id"] not in skip and r["node_id"] not in best:          # rows arrive best-first
             best[r["node_id"]] = r
+    return list(best.values())
+
+
+def _hit(db: Connection, r: sqlite3.Row, match: str) -> Hit:
+    node = db.execute("SELECT * FROM nodes WHERE id=?", (r["node_id"],)).fetchone()
+    snip = db.execute("SELECT snippet(chunks_fts, 1, '«', '»', ' … ', 24) FROM chunks_fts "
+                      "WHERE chunks_fts MATCH ? AND rowid = ?", (match, r["chunk"])).fetchone()[0]
+    return Hit(node_id=r["node_id"], work_id=r["work_id"], heading=node["heading"],
+               path=path_str(db, r["node_id"]), level=node["level"],
+               words=node["total_words"], page=r["page"],
+               snippet=" ".join(snip.split()), score=r["score"],
+               cite=cite(db, r["node_id"], r["page"]))
+
+
+def search(db: Connection, q: str, works: list[str] | None = None, within: str | None = None,
+           k_per_work: int = 3, include_apparatus: bool = False,
+           categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
+    """Keyword search. A query that is a Bible reference first lists the nodes preached on or
+    headed by that passage, then text matches for the reference as a phrase."""
+    refs = _refs(q)
+    match = _ref_query(refs) if refs else _fts_query(q)
+    where, args = _filters(works, within, include_apparatus, categories, tags)
+    text_hits: list[Hit] = []
+    if refs:                                               # -k applies to these too
+        text_hits = _capped(_text_hits(db, refs, "".join(f" AND {w}" for w in where), args), k_per_work)
+    seen = {h.node_id for h in text_hits}
     per_work: dict[str, int] = {}
     for h in text_hits:                      # heading matches count toward the same -k
         per_work[h.work_id] = per_work.get(h.work_id, 0) + 1
     hits = []
-    for r in best.values():
-        if per_work.get(r["work_id"], 0) >= k_per_work:
-            continue
-        per_work[r["work_id"]] = per_work.get(r["work_id"], 0) + 1
-        node = db.execute("SELECT * FROM nodes WHERE id=?", (r["node_id"],)).fetchone()
-        snip = db.execute("SELECT snippet(chunks_fts, 1, '«', '»', ' … ', 24) FROM chunks_fts "
-                          "WHERE chunks_fts MATCH ? AND rowid = ?", (args[0], r["chunk"])).fetchone()[0]
-        hits.append(Hit(node_id=r["node_id"], work_id=r["work_id"], heading=node["heading"],
-                        path=path_str(db, r["node_id"]), level=node["level"],
-                        words=node["total_words"], page=r["page"],
-                        snippet=" ".join(snip.split()), score=r["score"],
-                        cite=cite(db, r["node_id"], r["page"])))
-    if refs and not hits and not text_hits:
+    for r in _matches(db, match, where, args, seen):
+        if per_work.get(r["work_id"], 0) < k_per_work:
+            per_work[r["work_id"]] = per_work.get(r["work_id"], 0) + 1
+            hits.append(_hit(db, r, match))
+    if refs and not hits and not text_hits and q != q.replace(":", " "):
         # no source writes the reference exactly so: fall back to the words
-        hits = [h for h in search(q.replace(":", " "), works, within, k_per_work, include_apparatus,
-                                  categories, tags) if h.node_id not in seen] if q != q.replace(":", " ") else []
+        hits = [h for h in search(db, q.replace(":", " "), works, within, k_per_work, include_apparatus,
+                                  categories, tags) if h.node_id not in seen]
     return text_hits + hits
 
 
