@@ -134,7 +134,7 @@ def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
     return out
 
 
-def search(q: str, works: list[str] | None = None, within: str | None = None,
+def search(q: str, works: list[str] | None = None, within: str | None = None,  # noqa: C901
            k_per_work: int = 3, include_apparatus: bool = False,
            categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
     """Keyword search. A query that is a Bible reference first lists the nodes preached on or

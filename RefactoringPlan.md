@@ -1,8 +1,8 @@
 # Refactoring plan
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
-`RefactoringPreferences.md`. Status: **proposed, not started.** Work happens on the
-`refactor` branch.
+`RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phase 0
+done (2026-12-10); phase 1 next.** See "Progress" at the end.
 
 ## Scope and agreed decisions
 
@@ -174,3 +174,30 @@ are met, and what remains is layout and tidying.
 2. **Type checker.** mypy, report-only from phase 0, a gate in phase 6.
 3. **Merging.** `refactor` is merged into `main` once, at the end. No feature work
    happens on `main` in the meantime.
+
+## Progress
+
+### Phase 0: done (2026-12-10)
+
+- `tests/test_cli_golden.py`: the exact output of 76 `st` command lines, in
+  `tests/golden/`.
+- `tests/test_importers.py`: 10 tests on made-up sources for the ThML importer, the PDF
+  text functions and Spurgeon's sermon headers, in `tests/golden/importers/`.
+- `tests/compare_library.py`: rebuilds the real library in a temporary folder and
+  compares it with `data/`. Today's code reproduces `data/books/` (5,739 files) and every
+  table of `data/theology.db` exactly. It takes about 3 minutes, so the importers can be
+  checked against the real books after every change to them.
+- Ruff now enforces complexity (10) and no imports inside functions, in `src/`. The
+  existing cases carry `# noqa`: 19 for complexity, 27 for imports.
+- `./check types` runs mypy: 96 errors in 31 files today. Not part of `./check` yet.
+- 287 tests pass (201 before).
+
+Found on the way, and left as they are (fixing them changes behaviour):
+
+- `st read <work id>` (for example `st read creeds`) crashes with a `TypeError`. `st toc`
+  accepts a work ID; `st read` does not. Recorded in `tests/golden/read-work.txt`.
+
+Baseline for phase 1, on this machine: an `st` command run without the lookup service
+takes about 340 ms, of which importing `st.cli` is 285 ms. About 190 ms of that is
+`st.bible` and `st.cite` loading the catalog at import. Handing a command to the
+lookup service costs 16 ms.

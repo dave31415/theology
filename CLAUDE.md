@@ -97,8 +97,12 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   in `web/` (http://localhost:5173; Ctrl-C stops both; `./run --auth` keeps sign-in).
   Checks: `./check` runs what CI runs: ruff, pytest (the tests build their own small library from
   `tests/fixtures/`; regenerate it with `uv run python tests/fixtures/make.py`), the web tests and the
-  web build (`./check python` or `./check web` for half). Run it before committing. CI calls it
-  (`.github/workflows/ci.yml`), and the git pre-push hook runs it (`.githooks/pre-push`; turn it on
+  web build (`./check python` or `./check web` for half). Run it before committing. The exact output
+  of the `st` commands is recorded in `tests/golden/` (`tests/test_cli_golden.py`; after an intended
+  change, `uv run pytest --update-golden` and review the diff). After changing `src/st/ingest/` or
+  `src/st/index/`, `uv run python tests/compare_library.py` rebuilds the real library in a temporary
+  folder and compares it with `data/`. `./check types` is mypy's report (not yet a check). CI calls
+  `./check` (`.github/workflows/ci.yml`), and the git pre-push hook runs it (`.githooks/pre-push`; turn it on
   once per clone with `git config core.hooksPath .githooks`). The agent's API calls go through a local pass-through with a
   response cache keyed on the exact request (`src/theo/llmcache.py`, `data/llm_cache.db`). Turn it
   off with `theo serve --no-cache`, and inspect or empty it with `theo cache info` and

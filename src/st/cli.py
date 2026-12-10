@@ -89,7 +89,7 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
 
 
 @app.command("catalog")
-def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):
+def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the catalog against the importers and files")):  # noqa: C901
     """The works and Bibles in catalog.yaml: display name, licence, files. --check finds problems."""
     if not check:
         for e in [*catalog.entries().values(), *catalog.bibles()]:
@@ -457,7 +457,7 @@ def bibles():
 
 
 def _where(p: dict) -> str:
-    from st.index.places import certainty
+    from st.index.places import certainty  # noqa: PLC0415
     if p["lon"] is None:
         return "not located"
     c = certainty(p["score"])
@@ -469,8 +469,8 @@ def _where(p: dict) -> str:
 def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"')):
     """Places named in a passage, with where each is thought to be and how certain that is
     (OpenBible.info). Use the IDs with `st place`, or in a ```map block in an answer."""
-    from st.bible import parse
-    from st.index import places as P
+    from st.bible import parse  # noqa: PLC0415
+    from st.index import places as P  # noqa: PLC0415
     try:
         refs = parse(ref)
     except ValueError as e:
@@ -489,7 +489,7 @@ def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"
 def place(name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
     """One place: where it is thought to be, the other proposals, the verses that name it and
     its entries in the Bible dictionaries."""
-    from st.index import places as P
+    from st.index import places as P  # noqa: PLC0415
     db = Q.connect()
     p = P.get(db, name)
     if not p:
@@ -524,8 +524,8 @@ def _who(p: dict) -> str:
 def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"')):
     """People named in a passage (Theographic). Use the IDs with `st person`, or in a ```family
     block in an answer."""
-    from st.bible import parse
-    from st.index import people as P
+    from st.bible import parse  # noqa: PLC0415
+    from st.index import people as P  # noqa: PLC0415
     try:
         refs = parse(ref)
     except ValueError as e:
@@ -544,7 +544,7 @@ def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"
 def person(name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
     """One person and their family: parents, spouses, children (by their mother or father),
     siblings full and half, each link with the verses for it and any note on a disputed reading."""
-    from st.index import people as P
+    from st.index import people as P  # noqa: PLC0415
     db = Q.connect()
     p = P.get(db, name)
     if not p:

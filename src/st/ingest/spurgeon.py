@@ -84,7 +84,7 @@ def _is_ref(line: str) -> bool:
         return False
 
 
-def _header(lines: list[str]) -> tuple[dict, list[str]]:
+def _header(lines: list[str]) -> tuple[dict, list[str]]:  # noqa: C901
     """Parse the first page's header. Returns (meta, remaining lines)."""
     nonblank = [l.strip() for l in lines if l.strip()]
     meta = {"title": "", "number": None, "delivery": "", "text": "", "ref": "", "note": ""}
@@ -180,7 +180,7 @@ def _division_title(para: str) -> str:
     return " ".join(words[:12]).rstrip(",;:") + "…"
 
 
-def sermon(path: Path) -> tuple[int | None, Node]:
+def sermon(path: Path) -> tuple[int | None, Node]:  # noqa: C901
     """(volume, sermon node) for one PDF. The volume is None when the PDF has no footer."""
     pages = [normalize(t) for t in page_texts(path)]
     if not pages or not pages[0].strip():
@@ -265,7 +265,7 @@ def _file_key(p: Path) -> tuple[int, str]:
     return (int(m.group(1)) if m else 10**6, p.stem)
 
 
-def build(texts_dir: Path) -> Work:
+def build(texts_dir: Path) -> Work:  # noqa: C901
     d = _folder(texts_dir)
     files = sorted(d.glob("chs*.pdf"), key=_file_key)
     if not files:

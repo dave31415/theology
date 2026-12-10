@@ -83,7 +83,7 @@ def passages_read(commands: list[str], outputs: list[tuple[str, str]]) -> list[s
     return read
 
 
-def parse(transcript: Path) -> tuple[str | None, list[dict]]:
+def parse(transcript: Path) -> tuple[str | None, list[dict]]:  # noqa: C901
     """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids], tools:
     [(name, input)]}: read by passages_read, tools every tool call the answer made, in order."""
     title, turns = None, []

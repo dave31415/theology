@@ -257,7 +257,7 @@ class Session:
         except Exception:                            # the record must never break an answer
             log.exception("answer record failed")
 
-    async def _ask(self, text: str, refresh: bool):
+    async def _ask(self, text: str, refresh: bool):  # noqa: C901
         t0 = time.monotonic()
         wall0 = time.time()                   # to tell a conversation saved by this turn's Stop hook
         self.last_used = t0

@@ -78,7 +78,7 @@ def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteri
     k = _key(question, passage, instructions)
     if k in cache:
         return cache[k]
-    from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev
+    from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
     r = _client().system_one(state={subject_key: question, "passage": passage},
                              questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
     p = float(r.nouls["addresses"].noul)

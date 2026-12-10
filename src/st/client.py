@@ -21,7 +21,7 @@ LOCAL = {"server", "index", "ingest", "fetch", "save-conversation"}
 def _socket_path() -> str:
     if os.environ.get("ST_SOCKET"):
         return os.environ["ST_SOCKET"]
-    from st.paths import DATA                # only os and pathlib: cheap
+    from st.paths import DATA                # only os and pathlib: cheap  # noqa: PLC0415
     return str(DATA / "st.sock")
 
 
@@ -70,7 +70,7 @@ def main() -> None:
     if os.environ.get("ST_SERVICE_ONLY"):
         sys.stderr.write("Error: the lookup service isn't running (or is on another library).\n")
         sys.exit(3)
-    from st.cli import app
+    from st.cli import app  # noqa: PLC0415
     app(prog_name="st")
 
 

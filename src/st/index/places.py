@@ -110,7 +110,7 @@ def in_passage(db: sqlite3.Connection, book_ord: int, chapter: int, verse_from: 
 
 def for_refs(db: sqlite3.Connection, refs) -> list[dict]:
     """The places named in a list of st.bible.Ref (a passage that may span chapters), merged."""
-    from st.bible import BOOKS
+    from st.bible import BOOKS  # noqa: PLC0415
     order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
     seen: dict[str, dict] = {}
     for r in refs:
@@ -129,7 +129,7 @@ def for_refs(db: sqlite3.Connection, refs) -> list[dict]:
 
 
 def ref_text(book_ord: int, chapter: int, verse: int) -> str:
-    from st.bible import BOOKS, DISPLAY
+    from st.bible import BOOKS, DISPLAY  # noqa: PLC0415
     return f"{DISPLAY[BOOKS[book_ord - 1][0]]} {chapter}:{verse}"
 
 

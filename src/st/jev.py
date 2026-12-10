@@ -32,7 +32,7 @@ def api_key() -> str:
 
 def client(**kw):
     try:
-        from typesafe_sdk import TypeSafeClient
+        from typesafe_sdk import TypeSafeClient  # noqa: PLC0415
     except ImportError:
         raise NotReady("TypeSafe SDK not installed: run `uv sync`") from None
     return TypeSafeClient(api_key=api_key(), **kw)

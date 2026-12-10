@@ -27,7 +27,7 @@ APPARATUS = ["QUESTIONS FOR PERSONAL APPLICATION", "SPECIAL TERMS", "BIBLIOGRAPH
 SKIP_APPENDIX = {"1", "2", "3", "4", "5"}
 
 
-def build(texts_dir: Path) -> Work:
+def build(texts_dir: Path) -> Work:  # noqa: C901
     path = catalog.path("grudem")
     pages = [normalize(t) for t in page_texts(path)]
     notes_by_page: dict[int, list[tuple[str, str]]] = {}

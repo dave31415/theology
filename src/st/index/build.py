@@ -144,9 +144,9 @@ def build(db_path: Path = DB_PATH, books_dir: Path = BOOKS_DIR) -> dict:
     db.execute("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')")
     stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
-    from st.index import places
+    from st.index import places  # noqa: PLC0415
     stats["places"] = {"rows": places.build(db)}          # places in the Bible, for maps
-    from st.index import people
+    from st.index import people  # noqa: PLC0415
     stats["people"] = {"rows": people.build(db)}          # people in the Bible, for family trees
     db.commit()
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")

@@ -85,7 +85,7 @@ def _log(sid: str, path: str, body: bytes) -> None:
 
 @router.api_route("/llm/{sid}/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH"],
                   include_in_schema=False)
-async def forward(sid: str, path: str, request: Request):
+async def forward(sid: str, path: str, request: Request):  # noqa: C901
     if sid not in keys:
         return Response(status_code=404)
     body = await request.body()

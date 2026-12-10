@@ -106,8 +106,8 @@ def places_in(ref: str = "", ids: str = ""):
     """The places for a map in an answer (st.index.places): those with the given IDs
     (comma-separated, in that order), then those a passage names. `missing` lists the IDs that
     aren't places."""
-    from st.bible import parse
-    from st.index import places
+    from st.bible import parse  # noqa: PLC0415
+    from st.index import places  # noqa: PLC0415
     want = [i.strip() for i in ids.split(",") if i.strip()]
     if not want and not ref.strip():
         raise HTTPException(400, "Give ids or ref")
@@ -133,7 +133,7 @@ def places_in(ref: str = "", ids: str = ""):
 def people_search(q: str = ""):
     """People whose name, title or other names match (st.index.people), for the family
     explorer's search."""
-    from st.index import people
+    from st.index import people  # noqa: PLC0415
     if not q.strip():
         raise HTTPException(400, "Give q")
     try:
@@ -148,7 +148,7 @@ def people_search(q: str = ""):
 def person(want: str):
     """One person (by ID, or by name: the most named of those who go by it) and their
     immediate family, each link with its evidence, for a family tree in an answer."""
-    from st.index import people
+    from st.index import people  # noqa: PLC0415
     try:
         db = Q.connect()
         p = people.resolve(db, want)
@@ -167,7 +167,7 @@ def person(want: str):
 def place(place_id: str, user: User = Depends(current_user)):
     """One place: where it is thought to be, the other proposals, every verse naming it and its
     Bible dictionary entries."""
-    from st.index import places
+    from st.index import places  # noqa: PLC0415
     try:
         p = places.get(Q.connect(hidden_for(user)), place_id)
     except (NotReady, sqlite3.OperationalError):

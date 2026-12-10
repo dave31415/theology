@@ -17,6 +17,11 @@ os.environ["ST_DATA"] = str(_DATA)
 os.environ["ST_TEXTS"] = str(FIXTURES / "texts")
 
 
+def pytest_addoption(parser):
+    parser.addoption("--update-golden", action="store_true",
+                     help="Record the st commands' output afresh (tests/test_cli_golden.py)")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def library():
     """The fixture library, ingested and indexed into ST_DATA."""

@@ -54,13 +54,13 @@ def _fingerprint(rows) -> str:
 
 def _build_model():
     """For embedding the library (st index): all the threads it can use."""
-    from fastembed import TextEmbedding      # here, not at the top: 0.3 s to import, and most st commands never embed
+    from fastembed import TextEmbedding      # here, not at the top: 0.3 s to import, and most st commands never embed  # noqa: PLC0415
     return TextEmbedding(MODEL)
 
 
 @lru_cache(maxsize=1)
 def _model():
-    from fastembed import TextEmbedding      # (see _build_model)
+    from fastembed import TextEmbedding      # (see _build_model)  # noqa: PLC0415
     # One thread: a query is a few words (milliseconds), and a process with a thread pool can't
     # be forked safely (st.server forks one per command).
     return TextEmbedding(MODEL, threads=1)

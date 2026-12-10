@@ -57,7 +57,7 @@ def migrate(root: Path = ROOT) -> list[str]:
     return report
 
 
-def fetch(force: bool = False, root: Path = ROOT) -> list[str]:
+def fetch(force: bool = False, root: Path = ROOT) -> list[str]:  # noqa: C901
     report = migrate(root)
     texts = root / "texts"
     files = catalog.all_files()

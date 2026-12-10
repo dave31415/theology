@@ -73,11 +73,11 @@ def load_corrections(path: Path = CORRECTIONS) -> list[dict]:
 
 
 def _ref_texts(refs: list[str]) -> list[str]:
-    from st.bible import parse
+    from st.bible import parse  # noqa: PLC0415
     return [str(r) for ref in refs for r in parse(ref)]
 
 
-def build(db: sqlite3.Connection, folder: Path = PEOPLE, corrections: Path = CORRECTIONS) -> int:
+def build(db: sqlite3.Connection, folder: Path = PEOPLE, corrections: Path = CORRECTIONS) -> int:  # noqa: C901
     """(Re)build the people tables from texts/people/ and data/genealogy.yaml. Returns how many
     people; 0 if the data hasn't been fetched (st fetch). A correction naming someone who isn't
     there is an error, so a typo can't pass unnoticed."""
@@ -150,7 +150,7 @@ def build(db: sqlite3.Connection, folder: Path = PEOPLE, corrections: Path = COR
 def _together(va: list[tuple[int, int, int]], vb: list[tuple[int, int, int]]) -> list[str]:
     """Where two people are named together: verses naming both, or two verses in a row naming
     one each ("Genesis 25:1–2": Abraham took Keturah; she bore him Zimran …), the first few."""
-    from st.index.places import ref_text
+    from st.index.places import ref_text  # noqa: PLC0415
     sa, sb = set(va), set(vb)
     found = {}
     for x in sorted(sa | sb):
@@ -213,7 +213,7 @@ def _evidence(r: sqlite3.Row | None) -> dict:
     return {"refs": json.loads(r["refs"] or "[]"), "given": bool(r["given"]), "note": r["note"]}
 
 
-def family(db: sqlite3.Connection, pid: str) -> dict | None:
+def family(db: sqlite3.Connection, pid: str) -> dict | None:  # noqa: C901
     """One person and their immediate family, each relative with the evidence for the link:
     parents; spouses; children, grouped by their other parent (Jacob's by Leah, Rachel, Bilhah
     and Zilpah); siblings, full, half or unknown, found through shared parents and the links the
@@ -281,7 +281,7 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:
 def in_passage(db: sqlite3.Connection, refs) -> list[dict]:
     """The people named in a list of st.bible.Ref, in the order they first appear, each with
     the verses there as (chapter, verse)."""
-    from st.bible import BOOKS
+    from st.bible import BOOKS  # noqa: PLC0415
     order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
     db.row_factory = sqlite3.Row
     seen: dict[str, dict] = {}

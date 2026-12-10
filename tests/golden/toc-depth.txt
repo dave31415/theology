@@ -1,0 +1,7 @@
+$ st toc hodge -d 4
+exit status: 0
+# Charles Hodge, Systematic Theology
+- `hodge.vol3` Volume III (122w)
+  - `hodge.vol3.part3` Part III. Soteriology (continued) (122w, p. 3)
+    - `hodge.vol3.part3.ch17` Chapter XVII. Justification (120w, p. 114)
+      - `hodge.vol3.part3.ch17.s2` § 2. Justification is a Forensic Act (120w, p. 118)

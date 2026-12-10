@@ -78,7 +78,7 @@ def _tidy(s: str) -> str:
     return s.rstrip(" .")
 
 
-def _split_table(el, heading: str) -> None:
+def _split_table(el, heading: str) -> None:  # noqa: C901
     """Turn a division's parallel-column table into sections, in place: rows whose last (English)
     cell matches `heading` start a new child division; every other row's last cell becomes text in
     the current one. Other columns (the Latin) are dropped. Page breaks from the first table on
@@ -236,7 +236,7 @@ class Builder:
         self._fill(node, el, depth, raw)
         return node
 
-    def _fill(self, node: Node, el, depth: int, raw: str) -> None:
+    def _fill(self, node: Node, el, depth: int, raw: str) -> None:  # noqa: C901
         """The division's text, footnotes and child divisions."""
         notes: list[str] = []
         paras: list[str] = []

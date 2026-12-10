@@ -52,7 +52,7 @@ def _words(pdf: Path):
             yield page_no, y, round(float(ymax) - y, 2), html.unescape(w)
 
 
-def parse(pdfs: list[Path], prof: Profile) -> tuple[str, dict[str, str]]:
+def parse(pdfs: list[Path], prof: Profile) -> tuple[str, dict[str, str]]:  # noqa: C901
     """Body text with markers as '[key]' (key unique per document), and key → references."""
     body: list[str] = []
     marks: list[tuple[str, int]] = []          # (label, index into body of placeholder)

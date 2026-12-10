@@ -128,7 +128,7 @@ REF = re.compile(r"""^\s*(?P<book>(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z][A-Za-z .]*?
 NEW_BOOK = re.compile(r"^(?:[123]|i{1,3})?\s*\.?\s*[A-Za-z]{2}", re.I)    # '1 Cor. 6:17', 'Gal 2:20'
 
 
-def parse(ref: str) -> list[Ref]:
+def parse(ref: str) -> list[Ref]:  # noqa: C901
     """'Rom. 5:12-21', '1 Cor 13', 'John 3:16, 18; 4:24', 'Gen 1:1-2:3', 'Ps. 23.1', and lists that
     change book: 'John 15:5; 1 Cor. 6:17; Gal. 2:20'."""
     m = REF.match(ref)

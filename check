@@ -3,6 +3,7 @@
 #   ./check            everything: ruff, pytest, the web tests and the web build
 #   ./check python     ruff and pytest
 #   ./check web        the web tests and the build (which type-checks)
+#   ./check types      mypy's report on src/ (not yet part of the checks: it still finds errors)
 # Each step's output is shown only if it fails; the first failure stops the rest. The git pre-push
 # hook (.githooks/pre-push) runs it; `git push --no-verify` skips that.
 set -eu
@@ -10,7 +11,8 @@ cd "$(dirname "$0")"
 what="${1:-all}"
 case "$what" in
   all|python|web) ;;
-  *) echo "usage: $0 [python|web]" >&2; exit 2 ;;
+  types) exec uv run mypy ;;
+  *) echo "usage: $0 [python|web|types]" >&2; exit 2 ;;
 esac
 
 log=$(mktemp)

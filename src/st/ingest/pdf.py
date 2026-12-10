@@ -183,7 +183,7 @@ def _keys(title: str) -> list[str]:
     return keys
 
 
-def assemble(pages: list[str], heads: list[Head], end_page: int,
+def assemble(pages: list[str], heads: list[Head], end_page: int,  # noqa: C901
              label=lambda p: str(p)) -> tuple[list[str], list[str]]:
     """Cut the page range into one text per heading.
 

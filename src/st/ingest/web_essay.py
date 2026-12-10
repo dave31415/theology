@@ -119,7 +119,7 @@ def _mark_notes(paras: list[list[str]], numbers: list[str]) -> list[list[str]]:
     return marked
 
 
-def build(path: Path, wid: str, author: str, title: str, year: int, tradition: str, category: str,
+def build(path: Path, wid: str, author: str, title: str, year: int, tradition: str, category: str,  # noqa: C901
           short: str = "", top: list[str] | None = None) -> Work:
     p = _Paragraphs()
     p.feed(read_html(path))

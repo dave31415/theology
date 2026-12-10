@@ -73,7 +73,7 @@ _VERBS = {
 }
 
 
-def activity(tool: str, tool_input: dict, cite=None) -> str:
+def activity(tool: str, tool_input: dict, cite=None) -> str:  # noqa: C901
     """A short, non-technical status line for one tool call. cite(node_id) -> str is optional
     and turns node IDs into readable citations."""
     if tool == "Skill":

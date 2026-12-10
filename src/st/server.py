@@ -41,7 +41,7 @@ def socket_path() -> Path:
 
 def _preload() -> None:
     """Everything a command would otherwise load: the modules, the search model, the vectors."""
-    import st.cli  # noqa: F401  (here, not at the top: loading everything is this function's job)
+    import st.cli  # noqa: F401, PLC0415  (here, not at the top: loading everything is this function's job)
     try:
         V._load()
         V.embed_query("warm up")
@@ -73,7 +73,7 @@ def _run(conn: socket.socket) -> None:
     sys.stdout, sys.stderr, sys.stdin = out, err, io.StringIO("")
     code = 0
     try:
-        from st.cli import app               # already loaded by _preload: this costs nothing
+        from st.cli import app               # already loaded by _preload: this costs nothing  # noqa: PLC0415
         app(args=req.get("argv") or [], prog_name="st", standalone_mode=True)
     except SystemExit as e:
         code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
