@@ -401,3 +401,27 @@ Not done, on purpose: one shared FastAPI dependency that opens the index for a r
 A SQLite connection belongs to the thread that opened it, and FastAPI may open it on
 another; the routes also answer a missing index differently (503, 404 or an empty
 list).
+
+### After the plan: SQL and the databases (2026-12-10)
+
+- Tables are defined in `.sql` files, one per database: `theo/store/app.sql`,
+  `usage.sql`, `llm_cache.sql`, and four in `st/index/sql/`.
+- SQL is written only in the modules that own a table (12 modules and folders). The
+  stray queries moved: feedback's left its route module for `theo/feedback.py`; three
+  in `st` became `st.index.query` functions.
+- Every query is named before it is run: `sql = "..."`, then `db.execute(sql, args)`.
+  A function with several queries names each for what it does.
+- Theo's three databases are objects (`theo.store`): `open_databases(data_dir)` gives
+  `app`, `usage` and `cache`. A function takes the one it uses in place of the data
+  folder (`app: AppDb`), so mypy refuses the wrong one. One class, `SqliteFile`, does
+  the work; the three type names are `NewType`s. Tables, and columns added since, are
+  made on first use, not at every connection.
+- Tests in `tests/test_settings.py` hold the three SQL rules; `tests/test_store.py`
+  covers the database objects.
+
+One behaviour change: opening `app.db` makes all of its tables, where each feature used
+to make only its own.
+
+Checks: 306 tests pass; `./check` passes; the full library rebuild matches `data/`; on
+copies of the real `app.db`, `usage.db` and `llm_cache.db` no table or column changes.
+

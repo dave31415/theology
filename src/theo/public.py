@@ -15,7 +15,8 @@ unpublish it.
 
 from __future__ import annotations
 
-from theo.store.app import connect
+from theo.store import AppDb
+
 
 import sqlite3
 import html
@@ -85,11 +86,11 @@ def _new_key(db: sqlite3.Connection) -> str:
             return k
 
 
-def publish(data_dir: Path, turns: list[dict], user_id: int | None, conversation: str | None) -> str:
+def publish(app: AppDb, turns: list[dict], user_id: int | None, conversation: str | None) -> str:
     """The key of the public page for these turns: the one this reader already made for the same,
     or a new one. Its title is the first question."""
     data = json.dumps(turns, ensure_ascii=False)
-    with connect(data_dir) as db:
+    with app.connect() as db:
         same_page = "SELECT key FROM public_pages WHERE turns=? AND user_id IS ?"
         row = db.execute(same_page, (data, user_id)).fetchone()
         if row:
@@ -106,10 +107,10 @@ def turns_of(p: dict) -> list[dict]:
     return json.loads(p["turns"]) if p.get("turns") else [{"question": p["question"], "answer": p["answer"]}]
 
 
-def get(data_dir: Path, key: str, count: bool = False) -> dict | None:
+def get(app: AppDb, key: str, count: bool = False) -> dict | None:
     if not KEY.match(key):
         return None
-    with connect(data_dir) as db:
+    with app.connect() as db:
         page = "SELECT * FROM public_pages WHERE key=?"
         row = db.execute(page, (key,)).fetchone()
         if row and count:
@@ -118,22 +119,22 @@ def get(data_dir: Path, key: str, count: bool = False) -> dict | None:
     return dict(row) if row else None
 
 
-def mark_deleted(data_dir: Path, conversation: str) -> int:
+def mark_deleted(app: AppDb, conversation: str) -> int:
     """The conversation these pages came from was deleted: keep each link working, but empty it
     (it says so instead) and take it off the front page. Returns how many."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = ("UPDATE public_pages SET question='', answer='', turns=NULL, featured=NULL, deleted=? "
                "WHERE conversation=? AND deleted IS NULL")
         return db.execute(sql, (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation)).rowcount
 
 
-def unpublish(data_dir: Path, key: str) -> bool:
-    with connect(data_dir) as db:
+def unpublish(app: AppDb, key: str) -> bool:
+    with app.connect() as db:
         sql = "DELETE FROM public_pages WHERE key=?"
         return db.execute(sql, (key,)).rowcount > 0
 
 
-def everyone(data_dir: Path, user_id: int | None = None, conversation: str | None = None) -> list[dict]:
+def everyone(app: AppDb, user_id: int | None = None, conversation: str | None = None) -> list[dict]:
     """Every public page (or this reader's, or one conversation's), newest first, with who made it,
     how many questions it holds and the last of them (the answer it was made under)."""
     where: list[str] = []
@@ -144,7 +145,7 @@ def everyone(data_dir: Path, user_id: int | None = None, conversation: str | Non
     if conversation is not None:
         where.append("p.conversation = ?")
         args.append(conversation)
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = (f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
                p.turns, p.answer, p.featured, p.deleted, u.name
                FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
@@ -161,9 +162,9 @@ def everyone(data_dir: Path, user_id: int | None = None, conversation: str | Non
     return out
 
 
-def set_featured(data_dir: Path, key: str, on: bool) -> bool:
+def set_featured(app: AppDb, key: str, on: bool) -> bool:
     """Show this page among the front page's examples (last, after those already chosen), or not."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         if on:
             next_place = "SELECT COALESCE(MAX(featured), 0) + 1 FROM public_pages"
             n = db.execute(next_place).fetchone()[0]
@@ -174,10 +175,10 @@ def set_featured(data_dir: Path, key: str, on: bool) -> bool:
         return db.execute(unfeature, (key,)).rowcount > 0
 
 
-def featured(data_dir: Path) -> list[dict]:
+def featured(app: AppDb) -> list[dict]:
     """The front page's examples, in the order they were chosen: each page's key, its question and
     how many questions it holds (a conversation, not just one answer, when more than one)."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = ("SELECT key, question, answer, turns FROM public_pages WHERE featured IS NOT NULL "
                "ORDER BY featured")
         rows = db.execute(sql).fetchall()

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 import re
-from pathlib import Path
 
 
 from theo.accounts.db import AccountError, User
@@ -18,9 +19,9 @@ STREET_WORDS = {"street", "st", "str", "avenue", "ave", "av", "road", "rd", "lan
                 "boulevard", "blvd", "way", "place", "pl", "court", "ct", "terrace", "ter"}
 
 
-def signup_question(data_dir: Path) -> tuple[str, str]:
+def signup_question(app: AppDb) -> tuple[str, str]:
     """(question, answer); sign-up is open only when there is an answer."""
-    return setting(data_dir, "signup_question") or DEFAULT_QUESTION, setting(data_dir, "signup_answer")
+    return setting(app, "signup_question") or DEFAULT_QUESTION, setting(app, "signup_answer")
 
 
 def _plain(answer: str) -> str:
@@ -35,9 +36,9 @@ def answer_matches(given: str, expected: str) -> bool:
     return bool(_plain(expected)) and _plain(given) == _plain(expected)
 
 
-def sign_up(data_dir: Path, email: str, name: str, password: str, answer: str) -> User:
+def sign_up(app: AppDb, email: str, name: str, password: str, answer: str) -> User:
     """A new account on the trial; the email address is its username."""
-    question, expected = signup_question(data_dir)
+    question, expected = signup_question(app)
     if not expected:
         raise AccountError("Sign-up isn't open. Ask for an invitation instead.")
     if not answer_matches(answer, expected):
@@ -46,7 +47,7 @@ def sign_up(data_dir: Path, email: str, name: str, password: str, answer: str) -
     if not EMAIL.match(email):
         raise AccountError("Please give your email address.")
     try:
-        return create_user(data_dir, email, name, password, "friend", "trial")
+        return create_user(app, email, name, password, "friend", "trial")
     except AccountError as e:
         if "taken" in str(e):
             raise AccountError("There's already an account with that email address. Sign in instead.") from None

@@ -6,10 +6,11 @@ exists before the reader goes there.
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 import re
 import tempfile
 import time
-from pathlib import Path
 from collections import deque
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
@@ -27,13 +28,13 @@ Reply with only the reference of the one passage they most likely mean, like "Lu
 "1 Corinthians 13", using the book names of the 66-book Protestant Bible. No other words.
 If it doesn't describe a passage in the Bible, reply with only: NONE"""
 
-def allowed(data_dir: Path, used: dict[int, deque], user_id: int) -> bool:
+def allowed(app: AppDb, used: dict[int, deque], user_id: int) -> bool:
     """Whether this reader has lookups left in the last 24 hours (and count this one). used: when
     each reader's recent lookups were (theo.state.AppState.lookups_used)."""
     q, now = used.setdefault(user_id, deque()), time.time()
     while q and q[0] < now - 86400:
         q.popleft()
-    if len(q) >= accounts.limit(data_dir, "lookups_per_day"):          # per reader: cheap, not free
+    if len(q) >= accounts.limit(app, "lookups_per_day"):          # per reader: cheap, not free
         return False
     q.append(now)
     return True

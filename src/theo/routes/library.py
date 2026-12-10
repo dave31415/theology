@@ -3,6 +3,8 @@ library has on a Bible passage."""
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 import sqlite3
 from pathlib import Path
 
@@ -18,7 +20,7 @@ from st.render import node_markdown
 from theo.scripture import lookup
 from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
-from theo.routes.auth import app_data_dir, app_index_db, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, app_index_db, app_state, current_user, hidden_for
 from theo.state import AppState
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -49,7 +51,7 @@ def bible_outline(version: str = "kjv", index_db: Path = Depends(app_index_db)):
 
 @router.get("/api/bible/find")
 async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user),
-                     state: AppState = Depends(app_state), data_dir: Path = Depends(app_data_dir),
+                     state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
                      index_db: Path = Depends(app_index_db)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
@@ -61,7 +63,7 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     found = resolve(text)
     if found:
         return {"ref": found[0], "how": "corrected" if found[1] else "exact"}
-    if not lookup.allowed(data_dir, state.lookups_used, user.id or 0):
+    if not lookup.allowed(app, state.lookups_used, user.id or 0):
         raise HTTPException(429, "That's as many passages as can be looked up by description today. "
                                  "References such as John 3:16 still work.")
     ref = await lookup.suggest(state.proxy, text, user_id=user.id or None)

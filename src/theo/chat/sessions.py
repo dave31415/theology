@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from theo.store import Databases
+
 from typing import Any
 import time
 from pathlib import Path
@@ -28,10 +30,10 @@ class Sessions:
         self.proxy = proxy
         self.by_id: dict[str, Session] = {}
 
-    def new(self, data_dir: Path, index_db: Path, resume: str | None = None, prefs: Prefs | None = None,
+    def new(self, dbs: Databases, index_db: Path, resume: str | None = None, prefs: Prefs | None = None,
             user=None) -> Session:
         owner = user is None or user.is_owner
-        s = Session(self.proxy, data_dir, index_db, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
+        s = Session(self.proxy, dbs, index_db, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
         self.proxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s

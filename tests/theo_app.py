@@ -14,6 +14,7 @@ from pathlib import Path
 from theo import settings as theo_settings
 from theo import state as theo_state
 from theo.api import create_app
+from theo.store import AppDb, Databases
 
 app = create_app(replace(theo_settings.load(), auth=False))
 state = theo_state.of(app)       # what the app keeps in memory: its chats, the API pass-through, ...
@@ -33,3 +34,12 @@ def data_dir() -> Path:
 def index_db() -> Path:
     """The library's index the app reads: the fixture library's."""
     return theo_settings.of(app).index_db
+
+
+def dbs() -> Databases:
+    """The app's databases (theo.store), in the data folder it uses now."""
+    return state.databases(data_dir())
+
+
+def app_db() -> AppDb:
+    return dbs().app

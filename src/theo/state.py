@@ -8,10 +8,12 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from theo.chat.sessions import Sessions
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
+from theo.store import Databases, open_databases
 from theo.scripture.summaries import Jobs
 
 
@@ -26,6 +28,13 @@ class AppState:
     lookups_used: dict[int, deque] = field(default_factory=dict)
     # (index build, hidden works) -> the Sources page's data (theo.routes.library)
     library_cache: dict[tuple[str, frozenset[str]], dict] = field(default_factory=dict)
+    # data folder -> Theo's databases in it (theo.store); the tests move the folder
+    _databases: dict[Path, Databases] = field(default_factory=dict)
+
+    def databases(self, data_dir: Path) -> Databases:
+        if data_dir not in self._databases:
+            self._databases[data_dir] = open_databases(data_dir)
+        return self._databases[data_dir]
 
 
 def create(settings: Settings) -> AppState:

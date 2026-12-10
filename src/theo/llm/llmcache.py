@@ -14,21 +14,17 @@ message_stop). Entries live in data/llm_cache.db. Turn the cache off with `theo 
 
 from __future__ import annotations
 
-from theo.store import schema
+from theo.store import CacheDb
+
 
 import hashlib
 import json
 import re
-import sqlite3
-from pathlib import Path
 from datetime import datetime, timezone
 
 
 
 
-def db_file(data_dir: Path) -> Path:
-    """The database, in Theo's data folder (theo.settings: data)."""
-    return data_dir / "llm_cache.db"
 KEY_HEADERS = ("anthropic-version", "anthropic-beta")
 DATE_LINE = re.compile(r"Today's date is \d{4}-\d{2}-\d{2}\.?")
 
@@ -68,26 +64,12 @@ def complete(content_type: str, payload: bytes) -> bool:
     return True
 
 
-def _db(data_dir: Path) -> sqlite3.Connection:
-    db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(db_file(data_dir))
-    db.executescript(schema("llm_cache"))
-    columns = "PRAGMA table_info(responses)"
-    cols = {r[1] for r in db.execute(columns)}
-    if "chat" not in cols:                       # before responses were tagged with their chat
-        add_chat = "ALTER TABLE responses ADD COLUMN chat TEXT"
-        db.execute(add_chat)
-        add_conversation = "ALTER TABLE responses ADD COLUMN conversation TEXT"
-        db.execute(add_conversation)
-    return db
-
-
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def get(data_dir: Path, k: str) -> tuple[str, bytes] | None:
-    with _db(data_dir) as db:
+def get(cache: CacheDb, k: str) -> tuple[str, bytes] | None:
+    with cache.connect() as db:
         select_responses = "SELECT content_type, body FROM responses WHERE key=?"
         row = db.execute(select_responses, (k,)).fetchone()
         if row:
@@ -96,50 +78,50 @@ def get(data_dir: Path, k: str) -> tuple[str, bytes] | None:
     return (row[0], row[1]) if row else None
 
 
-def put(data_dir: Path, k: str, model: str, content_type: str, payload: bytes, chat: str | None = None) -> None:
+def put(cache: CacheDb, k: str, model: str, content_type: str, payload: bytes, chat: str | None = None) -> None:
     """Store a response; chat: the Theo chat it was for (tagged with its conversation later)."""
-    with _db(data_dir) as db:
+    with cache.connect() as db:
         sql = ("INSERT OR REPLACE INTO responses (key, model, content_type, body, created, chat) "
                "VALUES (?, ?, ?, ?, ?, ?)")
         db.execute(sql, (k, model, content_type, payload, _now(), chat))
 
 
-def tag(data_dir: Path, chat: str, conversation: str) -> None:
+def tag(cache: CacheDb, chat: str, conversation: str) -> None:
     """Mark a chat's cached responses as its conversation's, once the conversation's ID is known,
     so deleting the conversation deletes them (forget)."""
-    if not db_file(data_dir).exists():
+    if not cache.path.exists():
         return
-    with _db(data_dir) as db:
+    with cache.connect() as db:
         sql = "UPDATE responses SET conversation=? WHERE chat=? AND conversation IS NULL"
         db.execute(sql, (conversation, chat))
 
 
-def forget(data_dir: Path, conversation: str) -> int:
+def forget(cache: CacheDb, conversation: str) -> int:
     """Remove a deleted conversation's cached responses (theo.chat.forget). Returns how many."""
-    if not db_file(data_dir).exists():
+    if not cache.path.exists():
         return 0
-    with _db(data_dir) as db:
+    with cache.connect() as db:
         sql = "DELETE FROM responses WHERE conversation=?"
         return db.execute(sql, (conversation,)).rowcount
 
 
-def info(data_dir: Path) -> dict:
-    if not db_file(data_dir).exists():
-        return {"entries": 0, "bytes": 0, "hits": 0, "oldest": None, "newest": None, "path": str(db_file(data_dir))}
-    with _db(data_dir) as db:
+def info(cache: CacheDb) -> dict:
+    if not cache.path.exists():
+        return {"entries": 0, "bytes": 0, "hits": 0, "oldest": None, "newest": None, "path": str(cache.path)}
+    with cache.connect() as db:
         sql = ("SELECT COUNT(*), COALESCE(SUM(LENGTH(body)),0), COALESCE(SUM(hits),0), "
                "MIN(created), MAX(created) FROM responses")
         n, size, hits, oldest, newest = db.execute(sql).fetchone()
     return {"entries": n, "bytes": size, "hits": hits, "oldest": oldest, "newest": newest,
-            "path": str(db_file(data_dir))}
+            "path": str(cache.path)}
 
 
-def clear(data_dir: Path) -> int:
+def clear(cache: CacheDb) -> int:
     """Deletes every entry; returns how many there were."""
-    if not db_file(data_dir).exists():
+    if not cache.path.exists():
         return 0
-    n = info(data_dir)["entries"]
-    db_file(data_dir).unlink()
+    n = info(cache)["entries"]
+    cache.path.unlink()
     return n
 
 

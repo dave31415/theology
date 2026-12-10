@@ -3,7 +3,8 @@ disabling, password resets) and the sign-up question. Every endpoint is the owne
 
 from __future__ import annotations
 
-from pathlib import Path
+from theo.store import AppDb
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
@@ -13,43 +14,43 @@ from theo.scripture import summaries
 from theo.accounts import AccountError, User
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
-from theo.routes.auth import app_data_dir, app_state, owner_only
+from theo.routes.auth import app_db, app_state, owner_only
 from theo.routes.chat import _title
 from theo.state import AppState
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
 
 
-def _titles(data_dir: Path, user_id: int, most: int = 5) -> list[str]:
+def _titles(app: AppDb, user_id: int, most: int = 5) -> list[str]:
     """The titles of a person's latest conversations, so the owner can see what they ask."""
     d = conversations_dir()
     if not d.exists():
         return []
-    owners = accounts.chat_users(data_dir)
+    owners = accounts.chat_users(app)
     mine = {name for sid, name in saved_sessions().items() if owners.get(sid) == user_id}
     files = sorted((p for p in d.glob("*.md") if p.name in mine), key=lambda p: p.stat().st_mtime, reverse=True)
     return [_title(p) for p in files[:most]]
 
 
 @router.get("/now")
-def right_now(state: AppState = Depends(app_state), data_dir: Path = Depends(app_data_dir)):
+def right_now(state: AppState = Depends(app_state), app: AppDb = Depends(app_db)):
     """Who is using Theo: answers being written, chats open, and accounts active in the last day."""
-    return state.sessions.snapshot() | {"recent": accounts.recently_active(data_dir, 24)}
+    return state.sessions.snapshot() | {"recent": accounts.recently_active(app, 24)}
 
 
 @router.get("/people")
-def people(data_dir: Path = Depends(app_data_dir)):
+def people(app: AppDb = Depends(app_db)):
     """Every account: status, questions today and in all, cost over 30 days, last seen. Those
     waiting for approval come with what they have been asking."""
-    spent = {u["user_id"]: u["cost"] for u in costs.report(data_dir, 30)["users"]}
+    spent = {u["user_id"]: u["cost"] for u in costs.report(app, 30)["users"]}
     out = []
-    for p in accounts.people(data_dir):
+    for p in accounts.people(app):
         p = p | {"cost_30d": spent.get(p["id"], 0.0), "disabled": bool(p["disabled"]),
-                 "default_limit": accounts.daily_limit(data_dir, accounts.User(p["id"], "", "", p["role"]))}
+                 "default_limit": accounts.daily_limit(app, accounts.User(p["id"], "", "", p["role"]))}
         if p["status"] == "trial":
-            p["asked"] = _titles(data_dir, p["id"])
+            p["asked"] = _titles(app, p["id"])
         out.append(p)
-    return {"people": out, "trial_questions": accounts.trial_questions(data_dir)}
+    return {"people": out, "trial_questions": accounts.trial_questions(app)}
 
 
 class Change(BaseModel):
@@ -60,53 +61,53 @@ class Change(BaseModel):
 
 
 @router.post("/people/{user_id}")
-def change(user_id: int, req: Change, me: User = Depends(owner_only), data_dir: Path = Depends(app_data_dir)):
+def change(user_id: int, req: Change, me: User = Depends(owner_only), app: AppDb = Depends(app_db)):
     if user_id == me.id and (req.disabled or req.approved is False):
         raise HTTPException(400, "You can't disable or demote your own account.")
     try:
         if req.approved is not None:
-            accounts.set_status(data_dir, user_id, "approved" if req.approved else "trial")
+            accounts.set_status(app, user_id, "approved" if req.approved else "trial")
         if req.disabled is not None:
-            accounts.set_disabled(data_dir, accounts.username_of(data_dir, user_id), req.disabled)
+            accounts.set_disabled(app, accounts.username_of(app, user_id), req.disabled)
         if req.default_limit:
-            accounts.set_limit(data_dir, user_id, None)
+            accounts.set_limit(app, user_id, None)
         elif req.limit is not None:
-            accounts.set_limit(data_dir, user_id, req.limit)
+            accounts.set_limit(app, user_id, req.limit)
     except AccountError as e:
         raise HTTPException(400, str(e))
     return {"ok": True}
 
 
 @router.post("/people/{user_id}/password")
-def reset_password(user_id: int, data_dir: Path = Depends(app_data_dir)):
+def reset_password(user_id: int, app: AppDb = Depends(app_db)):
     """A new password for someone who forgot theirs (shown once, to pass on); signs them out."""
     password = accounts.new_password()
     try:
-        accounts.set_password(data_dir, accounts.username_of(data_dir, user_id), password)
+        accounts.set_password(app, accounts.username_of(app, user_id), password)
     except AccountError as e:
         raise HTTPException(400, str(e))
     return {"password": password}
 
 
 @router.get("/events")
-def events(days: int = 30, data_dir: Path = Depends(app_data_dir)):
+def events(days: int = 30, app: AppDb = Depends(app_db)):
     """Sign-ups and sign-in problems (failed sign-ups with the reason, failed sign-ins, refused
     invitation codes, addresses blocked for too many failures), newest first."""
-    return {"days": days, "events": accounts.events(data_dir, max(1, min(days, accounts.EVENT_DAYS)))}
+    return {"days": days, "events": accounts.events(app, max(1, min(days, accounts.EVENT_DAYS)))}
 
 
 @router.get("/answers")
-def answers(days: int = 7, data_dir: Path = Depends(app_data_dir)):
+def answers(days: int = 7, app: AppDb = Depends(app_db)):
     """How the answers of the last `days` days ended, and those that went wrong: errors, no answer
     written, conversations that weren't saved (theo.llm.costs.problems)."""
-    return costs.problems(data_dir, max(1, min(days, 90)))
+    return costs.problems(app, max(1, min(days, 90)))
 
 
 @router.get("/feedback")
-def feedback(days: int = 365, data_dir: Path = Depends(app_data_dir)):
+def feedback(days: int = 365, app: AppDb = Depends(app_db)):
     """Everything readers have sent: Feedback-dialog messages and notes on answers (rating,
     comment, the question and the start of the answer), newest first; done: marked handled."""
-    items = fb.everyone(data_dir, max(1, min(days, 3650)))
+    items = fb.everyone(app, max(1, min(days, 3650)))
     return {"items": items, "open": sum(not i["done"] for i in items)}
 
 
@@ -115,8 +116,8 @@ class Done(BaseModel):
 
 
 @router.post("/feedback/{feedback_id}")
-def feedback_done(feedback_id: int, req: Done, data_dir: Path = Depends(app_data_dir)):
-    fb.set_done(data_dir, feedback_id, req.done)
+def feedback_done(feedback_id: int, req: Done, app: AppDb = Depends(app_db)):
+    fb.set_done(app, feedback_id, req.done)
     return {"ok": True}
 
 
@@ -126,29 +127,29 @@ class Settings(BaseModel):
 
 
 @router.get("/settings")
-def settings(data_dir: Path = Depends(app_data_dir)):
+def settings(app: AppDb = Depends(app_db)):
     """What the owner may change while Theo runs: the limits, and the site's address."""
-    return {"limits": accounts.limits(data_dir), "site_url": accounts.site_url(data_dir)}
+    return {"limits": accounts.limits(app), "site_url": accounts.site_url(app)}
 
 
 @router.put("/settings")
-def set_settings(req: Settings, data_dir: Path = Depends(app_data_dir)):
+def set_settings(req: Settings, app: AppDb = Depends(app_db)):
     try:
-        accounts.set_limits(data_dir, req.limits)
+        accounts.set_limits(app, req.limits)
     except AccountError as e:
         raise HTTPException(400, str(e))
     if req.site_url is not None:
         url = req.site_url.strip().rstrip("/")
         if url and not url.startswith(("http://", "https://")):
             raise HTTPException(400, "The site address starts with https:// (or http://).")
-        accounts.set_setting(data_dir, "site_url", url)
-    return settings(data_dir)
+        accounts.set_setting(app, "site_url", url)
+    return settings(app)
 
 
 @router.get("/summaries")
-def summaries_list(data_dir: Path = Depends(app_data_dir)):
+def summaries_list(app: AppDb = Depends(app_db)):
     """Every AI summary of a chapter's commentaries, newest first, with who asked for it."""
-    return {"summaries": summaries.all_saved(data_dir)}
+    return {"summaries": summaries.all_saved(app)}
 
 
 class SummaryChange(BaseModel):
@@ -159,18 +160,18 @@ class SummaryChange(BaseModel):
 
 
 @router.post("/summaries")
-def summary_change(req: SummaryChange, data_dir: Path = Depends(app_data_dir)):
-    found = summaries.forget(data_dir, req.book, req.chapter) if req.again else \
-        summaries.set_hidden(data_dir, req.book, req.chapter, bool(req.hidden))
+def summary_change(req: SummaryChange, app: AppDb = Depends(app_db)):
+    found = summaries.forget(app, req.book, req.chapter) if req.again else \
+        summaries.set_hidden(app, req.book, req.chapter, bool(req.hidden))
     if not found:
         raise HTTPException(404, "No such summary.")
     return {"ok": True}
 
 
 @router.get("/public")
-def public_list(data_dir: Path = Depends(app_data_dir)):
+def public_list(app: AppDb = Depends(app_db)):
     """Every public link, newest first, with who made it and how often it was opened."""
-    return {"pages": public.everyone(data_dir)}
+    return {"pages": public.everyone(app)}
 
 
 class Featured(BaseModel):
@@ -178,9 +179,9 @@ class Featured(BaseModel):
 
 
 @router.put("/public/{key}/featured")
-def public_featured(key: str, req: Featured, data_dir: Path = Depends(app_data_dir)):
+def public_featured(key: str, req: Featured, app: AppDb = Depends(app_db)):
     """Show a public page among the front page's examples, or stop showing it."""
-    if not public.set_featured(data_dir, key, req.on):
+    if not public.set_featured(app, key, req.on):
         raise HTTPException(404, "No such public link.")
     return {"ok": True}
 
@@ -191,13 +192,13 @@ class Signup(BaseModel):
 
 
 @router.get("/signup")
-def signup_settings(data_dir: Path = Depends(app_data_dir)):
-    question, answer = accounts.signup_question(data_dir)
+def signup_settings(app: AppDb = Depends(app_db)):
+    question, answer = accounts.signup_question(app)
     return {"question": question, "answer": answer, "open": bool(answer)}
 
 
 @router.put("/signup")
-def set_signup(req: Signup, data_dir: Path = Depends(app_data_dir)):
-    accounts.set_setting(data_dir, "signup_question", " ".join(req.question.split()) or accounts.DEFAULT_QUESTION)
-    accounts.set_setting(data_dir, "signup_answer", " ".join(req.answer.split()))
-    return signup_settings(data_dir)
+def set_signup(req: Signup, app: AppDb = Depends(app_db)):
+    accounts.set_setting(app, "signup_question", " ".join(req.question.split()) or accounts.DEFAULT_QUESTION)
+    accounts.set_setting(app, "signup_answer", " ".join(req.answer.split()))
+    return signup_settings(app)

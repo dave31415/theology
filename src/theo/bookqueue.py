@@ -15,6 +15,8 @@ No questions or names go in the queue, only titles, topics, counts and dates, so
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 import asyncio
 import hashlib
 import json
@@ -105,7 +107,7 @@ def _parse(reply: str) -> list[dict]:
     return [b for b in books if isinstance(b, dict) and b.get("title")]
 
 
-async def _ask(data_dir: Path, text: str) -> list[dict]:
+async def _ask(app: AppDb, text: str) -> list[dict]:
 
     opts = ClaudeAgentOptions(
         model=MODEL, system_prompt=PROMPT, tools=[], setting_sources=[], max_turns=1,
@@ -118,16 +120,16 @@ async def _ask(data_dir: Path, text: str) -> list[dict]:
             parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
         elif isinstance(msg, ResultMessage) and msg.usage:
             try:
-                costs.record(data_dir, {"kind": "book queue"}, MODEL, msg.usage)
+                costs.record(app, {"kind": "book queue"}, MODEL, msg.usage)
             except Exception as e:             # no app database here: the cost goes unrecorded
                 log.info("cost not recorded: %r", e)
     return _parse("".join(parts))
 
 
-def extract(data_dir: Path, found: list[tuple[str, str]], ask=None) -> tuple[list[tuple[str, list[dict]]], int]:
+def extract(app: AppDb, found: list[tuple[str, str]], ask=None) -> tuple[list[tuple[str, list[dict]]], int]:
     """Each section's works, asking the model only about sections not seen before. Returns
     [(date, works)] and how many sections were new."""
-    ask = ask or (lambda text: asyncio.run(_ask(data_dir, text)))
+    ask = ask or (lambda text: asyncio.run(_ask(app, text)))
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     out, new = [], 0
     for day, text in found:
@@ -301,10 +303,10 @@ def render(works: list[Work], sections_seen: int) -> str:
     return "\n".join(out)
 
 
-def run(data_dir: Path, folder: Path | None = None, ask=None) -> tuple[Path, int, int, int]:
+def run(app: AppDb, folder: Path | None = None, ask=None) -> tuple[Path, int, int, int]:
     """Build the queue. Returns (path, sections, new sections, works to consider)."""
     found = sections(folder or conversation.CONV_DIR)
-    per_section, new = extract(data_dir, found, ask)
+    per_section, new = extract(app, found, ask)
     decisions = yaml.safe_load(DECISIONS.read_text()) if DECISIONS.exists() else {}
     works = merge(per_section, decisions or {})
     IMPROVEMENTS.mkdir(exist_ok=True)

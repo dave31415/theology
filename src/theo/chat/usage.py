@@ -19,11 +19,11 @@ strips the block from what the reader sees (and the save-conversation hook strip
 
 from __future__ import annotations
 
-from theo.store import schema
+from theo.store import UsageDb
+
 
 import json
 import re
-import sqlite3
 from pathlib import Path
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -33,9 +33,6 @@ from st.index import query as Q
 
 
 
-def db_file(data_dir: Path) -> Path:
-    """The database, in Theo's data folder (theo.settings: data)."""
-    return data_dir / "usage.db"
 TAG = "theo-usage"
 ROLES = ("quoted", "cited", "informed", "navigated")
 
@@ -204,27 +201,15 @@ def quoted_in(answer: str, text: str) -> int:
 
 # ---------------------------------------------------------------- the log
 
-def _db(data_dir: Path) -> sqlite3.Connection:
-    db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(db_file(data_dir))
-    columns = "PRAGMA table_info(answers)"
-    cols = {r[1] for r in db.execute(columns)}
-    if cols and "report_asked" not in cols:            # logs from before the column existed
-        add_report_asked = "ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1"
-        db.execute(add_report_asked)
-    db.executescript(schema("usage"))
-    return db
-
-
 def related(a: str, b: str) -> bool:
     return a == b or a.startswith(b + ".") or b.startswith(a + ".")
 
 
-def forget(data_dir: Path, conversation: str) -> int:
+def forget(usage: UsageDb, conversation: str) -> int:
     """Remove a deleted conversation's answers and what they read (theo.chat.forget). Returns how many."""
-    if not db_file(data_dir).exists():
+    if not usage.path.exists():
         return 0
-    with _db(data_dir) as db:
+    with usage.connect() as db:
         answers_of = "SELECT id FROM answers WHERE conversation=?"
         ids = [r[0] for r in db.execute(answers_of, (conversation,))]
         for table, col in (("calls", "answer_id"), ("chunks", "answer_id"), ("answers", "id")):
@@ -233,7 +218,7 @@ def forget(data_dir: Path, conversation: str) -> int:
     return len(ids)
 
 
-def record(data_dir: Path, *, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
+def record(usage: UsageDb, *, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
            answer: str, report: dict | None, calls: list[tuple[str, str]], commands: list[str]) -> int:
     """Log one answer and its delivered chunks. Returns the answer's row id."""
     chunks = delivered(calls)
@@ -244,7 +229,7 @@ def record(data_dir: Path, *, conversation: str | None, question: str, prefs: di
                 used[u["id"]] = u.get("as") if u.get("as") in ROLES else "informed"
     cites = cited(commands)
     ok = int(bool(report and "malformed" not in report))
-    with _db(data_dir) as db:
+    with usage.connect() as db:
         insert_answers = ("INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
                           "answer_chars, report_asked) VALUES (?,?,?,?,?,?,?,?,?,?)")
         cur = db.execute(
@@ -266,12 +251,12 @@ def record(data_dir: Path, *, conversation: str | None, question: str, prefs: di
 
 # ---------------------------------------------------------------- the report
 
-def report_text(data_dir: Path, index_db: Path) -> str:
+def report_text(usage: UsageDb, index_db: Path) -> str:
     """`theo usage`: what was delivered and what behaviour shows was used, then faults, then
     (if any answers asked for it) how far the self-report agrees with behaviour."""
-    if not db_file(data_dir).exists():
+    if not usage.path.exists():
         return "No usage logged yet (data/usage.db)."
-    db = _db(data_dir)
+    db = usage.connect()
     totals = "SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM answers"
     n, cost = db.execute(totals).fetchone()
     if not n:

@@ -80,6 +80,11 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   `settings.books_dir`): no module fixes a folder when imported. What a running Theo keeps in memory
   (open chats, the API pass-through, jobs) is one object, `theo.state.AppState`; routes get it, the
   settings, the data folder and the index with `Depends(...)` (`src/theo/routes/auth.py`).
+  SQL: tables are defined in `.sql` files (`src/st/index/sql/`, `src/theo/store/`), and queries are
+  written only in the modules that own a table, each named before it is run (`sql = "…"`, then
+  `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's three databases
+  (`app.db`, `usage.db`, `llm_cache.db`) are objects from `theo.store.open_databases(data_dir)`: a
+  function takes the one it uses (`app: AppDb`), and mypy refuses the wrong one.
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
   `catalog.yaml`): every place the Bible names, its verses and proposed locations. `st index`
   puts it in the `places` tables (`src/st/index/places.py`). Maps appear in answers when the

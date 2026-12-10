@@ -7,6 +7,8 @@ from where it broke off (GET /api/sessions/{sid}/events?after=N). Only Stop ends
 
 from __future__ import annotations
 
+from theo.store import AppDb, Databases
+
 import asyncio
 import json
 import logging
@@ -25,7 +27,7 @@ from theo.chat.conversations import conversations_dir, resumable, saved_sessions
 from theo.chat.sessions import Sessions
 from theo.chat.sources import open_index
 from theo.reader.prefs import Prefs
-from theo.routes.auth import app_data_dir, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, app_dbs, app_index_db, app_settings, app_state, current_user, hidden_for
 from theo.settings import Settings
 from theo.state import AppState
 
@@ -67,10 +69,10 @@ def _session(sessions: Sessions, sid: str, user: User):
     return s
 
 
-def _room(data_dir: Path, sessions: Sessions) -> None:
+def _room(app: AppDb, sessions: Sessions) -> None:
     """Refuse a new answer while as many are running as the admin page allows (Answers at once),
     so the server's memory is never overcommitted."""
-    if sessions.active() >= accounts.limit(data_dir, "max_active"):
+    if sessions.active() >= accounts.limit(app, "max_active"):
         raise HTTPException(503, "Theo is busy answering other questions. Please try again in a minute.")
 
 
@@ -87,27 +89,27 @@ async def _one_device(sessions: Sessions, conversation: str | None, but=None) ->
         await s.suspend()
 
 
-def _spend(data_dir: Path, user: User, kind: str) -> None:
+def _spend(app: AppDb, user: User, kind: str) -> None:
     """Count a question against the user's quota, or refuse it: on the trial, its free questions
     in all; once approved, the daily limit."""
-    a = accounts.allowance(data_dir, user)
+    a = accounts.allowance(app, user)
     if a["limit"] is not None and a["used"] >= a["limit"]:
         if a["kind"] == "trial":
-            who = accounts.owner(data_dir)
+            who = accounts.owner(app)
             raise HTTPException(429, f"You've used your {a['limit']} free questions. "
                                      f"{who.name if who else 'The owner'} has been asked to approve your account; "
                                      "you can carry on asking once that's done.")
         raise HTTPException(429, f"You've reached today's limit of {a['limit']} questions. "
                                  "It resets 24 hours after your earlier questions.")
     if user.id:                                   # not the local owner of `theo serve --no-auth`
-        accounts.use_question(data_dir, user, kind)
+        accounts.use_question(app, user, kind)
 
 
-async def _owned(data_dir: Path, events, user: User):
+async def _owned(app: AppDb, events, user: User):
     """Pass the events through, recording which user a chat's conversation belongs to."""
     async for ev in events:
         if ev.get("type") == "done" and ev.get("conversation") and user.id:
-            accounts.record_chat(data_dir, ev["conversation"], user)
+            accounts.record_chat(app, ev["conversation"], user)
         yield ev
 
 
@@ -120,20 +122,20 @@ def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
 
 @router.post("/api/sessions")
 async def new_session(req: NewSession | None = None, user: User = Depends(current_user),
-                      state: AppState = Depends(app_state), data_dir: Path = Depends(app_data_dir),
+                      state: AppState = Depends(app_state), app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs),
                       index_db: Path = Depends(app_index_db)):
     sessions = state.sessions
     resume = req.resume if req else None
-    if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users(data_dir))):
+    if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users(app))):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
     if resume:
         await _one_device(sessions, resume)
-    return {"id": sessions.new(data_dir, index_db, resume, req.prefs if req else None, user=user).id}
+    return {"id": sessions.new(dbs, index_db, resume, req.prefs if req else None, user=user).id}
 
 
 @router.post("/api/sessions/{sid}/messages")
 async def send(sid: str, msg: Message, user: User = Depends(current_user), state: AppState = Depends(app_state),
-               data_dir: Path = Depends(app_data_dir)):
+               app: AppDb = Depends(app_db)):
     sessions = state.sessions
     s = _session(sessions, sid, user)
     if not msg.text.strip():
@@ -141,10 +143,10 @@ async def send(sid: str, msg: Message, user: User = Depends(current_user), state
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
     await _one_device(sessions, s.conversation, but=s)
-    _room(data_dir, sessions)
-    _spend(data_dir, user, "answer")
+    _room(app, sessions)
+    _spend(app, user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
-    return _start(s, _owned(data_dir, s.ask(msg.text), user))
+    return _start(s, _owned(app, s.ask(msg.text), user))
 
 
 def _done(error: str | None) -> dict:
@@ -238,33 +240,33 @@ DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the
 
 @router.post("/api/sessions/{sid}/deeper")
 async def deeper(sid: str, req: Deeper, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                 data_dir: Path = Depends(app_data_dir)):
+                 app: AppDb = Depends(app_db)):
     """The thorough answer to a question already answered, asked as a follow-up in the same chat
     so it builds on what was read. Slower and dearer, so only on request."""
     s = _session(state.sessions, sid, user)
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
     await _one_device(state.sessions, s.conversation, but=s)
-    _room(data_dir, state.sessions)
-    _spend(data_dir, user, "deeper")
+    _room(app, state.sessions)
+    _spend(app, user, "deeper")
     s.busy = True
-    return _start(s, _owned(data_dir, s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user))
+    return _start(s, _owned(app, s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user))
 
 
 @router.post("/api/summarize")
 async def summarize(req: Summarize, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                    data_dir: Path = Depends(app_data_dir)):
+                    app: AppDb = Depends(app_db)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
     out = await summarizer.summarize(state.proxy, req.text, user_id=user.id, audience=req.audience)
-    if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users(data_dir)):
-        summarizer.keep(data_dir, req.conversation, req.question, out)
+    if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users(app)):
+        summarizer.keep(app, req.conversation, req.question, out)
     return out
 
 
 @router.post("/api/sessions/{sid}/refresh")
 async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                  data_dir: Path = Depends(app_data_dir), index_db: Path = Depends(app_index_db)):
+                  app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs), index_db: Path = Depends(app_index_db)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
     sessions = state.sessions
@@ -276,10 +278,10 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), st
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
-    _room(data_dir, sessions)
-    _spend(data_dir, user, "refresh")
+    _room(app, sessions)
+    _spend(app, user, "refresh")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new(data_dir, index_db, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
+    new = sessions.new(dbs, index_db, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
@@ -298,7 +300,7 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), st
         async for ev in new.ask(questions[-1], refresh=True, kind="refresh"):
             yield ev
 
-    return _start(new, _owned(data_dir, events(), user))
+    return _start(new, _owned(app, events(), user))
 
 
 @router.post("/api/sessions/{sid}/interrupt")
@@ -314,11 +316,11 @@ def _title(path) -> str:
 
 
 @router.get("/api/conversations")
-def conversations(user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
+def conversations(user: User = Depends(current_user), app: AppDb = Depends(app_db)):
     d = conversations_dir()
     if not d.exists():
         return []
-    owners = accounts.chat_users(data_dir)
+    owners = accounts.chat_users(app)
     by_name = {name: sid for sid, name in saved_sessions().items()}
     files = [p for p in sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
              if _mine(by_name.get(p.name), user, owners)]
@@ -329,26 +331,26 @@ def conversations(user: User = Depends(current_user), data_dir: Path = Depends(a
 
 @router.get("/api/conversations/{name}")
 def conversation(name: str, user: User = Depends(current_user), settings: Settings = Depends(app_settings),
-                 data_dir: Path = Depends(app_data_dir), index_db: Path = Depends(app_index_db)):
+                 app: AppDb = Depends(app_db), index_db: Path = Depends(app_index_db)):
     path = conversations_dir() / name
     by_name = {n: sid for sid, n in saved_sessions().items()}
-    if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users(data_dir)):
+    if not CONV_NAME.match(name) or not path.is_file() or not _mine(by_name.get(name), user, accounts.chat_users(app)):
         raise HTTPException(404, "No such conversation")
     sid = by_name.get(name)
     # Each question as the chat showed it (theo.chat.saved), when its transcript is still here.
-    turns = saved.turns(data_dir, settings.claude_home, sid, open_index(index_db, hidden_for(user))) if sid else None
+    turns = saved.turns(app, settings.claude_home, sid, open_index(index_db, hidden_for(user))) if sid else None
     return {"name": name, "markdown": path.read_text(encoding="utf-8"), "session": sid, "turns": turns}
 
 
 @router.delete("/api/conversations/{name}")
 async def delete_conversation(name: str, user: User = Depends(current_user),
                               settings: Settings = Depends(app_settings), state: AppState = Depends(app_state),
-                              data_dir: Path = Depends(app_data_dir)):
+                              app: AppDb = Depends(app_db), dbs: Databases = Depends(app_dbs)):
     """Delete one of the reader's saved conversations, everywhere it is kept (theo.chat.forget). Any
     live chat on it is closed first, so it can't be saved again; refused while one is answering."""
     path = conversations_dir() / name
     sid = {n: s for s, n in saved_sessions().items()}.get(name)
-    if not CONV_NAME.match(name) or not path.is_file() or not _mine(sid, user, accounts.chat_users(data_dir)):
+    if not CONV_NAME.match(name) or not path.is_file() or not _mine(sid, user, accounts.chat_users(app)):
         raise HTTPException(404, "No such conversation")
     sessions = state.sessions
     live = sessions.sharing(sid) if sid else []
@@ -357,6 +359,6 @@ async def delete_conversation(name: str, user: User = Depends(current_user),
                                  "then delete it.")
     for s in live:
         await sessions.drop(s.id)
-    removed = forget.delete(data_dir, path, sid, settings.claude_home)
+    removed = forget.delete(dbs, path, sid, settings.claude_home)
     log.info("deleted conversation %s for user %s: %s", name, user.id, removed)
     return {"ok": True}

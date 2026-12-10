@@ -5,6 +5,8 @@ the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 from pathlib import Path
 from datetime import date
 
@@ -14,7 +16,7 @@ from pydantic import BaseModel, Field
 from theo import feedback as store
 from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.accounts import User
-from theo.routes.auth import app_data_dir, current_user
+from theo.routes.auth import app_data_dir, app_db, current_user
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -72,13 +74,14 @@ def _append(data_dir: Path, heading: str, user: User, lines: list[str]) -> None:
         f.write("\n".join(entry) + "\n")
 
 
-def _store(data_dir: Path, user: User, kind: str, text: str, rating=None, question=None, answer=None,
+def _store(app: AppDb, user: User, kind: str, text: str, rating=None, question=None, answer=None,
            conversation=None) -> dict:
-    return store.add(data_dir, user.id, kind, text, rating, question, answer, conversation)
+    return store.add(app, user.id, kind, text, rating, question, answer, conversation)
 
 
 @router.post("/api/feedback")
-def feedback(req: Feedback, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
+def feedback(req: Feedback, user: User = Depends(current_user), app: AppDb = Depends(app_db),
+             data_dir: Path = Depends(app_data_dir)):
     """A general message from the Feedback dialog."""
     kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
     c = req.context
@@ -90,13 +93,14 @@ def feedback(req: Feedback, user: User = Depends(current_user), data_dir: Path =
         if c.conversation:
             lines.append(f"**Conversation:** {c.conversation}")
     _append(data_dir, kind, user, lines)
-    _store(data_dir, user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
+    _store(app, user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
            answer=(c.answer or None) if c else None, conversation=c.conversation if c else None)
     return {"ok": True}
 
 
 @router.post("/api/answer-feedback")
-def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
+def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), app: AppDb = Depends(app_db),
+                    data_dir: Path = Depends(app_data_dir)):
     """A note on one answer: how useful it was (1-5), a comment, or both."""
     rating = req.rating if req.rating in {"1", "2", "3", "4", "5"} else None
     text = _one(req.text)
@@ -112,25 +116,25 @@ def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), dat
     if req.conversation:
         lines.append(f"**Conversation:** {req.conversation}")
     _append(data_dir, "answer", user, lines)
-    return _store(data_dir, user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
+    return _store(app, user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
 
 
 @router.get("/api/answer-feedback")
 def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user),
-                         data_dir: Path = Depends(app_data_dir)):
+                         app: AppDb = Depends(app_db)):
     """What this reader has said about one answer (a question in a conversation), oldest first."""
-    return store.on_answer(data_dir, user.id, _one(question), conversation)
+    return store.on_answer(app, user.id, _one(question), conversation)
 
 
 everyone = store.everyone                 # for the admin page (theo.routes.admin)
 
 
-def set_done(data_dir: Path, feedback_id: int, done: bool) -> None:
-    if not store.set_done(data_dir, feedback_id, done):
+def set_done(app: AppDb, feedback_id: int, done: bool) -> None:
+    if not store.set_done(app, feedback_id, done):
         raise HTTPException(404, "No such feedback.")
 
 
 @router.get("/api/my-feedback")
-def my_feedback(user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
+def my_feedback(user: User = Depends(current_user), app: AppDb = Depends(app_db)):
     """Everything this reader has sent, newest first."""
-    return store.by_reader(data_dir, user.id)
+    return store.by_reader(app, user.id)

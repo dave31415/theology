@@ -13,11 +13,11 @@ these figures should agree with it to within a few percent (PRICES must follow p
 
 from __future__ import annotations
 
-from theo.store.app import connect
+from theo.store import AppDb
+
 
 import json
 import sqlite3
-from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 
@@ -81,9 +81,9 @@ def cost(model: str, usage: dict) -> float | None:
     return dollars / 1e6
 
 
-def record(data_dir: Path, meta: dict, model: str, usage: dict, cached: bool = False) -> None:
+def record(app: AppDb, meta: dict, model: str, usage: dict, cached: bool = False) -> None:
     """Store one API call. meta: {"user_id", "chat", "kind"} from the pass-through's key."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = "INSERT INTO api_calls VALUES (?,?,?,?,?,?,?,?,?,?,?)"
         db.execute(sql, (
             datetime.now(timezone.utc).isoformat(), meta.get("user_id"), meta.get("chat"),
@@ -92,13 +92,13 @@ def record(data_dir: Path, meta: dict, model: str, usage: dict, cached: bool = F
             usage.get("output_tokens") or 0, 0.0 if cached else cost(model, usage), int(cached)))
 
 
-def record_answer(data_dir: Path, meta: dict, timing: dict, cost_usd: float | None, cached: str, outcome: str = "ok",
+def record_answer(app: AppDb, meta: dict, timing: dict, cost_usd: float | None, cached: str, outcome: str = "ok",
                   error: str | None = None, session: str | None = None, saved: bool | None = None) -> None:
     """Store how one answer went (theo.chat.session): where its time went (seconds in total, starting the
     process, in the model, in tools; the turns and tool calls), how it ended (outcome: ok, error,
     stopped or empty, with the error), its Claude Code session, and whether the conversation was
     saved (None: no save was due, as after an error)."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = """INSERT INTO answer_times (at, user_id, chat, kind, total, start, model, tools, turns,
                       tool_calls, cost, cached, outcome, error, session, saved)
                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
@@ -109,11 +109,11 @@ def record_answer(data_dir: Path, meta: dict, timing: dict, cost_usd: float | No
             outcome, (error or "")[:2000] or None, session, None if saved is None else int(saved)))
 
 
-def answers_of(data_dir: Path, session: str) -> list[dict]:
+def answers_of(app: AppDb, session: str) -> list[dict]:
     """The answers recorded for one Claude Code session, oldest first: when each was recorded (at,
     as it finished), its timing, cost, cache and outcome. A saved conversation shows them (theo.chat.saved).
     Answers from before the session was recorded (2026-12-08) have none, so aren't found."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = ("SELECT at, kind, total, start, model, tools, turns, tool_calls, cost, cached, outcome "
                "FROM answer_times WHERE session=? ORDER BY at")
         return [dict(r) for r in db.execute(sql, (session,))]
@@ -122,12 +122,12 @@ def answers_of(data_dir: Path, session: str) -> list[dict]:
 OUTCOMES = {"ok": "Answered", "error": "Error", "stopped": "Stopped", "empty": "No answer written"}
 
 
-def problems(data_dir: Path, days: int = 7, most: int = 100) -> dict:
+def problems(app: AppDb, days: int = 7, most: int = 100) -> dict:
     """For the owner's admin page: how the answers of the last `days` days ended, and the latest
     that went wrong (an error, no answer written, or a conversation that wasn't saved), newest
     first. Answers from before outcomes were recorded aren't counted."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    with connect(data_dir) as db:
+    with app.connect() as db:
         by_outcome = ("SELECT outcome, count(*) AS n FROM answer_times WHERE at > ? AND outcome IS NOT NULL "
                                "GROUP BY outcome")
         counts = {r["outcome"]: r["n"] for r in db.execute(by_outcome, (since,))}
@@ -149,12 +149,12 @@ def problems(data_dir: Path, days: int = 7, most: int = 100) -> dict:
     return {"days": days, "counts": counts, "unsaved": unsaved, "problems": items}
 
 
-def speed(data_dir: Path, days: int = 7, user_id: int | None = None) -> list[dict]:
+def speed(app: AppDb, days: int = 7, user_id: int | None = None) -> list[dict]:
     """Average timing by purpose over the last `days` days. Answers replayed wholly from Theo's
     cache are left out: they take seconds and would flatter the averages."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     only, args = ("AND user_id = ?", (since, user_id)) if user_id is not None else ("", (since,))
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = f"""
             SELECT kind, count(*) AS answers, avg(total) AS total, max(total) AS slowest, avg(start) AS start,
                    avg(model) AS model, avg(tools) AS tools, avg(turns) AS turns, avg(tool_calls) AS tool_calls
@@ -175,13 +175,13 @@ def speed(data_dir: Path, days: int = 7, user_id: int | None = None) -> list[dic
 TYPICAL_DEFAULTS = {"answer": (75.0, 180.0), "deeper": (150.0, 300.0)}
 
 
-def typical_times(data_dir: Path, days: int = 60, least: int = 5) -> dict:
+def typical_times(app: AppDb, days: int = 60, least: int = 5) -> dict:
     """{"answer": {"usual", "long", "answers"}, "deeper": {...}}: the median and the 90th percentile
     of how long answers took lately (seconds), or TYPICAL_DEFAULTS while fewer than `least` were
     recorded. Answers replayed wholly from the cache are left out."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     out = {}
-    with connect(data_dir) as db:
+    with app.connect() as db:
         for kind, (usual, long_) in TYPICAL_DEFAULTS.items():
             sql = ("SELECT total FROM answer_times WHERE kind=? AND at > ? AND total IS NOT NULL "
                    "AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'")
@@ -194,7 +194,7 @@ def typical_times(data_dir: Path, days: int = 60, least: int = 5) -> dict:
 
 # ---------------------------------------------------------------------- reports
 
-def report(data_dir: Path, days: int = 7, user_id: int | None = None) -> dict:
+def report(app: AppDb, days: int = 7, user_id: int | None = None) -> dict:
     """Totals for the last `days` days: overall, by user, by purpose, by day and by model.
     With user_id, only that user's calls (what a reader sees of their own usage)."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
@@ -202,7 +202,7 @@ def report(data_dir: Path, days: int = 7, user_id: int | None = None) -> dict:
     sums = ("count(*) AS calls, coalesce(sum(cost), 0) AS cost, sum(input) AS input, "
             "sum(cache_write) AS cache_write, sum(cache_read) AS cache_read, sum(output) AS output, "
             "sum(cached) AS cached, sum(cost IS NULL) AS unpriced")
-    with connect(data_dir) as db:
+    with app.connect() as db:
         has_users = "SELECT 1 FROM sqlite_master WHERE name='users'"
         all_users = "SELECT id, username, name FROM users"
         users = {r["id"]: r for r in db.execute(all_users)} \
@@ -232,7 +232,7 @@ def report(data_dir: Path, days: int = 7, user_id: int | None = None) -> dict:
         by_day = [dict(r) for r in db.execute(per_day, args)]
         by_model = [dict(r) for r in db.execute(per_model, args)]
     return {"days": days, "total": total, "users": by_user, "kinds": by_kind, "daily": by_day,
-            "models": by_model, "speed": speed(data_dir, days, user_id)}
+            "models": by_model, "speed": speed(app, days, user_id)}
 
 
 def _tokens(n) -> str:
@@ -240,8 +240,8 @@ def _tokens(n) -> str:
     return f"{n / 1e6:.1f}M" if n >= 1e6 else f"{n / 1e3:.0f}k" if n >= 1e3 else str(n)
 
 
-def report_text(data_dir: Path, days: int = 7) -> str:
-    r = report(data_dir, days)
+def report_text(app: AppDb, days: int = 7) -> str:
+    r = report(app, days)
     t = r["total"]
     out = [f"API cost, last {days} days: ${t['cost']:.2f} over {t['calls']:,} calls "
            f"({t['cached'] or 0:,} replayed from Theo's cache at no cost)"]

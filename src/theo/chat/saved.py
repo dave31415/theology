@@ -12,6 +12,8 @@ instead.
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -31,10 +33,10 @@ def _when(ts: str | None) -> datetime | None:
         return None
 
 
-def _answer_rows(data_dir: Path, session: str, times: list[datetime | None]) -> list[dict | None]:
+def _answer_rows(app: AppDb, session: str, times: list[datetime | None]) -> list[dict | None]:
     """For each question (asked at times[i]), the answer log's row for it: recorded after it was
     asked and before the next question. Of several (an answer stopped, then asked again), the last."""
-    rows = [(r, _when(r["at"])) for r in costs.answers_of(data_dir, session)]
+    rows = [(r, _when(r["at"])) for r in costs.answers_of(app, session)]
     out: list[dict | None] = []
     for i, start in enumerate(times):
         end = next((t for t in times[i + 1:] if t), None)
@@ -49,7 +51,7 @@ def _timing(row: dict | None) -> dict | None:
     return {k: row[k] for k in ("total", "start", "model", "tools", "turns", "tool_calls")}
 
 
-def turns(data_dir: Path, claude_home: Path, session: str, db: sqlite3.Connection | None) -> list[dict] | None:
+def turns(app: AppDb, claude_home: Path, session: str, db: sqlite3.Connection | None) -> list[dict] | None:
     """The saved conversation's questions, as the chat showed them; None if its transcript is gone.
     db: the index as this reader sees it (source lines, lookups' citations), or None."""
     path = public.transcript(claude_home, session)
@@ -57,8 +59,8 @@ def turns(data_dir: Path, claude_home: Path, session: str, db: sqlite3.Connectio
         return None
     raw = conversation.parse(path)[1]
     settings = conversation.settings_used(session)
-    rows = _answer_rows(data_dir, session, [_when(t["time"]) for t in raw])
-    terse = summarizer.kept(data_dir, session)
+    rows = _answer_rows(app, session, [_when(t["time"]) for t in raw])
+    terse = summarizer.kept(app, session)
     cite = citer(db)
     out: list[dict] = []
     for i, t in enumerate(raw):

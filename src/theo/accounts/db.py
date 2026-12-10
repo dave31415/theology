@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 
 from argon2 import PasswordHasher
 
-from theo.store.app import connect  # noqa: F401  (accounts.connect: the other modules open app.db with it)
 
 
 

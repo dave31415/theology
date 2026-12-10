@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from st.index import query as Q
 from theo import accounts
 from theo.scripture import summaries
-from tests.theo_app import app, configure, data_dir, index_db
+from tests.theo_app import app, app_db, configure, index_db
 
 
 class FakeEvent:
@@ -61,7 +61,7 @@ def test_written_once_then_read_by_everyone(fake_model):
 def test_a_chapter_without_commentary():
     evs = events(TestClient(app).post("/api/summary", json={"ref": "Obadiah 1"}))
     assert evs[-1]["error"].startswith("No commentary")
-    assert summaries.saved(data_dir(), "Obadiah", 1) is None
+    assert summaries.saved(app_db(), "Obadiah", 1) is None
 
 
 def test_the_owner_hides_it_or_has_it_written_again():
@@ -78,8 +78,8 @@ def test_the_owner_hides_it_or_has_it_written_again():
 
 def test_new_summaries_a_day(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(data_dir(), "anna", "Anna", "a long password")
-    accounts.set_limits(data_dir(), {"summaries_per_day": 1})
+    accounts.create_user(app_db(), "anna", "Anna", "a long password")
+    accounts.set_limits(app_db(), {"summaries_per_day": 1})
     c = TestClient(app)
     c.post("/api/login", json={"username": "anna", "password": "a long password"})
     assert events(c.post("/api/summary", json={"ref": "Romans 8"}))[-1]["error"] is None
@@ -114,12 +114,12 @@ def test_a_question_is_answered_fresh(fake_model):
 
 def test_quick_explanations_have_their_own_allowance(monkeypatch):
     configure(monkeypatch, auth=True)
-    anna = accounts.create_user(data_dir(), "anna", "Anna", "a long password")
-    accounts.set_limits(data_dir(), {"explains_per_day": 1})
+    anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
+    accounts.set_limits(app_db(), {"explains_per_day": 1})
     c = TestClient(app)
     c.post("/api/login", json={"username": "anna", "password": "a long password"})
     assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[-1]["error"] is None
     r = c.post("/api/explain", json={"ref": "Romans 8:29"})
     assert r.status_code == 429 and "quick explanations" in r.json()["detail"]
-    assert accounts.allowance(data_dir(), anna)["used"] == 0                     # not a question
+    assert accounts.allowance(app_db(), anna)["used"] == 0                     # not a question
     assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[0]["type"] == "text"   # kept: free

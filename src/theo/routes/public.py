@@ -3,6 +3,8 @@ the public page."""
 
 from __future__ import annotations
 
+from theo.store import AppDb
+
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -12,7 +14,7 @@ from st import licence
 from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
-from theo.routes.auth import app_data_dir, app_index_db, app_settings, app_state, current_user
+from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user
 from theo.settings import Settings
 from theo.state import AppState
 from theo.routes.chat import _mine
@@ -21,13 +23,13 @@ from theo.routes.library import library_data
 router = APIRouter()
 
 
-def _site(data_dir: Path, request: Request) -> str:
-    return accounts.site_url(data_dir) or str(request.base_url).rstrip("/")
+def _site(app: AppDb, request: Request) -> str:
+    return accounts.site_url(app) or str(request.base_url).rstrip("/")
 
 
-def _conversation(data_dir: Path, conversation: str, user: User) -> None:
+def _conversation(app: AppDb, conversation: str, user: User) -> None:
     """Only a chat's own reader may publish from it."""
-    if not conversation or not _mine(conversation, user, accounts.chat_users(data_dir)):
+    if not conversation or not _mine(conversation, user, accounts.chat_users(app)):
         raise HTTPException(404, "No such conversation.")
 
 
@@ -36,9 +38,9 @@ NOT_YET = "This answer can't be found in the conversation yet. Try again in a mo
 
 @router.get("/api/public/preview")
 def preview(conversation: str, question: str, user: User = Depends(current_user),
-            settings: Settings = Depends(app_settings), data_dir: Path = Depends(app_data_dir)):
+            settings: Settings = Depends(app_settings), app: AppDb = Depends(app_db)):
     """The questions a link to this answer would hold, the earlier ones first."""
-    _conversation(data_dir, conversation, user)
+    _conversation(app, conversation, user)
     turns = public.choose(settings.claude_home, conversation, question)
     if not turns:
         raise HTTPException(409, NOT_YET)
@@ -54,34 +56,34 @@ class Share(BaseModel):
 
 @router.post("/api/public")
 def share(req: Share, request: Request, user: User = Depends(current_user),
-          settings: Settings = Depends(app_settings), data_dir: Path = Depends(app_data_dir)):
+          settings: Settings = Depends(app_settings), app: AppDb = Depends(app_db)):
     """Publish the conversation up to this answer, as the server's transcript has it."""
-    _conversation(data_dir, req.conversation, user)
+    _conversation(app, req.conversation, user)
     turns = public.choose(settings.claude_home, req.conversation, req.question, req.earlier, req.extended)
     if not turns:
         raise HTTPException(409, NOT_YET)
-    key = public.publish(data_dir, turns, user.id or None, req.conversation)
+    key = public.publish(app, turns, user.id or None, req.conversation)
     path = f"/pub/{key}"
-    return {"key": key, "path": path, "url": _site(data_dir, request) + path}
+    return {"key": key, "path": path, "url": _site(app, request) + path}
 
 
 @router.get("/api/public/mine")
 def mine(request: Request, conversation: str | None = None, user: User = Depends(current_user),
-         data_dir: Path = Depends(app_data_dir)):
+         app: AppDb = Depends(app_db)):
     """The reader's own public links, newest first (those from one conversation, if given: each
     answer shows the link made under it)."""
-    site = _site(data_dir, request)
+    site = _site(app, request)
     return {"pages": [p | {"url": f"{site}/pub/{p['key']}"}
-                      for p in public.everyone(data_dir, user.id or None, conversation)]}
+                      for p in public.everyone(app, user.id or None, conversation)]}
 
 
 @router.delete("/api/public/{key}")
-def unpublish(key: str, user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
+def unpublish(key: str, user: User = Depends(current_user), app: AppDb = Depends(app_db)):
     """Take a public page down: its maker's, or any of them for the owner."""
-    p = public.get(data_dir, key)
+    p = public.get(app, key)
     if not p or not (user.is_owner or (user.id and p["user_id"] == user.id)):
         raise HTTPException(404, "No such public link.")
-    public.unpublish(data_dir, key)
+    public.unpublish(app, key)
     return {"ok": True}
 
 
@@ -103,16 +105,16 @@ def library_public(state: AppState = Depends(app_state), index_db: Path = Depend
 
 
 @router.get("/api/public/featured")
-def featured(data_dir: Path = Depends(app_data_dir)):
+def featured(app: AppDb = Depends(app_db)):
     """The front page's examples (no sign-in): public pages the owner chose in Admin."""
-    return {"pages": public.featured(data_dir)}
+    return {"pages": public.featured(app)}
 
 
 @router.get("/pub/{key}", include_in_schema=False)
-def page(key: str, request: Request, data_dir: Path = Depends(app_data_dir)):
+def page(key: str, request: Request, app: AppDb = Depends(app_db)):
     """The public page: no sign-in. Rendered from the snapshot, so it never changes."""
-    p = public.get(data_dir, key, count=True)
+    p = public.get(app, key, count=True)
     if not p:
         return HTMLResponse(NOT_FOUND, status_code=404, headers={"X-Robots-Tag": "noindex"})
-    return HTMLResponse(public.page(p, _site(data_dir, request)), status_code=410 if p.get("deleted") else 200,
+    return HTMLResponse(public.page(p, _site(app, request)), status_code=410 if p.get("deleted") else 200,
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})

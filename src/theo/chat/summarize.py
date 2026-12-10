@@ -12,12 +12,12 @@ the conversation deletes them (theo.chat.forget).
 
 from __future__ import annotations
 
-from theo.store.app import connect
+from theo.store import AppDb
+
 
 import json
 import re
 import tempfile
-from pathlib import Path
 from datetime import datetime, timezone
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
@@ -86,10 +86,10 @@ async def summarize(proxy: Proxy, text: str, user_id: int | None = None, audienc
 
 
 
-def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> None:
+def keep(app: AppDb, conversation: str, question: str, summary: dict) -> None:
     """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
     the latest summary of a question asked twice replaces the first."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = ("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
                "VALUES (?,?,?,?,?)")
         db.execute(sql, (conversation, question.strip(), summary["text"],
@@ -97,15 +97,15 @@ def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> Non
                                           datetime.now(timezone.utc).isoformat(timespec="seconds")))
 
 
-def kept(data_dir: Path, conversation: str) -> dict[str, dict]:
+def kept(app: AppDb, conversation: str) -> dict[str, dict]:
     """question -> {"text", "unverified"}: the summaries kept for a conversation."""
-    with connect(data_dir) as db:
+    with app.connect() as db:
         sql = "SELECT question, text, unverified FROM terse_answers WHERE conversation=?"
         rows = db.execute(sql, (conversation,)).fetchall()
     return {r["question"]: {"text": r["text"], "unverified": json.loads(r["unverified"] or "[]")} for r in rows}
 
 
-def forget(data_dir: Path, conversation: str) -> int:
-    with connect(data_dir) as db:
+def forget(app: AppDb, conversation: str) -> int:
+    with app.connect() as db:
         sql = "DELETE FROM terse_answers WHERE conversation=?"
         return db.execute(sql, (conversation,)).rowcount

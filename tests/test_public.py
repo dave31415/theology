@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import accounts, public
-from tests.theo_app import app, configure, data_dir
+from tests.theo_app import app, app_db, configure
 
 SID = "11111111-2222-3333-4444-555555555555"
 FIRST = """Justification is God's act of declaring a sinner righteous. <script>alert(1)</script>
@@ -72,10 +72,10 @@ def test_just_the_one_answer_or_its_go_deeper_version():
 
 def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(data_dir(), "owner", "Owner", "owner password", role="owner")
-    anna = accounts.create_user(data_dir(), "anna", "Anna", "a long password")
-    accounts.create_user(data_dir(), "ruth", "Ruth", "ruth's password")
-    accounts.record_chat(data_dir(), SID, anna)
+    accounts.create_user(app_db(), "owner", "Owner", "owner password", role="owner")
+    anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
+    accounts.create_user(app_db(), "ruth", "Ruth", "ruth's password")
+    accounts.record_chat(app_db(), SID, anna)
     clients = {}
     for name, pw in (("owner", "owner password"), ("anna", "a long password"), ("ruth", "ruth's password")):
         clients[name] = TestClient(app)
@@ -100,9 +100,9 @@ def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
 
 def test_the_owner_chooses_the_front_pages_examples(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(data_dir(), "owner", "Owner", "owner password", role="owner")
-    anna = accounts.create_user(data_dir(), "anna", "Anna", "a long password")
-    accounts.record_chat(data_dir(), SID, anna)
+    accounts.create_user(app_db(), "owner", "Owner", "owner password", role="owner")
+    anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
+    accounts.record_chat(app_db(), SID, anna)
     owner, a = TestClient(app), TestClient(app)
     owner.post("/api/login", json={"username": "owner", "password": "owner password"})
     a.post("/api/login", json={"username": "anna", "password": "a long password"})

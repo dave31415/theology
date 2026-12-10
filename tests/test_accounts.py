@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from theo import accounts
 from theo.accounts import AccountError
-from tests.theo_app import app, configure, data_dir, index_db, state
+from tests.theo_app import app, app_db, configure, dbs, index_db, state
 
 
 
@@ -19,7 +19,7 @@ def sign_in_on(monkeypatch, tmp_path):
 
 
 def client_for(username, role="friend", password="correct horse battery"):
-    accounts.create_user(data_dir(), username, username.title(), password, role)
+    accounts.create_user(app_db(), username, username.title(), password, role)
     c = TestClient(app)
     assert c.post("/api/login", json={"username": username, "password": password}).status_code == 200
     return c
@@ -73,14 +73,14 @@ def test_invitations():
 
 
 def test_usernames_and_passwords():
-    accounts.create_user(data_dir(), "Carol", "Carol", "a long password")
+    accounts.create_user(app_db(), "Carol", "Carol", "a long password")
     with pytest.raises(AccountError, match="taken"):
-        accounts.create_user(data_dir(), "carol", "Carol 2", "a long password")   # case-insensitive
+        accounts.create_user(app_db(), "carol", "Carol 2", "a long password")   # case-insensitive
     with pytest.raises(AccountError):
-        accounts.create_user(data_dir(), "has space", "X", "a long password")
-    assert accounts.authenticate(data_dir(), "CAROL", "a long password").username == "Carol"
-    accounts.set_disabled(data_dir(), "Carol", True)
-    assert accounts.authenticate(data_dir(), "carol", "a long password") is None
+        accounts.create_user(app_db(), "has space", "X", "a long password")
+    assert accounts.authenticate(app_db(), "CAROL", "a long password").username == "Carol"
+    accounts.set_disabled(app_db(), "Carol", True)
+    assert accounts.authenticate(app_db(), "carol", "a long password") is None
 
 
 def test_chats_belong_to_their_user(monkeypatch):
@@ -94,7 +94,7 @@ def test_chats_belong_to_their_user(monkeypatch):
     assert ben.post(f"/api/sessions/{sid}/interrupt").status_code == 404
     r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
     assert r.status_code == 200 and '"conversation": "conv-1"' in r.text
-    assert accounts.chat_users(data_dir()) == {"conv-1": accounts.authenticate(data_dir(), "anna", "correct horse battery").id}
+    assert accounts.chat_users(app_db()) == {"conv-1": accounts.authenticate(app_db(), "anna", "correct horse battery").id}
     assert anna.get("/api/me").json()["quota"]["used"] == 1
     rest = anna.get(f"/api/sessions/{sid}/events?after=1")          # reconnecting after one event
     assert rest.status_code == 200 and rest.text == r.text.split("\n", 1)[1]
@@ -113,7 +113,7 @@ def test_saved_conversations_are_private(monkeypatch, tmp_path):
     monkeypatch.setattr(chat, "saved_sessions", lambda: {"s-anna": "2026-11-30-annas.md", "s-old": "2026-11-30-old.md"})
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
     anna, owner = client_for("anna"), client_for("owner", "owner")
-    accounts.record_chat(data_dir(), "s-anna", accounts.authenticate(data_dir(), "anna", "correct horse battery"))
+    accounts.record_chat(app_db(), "s-anna", accounts.authenticate(app_db(), "anna", "correct horse battery"))
     assert [c["name"] for c in anna.get("/api/conversations").json()] == ["2026-11-30-annas.md"]
     assert {c["name"] for c in owner.get("/api/conversations").json()} == {"2026-11-30-old.md"}   # pre-accounts ones
     assert anna.get("/api/conversations/2026-11-30-old.md").status_code == 404
@@ -121,15 +121,15 @@ def test_saved_conversations_are_private(monkeypatch, tmp_path):
 
 
 def test_daily_quota(monkeypatch):
-    accounts.set_limits(data_dir(), {"daily_questions": 1})
+    accounts.set_limits(app_db(), {"daily_questions": 1})
     anna = client_for("anna")
-    user = accounts.authenticate(data_dir(), "anna", "correct horse battery")
-    accounts.use_question(data_dir(), user, "answer")
+    user = accounts.authenticate(app_db(), "anna", "correct horse battery")
+    accounts.use_question(app_db(), user, "answer")
     sid = anna.post("/api/sessions", json={}).json()["id"]
     r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
     assert r.status_code == 429 and "limit of 1" in r.json()["detail"]
-    owner = accounts.create_user(data_dir(), "boss", "Boss", "a long password", "owner")
-    assert accounts.daily_limit(data_dir(), owner) is None
+    owner = accounts.create_user(app_db(), "boss", "Boss", "a long password", "owner")
+    assert accounts.daily_limit(app_db(), owner) is None
 
 
 def test_signup_answer_is_forgiving():
@@ -141,12 +141,12 @@ def test_signup_answer_is_forgiving():
 
 
 def test_signup_trial_then_approval(monkeypatch):
-    accounts.set_limits(data_dir(), {"trial_questions": 2})
+    accounts.set_limits(app_db(), {"trial_questions": 2})
     c = TestClient(app)
     new = {"email": "Ruth@Example.com", "name": "Ruth", "password": "a long password", "answer": "mulberry st"}
     assert c.get("/api/signup").json()["open"] is False
     assert c.post("/api/signup", json=new).status_code == 400            # closed until an answer is set
-    accounts.set_setting(data_dir(), "signup_answer", "Mulberry Street")
+    accounts.set_setting(app_db(), "signup_answer", "Mulberry Street")
     signup = c.get("/api/signup").json()
     assert signup["open"] and "street" in signup["question"] and "answer" not in signup
     assert "isn't the answer" in c.post("/api/signup", json=new | {"answer": "Elm"}).json()["detail"]
@@ -155,16 +155,16 @@ def test_signup_trial_then_approval(monkeypatch):
     assert me["username"] == "ruth@example.com" and me["quota"] == {"kind": "trial", "used": 0, "limit": 2}
     assert c.post("/api/signup", json=new).status_code == 400            # the address is taken
     c.post("/api/login", json={"username": "nobody", "password": "x" * 12})
-    kinds = [(e["kind"], e["detail"]) for e in accounts.events(data_dir())]
+    kinds = [(e["kind"], e["detail"]) for e in accounts.events(app_db())]
     assert ("signup_failed", "wrong answer: \u201cElm\u201d") in kinds and ("signup", "") in kinds
     assert ("signup_failed", "email already has an account") in kinds
     assert ("signup_failed", "sign-up closed") in kinds and ("login_failed", "no such account") in kinds
-    assert all("password" not in e["detail"] or e["detail"] == "wrong password" for e in accounts.events(data_dir()))
+    assert all("password" not in e["detail"] or e["detail"] == "wrong password" for e in accounts.events(app_db()))
 
     owner = client_for("owner", "owner")
-    ruth = accounts.authenticate(data_dir(), "ruth@example.com", "a long password")
+    ruth = accounts.authenticate(app_db(), "ruth@example.com", "a long password")
     for _ in range(2):
-        accounts.use_question(data_dir(), ruth, "answer")
+        accounts.use_question(app_db(), ruth, "answer")
     sid = c.post("/api/sessions", json={}).json()["id"]
     r = c.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
     assert r.status_code == 429 and "2 free questions" in r.json()["detail"] and "Owner has been asked" in r.json()["detail"]
@@ -187,9 +187,9 @@ def test_admin_password_disable_and_signup_settings():
     aid = next(p["id"] for p in owner.get("/api/admin/people").json()["people"] if p["username"] == "anna")
     pw = owner.post(f"/api/admin/people/{aid}/password").json()["password"]
     assert anna.get("/api/me").status_code == 401                        # signed out everywhere
-    assert accounts.authenticate(data_dir(), "anna", pw)
+    assert accounts.authenticate(app_db(), "anna", pw)
     assert owner.post(f"/api/admin/people/{aid}", json={"disabled": True}).status_code == 200
-    assert not accounts.authenticate(data_dir(), "anna", pw)
+    assert not accounts.authenticate(app_db(), "anna", pw)
     oid = next(p["id"] for p in owner.get("/api/admin/people").json()["people"] if p["username"] == "owner")
     assert owner.post(f"/api/admin/people/{oid}", json={"disabled": True}).status_code == 400
     s = owner.put("/api/admin/signup", json={"question": "Which street?", "answer": " Mulberry  Street "}).json()
@@ -211,7 +211,7 @@ def test_feedback_says_who_sent_it(monkeypatch, tmp_path):
 
 
 def test_too_many_answers_at_once(monkeypatch):
-    accounts.set_limits(data_dir(), {"max_active": 1})
+    accounts.set_limits(app_db(), {"max_active": 1})
     anna = client_for("anna")
     busy = anna.post("/api/sessions", json={}).json()["id"]
     state.sessions.get(busy).busy = True                       # one answer already running
@@ -225,10 +225,10 @@ def test_too_many_answers_at_once(monkeypatch):
 
 def test_invitation_codes_are_short_and_forgiving():
     import re
-    code = accounts.invite(data_dir())
+    code = accounts.invite(app_db())
     assert re.fullmatch(r"[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}", code)        # no 0/O, 1/I/L
     for typed in (code, code.lower(), code.replace("-", ""), f" {code[:4]} {code[5:]} "):
-        assert accounts.invitation(data_dir(), typed), typed
+        assert accounts.invitation(app_db(), typed), typed
     owner = client_for("owner", "owner")
     link = owner.post("/api/invitations", json={}).json()["link"]
     assert re.fullmatch(r"https?://[^/]+/join/\w{4}-\w{4}", link)
@@ -237,11 +237,11 @@ def test_invitation_codes_are_short_and_forgiving():
 def test_links_sent_before_the_change_still_work():
     import secrets
     old = secrets.token_urlsafe(24)                     # the old, long, case-sensitive token
-    with accounts.connect(data_dir()) as db:
+    with app_db().connect() as db:
         db.execute("INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)",
                    (accounts._hash(old), "friend", "", "2026-11-30", "2099-01-01"))
-    assert accounts.invitation(data_dir(), old)
-    assert accounts.accept(data_dir(), old, "ben", "Ben", "a long password").role == "friend"
+    assert accounts.invitation(app_db(), old)
+    assert accounts.accept(app_db(), old, "ben", "Ben", "a long password").role == "friend"
 
 
 def test_guessing_invitation_codes_is_cut_off():
@@ -249,7 +249,7 @@ def test_guessing_invitation_codes_is_cut_off():
     c = TestClient(app)
     for _ in range(auth.MAX_FAILURES):
         assert c.get("/api/invitations/AAAA-AAAA").status_code == 404
-    good = accounts.invite(data_dir())
+    good = accounts.invite(app_db())
     assert c.get(f"/api/invitations/{good}").status_code == 429        # even a right one, for a while
     r = c.post(f"/api/invitations/{good}", json={"username": "x", "name": "X", "password": "a long password"})
     assert r.status_code == 429
@@ -259,7 +259,7 @@ def test_a_new_password_signs_out_every_device():
     phone, laptop = client_for("anna"), TestClient(app)
     laptop.post("/api/login", json={"username": "anna", "password": "correct horse battery"})
     assert phone.get("/api/me").status_code == laptop.get("/api/me").status_code == 200
-    accounts.set_password(data_dir(), "anna", "a brand new password")
+    accounts.set_password(app_db(), "anna", "a brand new password")
     assert phone.get("/api/me").status_code == laptop.get("/api/me").status_code == 401
 
 
@@ -267,10 +267,10 @@ def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
     import asyncio
     from theo.routes import chat
     anna = client_for("anna")
-    user = accounts.authenticate(data_dir(), "anna", "correct horse battery")
-    accounts.record_chat(data_dir(), "conv-x", user)
+    user = accounts.authenticate(app_db(), "anna", "correct horse battery")
+    accounts.record_chat(app_db(), "conv-x", user)
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
-    phone = state.sessions.new(data_dir(), index_db(), resume="conv-x", user=user)          # open on the phone
+    phone = state.sessions.new(dbs(), index_db(), resume="conv-x", user=user)          # open on the phone
     phone.connected = True
 
     async def no_disconnect():
@@ -306,8 +306,8 @@ def test_right_now_shows_who_is_using_theo():
     anna = client_for("anna")
     assert anna.get("/api/admin/now").status_code == 403                    # the owner's view only
     anna.get("/api/me")                                                       # seen
-    user = accounts.authenticate(data_dir(), "anna", "correct horse battery")
-    s = state.sessions.new(data_dir(), index_db(), user=user)
+    user = accounts.authenticate(app_db(), "anna", "correct horse battery")
+    s = state.sessions.new(dbs(), index_db(), user=user)
     s.questions.append("What is union with Christ?")
     s.busy = True
     now = boss.get("/api/admin/now").json()
@@ -334,7 +334,7 @@ def test_admin_sees_feedback_and_marks_it_handled():
 
 def test_answer_settings_belong_to_the_account():
     anna, owner = client_for("anna"), client_for("owner", "owner")
-    accounts.set_setting(data_dir(), "prefs_since", "9999-01-01")                 # these accounts predate the move
+    accounts.set_setting(app_db(), "prefs_since", "9999-01-01")                 # these accounts predate the move
     me = anna.get("/api/me").json()
     assert me["prefs"] is None and me["adopt_browser"] is True      # an account from before: adopts
     mine = {"answer": {"shelves": ["sermons"], "bible": "bsb"}, "profile": {"audience": "pastor", "tradition": "", "lens": "own"}}
@@ -347,7 +347,7 @@ def test_answer_settings_belong_to_the_account():
 
 
 def test_a_new_account_starts_from_the_defaults():
-    accounts.set_setting(data_dir(), "signup_answer", "Mulberry Street")
+    accounts.set_setting(app_db(), "signup_answer", "Mulberry Street")
     c = TestClient(app)
     new = {"email": "new@example.com", "name": "New", "password": "a long password", "answer": "mulberry"}
     me = c.post("/api/signup", json=new).json()
@@ -377,25 +377,25 @@ def test_each_question_counts_until_the_limit():
     it counts each question, then refuses, on the trial and once approved."""
     from fastapi import HTTPException
     from theo.routes.chat import _spend
-    accounts.create_user(data_dir(), "owner", "David", "a long password", "owner")
-    accounts.set_limits(data_dir(), {"trial_questions": 3, "daily_questions": 2})
-    ruth = accounts.create_user(data_dir(), "ruth@example.com", "Ruth", "a long password", status="trial")
+    accounts.create_user(app_db(), "owner", "David", "a long password", "owner")
+    accounts.set_limits(app_db(), {"trial_questions": 3, "daily_questions": 2})
+    ruth = accounts.create_user(app_db(), "ruth@example.com", "Ruth", "a long password", status="trial")
     for kind in ("answer", "deeper", "refresh"):
-        _spend(data_dir(), ruth, kind)
-    assert accounts.allowance(data_dir(), ruth) == {"kind": "trial", "used": 3, "limit": 3}
+        _spend(app_db(), ruth, kind)
+    assert accounts.allowance(app_db(), ruth) == {"kind": "trial", "used": 3, "limit": 3}
     with pytest.raises(HTTPException) as refused:
-        _spend(data_dir(), ruth, "answer")
+        _spend(app_db(), ruth, "answer")
     assert refused.value.status_code == 429 and "3 free questions" in refused.value.detail
-    assert accounts.allowance(data_dir(), ruth)["used"] == 3                     # a refusal isn't counted
-    accounts.set_status(data_dir(), ruth.id, "approved")
-    ruth = accounts.authenticate(data_dir(), "ruth@example.com", "a long password")
-    assert accounts.allowance(data_dir(), ruth) == {"kind": "daily", "used": 0, "limit": 2}   # approval starts afresh
-    _spend(data_dir(), ruth, "answer")
-    _spend(data_dir(), ruth, "answer")
+    assert accounts.allowance(app_db(), ruth)["used"] == 3                     # a refusal isn't counted
+    accounts.set_status(app_db(), ruth.id, "approved")
+    ruth = accounts.authenticate(app_db(), "ruth@example.com", "a long password")
+    assert accounts.allowance(app_db(), ruth) == {"kind": "daily", "used": 0, "limit": 2}   # approval starts afresh
+    _spend(app_db(), ruth, "answer")
+    _spend(app_db(), ruth, "answer")
     with pytest.raises(HTTPException) as refused:
-        _spend(data_dir(), ruth, "answer")
+        _spend(app_db(), ruth, "answer")
     assert "today's limit of 2" in refused.value.detail
-    assert accounts.questions_in(data_dir(), ruth, 1) == 5                       # all still on record
+    assert accounts.questions_in(app_db(), ruth, 1) == 5                       # all still on record
 
 
 def test_the_front_pages_sources_list_needs_no_sign_in_and_is_a_readers():
@@ -434,20 +434,20 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
 
     anna, ben = client_for("anna"), client_for("ben")
-    user = accounts.authenticate(data_dir(), "anna", "correct horse battery")
+    user = accounts.authenticate(app_db(), "anna", "correct horse battery")
     for sid in ("s-union", "s-other"):
-        accounts.record_chat(data_dir(), sid, user)
-        usage.record(data_dir(), conversation=sid, question="What is union with Christ?", prefs=None, cost=0.1,
+        accounts.record_chat(app_db(), sid, user)
+        usage.record(dbs().usage, conversation=sid, question="What is union with Christ?", prefs=None, cost=0.1,
                      answer="It is…", report=None, calls=[("st read wcf.26.1", "…")], commands=[])
-        llmcache.put(data_dir(), f"k-{sid}", "m", "application/json", b"{}", chat=f"chat-{sid}")
-        llmcache.tag(data_dir(), f"chat-{sid}", sid)
-    accounts.use_question(data_dir(), user, "answer")
-    key = public.publish(data_dir(), [{"question": "What is union with Christ?", "answer": "It is…"}], user.id, "s-union")
-    public.set_featured(data_dir(), key, True)
+        llmcache.put(dbs().cache, f"k-{sid}", "m", "application/json", b"{}", chat=f"chat-{sid}")
+        llmcache.tag(dbs().cache, f"chat-{sid}", sid)
+    accounts.use_question(app_db(), user, "answer")
+    key = public.publish(app_db(), [{"question": "What is union with Christ?", "answer": "It is…"}], user.id, "s-union")
+    public.set_featured(app_db(), key, True)
 
     assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
     assert anna.delete("/api/conversations/.sessions.json").status_code == 404
-    live = state.sessions.new(data_dir(), index_db(), "s-union", user=user)
+    live = state.sessions.new(dbs(), index_db(), "s-union", user=user)
     live.busy = True                                                                    # answering right now
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 409
     live.busy = False
@@ -459,15 +459,15 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     assert list(json.loads((conv / ".settings.json").read_text())) == ["s-other"]
     assert [p.name for p in home.rglob("*s-union*")] == []
     assert (home / "projects" / "-app-study" / "s-other.jsonl").exists()
-    assert accounts.chat_users(data_dir()) == {"s-other": user.id}
-    with usage._db(data_dir()) as db:
+    assert accounts.chat_users(app_db()) == {"s-other": user.id}
+    with dbs().usage.connect() as db:
         assert [r[0] for r in db.execute("SELECT conversation FROM answers")] == ["s-other"]
         assert db.execute("SELECT COUNT(*) FROM calls").fetchone()[0] == 1
-    assert llmcache.get(data_dir(), "k-s-union") is None and llmcache.get(data_dir(), "k-s-other") is not None
+    assert llmcache.get(dbs().cache, "k-s-union") is None and llmcache.get(dbs().cache, "k-s-other") is not None
     assert anna.get("/api/me").json()["quota"]["used"] == 1                             # no question given back
 
     page = TestClient(app).get(f"/pub/{key}")
     assert page.status_code == 410 and "deleted the conversation" in page.text and "union" not in page.text.lower()
-    assert public.featured(data_dir()) == [] and not public.set_featured(data_dir(), key, True)
+    assert public.featured(app_db()) == [] and not public.set_featured(app_db(), key, True)
     assert [c["name"] for c in anna.get("/api/conversations").json()] == ["2026-12-08-other.md"]
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 404    # already gone

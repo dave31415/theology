@@ -21,6 +21,8 @@ Every answer's outcome is recorded (theo.llm.costs.record_answer: the owner's ad
 
 from __future__ import annotations
 
+from theo.store import Databases
+
 import asyncio
 import contextlib
 import logging
@@ -53,16 +55,16 @@ log = logging.getLogger("theo.agent")
 
 
 class Session:
-    def __init__(self, proxy: Proxy, data_dir: Path, index_db: Path, resume: str | None = None,
+    def __init__(self, proxy: Proxy, dbs: Databases, index_db: Path, resume: str | None = None,
                  prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
-        """proxy: this server's API pass-through (theo.llm.llmproxy). data_dir, index_db: where Theo
-        keeps its files and the library's index (theo.settings). resume: a Claude Code session
+        """proxy: this server's API pass-through (theo.llm.llmproxy). dbs: Theo's databases (theo.store).
+        index_db: the library's index (theo.settings). resume: a Claude Code session
         ID to continue (its earlier turns are the context). hidden, reader: see agent_options; a reader
         also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
         self.proxy = proxy
-        self.data_dir, self.index_db = data_dir, index_db
+        self.dbs, self.index_db = dbs, index_db
         # The API pass-through path; never leaves the server. Its entry says whose calls they are.
         self.key = proxy.register(chat=self.id, user_id=None, kind="answer")
         self.resumed = resume
@@ -145,7 +147,7 @@ class Session:
     def _record(self, timing: dict, cost: float | None, cached: str, outcome: str,
                 error: str | None, saved: bool | None) -> None:
         try:
-            costs.record_answer(self.data_dir, self.proxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
+            costs.record_answer(self.dbs.app, self.proxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
                                 error=error, session=self.conversation, saved=saved)
         except Exception:                            # the record must never break an answer
             log.exception("answer record failed")
@@ -171,7 +173,7 @@ class Session:
         theo_log.set_session(self.conversation)
         if self.conversation:                 # its cached responses, deleted with it
             with contextlib.suppress(Exception):
-                llmcache.tag(self.data_dir, self.id, self.conversation)
+                llmcache.tag(self.dbs.cache, self.id, self.conversation)
         cost = None
         if msg.total_cost_usd is not None:   # a running total for the whole chat
             cost = max(0.0, msg.total_cost_usd - self.cost_total)
@@ -180,7 +182,7 @@ class Session:
 
     def _log_usage(self, text: str, reply: Reply, cost: float | None, answer: str, report) -> None:
         try:
-            usage.record(self.data_dir, conversation=self.conversation, question=text,
+            usage.record(self.dbs.usage, conversation=self.conversation, question=text,
                          prefs=self.prefs.model_dump() if self.prefs else None,
                          cost=None if cost is None else max(0.0, cost), answer=answer,
                          report=report, calls=reply.outputs, commands=reply.commands)

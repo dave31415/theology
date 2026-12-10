@@ -2,21 +2,22 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from theo.store import AppDb
 
 
-from theo.accounts.db import AccountError, connect
+
+from theo.accounts.db import AccountError
 
 
-def setting(data_dir: Path, key: str, default: str = "") -> str:
-    with connect(data_dir) as db:
+def setting(app: AppDb, key: str, default: str = "") -> str:
+    with app.connect() as db:
         sql = "SELECT value FROM settings WHERE key=?"
         row = db.execute(sql, (key,)).fetchone()
     return row["value"] if row else default
 
 
-def set_setting(data_dir: Path, key: str, value: str) -> None:
-    with connect(data_dir) as db:
+def set_setting(app: AppDb, key: str, value: str) -> None:
+    with app.connect() as db:
         sql = "INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value"
         db.execute(sql, (key, value))
 
@@ -49,16 +50,16 @@ LIMITS: dict[str, dict] = {
 }
 
 
-def limit(data_dir: Path, key: str) -> int:
+def limit(app: AppDb, key: str) -> int:
     """A limit's current value (LIMITS)."""
     spec = LIMITS[key]
     try:
-        return int(setting(data_dir, key) or spec["default"])
+        return int(setting(app, key) or spec["default"])
     except ValueError:
         return spec["default"]
 
 
-def set_limits(data_dir: Path, values: dict[str, int]) -> None:
+def set_limits(app: AppDb, values: dict[str, int]) -> None:
     for key, value in values.items():
         spec = LIMITS.get(key)
         if not spec:
@@ -66,15 +67,15 @@ def set_limits(data_dir: Path, values: dict[str, int]) -> None:
         if not spec["min"] <= int(value) <= spec["max"]:
             raise AccountError(f"{spec['label']} must be between {spec['min']} and {spec['max']}.")
     for key, value in values.items():
-        set_setting(data_dir, key, str(int(value)))
+        set_setting(app, key, str(int(value)))
 
 
-def limits(data_dir: Path) -> list[dict]:
+def limits(app: AppDb) -> list[dict]:
     """Every limit with its value, for the admin page."""
-    return [{"key": k, **spec, "value": limit(data_dir, k)} for k, spec in LIMITS.items()]
+    return [{"key": k, **spec, "value": limit(app, k)} for k, spec in LIMITS.items()]
 
 
-def site_url(data_dir: Path) -> str:
+def site_url(app: AppDb) -> str:
     """Theo's own address, for invitation links made outside a browser (`theo invite`); set on the
     admin page (filled in from the browser the first time the owner opens it)."""
-    return setting(data_dir, "site_url").rstrip("/")
+    return setting(app, "site_url").rstrip("/")
