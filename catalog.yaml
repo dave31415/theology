@@ -4371,3 +4371,18 @@ support_files:
   url: https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/license.txt
   sha256: f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f
   note: CC BY 4.0 licence of the OpenBible.info geocoding data
+# People in the Bible and their families, for family trees (st.index.people): Theographic Bible
+# Metadata, CC BY-SA 4.0 (credit "Theographic" wherever a family tree is shown). Corrections and
+# notes on its family links are in data/genealogy.yaml.
+- path: people/Theographic_People.json
+  url: https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/people.json
+  sha256: 3b250b9effb71a5b99ee0aa73dd650fc5e441242c509a4cd781dee55b0507448
+  note: Every person named in the Bible, with parents, spouses, children, siblings and verses (Theographic, CC BY-SA 4.0)
+- path: people/Theographic_Verses.json
+  url: https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/verses.json
+  sha256: 5cc1282fa32a96c2f06f10e68dceb7c4696971a1254e25a8b7eed69745c36542
+  note: Theographic's verse records, to turn its verse IDs into references (Theographic, CC BY-SA 4.0)
+- path: people/Theographic_LICENSE.txt
+  url: https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/LICENSE
+  sha256: 7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297
+  note: CC BY-SA 4.0 licence of the Theographic Bible Metadata

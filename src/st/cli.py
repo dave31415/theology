@@ -78,6 +78,9 @@ def index(vectors: bool = typer.Option(True, "--vectors/--no-vectors",
         elif wid == "places":
             typer.echo(f"places: {s['rows']:,} places in the Bible" if s["rows"] else
                        "places: none (st fetch downloads them)")
+        elif wid == "people":
+            typer.echo(f"people: {s['rows']:,} people in the Bible" if s["rows"] else
+                       "people: none (st fetch downloads them)")
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
@@ -509,6 +512,73 @@ def place(name: str = typer.Argument(..., help="A place ID from `st places`, or 
                + (f"; … ({len(refs) - 40} more)" if len(refs) > 40 else ""))
     if p["dictionary"]:
         typer.echo("\nDictionary entries: " + ", ".join(f"`{d['id']}`" for d in p["dictionary"]))
+    typer.echo(f"\n{P.CREDIT}")
+
+
+def _who(p: dict) -> str:
+    aka = [a.strip() for a in p["aka"].split(",") if a.strip()][:4]
+    return f"`{p['id']}` {p['title']}" + (f" (also {', '.join(aka)})" if aka else "") + f", {p['verses']} verses"
+
+
+@app.command()
+def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"')):
+    """People named in a passage (Theographic). Use the IDs with `st person`, or in a ```family
+    block in an answer."""
+    from st.bible import parse
+    from st.index import people as P
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    rows = P.in_passage(Q.connect(), refs)
+    if not rows:
+        typer.echo(f"No people are named in {ref}.")
+        return
+    for p in rows:
+        vs = ", ".join(f"{c}:{v}" for c, v in p["here"][:6]) + (" …" if len(p["here"]) > 6 else "")
+        typer.echo(f"- {_who(p)} · v. {vs}")
+    typer.echo(f"\n{P.CREDIT}")
+
+
+@app.command()
+def person(name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
+    """One person and their family: parents, spouses, children (by their mother or father),
+    siblings full and half, each link with the verses for it and any note on a disputed reading."""
+    from st.index import people as P
+    db = Q.connect()
+    p = P.get(db, name)
+    if not p:
+        want = name.strip().lower()
+        found = [x for x in P.search(db, name, 20) if want in P.names_of(x)] or P.search(db, name)
+        if not found:
+            raise SystemExit(f"No person called {name!r}.")
+        if len(found) > 1:
+            typer.echo(f"Several people match {name!r} (most named first):")
+            for f in found:
+                typer.echo(f"- {_who(f)}")
+            return
+        p = found[0]
+    f = P.family(db, p["id"])
+    typer.echo(f"# {_who(f)}\n")
+
+    def line(r: dict, extra: str = "") -> str:
+        ev = r["link"]
+        refs = "; ".join(ev["refs"][:4])
+        src = (f" — {refs}" if ev["given"] else f" — both named in {refs}") if refs else ""
+        return f"- `{r['id']}` {r['title']}{extra}{src}" + (f"\n  Note: {ev['note']}" if ev["note"] else "")
+
+    for key, label in (("parents", "Parents"), ("spouses", "Spouses")):
+        if f[key]:
+            typer.echo(f"{label}:\n" + "\n".join(line(r) for r in f[key]))
+    if f["children"]:
+        typer.echo("Children:\n" + "\n".join(
+            line(r, f" (by {f['names'][r['with']]})" if r["with"] else "") for r in f["children"]))
+    if f["siblings"]:
+        kind = {True: " (half)", False: " (full)", None: ""}
+        typer.echo("Siblings:\n" + "\n".join(
+            line(r, kind[r["half"]] + (f" (through {', '.join(f['names'][v] for v in r['via'])})"
+                                       if r["via"] and not r["link"]["refs"] else ""))
+            for r in f["siblings"]))
     typer.echo(f"\n{P.CREDIT}")
 
 

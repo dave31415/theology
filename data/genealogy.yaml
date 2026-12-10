@@ -1,0 +1,67 @@
+# Corrections and notes to the family links in Theographic's people data (texts/people/),
+# applied by `st index` (st.index.people). texts/ is never edited, so a fix goes here.
+#
+# Each entry names one link by its kind and the two people (Theographic IDs, as `st person`
+# prints them):
+#   parent: [PARENT, CHILD]    spouse: [A, B]    sibling: [A, B]
+# and then:
+#   remove: true      drops the link;
+#   half: true|false  for a sibling link: half-siblings, or full (leave it out when unknown);
+#   refs: [...]       the passages that state the link (shown in place of "verses naming both");
+#   note: "..."       shown with the link: an inference, an ambiguity or a competing reading.
+# An entry for a link that doesn't exist adds it. Give a note saying why the change is right.
+# Don't settle a disputed reading here: keep the link the data has and say what the views are.
+
+links:
+  # Abraham and Sarah
+  - parent: [terah_2841, sarah_2473]
+    refs: [Gen 20:12]
+    note: >-
+      Abraham calls Sarah "the daughter of my father, but not the daughter of my mother"
+      (Gen. 20:12). A Jewish tradition instead takes her to be Iscah, Haran's daughter (Gen. 11:29),
+      which would make her Abraham's niece.
+  - sibling: [abraham_58, sarah_2473]
+    half: true
+    refs: [Gen 20:12]
+    note: Half-sister to Abraham, by the same father and a different mother (Gen. 20:12).
+  - sibling: [sarah_2473, haran_1407]
+    remove: true
+    note: The data had her as Haran's full sister; Scripture names only her father, so this is left to Terah.
+  - sibling: [sarah_2473, nahor_2143]
+    remove: true
+    note: As for Haran.
+
+  # Jesus and Joseph
+  - parent: [joseph_1715, jesus_905]
+    refs: [Matt 1:16, Matt 1:18-25, Luke 3:23]
+    note: >-
+      Joseph's son in law only: Jesus was conceived by the Holy Spirit and born of the virgin Mary
+      (Matt. 1:18–25; Luke 1:34–35), "being (as was supposed) the son of Joseph" (Luke 3:23).
+  - parent: [jacob_683, joseph_1715]
+    refs: [Matt 1:16]
+    note: >-
+      Matthew gives Jacob as Joseph's father. Luke 3:23 calls Joseph "the son of Heli": some take
+      Luke's list to be Mary's line, others Joseph's legal or natural line.
+  - parent: [heli_1484, mary_1938]
+    refs: [Luke 3:23]
+    note: >-
+      Scripture doesn't name Mary's father. This follows the reading of Luke 3:23 that takes Heli
+      to be Mary's father and Joseph his son-in-law; others read Luke's list as Joseph's line.
+  - sibling: [jesus_905, james_719]
+    half: true
+    refs: [Matt 13:55, Mark 6:3, Gal 1:19]
+    note: &brothers >-
+      "His brethren" (Matt. 13:55–56). Most Protestants take them to be Joseph and Mary's children
+      born after Jesus, his half-brothers; others, his cousins, or Joseph's sons by an earlier marriage.
+  - sibling: [jesus_905, joses_1721]
+    half: true
+    refs: [Matt 13:55, Mark 6:3]
+    note: *brothers
+  - sibling: [jesus_905, simon_2747]
+    half: true
+    refs: [Matt 13:55, Mark 6:3]
+    note: *brothers
+  - sibling: [jesus_905, jude_1756]
+    half: true
+    refs: [Matt 13:55, Mark 6:3]
+    note: *brothers

@@ -704,3 +704,46 @@ export async function getPlaces(
 export async function getPlace(id: string): Promise<PlaceDetail> {
   return json(await fetch(`/api/place/${encodeURIComponent(id)}`));
 }
+
+// ---- People in the Bible and their families, for family trees (st.index.people; Theographic) ----
+
+export interface BiblePerson {
+  id: string; // "abraham_58"
+  name: string;
+  title: string; // told apart from others of the name: "Joseph (Mary's Husband)"
+  aka: string; // other names, comma-separated
+  gender: string;
+  verses: number;
+}
+
+/** The evidence for a link: passages that state it (`given`), or else where both are named. */
+export interface LinkEvidence {
+  refs: string[];
+  given: boolean;
+  note: string | null; // an inference, an ambiguity or a competing reading
+}
+
+export interface Relative extends BiblePerson {
+  link: LinkEvidence;
+  with?: string | null; // a child's other parent
+  half?: boolean | null; // a sibling: half, full, or not known
+  via?: string[]; // a sibling: the parents they share
+}
+
+export interface Family extends BiblePerson {
+  parents: Relative[];
+  spouses: Relative[];
+  children: Relative[];
+  siblings: Relative[];
+  names: Record<string, string>; // titles of the other parents and shared parents named above
+  credit: string;
+}
+
+/** One person (by ID or name) and their immediate family. */
+export async function getFamily(who: string): Promise<Family> {
+  return json(await fetch(`/api/person/${encodeURIComponent(who)}`));
+}
+
+export async function searchPeople(q: string): Promise<BiblePerson[]> {
+  return (await json<{ people: BiblePerson[] }>(await fetch(`/api/people?${new URLSearchParams({ q })}`))).people;
+}

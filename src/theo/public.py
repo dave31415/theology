@@ -219,7 +219,7 @@ def _map_as_text(m: re.Match) -> str:
         key = key.strip().lower()
         if key == "title":
             title = value.strip()
-        elif key in ("route", "places", "place"):
+        elif key in ("route", "places", "place") or re.match(r"(star|square|triangle|diamond)s?\b", key):
             names = [_place_name(x) for x in re.split(r",|→|->", value) if x.strip()]
             lines.append((" → " if key == "route" else ", ").join(names))
         elif key == "passage":
@@ -228,8 +228,23 @@ def _map_as_text(m: re.Match) -> str:
     return f"*Map{': ' + title if title else ''}{' (' + what + ')' if what else ''}. Shown as a map in Theo.*\n"
 
 
+_FAMILY_BLOCK = re.compile(r"^```family[ \t]*\n(.*?)^```[ \t]*$", re.S | re.M)
+
+
+def _family_as_text(m: re.Match) -> str:
+    """A ```family block, which the app draws, as a line naming whose family it is."""
+    keys = {}
+    for line in m.group(1).splitlines():
+        key, _, value = line.partition(":")
+        keys[key.strip().lower()] = value.strip()
+    root = keys.get("root") or m.group(1).strip()
+    who = re.sub(r"_\d+$", "", root).replace("_", " ").replace("-", " ").title()
+    title = keys.get("title") or f"{who}'s family"
+    return f"*Family tree: {title}. Shown as a family tree in Theo.*\n"
+
+
 def _for_visitors(markdown: str) -> str:
-    return _MAP_BLOCK.sub(_map_as_text, _plain_links(markdown))
+    return _FAMILY_BLOCK.sub(_family_as_text, _MAP_BLOCK.sub(_map_as_text, _plain_links(markdown)))
 
 
 def _description(answer: str, n: int = 200) -> str:

@@ -70,7 +70,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool: `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search`, `bibles`, `places` and `place`. Run `uv run st --help`. `st server` is the lookup
+  `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people` and `person`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
 - `texts/geo/` holds OpenBible.info's Bible geocoding data (CC BY 4.0; a `support_files` entry in
@@ -82,6 +82,13 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   relief (`web/public/maps/biblical-relief.webp`) and coastlines (`biblical-world.json`), both built
   by `web/scripts/basemap.py`, in the same bright colours in both themes. Credit OpenBible.info on
   every map.
+- `texts/people/` holds Theographic Bible Metadata's people (CC BY-SA 4.0; `support_files` too):
+  every person the Bible names, their family links and verses. `st index` puts it in the `people`
+  tables (`src/st/index/people.py`) with the corrections and notes in `data/genealogy.yaml`
+  (fix the family data there, never in `texts/`); `st people` and `st person` look it up. Family
+  trees appear in answers when the agent writes a ```` ```family ```` block naming the person at
+  the centre (`study/CLAUDE.md`; `web/src/familySpec.ts`): a family explorer, small in the answer
+  and full in the side panel (`web/src/components/FamilyView.tsx`). Credit Theographic on every tree.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. `web/` is the React + Vite
