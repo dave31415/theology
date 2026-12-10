@@ -26,6 +26,8 @@ class AppState:
     sign_in_failures: dict[str, list[float]] = field(default_factory=dict)
     # reader -> when their recent passage lookups by description were (theo.scripture.lookup)
     lookups_used: dict[int, deque] = field(default_factory=dict)
+    # reader -> when their library searches in the last minute were (theo.search)
+    searches_made: dict[int, deque] = field(default_factory=dict)
     # (index build, hidden works) -> the Sources page's data (theo.routes.library)
     library_cache: dict[tuple[str, frozenset[str]], dict] = field(default_factory=dict)
     # data folder -> each of Theo's databases in it (theo.store), made once: a Database remembers

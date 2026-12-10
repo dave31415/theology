@@ -15,6 +15,7 @@ from st.index import people, places
 from st.index import query as Q
 from st.index.scripture import chapter, outline
 from st.render import node_markdown
+from theo import search as library_search
 from theo.scripture import lookup
 from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
@@ -251,8 +252,44 @@ def _compute_library(db: sqlite3.Connection) -> dict:
     return {"shelves": list(shelves.values()), "bibles": bibles}
 
 
+@router.get("/api/search")
+def search(q: str, shelf: str = "", author: str = "", work: str = "", within: str = "", k: int = 3,
+           limit: int = library_search.MOST_WORKS, version: str = "kjv", text: bool = False,
+           user: User = Depends(current_user), state: AppState = Depends(app_state),
+           app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
+    """The Sources page's search (theo.search): hits by meaning or, for "quoted phrases", by
+    exact words; `shelf` (a top-level category, or "bible": the reader's Bible, `version`),
+    `author`, `work` (more from one work) or `within` (one work or node) narrow it. A Bible
+    reference alone is {"kind": "reference", "ref"} unless `text` asks to search for it. No model
+    is called, and the reader's questions aren't used."""
+    q = " ".join(q.split())[:300]
+    if not q:
+        raise HTTPException(400, "Type something to search for")
+    if not library_search.allowed(state.searches_made, user.id or 0):
+        raise HTTPException(429, "That's a lot of searches in a minute. Wait a moment, then try again.")
+    library_search.record(app, user.id or 0)
+    ref = None if text or within or work else library_search.reference(q)
+    if ref:
+        return {"kind": "reference", "query": q, "ref": ref}
+    try:
+        db = index_db.connect(hidden_for(user))
+        if shelf == "bible":
+            if version not in {v for v, *_ in versions()}:
+                raise HTTPException(400, f"No Bible {version!r}")
+            return {"kind": "bible", "query": q, "version": version} | library_search.scripture(db, q, version)
+        found = library_search.library(db, q, shelf, author, work, within, k, max(1, min(limit, 60)))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        raise HTTPException(400, "Couldn't search for that: check the quotation marks.")
+    return {"kind": "library", "query": q} | found
+
+
 @router.get("/api/node/{node_id}")
-def node(node_id: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+def node(node_id: str, chunk: int | None = None, user: User = Depends(current_user),
+         index_db: IndexDb = Depends(app_index_db)):
+    """A passage for the side panel; a whole work is its outline. `chunk` (a search hit's): show
+    the passage there, when it is too long to show whole."""
     try:
         db = index_db.connect(hidden_for(user))
     except NotReady as e:
@@ -288,7 +325,8 @@ def node(node_id: str, user: User = Depends(current_user), index_db: IndexDb = D
         "cite": Q.cite(db, node_id),
         "source": Q.source_line(db, node_id),
         "words": n["total_words"],
-        "markdown": node_markdown(db, node_id, max_words=6000, header=False),
+        "markdown": node_markdown(db, node_id, max_words=6000, header=False,
+                                  at=library_search.chunk_start(db, node_id, chunk) if chunk else None),
         "children": children,
         "prev": nav(siblings[i - 1]) if i else None,
         "next": nav(siblings[i + 1]) if i is not None and i + 1 < len(siblings) else None,

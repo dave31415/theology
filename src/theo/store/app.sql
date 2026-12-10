@@ -73,6 +73,9 @@ CREATE TABLE IF NOT EXISTS explanations (
 );
 CREATE TABLE IF NOT EXISTS explain_uses (user_id INTEGER NOT NULL, at TEXT NOT NULL);
 
+-- Library searches, counted (no query text), so the owner sees whether the box is used (theo.search)
+CREATE TABLE IF NOT EXISTS searches (user_id INTEGER NOT NULL, at TEXT NOT NULL);
+
 -- Terse versions of answers (theo.chat.summarize)
 CREATE TABLE IF NOT EXISTS terse_answers (
   conversation TEXT NOT NULL, question TEXT NOT NULL, text TEXT NOT NULL, unverified TEXT,
