@@ -27,7 +27,7 @@ def service():
     # temporary folders are longer than that.
     folder = Path(tempfile.mkdtemp(prefix="st-"))
     sock = folder / "st.sock"
-    proc = subprocess.Popen([sys.executable, "-m", "st.server"], env={**os.environ, "ST_SOCKET": str(sock)},
+    proc = subprocess.Popen([sys.executable, "-m", "st.client", "server"], env={**os.environ, "ST_SOCKET": str(sock)},
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for _ in range(300):
         if sock.exists():

@@ -22,6 +22,8 @@ from pathlib import Path
 
 import yaml
 
+from st.bible import BOOKS, parse
+from st.index.places import ref_text
 from st.paths import ROOT, TEXTS
 
 PEOPLE = TEXTS / "people"
@@ -73,7 +75,6 @@ def load_corrections(path: Path = CORRECTIONS) -> list[dict]:
 
 
 def _ref_texts(refs: list[str]) -> list[str]:
-    from st.bible import parse  # noqa: PLC0415
     return [str(r) for ref in refs for r in parse(ref)]
 
 
@@ -150,7 +151,6 @@ def build(db: sqlite3.Connection, folder: Path = PEOPLE, corrections: Path = COR
 def _together(va: list[tuple[int, int, int]], vb: list[tuple[int, int, int]]) -> list[str]:
     """Where two people are named together: verses naming both, or two verses in a row naming
     one each ("Genesis 25:1–2": Abraham took Keturah; she bore him Zimran …), the first few."""
-    from st.index.places import ref_text  # noqa: PLC0415
     sa, sb = set(va), set(vb)
     found = {}
     for x in sorted(sa | sb):
@@ -281,7 +281,6 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:  # noqa: C901
 def in_passage(db: sqlite3.Connection, refs) -> list[dict]:
     """The people named in a list of st.bible.Ref, in the order they first appear, each with
     the verses there as (chapter, verse)."""
-    from st.bible import BOOKS  # noqa: PLC0415
     order = {name: i + 1 for i, (name, _) in enumerate(BOOKS)}
     db.row_factory = sqlite3.Row
     seen: dict[str, dict] = {}

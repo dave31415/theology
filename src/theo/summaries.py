@@ -25,7 +25,6 @@ from datetime import datetime, timedelta, timezone
 from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 
 from st.bible import parse
-from st.index import passages
 from st.index import query as Q
 from theo import accounts, config, llmproxy
 
@@ -100,7 +99,7 @@ def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
 def gather_refs(db, refs, total: int, min_share: int) -> tuple[list[dict], str]:
     """The commentary on these verses (the most specific sections, st.index.passages): (sources;
     the text for the model, each commentator's sections together, cut to its share of `total`)."""
-    items = passages.listing(db, refs, ("commentary",))
+    items = Q.passage_listing(db, refs, ("commentary",))
     by_work: dict[str, list[dict]] = {}
     for i in items:
         by_work.setdefault(i["work_id"], []).append(i)

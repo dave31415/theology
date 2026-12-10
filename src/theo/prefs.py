@@ -16,8 +16,9 @@ from pydantic import BaseModel, Field, field_validator
 from st import catalog
 from theo import reader
 
-# shelf ID -> how the agent is told the reader favours it (catalog.yaml `shelves:`)
-SHELVES = {s.id: s.prompt for s in catalog.shelves()}
+def shelf_prompts() -> dict[str, str]:
+    """Shelf ID → how the agent is told the reader favours it (catalog.yaml `shelves:`)."""
+    return {s.id: s.prompt for s in catalog.shelves()}
 
 
 class Prefs(BaseModel):
@@ -31,7 +32,7 @@ class Prefs(BaseModel):
     @field_validator("shelves")
     @classmethod
     def known_shelves(cls, v: list[str]) -> list[str]:
-        out = [s for s in dict.fromkeys(v) if s in SHELVES]
+        out = [s for s in dict.fromkeys(v) if s in shelf_prompts()]
         return out
 
     # an unknown choice (an older or newer page) means the default, never an error
@@ -61,7 +62,7 @@ def describe(p: Prefs | None) -> list[list[str]]:
     p = p or Prefs()
     rows = reader.describe(p.audience, p.tradition, p.lens, p.bible)
     if p.shelves:
-        rows.append(["More attention to", "; ".join(SHELVES[s] for s in p.shelves)])
+        rows.append(["More attention to", "; ".join(shelf_prompts()[s] for s in p.shelves)])
     return rows
 
 
@@ -73,7 +74,7 @@ def prompt_addition(p: Prefs | None) -> str:
     who = reader.section(p.audience, p.tradition, p.lens, p.bible)
     parts = []
     if p.shelves:
-        names = "; ".join(SHELVES[s] for s in p.shelves)
+        names = "; ".join(shelf_prompts()[s] for s in p.shelves)
         parts.append(f"**Shelves the reader wants more of:** {names}. When they bear on the "
                      "question, search them as well and draw on them where they help. This adds "
                      "to the \"Which shelf leads\" table and the weight of sources; it doesn't "

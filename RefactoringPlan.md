@@ -1,8 +1,8 @@
 # Refactoring plan
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
-`RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phase 0
-done (2026-12-10); phase 1 next.** See "Progress" at the end.
+`RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phases 0
+and 1 done (2026-12-10); phase 2 next.** See "Progress" at the end.
 
 ## Scope and agreed decisions
 
@@ -201,3 +201,34 @@ Baseline for phase 1, on this machine: an `st` command run without the lookup se
 takes about 340 ms, of which importing `st.cli` is 285 ms. About 190 ms of that is
 `st.bible` and `st.cite` loading the catalog at import. Handing a command to the
 lookup service costs 16 ms.
+
+### Phase 1: done (2026-12-10)
+
+- No import cycles are left, counting imports inside functions too.
+  - `st.bible` is now references and versions only, and imports nothing from the index.
+    Its three queries on the index (`omitted`, `outline`, `chapter`) moved to the new
+    `st.index.scripture`.
+  - `passages.listing` became `query.passage_listing`, so `st.index.passages` no longer
+    needs `st.index.query`.
+  - `st.server.serve(app)` is given the commands to run, so it no longer imports
+    `st.cli`. The service is started with `python -m st.client server` (what `st server`
+    runs); `python -m st.server` is gone.
+- Nothing reads `catalog.yaml` at import any more. `bible.VERSIONS`,
+  `query.CATEGORY_ORDER`, `prefs.SHELVES` and the tables in `st.cite` are now functions that load on first use
+  (`bible.versions()`, `catalog.category_order()`, `prefs.shelf_prompts()`). The catalog
+  file was also being parsed twice; it is parsed once.
+- Imports inside functions: 27 down to 5, each with its reason in a comment:
+  - `st.client` importing `st.cli` (the fast path to the lookup service);
+  - `fastembed` twice in `st.index.vectors` and `typesafe_sdk` in `st.rerank` and
+    `st.jev` (slow third-party imports that most commands never need).
+- Start-up: an `st` command without the lookup service now takes about 237 ms (340
+  before); importing `st.cli` takes 91 ms (285 before). Through the service: unchanged.
+- The golden outputs are unchanged, and `tests/compare_library.py` reports the real
+  library unchanged.
+
+Still done at import, and left for phases 2 and 3 where they belong:
+
+- `st.paths` and `theo.llmproxy` read the environment (phase 2).
+- `theo.api` sets up logging and builds the app (phase 2, `create_app`).
+- `theo.bookqueue.PUBLIC_DOMAIN_BEFORE` reads today's date at import, so a server left
+  running over New Year keeps last year's cut-off (phase 3).

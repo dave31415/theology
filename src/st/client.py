@@ -12,6 +12,8 @@ import os
 import socket
 import sys
 
+from st.paths import DATA       # only os and pathlib: cheap
+
 # Commands that must run here: the service itself, those that change the library underneath it (a
 # running service keeps its own copy loaded until the index is rebuilt), and save-conversation,
 # the Stop hook, which reads the hook's JSON on stdin (the service gives a command an empty one).
@@ -21,7 +23,6 @@ LOCAL = {"server", "index", "ingest", "fetch", "save-conversation"}
 def _socket_path() -> str:
     if os.environ.get("ST_SOCKET"):
         return os.environ["ST_SOCKET"]
-    from st.paths import DATA                # only os and pathlib: cheap  # noqa: PLC0415
     return str(DATA / "st.sock")
 
 
@@ -70,6 +71,8 @@ def main() -> None:
     if os.environ.get("ST_SERVICE_ONLY"):
         sys.stderr.write("Error: the lookup service isn't running (or is on another library).\n")
         sys.exit(3)
+    # Here, not at the top: this loads all of the library's code, which a command handed to the
+    # service never needs.
     from st.cli import app  # noqa: PLC0415
     app(prog_name="st")
 

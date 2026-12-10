@@ -496,6 +496,7 @@ def test_verses_a_bible_leaves_out():
     import sqlite3
 
     from st import bible as B
+    from st.index import scripture as S
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     db.execute("CREATE TABLE verses (id INTEGER PRIMARY KEY, version, book_ord, book, chapter, verse, text)")
@@ -505,7 +506,7 @@ def test_verses_a_bible_leaves_out():
     db.executemany("INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,'Acts',8,?,?)",
                    [(ver, acts, v, t) for ver, v, t in rows])
     ref = B.parse("Acts 8:36-38")[0]
-    assert B.omitted(db, ref, "bsb") == [(8, 37, "KJV 37")]
-    assert B.omitted(db, ref, "web") == [] and B.omitted(db, ref, "kjv") == []
-    d = B.chapter(db, "Acts 8:37", "bsb")
+    assert S.omitted(db, ref, "bsb") == [(8, 37, "KJV 37")]
+    assert S.omitted(db, ref, "web") == [] and S.omitted(db, ref, "kjv") == []
+    d = S.chapter(db, "Acts 8:37", "bsb")
     assert d["omitted"] == [{"n": 37, "kjv": "KJV 37"}] and d["highlight"] == [37]

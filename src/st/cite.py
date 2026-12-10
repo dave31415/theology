@@ -17,24 +17,42 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from dataclasses import dataclass
+from functools import lru_cache
 
 from st import catalog
 from st.errors import NotFound
 from st.model import strip_markers
 from st.text import CAPS_RUN, tidy_title
 
-_CAT = catalog.entries()
-SHORT = {w: e.cite["name"] for w, e in _CAT.items() if e.cite.get("name")}   # else the author's surname
-BOOK_ABBR = {w: e.cite["abbr"] for w, e in _CAT.items() if e.cite.get("style") == "classic"}
-PDF_PAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "pdf"}
-UNPAGED = {w for w, e in _CAT.items() if e.kind == "work" and e.pages == "none"}
-_SHELF_STYLE = {c["id"]: s.cite for s in catalog.shelves() for c in s.categories if s.cite}
+@dataclass(frozen=True)
+class _Catalog:
+    """What catalog.yaml says about citing each work."""
+    entries: dict[str, catalog.Entry]
+    short: dict[str, str]            # work → the name it is cited by; else the author's surname
+    book_abbr: dict[str, str]        # work → abbreviation, for the classic style
+    pdf_paged: frozenset[str]        # works whose pages are PDF pages
+    unpaged: frozenset[str]          # works cited without pages
+    shelf_style: dict[str, str]      # category → its shelf's citation style
+
+
+@lru_cache(maxsize=1)
+def _catalog() -> _Catalog:
+    cat = catalog.entries()
+    return _Catalog(
+        entries=cat,
+        short={w: e.cite["name"] for w, e in cat.items() if e.cite.get("name")},
+        book_abbr={w: e.cite["abbr"] for w, e in cat.items() if e.cite.get("style") == "classic"},
+        pdf_paged=frozenset(w for w, e in cat.items() if e.kind == "work" and e.pages == "pdf"),
+        unpaged=frozenset(w for w, e in cat.items() if e.kind == "work" and e.pages == "none"),
+        shelf_style={c["id"]: s.cite for s in catalog.shelves() for c in s.categories if s.cite})
 
 
 def style(w) -> str:
     """The citation style of a work (a row of the works table)."""
-    e = _CAT.get(w["id"])
-    return (e and e.cite.get("style")) or _SHELF_STYLE.get(w["category"] or "") or "divisions"
+    c = _catalog()
+    e = c.entries.get(w["id"])
+    return (e and e.cite.get("style")) or c.shelf_style.get(w["category"] or "") or "divisions"
 
 
 def ancestors(db, node_id: str) -> list[sqlite3.Row]:
@@ -65,11 +83,11 @@ def cite(db, node_id: str, page: str | None = None) -> str:
     pg = page or anc[-1]["page_start"]
     passage = _passage(db, w, anc, node_id)
     if passage is not None:
-        pgs = f", p. {pg}" if w["id"] not in UNPAGED and pg else ""
+        pgs = f", p. {pg}" if w["id"] not in _catalog().unpaged and pg else ""
         return f"{_name(w)} on {passage}{pgs}"
     parts = _classic_parts(anc) if s == "classic" else _division_parts(anc)
-    pgs = f", {'pdf ' if w['id'] in PDF_PAGED else ''}p. {pg}" if w["id"] not in UNPAGED and pg else ""
-    abbr = BOOK_ABBR.get(w["id"]) or w["short"] or ""
+    pgs = f", {'pdf ' if w['id'] in _catalog().pdf_paged else ''}p. {pg}" if w["id"] not in _catalog().unpaged and pg else ""
+    abbr = _catalog().book_abbr.get(w["id"]) or w["short"] or ""
     return f"{_name(w)}, {abbr} {' '.join(parts)}{pgs}".replace("  ", " ").replace(" ,", ",")
 
 
@@ -87,9 +105,9 @@ def source_line(db, node_id: str) -> str:
         return _sermon_source(w, anc)
     n = anc[-1]
     pages = ""
-    if w["id"] not in UNPAGED and n["page_start"]:
+    if w["id"] not in _catalog().unpaged and n["page_start"]:
         a, b = n["page_start"], n["page_end"]
-        pdf = "pdf " if w["id"] in PDF_PAGED else ""
+        pdf = "pdf " if w["id"] in _catalog().pdf_paged else ""
         pages = f" ({pdf}pp. {a}–{b})" if b and b != a else f" ({pdf}p. {a})"
     return f"{w['author']}, *{w['title']}* — {path}{pages}"
 
@@ -101,7 +119,7 @@ def _surname(author: str) -> str:
 
 
 def _name(w) -> str:
-    return SHORT.get(w["id"]) or _surname(w["author"]) or w["id"]
+    return _catalog().short.get(w["id"]) or _surname(w["author"]) or w["id"]
 
 
 def _passage(db, w, anc, node_id: str) -> str | None:

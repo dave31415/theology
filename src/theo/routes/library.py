@@ -8,14 +8,15 @@ import sqlite3
 from fastapi import APIRouter, Depends, HTTPException
 
 from st import catalog
-from st.bible import _ALIASES, BOOKS, DISPLAY, VERSIONS, chapter, outline, parse, resolve
+from st.bible import _ALIASES, BOOKS, DISPLAY, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import passages
+from st.index import people, places
 from st.index import query as Q
+from st.index.scripture import chapter, outline
 from st.render import node_markdown
 from theo import lookup
 from theo.accounts import User
-from theo.prefs import SHELVES
+from theo.prefs import shelf_prompts
 from theo.routes.auth import current_user, hidden_for
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -23,7 +24,7 @@ router = APIRouter(dependencies=[Depends(current_user)])
 
 @router.get("/api/shelves")
 def shelves():
-    return [{"id": k, "name": v} for k, v in SHELVES.items()]
+    return [{"id": k, "name": v} for k, v in shelf_prompts().items()]
 
 
 @router.get("/api/bible/books")
@@ -36,7 +37,7 @@ def bible_books():
 
 @router.get("/api/bible/outline")
 def bible_outline(version: str = "kjv"):
-    """The books, chapters and verse counts of a Bible, for the reader's pickers (st.bible.outline)."""
+    """The books, chapters and verse counts of a Bible, for the reader's pickers (st.index.scripture.outline)."""
     try:
         return outline(Q.connect(), version)
     except ValueError as e:
@@ -73,7 +74,7 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
 
 @router.get("/api/bible")
 def bible(ref: str, version: str = "kjv"):
-    """The chapter `ref` starts in, for the Bible reader (st.bible.chapter)."""
+    """The chapter `ref` starts in, for the Bible reader (st.index.scripture.chapter)."""
     try:
         return chapter(Q.connect(), ref, version)
     except ValueError as e:
@@ -94,7 +95,7 @@ def commentary(ref: str, user: User = Depends(current_user)):
         raise HTTPException(400, str(e))
     try:
         db = Q.connect(hidden_for(user))
-        return passages.listing(db, refs)
+        return Q.passage_listing(db, refs)
     except NotReady as e:
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
@@ -106,8 +107,6 @@ def places_in(ref: str = "", ids: str = ""):
     """The places for a map in an answer (st.index.places): those with the given IDs
     (comma-separated, in that order), then those a passage names. `missing` lists the IDs that
     aren't places."""
-    from st.bible import parse  # noqa: PLC0415
-    from st.index import places  # noqa: PLC0415
     want = [i.strip() for i in ids.split(",") if i.strip()]
     if not want and not ref.strip():
         raise HTTPException(400, "Give ids or ref")
@@ -133,7 +132,6 @@ def places_in(ref: str = "", ids: str = ""):
 def people_search(q: str = ""):
     """People whose name, title or other names match (st.index.people), for the family
     explorer's search."""
-    from st.index import people  # noqa: PLC0415
     if not q.strip():
         raise HTTPException(400, "Give q")
     try:
@@ -148,7 +146,6 @@ def people_search(q: str = ""):
 def person(want: str):
     """One person (by ID, or by name: the most named of those who go by it) and their
     immediate family, each link with its evidence, for a family tree in an answer."""
-    from st.index import people  # noqa: PLC0415
     try:
         db = Q.connect()
         p = people.resolve(db, want)
@@ -167,7 +164,6 @@ def person(want: str):
 def place(place_id: str, user: User = Depends(current_user)):
     """One place: where it is thought to be, the other proposals, every verse naming it and its
     Bible dictionary entries."""
-    from st.index import places  # noqa: PLC0415
     try:
         p = places.get(Q.connect(hidden_for(user)), place_id)
     except (NotReady, sqlite3.OperationalError):
@@ -255,7 +251,7 @@ def _compute_library(db) -> dict:
             for a, ws in by_author.items() if a and len(ws) >= 3]       # not authorless works (creeds)
         grouped = {a for g in shelf["groups"] for a in [g["author"]]}
         shelf["works"] = [w for w in shelf["works"] if w["author"] not in grouped]
-    bibles = [{"id": v, "label": label, "note": note} for v, _, label, note in VERSIONS]
+    bibles = [{"id": v, "label": label, "note": note} for v, _, label, note in versions()]
     return {"shelves": list(shelves.values()), "bibles": bibles}
 
 

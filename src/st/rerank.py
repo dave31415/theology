@@ -15,6 +15,7 @@ import hashlib
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 import numpy as np
 
@@ -90,10 +91,7 @@ def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteri
     return p
 
 
-from functools import lru_cache as _lru
-
-
-@_lru(maxsize=1)
+@lru_cache(maxsize=1)
 def _chunks_by_node() -> dict[str, np.ndarray]:
     """node ID -> positions of its chunks in the vector arrays (built once per process)."""
     _, nodes, _, _ = V._load()

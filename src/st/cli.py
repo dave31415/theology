@@ -18,14 +18,16 @@ from typer.core import TyperGroup
 from st import catalog, conversation, licence, topic_cache
 from st import rerank as R
 from st import topics as T
-from st.bible import DEFAULT, DISPLAY, LXX, VERSIONS, lxx_psalm, omitted, parse
+from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
 from st.errors import StError
 from st.fetch import _sha
 from st.fetch import fetch as fetch_texts
-from st.index import passages
+from st.index import people as people_index
+from st.index import places as place_index
 from st.index import query as Q
 from st.index import vectors as V
 from st.index.build import build
+from st.index.scripture import omitted
 from st.ingest.run import ingest as ingest_works
 from st.ingest.run import registry
 from st.paths import ROOT
@@ -176,7 +178,7 @@ def _topic_text(t, works, category, tag, k, threshold, out: list[str]) -> bool:
         return not failed
     db = Q.connect()
     cat_of = {w["id"]: w["category"] for w in Q.works(db)}
-    rank = {c: i for i, c in enumerate(Q.CATEGORY_ORDER)}
+    rank = {c: i for i, c in enumerate(catalog.category_order())}
     shelves: dict[str, list] = {}
     for h, p in pairs:
         shelves.setdefault(cat_of.get(h.work_id, "?"), []).append((h, p))
@@ -350,7 +352,7 @@ def sources(nodes: list[str] = typer.Argument(..., help="Node IDs")):
 
 
 def _versions(v: Optional[str]) -> list[str]:
-    ids = [x for x, *_ in VERSIONS]
+    ids = [x for x, *_ in versions()]
     if not v:
         return DEFAULT
     if v == "all":
@@ -369,7 +371,7 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
                                                      "(default kjv,asv,bsb)"),
           max_verses: int = typer.Option(40, "--max-verses", "-m")):
     """Look up a Bible passage in one or more public-domain versions."""
-    labels = {v: lab for v, _, lab, _ in VERSIONS}
+    labels = {v: lab for v, _, lab, _ in versions()}
     try:
         refs = parse(ref)
     except ValueError as e:
@@ -415,7 +417,7 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
     except ValueError as e:
         raise SystemExit(str(e))
     db = Q.connect()
-    rows = passages.listing(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
+    rows = Q.passage_listing(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
     if not rows:
         typer.echo(f"No commentary or sermon in the library is on {ref}. "
                    f"Try `st search \"{ref}\" -c all` for passages that cite it.")
@@ -441,7 +443,7 @@ def bible_search(query: str,
                                                        help="Comma-separated versions, or 'all'"),
                  k: int = typer.Option(10, "--k", "-k")):
     """Find verses by their words, e.g. to identify a quotation an author gives without a reference."""
-    labels = {v: lab for v, _, lab, _ in VERSIONS}
+    labels = {v: lab for v, _, lab, _ in versions()}
     rows = Q.bible_search(Q.connect(), query, _versions(version), k)
     if not rows:
         typer.echo("No matches.")
@@ -452,15 +454,14 @@ def bible_search(query: str,
 @app.command()
 def bibles():
     """List the Bible versions available to `st verse`."""
-    for v, _, lab, note in VERSIONS:
+    for v, _, lab, note in versions():
         typer.echo(f"- **{v}** — {lab}{' (default)' if v in DEFAULT else ''}: {note}")
 
 
 def _where(p: dict) -> str:
-    from st.index.places import certainty  # noqa: PLC0415
     if p["lon"] is None:
         return "not located"
-    c = certainty(p["score"])
+    c = place_index.certainty(p["score"])
     site = f" at {p['site']}" if p["site"] and p["site"] != p["name"] else ""
     return f"{c}{site} ({p['lat']:.3f}, {p['lon']:.3f})"
 
@@ -469,31 +470,28 @@ def _where(p: dict) -> str:
 def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"')):
     """Places named in a passage, with where each is thought to be and how certain that is
     (OpenBible.info). Use the IDs with `st place`, or in a ```map block in an answer."""
-    from st.bible import parse  # noqa: PLC0415
-    from st.index import places as P  # noqa: PLC0415
     try:
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    rows = P.for_refs(Q.connect(), refs)
+    rows = place_index.for_refs(Q.connect(), refs)
     if not rows:
         typer.echo(f"No places are named in {ref}.")
         return
     for p in rows:
         vs = ", ".join(f"{c}:{v}" for c, v in p["here"][:6]) + (" …" if len(p["here"]) > 6 else "")
         typer.echo(f"- `{p['id']}` {p['name']} ({p['kind']}) — {_where(p)} · v. {vs}")
-    typer.echo(f"\n{P.CREDIT}")
+    typer.echo(f"\n{place_index.CREDIT}")
 
 
 @app.command()
 def place(name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
     """One place: where it is thought to be, the other proposals, the verses that name it and
     its entries in the Bible dictionaries."""
-    from st.index import places as P  # noqa: PLC0415
     db = Q.connect()
-    p = P.get(db, name)
+    p = place_index.get(db, name)
     if not p:
-        found = P.search(db, name)
+        found = place_index.search(db, name)
         if len(found) != 1 and not (found and found[0]["name"].lower() == name.lower()
                                     and (len(found) == 1 or found[1]["name"].lower() != name.lower())):
             if not found:
@@ -502,17 +500,17 @@ def place(name: str = typer.Argument(..., help="A place ID from `st places`, or 
             for f in found:
                 typer.echo(f"- `{f['id']}` {f['name']} ({f['kind']}, {f['verses']} verses) — {_where(f)}")
             return
-        p = P.get(db, found[0]["id"])
+        p = place_index.get(db, found[0]["id"])
     typer.echo(f"# {p['name']} (`{p['id']}`, {p['kind']})\n")
     typer.echo(f"Location: {_where(p)}" + (f", to about {p['precision_m']:,} m" if p["precision_m"] else ""))
     for a in p["alternatives"]:
-        typer.echo(f"- also proposed: {a['site']} ({P.certainty(a['score'])}; {a['lat']:.3f}, {a['lon']:.3f})")
-    refs = [P.ref_text(*r) for r in p["refs"]]
+        typer.echo(f"- also proposed: {a['site']} ({place_index.certainty(a['score'])}; {a['lat']:.3f}, {a['lon']:.3f})")
+    refs = [place_index.ref_text(*r) for r in p["refs"]]
     typer.echo(f"\nNamed in {len(refs)} verse{'s' if len(refs) != 1 else ''}: " + "; ".join(refs[:40])
                + (f"; … ({len(refs) - 40} more)" if len(refs) > 40 else ""))
     if p["dictionary"]:
         typer.echo("\nDictionary entries: " + ", ".join(f"`{d['id']}`" for d in p["dictionary"]))
-    typer.echo(f"\n{P.CREDIT}")
+    typer.echo(f"\n{place_index.CREDIT}")
 
 
 def _who(p: dict) -> str:
@@ -524,32 +522,29 @@ def _who(p: dict) -> str:
 def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"')):
     """People named in a passage (Theographic). Use the IDs with `st person`, or in a ```family
     block in an answer."""
-    from st.bible import parse  # noqa: PLC0415
-    from st.index import people as P  # noqa: PLC0415
     try:
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    rows = P.in_passage(Q.connect(), refs)
+    rows = people_index.in_passage(Q.connect(), refs)
     if not rows:
         typer.echo(f"No people are named in {ref}.")
         return
     for p in rows:
         vs = ", ".join(f"{c}:{v}" for c, v in p["here"][:6]) + (" …" if len(p["here"]) > 6 else "")
         typer.echo(f"- {_who(p)} · v. {vs}")
-    typer.echo(f"\n{P.CREDIT}")
+    typer.echo(f"\n{people_index.CREDIT}")
 
 
 @app.command()
 def person(name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
     """One person and their family: parents, spouses, children (by their mother or father),
     siblings full and half, each link with the verses for it and any note on a disputed reading."""
-    from st.index import people as P  # noqa: PLC0415
     db = Q.connect()
-    p = P.get(db, name)
+    p = people_index.get(db, name)
     if not p:
         want = name.strip().lower()
-        found = [x for x in P.search(db, name, 20) if want in P.names_of(x)] or P.search(db, name)
+        found = [x for x in people_index.search(db, name, 20) if want in people_index.names_of(x)] or people_index.search(db, name)
         found.sort(key=lambda x: -x["verses"])
         if not found:
             raise SystemExit(f"No person called {name!r}.")
@@ -559,7 +554,7 @@ def person(name: str = typer.Argument(..., help="A person ID from `st people`, o
                 typer.echo(f"- {_who(f)}")
             return
         p = found[0]
-    f = P.family(db, p["id"])
+    f = people_index.family(db, p["id"])
     typer.echo(f"# {_who(f)}\n")
 
     def line(r: dict, extra: str = "") -> str:
@@ -580,7 +575,7 @@ def person(name: str = typer.Argument(..., help="A person ID from `st people`, o
             line(r, kind[r["half"]] + (f" (through {', '.join(f['names'][v] for v in r['via'])})"
                                        if r["via"] and not r["link"]["refs"] else ""))
             for r in f["siblings"]))
-    typer.echo(f"\n{P.CREDIT}")
+    typer.echo(f"\n{people_index.CREDIT}")
 
 
 LOG_KINDS = ["slow-lookup", "user-unhappy", "author-missed", "tool-gap", "repeated-procedure", "data-problem"]
@@ -610,7 +605,7 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
 def server():
     """Run the lookup service: st commands are handed to it and start warm (st.server). Theo
     starts one itself; run this for terminal study mode, or leave it out (commands still work)."""
-    serve()
+    serve(app)
 
 
 @app.command("save-conversation", hidden=True)

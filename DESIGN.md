@@ -869,7 +869,7 @@ Theo UI
     book marked unavailable ("the TR has only the New Testament") instead of failing; the
     "omitted, shown from the KJV" note only for English Bibles (not KJV English inside the
     SBLGNT); and the SBLGNT's CC BY credit line.
-  - **Skip missing books when scrolling:** `st.bible.chapter`'s prev/next only look at the next
+  - **Skip missing books when scrolling:** `st.index.scripture.chapter`'s prev/next only look at the next
     book, so a gap ends the scroll (the LXX here lacks Nehemiah, Esther and Daniel: Ezra has no
     "next").
   - **Harder (own numbering): Hebrew WLC and Greek LXX.** The WLC has Malachi 3:19–24 (no

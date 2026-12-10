@@ -1,7 +1,8 @@
-"""Public-domain Bibles in texts/bibles/*.json: references, lookup and search.
+"""Bible references (parsing, book names) and the public-domain Bibles in texts/bibles/.
 
 Sources and licences: texts/bibles/README.md. The verses are loaded into data/theology.db
-by `st index`, as the tables `verses` and `verses_fts`.
+by `st index`, as the tables `verses` and `verses_fts`; reading them back is st.index.scripture
+and st.index.query.
 """
 
 from __future__ import annotations
@@ -9,11 +10,10 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from st import catalog
-from st.errors import NotFound
-from st.index import query as Q
 from st.paths import TEXTS
 
 BIBLES_DIR = TEXTS / "bibles"
@@ -22,7 +22,9 @@ BIBLES_DIR = TEXTS / "bibles"
 _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgnt", "lxx", "lxx_en"]
 
 
-def _versions():
+@lru_cache(maxsize=1)
+def versions() -> list[tuple[str, str, str, str]]:
+    """The Bibles, in display order: (id, file under texts/bibles/, label, note)."""
     out = []
     for vid in _ORDER:
         e = catalog.bible(vid)
@@ -30,7 +32,6 @@ def _versions():
     return out
 
 
-VERSIONS = _versions()
 LXX = {"lxx", "lxx_en"}
 
 # USFM book codes (eBible), in the same canonical order as BOOKS
@@ -88,11 +89,14 @@ def _key(s: str) -> str:
     return " ".join(s.split())
 
 
-_ALIASES: dict[str, str] = {}
-for _name, _abbrs in BOOKS:
-    for _a in [_name, DISPLAY[_name], *_abbrs]:
-        _ALIASES[_key(_a)] = _name
-_ALIASES["jud"] = "Judges"      # ambiguous with Jude; "Jude" itself still resolves to Jude
+def _aliases() -> dict[str, str]:
+    """Every name and abbreviation of a book, normalized → the book."""
+    out = {_key(a): name for name, abbrs in BOOKS for a in [name, DISPLAY[name], *abbrs]}
+    out["jud"] = "Judges"       # ambiguous with Jude; "Jude" itself still resolves to Jude
+    return out
+
+
+_ALIASES = _aliases()
 
 
 def book_name(s: str) -> str | None:
@@ -170,12 +174,15 @@ def parse(ref: str) -> list[Ref]:  # noqa: C901
 
 # Forgiving lookup for a reference typed into the reader (resolve): spelling and spacing are
 # repaired here, never in parse(), which also decides what in an answer is linked as Scripture.
-_FULL: dict[str, str] = {}
-for _name, _ in BOOKS:
-    for _a in (_name, DISPLAY[_name], "Psalms" if _name == "Psalms" else _name):
-        _FULL[_key(_a)] = _name
-_FULL[_key("Revelation")] = "Revelation of John"
-_FULL[_key("Song of Songs")] = "Song of Solomon"
+def _full_names() -> dict[str, str]:
+    """Each book's full names, normalized → the book."""
+    out = {_key(a): name for name, _ in BOOKS for a in (name, DISPLAY[name])}
+    out[_key("Revelation")] = "Revelation of John"
+    out[_key("Song of Songs")] = "Song of Solomon"
+    return out
+
+
+_FULL = _full_names()
 ONE_CHAPTER = {"Obadiah", "Philemon", "II John", "III John", "Jude"}
 _TYPED = re.compile(r"^\s*((?:[123]\s*)?[a-z][a-z .']*?)\s*(\d.*)?$", re.I)
 
@@ -287,14 +294,14 @@ def lxx_psalm(ch: int, v: int | None = None) -> int:
 
 
 def load(version: str) -> dict:
-    file = next(f for v, f, _, _ in VERSIONS if v == version)
+    file = next(f for v, f, _, _ in versions() if v == version)
     return json.loads((BIBLES_DIR / file).read_text(encoding="utf-8"))
 
 
 def verse_rows():
     """(version, book_ord, book, chapter, verse, text) for every verse of every version."""
     order = {name: i for i, (name, _) in enumerate(BOOKS, 1)}
-    for vid, file, _, _ in VERSIONS:
+    for vid, file, _, _ in versions():
         if not (BIBLES_DIR / file).exists():
             continue
         if file.endswith(".txt"):
@@ -308,67 +315,3 @@ def verse_rows():
                     text = " ".join(v["text"].split())
                     if text:
                         yield vid, order[b["name"]], b["name"], c["chapter"], v["verse"], text
-
-
-# Bibles translated from the modern critical text, numbered like the KJV: where they lack a KJV
-# verse, it's one the earliest manuscripts don't have (Acts 8:37, Matt. 17:21…), not a numbering
-# difference, so it can be shown from the KJV with a note. (Not WEB or Geneva: their gaps include
-# verses numbered differently.)
-OMITS = {"asv", "rv", "bsb"}
-
-
-def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
-    """KJV verses in `ref` that `version` leaves out, as (chapter, verse, KJV text); [] for a
-    Bible not in OMITS."""
-    if version not in OMITS:
-        return []
-    have = {(r["chapter"], r["verse"]) for r in Q.verses(db, ref, version)}
-    return [(r["chapter"], r["verse"], r["text"]) for r in Q.verses(db, ref, "kjv")
-            if (r["chapter"], r["verse"]) not in have]
-
-
-def outline(db, version: str = "kjv") -> list[dict]:
-    """The books this Bible has, in canonical order, each with the number of verses in each of its
-    chapters (the highest verse number, so a verse the Bible leaves out still counts), for the
-    reader's book, chapter and verse pickers. ValueError for an unknown version."""
-    if version not in {v for v, *_ in VERSIONS}:
-        raise ValueError(f"Unknown version: {version}")
-    names = [n for n, _ in BOOKS]
-    chapters: dict[int, dict[int, int]] = {}
-    for o, c, v in db.execute("SELECT book_ord, chapter, MAX(verse) FROM verses WHERE version=? "
-                              "GROUP BY book_ord, chapter", (version,)):
-        if 1 <= o <= len(names):
-            chapters.setdefault(o, {})[c] = v
-    return [{"name": DISPLAY[names[o - 1]], "ord": o, "testament": "ot" if o <= 39 else "nt",
-             "verses": [chs.get(c, 0) for c in range(1, max(chs) + 1)]}
-            for o, chs in sorted(chapters.items())]
-
-
-def chapter(db, ref: str, version: str = "kjv") -> dict:
-    """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
-    and after it (across book boundaries) for paging. ValueError for an unknown version or a
-    reference that can't be read; NotFound if this Bible lacks the chapter."""
-    if version not in {v for v, *_ in VERSIONS}:
-        raise ValueError(f"Unknown version: {version}")
-    refs = parse(ref)
-    book, ch = refs[0].book, refs[0].ch1
-    rows = Q.verses(db, Ref(book, ch, None, ch, None), version)
-    if not rows:
-        raise NotFound(f"{DISPLAY[book]} {ch} isn't in this Bible")
-    gaps = omitted(db, Ref(book, ch, None, ch, None), version)
-    highlight = sorted({r["verse"] for x in refs for r in Q.verses(db, x, version)
-                        if x.v1 is not None and r["chapter"] == ch}
-                       | {v for x in refs for c, v, _ in omitted(db, x, version) if x.v1 is not None and c == ch})
-    names = [n for n, _ in BOOKS]
-    last = {o: m for o, m in db.execute("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
-                                        "GROUP BY book_ord", (version,))}
-    i = names.index(book)
-
-    def chapter_ref(bi: int, c: int) -> str | None:
-        return f"{DISPLAY[names[bi]]} {c}" if 0 <= bi < len(names) and (bi + 1) in last else None
-    prev = chapter_ref(i, ch - 1) if ch > 1 else (chapter_ref(i - 1, last.get(i, 0)) if i > 0 else None)
-    nxt = chapter_ref(i, ch + 1) if ch < last.get(i + 1, 0) else (chapter_ref(i + 1, 1) if i + 1 < len(names) else None)
-    return {"ref": str(refs[0]) if len(refs) == 1 else ref, "book": DISPLAY[book], "chapter": ch,
-            "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
-            "omitted": [{"n": v, "kjv": text} for _, v, text in gaps],
-            "highlight": highlight, "prev": prev, "next": nxt}

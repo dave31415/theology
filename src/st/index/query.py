@@ -79,9 +79,6 @@ def path_str(db, node_id: str) -> str:
     return " › ".join(r["heading"] for r in ancestors(db, node_id))
 
 
-CATEGORY_ORDER = _catalog.category_order()
-
-
 def _refs(q: str):
     """The query as Bible references, or None if it isn't one ('1 John 5:1', 'Ps 70')."""
     if not re.search(r"\d", q):
@@ -240,7 +237,7 @@ def subtree(db, node_id: str):
 
 def works(db):
     rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
-    rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
+    rank = {c: i for i, c in enumerate(_catalog.category_order())}
     return sorted(rows, key=lambda r: rank.get(r["category"], len(rank)))
 
 
@@ -312,3 +309,14 @@ def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words
                 excerpt = " ".join(words_)
             out.append((r["id"], start_page, excerpt))
     return total, out
+
+
+def passage_listing(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[dict]:
+    """passages.on(), as plain records with each node's citation and size: what `st commentary` and the
+    Bible reader's "On this passage" show."""
+    out = []
+    for r in passages.on(db, refs, kinds):
+        out.append({"id": r["node_id"], "work_id": r["work_id"], "kind": r["kind"], "author": r["author"],
+                    "work": r["work_title"], "span": r["span"], "cite": cite(db, r["node_id"]),
+                    "words": get(db, r["node_id"])["total_words"]})
+    return out

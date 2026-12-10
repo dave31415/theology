@@ -148,7 +148,7 @@ Other?:
       (fixed wording in `study/reader.yaml` `bibles`; authors' and confessions' quotations stay in
       their own Bible) and the one the Bible reader opens in (`BibleContext`; the reader has its
       own KJV/BSB switch). Verses the BSB leaves out (Acts 8:37…) are shown from the KJV with a
-      note (`st.bible.omitted`, also in `st verse`).
+      note (`st.index.scripture.omitted`, also in `st verse`).
   - **Settings used:** each answer lists the settings it was asked with, closed by default; saved
     conversations keep them per question (`conversations/.settings.json`, written by the Stop hook
     from THEO_SETTINGS).
@@ -209,7 +209,7 @@ Other?:
     - "On this passage" lists the commentaries and sermons on the verses.
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
       is written until it's clicked; then `theo/summaries.py` gathers the chapter's commentary
-      sections (`passages.listing`; each commentator a share of 45,000 words), and one call to
+      sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to
       `config.NOTES_MODEL` (Sonnet), no tools, writes study-Bible-style notes from them only,
       naming whose point each note is. It streams into the side panel's Commentary section
       (`summary:<chapter>`, `SummaryView.tsx`) and is kept in `app.db` (`summaries`) for

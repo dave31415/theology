@@ -32,6 +32,7 @@ def api_key() -> str:
 
 def client(**kw):
     try:
+        # Here, not at the top: slow to import, only needed to ask Jev, and it may not be installed.
         from typesafe_sdk import TypeSafeClient  # noqa: PLC0415
     except ImportError:
         raise NotReady("TypeSafe SDK not installed: run `uv sync`") from None

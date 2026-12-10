@@ -23,7 +23,7 @@ async def supervise() -> None:
     proc: asyncio.subprocess.Process | None = None
     try:
         while True:
-            proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "st.server")
+            proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "st.client", "server")
             code = await proc.wait()
             log.error("lookup service stopped (exit %s); restarting in %.0fs", code, RESTART_AFTER)
             await asyncio.sleep(RESTART_AFTER)

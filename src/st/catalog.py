@@ -70,10 +70,15 @@ class Shelf:
 
 
 @lru_cache(maxsize=1)
+def _document() -> dict:
+    """catalog.yaml, read once: parsing it takes about a tenth of a second."""
+    return yaml.safe_load(CATALOG.read_text())
+
+
+@lru_cache(maxsize=1)
 def shelves() -> list[Shelf]:
     """The shelves in display order (catalog.yaml `shelves:`)."""
-    d = yaml.safe_load(CATALOG.read_text())
-    return [Shelf(**s) for s in d.get("shelves", [])]
+    return [Shelf(**s) for s in _document().get("shelves", [])]
 
 
 def category_order() -> list[str]:
@@ -90,7 +95,7 @@ def category_name(category: str) -> str:
 def _load() -> tuple[dict[str, Entry], dict[str, Entry], list[File]]:
     """(works, bibles, support files). Work IDs and Bible version IDs are separate namespaces:
     `wlc` is both the Westminster Larger Catechism and the Westminster Leningrad Codex."""
-    d = yaml.safe_load(CATALOG.read_text())
+    d = _document()
     works, bibles_ = {}, {}
     for w in d["works"]:
         w = dict(w)
