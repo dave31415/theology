@@ -11,7 +11,7 @@ class Database:
     """One SQLite database, kept in one file. connect() opens it; the first time, it makes the
     tables and any column a table has gained since the file was made.
 
-    schema: the .sql file here that defines the tables (each statement safe to repeat).
+    schema: the name of the .sql file beside this module that defines the tables (each statement safe to repeat).
     added: {table: {column: definition}}, columns added to a table since it was first made.
     seed: (sql, args) statements run once after that. rows: give rows as sqlite3.Row."""
 
@@ -36,7 +36,7 @@ class Database:
 
     def _prepare(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tables = (Path(__file__).parent / f"{self.schema}.sql").read_text(encoding="utf-8")
+        tables = (Path(__file__).parent / self.schema).read_text(encoding="utf-8")
         with self._open() as db:
             db.executescript(tables)
             for table, columns in self.added.items():

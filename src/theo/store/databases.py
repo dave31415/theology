@@ -45,18 +45,29 @@ CACHE_ADDED = {"responses": {"chat": "TEXT", "conversation": "TEXT"}}   # before
 
 
 def _app(data_dir: Path) -> AppDb:
+    full_path = data_dir / "app.db"
+    schema = "app.sql"
+    columns_added = APP_ADDED
     # when answer settings moved from the browser to the account (2026-12): an older account
     # takes its browser's settings once (adopts_browser_prefs); a newer one starts from the defaults
-    prefs_since = ("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)", (datetime.now(timezone.utc).isoformat(),))
-    return AppDb(Database(data_dir / "app.db", "app", APP_ADDED, seed=(prefs_since,), rows=True))
+    prefs_since = ("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)",
+                   (datetime.now(timezone.utc).isoformat(),))
+
+    return AppDb(Database(full_path, schema, columns_added, seed=(prefs_since,), rows=True))
 
 
 def _usage(data_dir: Path) -> UsageDb:
-    return UsageDb(Database(data_dir / "usage.db", "usage", USAGE_ADDED))
+    full_path = data_dir / "usage.db"
+    schema = "usage.sql"
+    columns_added = USAGE_ADDED
+    return UsageDb(Database(full_path, schema, columns_added))
 
 
 def _cache(data_dir: Path) -> CacheDb:
-    return CacheDb(Database(data_dir / "llm_cache.db", "llm_cache", CACHE_ADDED))
+    full_path = data_dir / "llm_cache.db"
+    schema = "llm_cache.sql"
+    columns_added = CACHE_ADDED
+    return CacheDb(Database(full_path, schema, columns_added))
 
 
 def open_databases(data_dir: Path) -> Databases:
