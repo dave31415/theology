@@ -1,4 +1,5 @@
-"""The Bibles: verse, commentary (what is written on a passage), bible-search, bibles."""
+"""The Bibles: verse, commentary (what is written on a passage), intros (on a whole book),
+bible-search, bibles."""
 
 from __future__ import annotations
 
@@ -7,7 +8,7 @@ from typing import Optional
 
 import typer
 
-from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
+from st.bible import DEFAULT, DISPLAY, LXX, book_name, lxx_psalm, parse, versions
 from st.index import query as Q
 from st.index.scripture import omitted
 from st.cli.app import _db, _size, app
@@ -99,6 +100,28 @@ def commentary(ctx: typer.Context,
     hidden = len(rows) - sum(per.values())
     if hidden:
         typer.echo(f"\n[{hidden} more; use -k to show more per work]")
+
+
+@app.command()
+def intros(ctx: typer.Context,
+           book: str = typer.Argument(..., help='A book of the Bible, e.g. "Romans", "1 Cor", "Psalms"')):
+    """The library's introductions to a book of the Bible: the commentators' prefaces, Arguments
+    and Introductions to it, the Bible dictionaries' entries on it, and JFB's sections of it."""
+    name = book_name(book)
+    if not name:
+        raise SystemExit(f"Not a book of the Bible: {book!r}")
+    found = Q.book_introductions(_db(ctx), name)
+    typer.echo(f"# Introductions to {DISPLAY[name] if name != 'Psalms' else name}")
+    for key, label in (("intros", "Commentaries"), ("dictionary", "Bible dictionaries")):
+        typer.echo(f"\n## {label}")
+        for r in found[key]:
+            typer.echo(f"- `{r['id']}` ({_size(r['words'])}) — {r['cite']}")
+        if not found[key]:
+            typer.echo("(none in the library)")
+    if found["sections"]:
+        typer.echo(f"\n## JFB's sections ({len(found['sections'])})")
+        for span, title in found["sections"]:
+            typer.echo(f"- {span} · {title}")
 
 
 @app.command("bible-search")

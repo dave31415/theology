@@ -1,0 +1,21 @@
+# Introductions to Bible books that st.index.passages.book_intros can't find by its rule (what
+# comes before a commentary's first chapter on the book), by book (st.bible.BOOKS names).
+# They are added after the ones it finds. Used by `st intros` and Theo's book introductions.
+
+Matthew:
+  add:
+  - barnes_nt.x3          # Barnes, "Preface to the Gospel according to Matthew" (his only one, before the NT)
+
+Ephesians:
+  add:
+  - hodge_ephesians.x2.x2 # Hodge, Introduction (under "Prefatory Material", not before his chapter 1)
+
+Hebrews:
+  add:                    # Westcott's chapters aren't in the passage index, so his work isn't found
+  - westcott_hebrews.x2   # Introduction: Title
+  - westcott_hebrews.x3   # Introduction: Position
+  - westcott_hebrews.x5   # Introduction: Destination
+  - westcott_hebrews.x6   # Introduction: Date
+  - westcott_hebrews.x7   # Introduction: The Place of Writing
+  - westcott_hebrews.x9   # Introduction: The Plan
+  - westcott_hebrews.x11  # Introduction: History and Authorship of the Epistle

@@ -85,6 +85,9 @@ CASES: dict[str, list[str]] = {
     "commentary-no-sermons": ["commentary", "Rom 8:28", "--no-sermons"],
     "commentary-none": ["commentary", "Gen 1:1"],
     "commentary-bad-reference": ["commentary", "Hezekiah 3:1"],
+    "intros": ["intros", "Rom"],
+    "intros-none": ["intros", "Genesis"],
+    "intros-not-a-book": ["intros", "Hezekiah"],
     # places and people
     "places": ["places", "Luke 24"],
     "places-verses": ["places", "Acts 16:6-12"],

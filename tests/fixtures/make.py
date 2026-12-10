@@ -28,8 +28,12 @@ KEEP = {
     "hc": ["hc.ld1", "hc.ld2"],                                 # confessional (Lord's Days)
     "creeds": ["creeds.apostles", "creeds.nicene"],             # confession shelf, unnumbered
     "wsc1647": ["wsc1647.q1", "wsc1647.q33"],                   # a public-domain alternative (to wsc)
-    "calvin_romans": ["calvin_romans.ch8.x9"],                  # commentary sections on verses
-    "henry_nt": ["henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
+    "calvin_romans": ["calvin_romans.x2", "calvin_romans.x4",   # a translator's preface; the Argument
+                      "calvin_romans.ch8.x9"],                  # commentary sections on verses
+    "henry_nt": ["henry_nt.x4.x1",                              # a book's introduction
+                 "henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
+    "jfb": ["jfb.x11.x6.x1", "jfb.x11.x6.ch1.v2", "jfb.x11.x6.ch3.v22"],  # sections headed "Ro 1:1-17. …"
+    "easton": ["easton.r.romans_epistle_to_the"],  # a dictionary's entry on a book
     "spurgeon_mtp": ["spurgeon_mtp.v3.s159"],                   # a sermon on Romans 8:28
 }
 BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],

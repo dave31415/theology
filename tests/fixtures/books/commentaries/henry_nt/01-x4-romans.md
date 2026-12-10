@@ -1,6 +1,27 @@
 # Romans {#henry_nt.x4}
 <!-- node {"level": "Book", "number": "", "title": "Romans", "pages": ["1", "363"]} -->
 
+## Introduction {#henry_nt.x4.x1}
+<!-- node {"level": "Chapter", "number": "", "title": "Introduction", "pages": ["1", "363"]} -->
+
+**Romans**
+
+Completed by John Evans.
+
+<!-- p.363 -->
+
+AN
+
+**Exposition,**
+
+**W I T H P R a C T I C a L O B S E R V a T I O N S,**
+
+**Of the Epistle of St. Paul to**
+
+**T H E R O M a N S**
+
+If we may compare scripture with scripture, and take the opinion of some devout and pious persons, in the Old Testament David's Psalms, and in the New Testament Paul's Epistles, are stars of the first magnitude, that differ from the other stars in glory. The whole scripture is indeed an epistle from heaven to earth: but in it we have upon record several particular epistles, more of Paul's than of any other,
+
 ## Chapter VIII {#henry_nt.x4.ch8}
 <!-- node {"level": "Chapter", "number": "Chapter VIII", "title": "", "pages": ["363", "363"]} -->
 
