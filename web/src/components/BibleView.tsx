@@ -1,6 +1,7 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
 // across books, and what the library has on the passage (commentaries and sermons).
 import { useContext, useEffect, useRef, useState } from "react";
+import { getChapterNames, type ChapterNames as ChapterNamesData } from "../api";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 
 export type Chapter = {
@@ -70,6 +71,60 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** Everyone and everywhere a chapter names, each opening their page in the side panel. */
+export function ChapterNames({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+  const [names, setNames] = useState<ChapterNamesData | null>(null);
+  useEffect(() => {
+    let live = true;
+    setNames(null);
+    getChapterNames(passage)
+      .then((d) => live && setNames(d))
+      .catch(() => live && setNames({ people: [], places: [], credits: [] }));
+    return () => {
+      live = false;
+    };
+  }, [passage]);
+  if (!names) return null;
+  const none = !names.people.length && !names.places.length;
+  return (
+    <div className="on-passage chapter-names">
+      <div className="on-passage-head">People and places in {passage}</div>
+      {none && <p className="muted small">{passage} names no one and nowhere.</p>}
+      {names.people.length > 0 && (
+        <>
+          <div className="on-passage-kind">People</div>
+          <p className="names-row">
+            {names.people.map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && " · "}
+                <button className="link-btn" onClick={() => onOpen(`person:${p.id}`)}>
+                  {p.title}
+                </button>
+              </span>
+            ))}
+          </p>
+        </>
+      )}
+      {names.places.length > 0 && (
+        <>
+          <div className="on-passage-kind">Places</div>
+          <p className="names-row">
+            {names.places.map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && " · "}
+                <button className="link-btn" onClick={() => onOpen(`place:${p.id}`)}>
+                  {p.name}
+                </button>
+              </span>
+            ))}
+          </p>
+        </>
+      )}
+      {!none && <p className="muted small">{names.credits.join(". ")}.</p>}
     </div>
   );
 }

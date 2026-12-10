@@ -223,6 +223,7 @@ def place_page(place_id: str, version: str = "kjv", user: User = Depends(current
         page = None
     if not page:
         raise HTTPException(404, f"No place {place_id!r}")
+    page["people_credit"] = people.CREDIT
     return page
 
 

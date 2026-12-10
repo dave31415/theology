@@ -9,8 +9,8 @@
 //   are solid markers, probable ones lighter, and possible or uncertain ones hollow. A place the
 //   block gives a symbol (`star:` …) is drawn with it instead of a dot, with a legend for meanings;
 // - a route joins its places in order;
-// - in the side panel, choosing a place shows its other proposed sites on the map, every verse
-//   naming it and its Bible dictionary entries.
+// - in the side panel, choosing a place shows its other proposed sites on the map and a short
+//   summary, with "Open the place page" (PlaceView: its verses, dictionary entries and people).
 // Leaflet is loaded only with this component (it is always loaded lazily).
 import type { Feature, FeatureCollection, Point } from "geojson";
 import L from "leaflet";
@@ -293,30 +293,12 @@ export default function MapView({
               Also proposed: {detail.alternatives.map((a) => `${a.site} (${a.certainty})`).join("; ")}.
             </p>
           )}
-          {detail.dictionary.length > 0 && (
-            <p className="small">
-              In the dictionaries:{" "}
-              {detail.dictionary.map((d, i) => (
-                <span key={d.id}>
-                  {i > 0 && ", "}
-                  <button className="link-btn" onClick={() => onOpen(d.id)}>
-                    {d.name}
-                  </button>
-                </span>
-              ))}
-            </p>
-          )}
-          <p className="small place-refs">
-            Named in {detail.refs.length} verse{detail.refs.length === 1 ? "" : "s"}:{" "}
-            {detail.refs.slice(0, 60).map((r, i) => (
-              <span key={r}>
-                {i > 0 && "; "}
-                <button className="link-btn" onClick={() => onOpen(`bible:${r}`)}>
-                  {r}
-                </button>
-              </span>
-            ))}
-            {detail.refs.length > 60 && ` … and ${detail.refs.length - 60} more`}
+          <p className="small">
+            Named in {detail.refs.length} verse{detail.refs.length === 1 ? "" : "s"}
+            {detail.dictionary.length > 0 && `; in ${detail.dictionary.map((d) => d.name).join(", ")}`}.{" "}
+            <button className="link-btn" onClick={() => onOpen(`place:${detail.id}`)}>
+              Open the place page
+            </button>
           </p>
         </div>
       )}

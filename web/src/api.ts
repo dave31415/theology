@@ -747,3 +747,87 @@ export async function getFamily(who: string): Promise<Family> {
 export async function searchPeople(q: string): Promise<BiblePerson[]> {
   return (await json<{ people: BiblePerson[] }>(await fetch(`/api/people?${new URLSearchParams({ q })}`))).people;
 }
+
+// ---- Person and place pages (st.index.people.page, st.index.places.page) ----
+
+/** A page's Verses: every verse grouped by book ("13:1–3"), and the first few in full. Not
+ *  `listed` for God, Jesus and the Holy Spirit: only the count and span. */
+export interface VerseList {
+  count: number;
+  span: string; // "Acts 4 – Colossians 4"
+  listed: boolean;
+  groups: { book: string; refs: string[]; count: number }[];
+  shown: { ref: string; book: string; text: string }[];
+}
+
+export interface DictionaryEntry {
+  id: string; // a node ID, opened in the side panel
+  work_id: string;
+  name: string; // "Easton"
+  title: string;
+}
+
+/** Hitchcock's meaning of the name (1869). */
+export interface NameMeaning {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface PersonPage {
+  id: string;
+  name: string;
+  title: string;
+  aka: string[];
+  gender: string;
+  verses: number;
+  divine: boolean;
+  namesakes: number; // others who go by the name: a dictionary entry may be about one of them
+  dictionary: DictionaryEntry[];
+  meanings: NameMeaning[];
+  family: boolean;
+  places: (Omit<MapPlace, "here"> & { together: number })[];
+  verse_list: VerseList;
+  credit: string;
+  places_credit: string;
+}
+
+export interface PlacePage extends Omit<PlaceDetail, "refs" | "dictionary"> {
+  dictionary: DictionaryEntry[];
+  meanings: NameMeaning[];
+  people: { id: string; title: string; verses: number; together: number }[];
+  verse_list: VerseList;
+  people_credit: string;
+}
+
+export async function getPersonPage(id: string, version: string): Promise<PersonPage> {
+  return json(await fetch(`/api/person/${encodeURIComponent(id)}/page?${new URLSearchParams({ version })}`));
+}
+
+export async function getPlacePage(id: string, version: string): Promise<PlacePage> {
+  return json(await fetch(`/api/place/${encodeURIComponent(id)}/page?${new URLSearchParams({ version })}`));
+}
+
+/** Everyone and everywhere a chapter names, for the reader's People and places. */
+export interface ChapterNames {
+  people: { id: string; title: string; verses: number; here: number }[];
+  places: { id: string; name: string; kind: string; located: boolean; here: number }[];
+  credits: string[];
+}
+
+export async function getChapterNames(ref: string): Promise<ChapterNames> {
+  return json(await fetch(`/api/chapter-names?${new URLSearchParams({ ref })}`));
+}
+
+/** A person or a place found by name, for the side panel's search. */
+export interface FoundName {
+  kind: "person" | "place";
+  id: string;
+  name: string;
+  verses: number;
+  what?: string; // a place's kind
+}
+
+export async function searchNames(q: string): Promise<FoundName[]> {
+  return (await json<{ names: FoundName[] }>(await fetch(`/api/names?${new URLSearchParams({ q })}`))).names;
+}

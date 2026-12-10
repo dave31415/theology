@@ -20,7 +20,7 @@ import { loadBooks } from "./scripture";
 import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
 import { fromSaved, terseNote, terseText } from "./saved";
-import { EMPTY_PANEL, SidePanel, openInPanel, type PanelState } from "./components/SidePanel";
+import { EMPTY_PANEL, SidePanel, openInPanel, panelHasContent, type PanelState } from "./components/SidePanel";
 import { Sidebar } from "./components/Sidebar";
 import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
@@ -401,7 +401,7 @@ export default function App() {
     <SourcesContext.Provider value={settings.sources}>
     <BibleContext.Provider value={settings.answer.bible}>
       <div
-        className={`app ${panel.passage || panel.bible || panel.commentary || panel.map || panel.family ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
+        className={`app ${panelHasContent(panel) ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
         style={{ "--pane": panelColumn(panelWidth) } as CSSProperties}
       >
         <Sidebar
@@ -536,7 +536,7 @@ export default function App() {
             />
           )}
         </main>
-        {(panel.passage || panel.bible || panel.commentary || panel.map || panel.family) && (
+        {panelHasContent(panel) && (
           <SidePanel
             state={panel}
             onChange={setPanel}
@@ -544,6 +544,7 @@ export default function App() {
             prefs={chatPrefs(settings)}
             busy={busy}
             onAskDeep={(ref, q) => askFromReader(questionAbout(ref, q))}
+            onAsk={askFromReader}
             resizer={<PanelResizer width={panelWidth} onChange={resizePanel} />}
           />
         )}

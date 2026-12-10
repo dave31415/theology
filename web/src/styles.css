@@ -805,7 +805,6 @@ body.resizing { cursor: col-resize; user-select: none; }
 .place-detail h3 { margin: 0 0 4px; font: 600 1rem var(--serif); display: flex; align-items: center; gap: 6px; }
 .place-detail h3 .icon-btn { margin-left: auto; }
 .place-detail p { margin: 4px 0; }
-.place-refs { max-height: 7.5em; overflow-y: auto; }
 .map-note { margin-top: 4px; }
 /* A map inside an answer (a ```map block): small, with a link to the full one in the side panel */
 .map-card { margin: 1em 0; }
@@ -854,3 +853,25 @@ body.resizing { cursor: col-resize; user-select: none; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 .fam-found li { padding: 2px 0; }
+/* A person's or a place's page in the side panel (PersonView, PlaceView, NamePage.tsx) */
+.name-nav { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.name-head h3 { margin: 0 0 4px; font: 600 1.25rem var(--serif); }
+.name-head p { margin: 2px 0; }
+.name-meaning { font-style: normal; }
+.name-section { margin: 14px 0 0; }
+.name-section h4 { margin: 0 0 4px; font: 600 0.72rem var(--sans, inherit); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.name-section .name-note { margin: 0 0 6px; }
+.name-section .map-card { margin: 6px 0; }
+.name-list { list-style: none; margin: 4px 0 0; padding: 0; columns: 2 12rem; column-gap: 1.2rem; }
+.name-list li { break-inside: avoid; padding: 1px 0; line-height: 1.35; }
+.name-dicts { margin: 0; }
+.name-verses { font-family: var(--serif); }
+.name-book { font: 600 0.8125rem var(--sans); margin: 8px 0 2px; }
+.name-verse { margin: 0 0 .4em; line-height: 1.55; }
+.name-verse .link-btn { font: 600 0.75rem var(--sans); }
+.name-refs { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.875rem; line-height: 1.6; }
+.name-ask { margin: 18px 0 8px; }
+.name-kind { font: 600 0.625rem var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 3px; }
+.name-kind.place { color: var(--accent); }
+.reader-names { font-family: var(--sans); font-weight: normal; }
+.chapter-names .names-row { margin: 2px 0; line-height: 1.6; }
