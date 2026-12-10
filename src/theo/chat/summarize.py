@@ -90,8 +90,9 @@ def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> Non
     """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
     the latest summary of a question asked twice replaces the first."""
     with connect(data_dir) as db:
-        db.execute("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
-                   "VALUES (?,?,?,?,?)", (conversation, question.strip(), summary["text"],
+        sql = ("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
+               "VALUES (?,?,?,?,?)")
+        db.execute(sql, (conversation, question.strip(), summary["text"],
                                           json.dumps(summary.get("unverified") or []),
                                           datetime.now(timezone.utc).isoformat(timespec="seconds")))
 
@@ -99,11 +100,12 @@ def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> Non
 def kept(data_dir: Path, conversation: str) -> dict[str, dict]:
     """question -> {"text", "unverified"}: the summaries kept for a conversation."""
     with connect(data_dir) as db:
-        rows = db.execute("SELECT question, text, unverified FROM terse_answers WHERE conversation=?",
-                          (conversation,)).fetchall()
+        sql = "SELECT question, text, unverified FROM terse_answers WHERE conversation=?"
+        rows = db.execute(sql, (conversation,)).fetchall()
     return {r["question"]: {"text": r["text"], "unverified": json.loads(r["unverified"] or "[]")} for r in rows}
 
 
 def forget(data_dir: Path, conversation: str) -> int:
     with connect(data_dir) as db:
-        return db.execute("DELETE FROM terse_answers WHERE conversation=?", (conversation,)).rowcount
+        sql = "DELETE FROM terse_answers WHERE conversation=?"
+        return db.execute(sql, (conversation,)).rowcount

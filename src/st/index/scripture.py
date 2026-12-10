@@ -33,8 +33,9 @@ def outline(db: sqlite3.Connection, version: str = "kjv") -> list[dict]:
         raise ValueError(f"Unknown version: {version}")
     names = [n for n, _ in BOOKS]
     chapters: dict[int, dict[int, int]] = {}
-    for o, c, v in db.execute("SELECT book_ord, chapter, MAX(verse) FROM verses WHERE version=? "
-                              "GROUP BY book_ord, chapter", (version,)):
+    sql = ("SELECT book_ord, chapter, MAX(verse) FROM verses WHERE version=? "
+           "GROUP BY book_ord, chapter")
+    for o, c, v in db.execute(sql, (version,)):
         if 1 <= o <= len(names):
             chapters.setdefault(o, {})[c] = v
     return [{"name": DISPLAY[names[o - 1]], "ord": o, "testament": "ot" if o <= 39 else "nt",
@@ -58,8 +59,9 @@ def chapter(db: sqlite3.Connection, ref: str, version: str = "kjv") -> dict:
                         if x.v1 is not None and r["chapter"] == ch}
                        | {v for x in refs for c, v, _ in omitted(db, x, version) if x.v1 is not None and c == ch})
     names = [n for n, _ in BOOKS]
-    last = {o: m for o, m in db.execute("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
-                                        "GROUP BY book_ord", (version,))}
+    sql = ("SELECT book_ord, MAX(chapter) FROM verses WHERE version=? "
+           "GROUP BY book_ord")
+    last = {o: m for o, m in db.execute(sql, (version,))}
     i = names.index(book)
 
     def chapter_ref(bi: int, c: int) -> str | None:

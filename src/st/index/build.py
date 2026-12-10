@@ -67,8 +67,8 @@ def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
     stats = {}
     for wid in work_ids(books_dir):
         work = read_work(wid, books_dir)
-        db.execute("INSERT INTO works VALUES (?,?,?,?,?,?,?,?,?,?)",
-                   (work.id, work.author, work.title, work.year, work.tradition,
+        insert_works = "INSERT INTO works VALUES (?,?,?,?,?,?,?,?,?,?)"
+        db.execute(insert_works, (work.id, work.author, work.title, work.year, work.tradition,
                     json.dumps(work.levels), work.page_note, work.category, work.short,
                     ",".join(work.tags)))
         seq = 0
@@ -79,38 +79,43 @@ def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
             path_titles = titles + ([node.heading] if parent is not None else [])
             if parent is not None:
                 seq += 1
+                insert_nodes = "INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
                 db.execute(
-                    "INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (node.id, wid, parent.id, ord_, seq, depth, node.level, node.number, node.title,
+                    insert_nodes, (node.id, wid, parent.id, ord_, seq, depth, node.level, node.number, node.title,
                      node.heading, node.text, node.own_words, node.total_words,
                      node.page_start, node.page_end, None, node.kind, getattr(node, "file", None)))
                 for k, (ct, pg) in enumerate(chunk_text(node.text, node.page_start)):
                     if not ct.strip():
                         continue
-                    cur = db.execute("INSERT INTO chunks (node_id, ord, text, page) VALUES (?,?,?,?)",
-                                     (node.id, k, ct, pg))
-                    db.execute("INSERT INTO chunks_fts (rowid, path_titles, text) VALUES (?,?,?)",
-                               (cur.lastrowid, " › ".join(path_titles), ct))
+                    insert_chunks = "INSERT INTO chunks (node_id, ord, text, page) VALUES (?,?,?,?)"
+                    cur = db.execute(insert_chunks, (node.id, k, ct, pg))
+                    insert_chunks_fts = "INSERT INTO chunks_fts (rowid, path_titles, text) VALUES (?,?,?)"
+                    db.execute(insert_chunks_fts, (cur.lastrowid, " › ".join(path_titles), ct))
                     n_chunks += 1
             for i, c in enumerate(node.children, 1):
                 add(c, node, depth + 1, i, path_titles)
 
         add(work.root, None, 0, 0, [])
         stats[wid] = {"nodes": seq, "chunks": n_chunks, "words": work.root.total_words}
-    db.executemany("INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,?,?,?,?)",
-                   bible.verse_rows(texts))
-    db.execute("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')")
-    stats["bibles"] = {"verses": db.execute("SELECT count(*) FROM verses").fetchone()[0]}
+    insert_verses = "INSERT INTO verses (version, book_ord, book, chapter, verse, text) VALUES (?,?,?,?,?,?)"
+    db.executemany(insert_verses, bible.verse_rows(texts))
+    insert_verses_fts = "INSERT INTO verses_fts(verses_fts) VALUES ('rebuild')"
+    db.execute(insert_verses_fts)
+    select_verses = "SELECT count(*) FROM verses"
+    stats["bibles"] = {"verses": db.execute(select_verses).fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
     stats["places"] = {"rows": places.build(db, texts / "geo")}          # places in the Bible, for maps
     stats["people"] = {"rows": people.build(db, texts / "people")}          # people in the Bible, for family trees
     db.commit()
-    db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
-    db.execute("ANALYZE")                 # statistics, so the query planner picks the indexes
+    insert_chunks_fts = "INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')"
+    db.execute(insert_chunks_fts)
+    sql = "ANALYZE"
+    db.execute(sql)                 # statistics, so the query planner picks the indexes
     db.commit()
     db.close()
     db = sqlite3.connect(tmp)
-    db.execute("INSERT INTO meta VALUES ('build_id', ?)", (uuid.uuid4().hex,))
+    insert_meta = "INSERT INTO meta VALUES ('build_id', ?)"
+    db.execute(insert_meta, (uuid.uuid4().hex,))
     db.commit()
     db.close()
     os.replace(tmp, db_path)

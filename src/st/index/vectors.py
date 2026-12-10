@@ -42,10 +42,11 @@ RRF_K = 60
 
 
 def _rows(db: sqlite3.Connection) -> list[tuple[int, str, str, str]]:
-    return db.execute("""
+    sql = """
         SELECT c.id, c.node_id, n.work_id, f.path_titles || '\n\n' || c.text
         FROM chunks c JOIN nodes n ON n.id = c.node_id JOIN chunks_fts f ON f.rowid = c.id
-        ORDER BY c.id""").fetchall()
+        ORDER BY c.id"""
+    return db.execute(sql).fetchall()
 
 
 def _hash(text: str) -> str:
@@ -114,8 +115,8 @@ def build(db_path: Path, quiet: bool = False) -> dict:
 def _build_id(db_path: Path) -> str:
     """The index build these vectors must match (written by st index)."""
     try:
-        row = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True).execute(
-            "SELECT value FROM meta WHERE key='build_id'").fetchone()
+        sql = "SELECT value FROM meta WHERE key='build_id'"
+        row = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True).execute(sql).fetchone()
         return row[0] if row else ""
     except sqlite3.Error:
         return ""
@@ -224,8 +225,8 @@ def _allowed_nodes(db: sqlite3.Connection, works, within, include_apparatus, cat
             wargs += [f"%,{t},%" for t in tags]
     # the works table is a filtered view when the connection hides works (query.connect), and the
     # vectors cover every work, so then the visible works are always listed
-    wids = [r[0] for r in db.execute("SELECT id FROM works" + (" WHERE " + " AND ".join(wsql) if wsql else ""),
-                                     wargs)] if wsql or getattr(db, "hidden", None) else None
+    sql = "SELECT id FROM works" + (" WHERE " + " AND ".join(wsql) if wsql else "")
+    wids = [r[0] for r in db.execute(sql, wargs)] if wsql or getattr(db, "hidden", None) else None
     nsql, nargs = [], []
     if within:
         nsql.append(Q.within_sql())
@@ -289,8 +290,10 @@ def _ranks(nodes: list[str], works: list[str]) -> dict[str, int]:
 
 
 def _hit_from_chunk(db: sqlite3.Connection, node_id: str, chunk_id: int) -> Q.Hit:
-    node = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
-    text, page = db.execute("SELECT text, page FROM chunks WHERE id=?", (chunk_id,)).fetchone()
+    select_nodes = "SELECT * FROM nodes WHERE id=?"
+    node = db.execute(select_nodes, (node_id,)).fetchone()
+    select_chunks = "SELECT text, page FROM chunks WHERE id=?"
+    text, page = db.execute(select_chunks, (chunk_id,)).fetchone()
     words = text.split()
     snip = " ".join(words[:40]) + (" …" if len(words) > 40 else "")
     return Q.Hit(node_id=node_id, work_id=node["work_id"], heading=node["heading"],

@@ -84,7 +84,8 @@ def cost(model: str, usage: dict) -> float | None:
 def record(data_dir: Path, meta: dict, model: str, usage: dict, cached: bool = False) -> None:
     """Store one API call. meta: {"user_id", "chat", "kind"} from the pass-through's key."""
     with connect(data_dir) as db:
-        db.execute("INSERT INTO api_calls VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
+        sql = "INSERT INTO api_calls VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+        db.execute(sql, (
             datetime.now(timezone.utc).isoformat(), meta.get("user_id"), meta.get("chat"),
             meta.get("kind") or "other", model, usage.get("input_tokens") or 0,
             usage.get("cache_creation_input_tokens") or 0, usage.get("cache_read_input_tokens") or 0,
@@ -98,9 +99,10 @@ def record_answer(data_dir: Path, meta: dict, timing: dict, cost_usd: float | No
     stopped or empty, with the error), its Claude Code session, and whether the conversation was
     saved (None: no save was due, as after an error)."""
     with connect(data_dir) as db:
-        db.execute("""INSERT INTO answer_times (at, user_id, chat, kind, total, start, model, tools, turns,
+        sql = """INSERT INTO answer_times (at, user_id, chat, kind, total, start, model, tools, turns,
                       tool_calls, cost, cached, outcome, error, session, saved)
-                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
+                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
+        db.execute(sql, (
             datetime.now(timezone.utc).isoformat(), meta.get("user_id"), meta.get("chat"),
             meta.get("kind") or "answer", timing.get("total"), timing.get("start"), timing.get("model"),
             timing.get("tools"), timing.get("turns"), timing.get("tool_calls"), cost_usd, cached,
@@ -112,9 +114,9 @@ def answers_of(data_dir: Path, session: str) -> list[dict]:
     as it finished), its timing, cost, cache and outcome. A saved conversation shows them (theo.chat.saved).
     Answers from before the session was recorded (2026-12-08) have none, so aren't found."""
     with connect(data_dir) as db:
-        return [dict(r) for r in db.execute(
-            "SELECT at, kind, total, start, model, tools, turns, tool_calls, cost, cached, outcome "
-            "FROM answer_times WHERE session=? ORDER BY at", (session,))]
+        sql = ("SELECT at, kind, total, start, model, tools, turns, tool_calls, cost, cached, outcome "
+               "FROM answer_times WHERE session=? ORDER BY at")
+        return [dict(r) for r in db.execute(sql, (session,))]
 
 
 OUTCOMES = {"ok": "Answered", "error": "Error", "stopped": "Stopped", "empty": "No answer written"}
@@ -126,18 +128,20 @@ def problems(data_dir: Path, days: int = 7, most: int = 100) -> dict:
     first. Answers from before outcomes were recorded aren't counted."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     with connect(data_dir) as db:
-        counts = {r["outcome"]: r["n"] for r in db.execute(
-            "SELECT outcome, count(*) AS n FROM answer_times WHERE at > ? AND outcome IS NOT NULL "
-            "GROUP BY outcome", (since,))}
-        unsaved = db.execute("SELECT count(*) FROM answer_times WHERE at > ? AND saved = 0",
-                             (since,)).fetchone()[0]
+        by_outcome = ("SELECT outcome, count(*) AS n FROM answer_times WHERE at > ? AND outcome IS NOT NULL "
+                               "GROUP BY outcome")
+        counts = {r["outcome"]: r["n"] for r in db.execute(by_outcome, (since,))}
+        unsaved_count = "SELECT count(*) FROM answer_times WHERE at > ? AND saved = 0"
+        unsaved = db.execute(unsaved_count, (since,)).fetchone()[0]
         try:
-            names = {r[0]: r[1] for r in db.execute("SELECT id, name FROM users")}
+            user_names = "SELECT id, name FROM users"
+            names = {r[0]: r[1] for r in db.execute(user_names)}
         except sqlite3.OperationalError:          # no accounts here (theo serve --no-auth)
             names = {}
-        rows = db.execute("""SELECT at, user_id, kind, outcome, error, session, saved, total FROM answer_times
+        recent_problems = """SELECT at, user_id, kind, outcome, error, session, saved, total FROM answer_times
                              WHERE at > ? AND (outcome IN ('error', 'empty') OR saved = 0)
-                             ORDER BY at DESC LIMIT ?""", (since, most)).fetchall()
+                             ORDER BY at DESC LIMIT ?"""
+        rows = db.execute(recent_problems, (since, most)).fetchall()
     items = [dict(r) | {"who": names.get(r["user_id"]) or ("Local (no sign-in)" if r["user_id"] is None else "?"),
                         "label": KINDS.get(r["kind"], r["kind"]),
                         "what": "Not saved" if r["outcome"] == "ok" else OUTCOMES.get(r["outcome"], r["outcome"])}
@@ -151,11 +155,12 @@ def speed(data_dir: Path, days: int = 7, user_id: int | None = None) -> list[dic
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     only, args = ("AND user_id = ?", (since, user_id)) if user_id is not None else ("", (since,))
     with connect(data_dir) as db:
-        rows = db.execute(f"""
+        sql = f"""
             SELECT kind, count(*) AS answers, avg(total) AS total, max(total) AS slowest, avg(start) AS start,
                    avg(model) AS model, avg(tools) AS tools, avg(turns) AS turns, avg(tool_calls) AS tool_calls
             FROM answer_times WHERE at > ? {only} AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'
-            GROUP BY kind ORDER BY answers DESC""", args).fetchall()
+            GROUP BY kind ORDER BY answers DESC"""
+        rows = db.execute(sql, args).fetchall()
     out = []
     for r in rows:
         d = dict(r) | {"label": KINDS.get(r["kind"], r["kind"])}
@@ -178,9 +183,9 @@ def typical_times(data_dir: Path, days: int = 60, least: int = 5) -> dict:
     out = {}
     with connect(data_dir) as db:
         for kind, (usual, long_) in TYPICAL_DEFAULTS.items():
-            times = sorted(r[0] for r in db.execute(
-                "SELECT total FROM answer_times WHERE kind=? AND at > ? AND total IS NOT NULL "
-                "AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'", (kind, since)))
+            sql = ("SELECT total FROM answer_times WHERE kind=? AND at > ? AND total IS NOT NULL "
+                   "AND coalesce(cached, 'none') != 'all' AND coalesce(outcome, 'ok') != 'error'")
+            times = sorted(r[0] for r in db.execute(sql, (kind, since)))
             if len(times) >= least:
                 usual, long_ = times[len(times) // 2], times[min(len(times) - 1, int(len(times) * 0.9))]
             out[kind] = {"usual": round(usual), "long": round(max(long_, usual)), "answers": len(times)}
@@ -198,15 +203,20 @@ def report(data_dir: Path, days: int = 7, user_id: int | None = None) -> dict:
             "sum(cache_write) AS cache_write, sum(cache_read) AS cache_read, sum(output) AS output, "
             "sum(cached) AS cached, sum(cost IS NULL) AS unpriced")
     with connect(data_dir) as db:
-        users = {r["id"]: r for r in db.execute("SELECT id, username, name FROM users")} \
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='users'").fetchone() else {}
-        asked = dict(db.execute(f"SELECT user_id, count(*) FROM questions WHERE at > ? {only} GROUP BY user_id",
-                                args).fetchall()) \
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='questions'").fetchone() else {}
-        total = dict(db.execute(f"SELECT {sums} FROM api_calls WHERE at > ? {only}", args).fetchone())
+        has_users = "SELECT 1 FROM sqlite_master WHERE name='users'"
+        all_users = "SELECT id, username, name FROM users"
+        users = {r["id"]: r for r in db.execute(all_users)} \
+            if db.execute(has_users).fetchone() else {}
+        has_questions = "SELECT 1 FROM sqlite_master WHERE name='questions'"
+        questions_by_user = f"SELECT user_id, count(*) FROM questions WHERE at > ? {only} GROUP BY user_id"
+        asked = dict(db.execute(questions_by_user, args).fetchall()) \
+            if db.execute(has_questions).fetchone() else {}
+        totals = f"SELECT {sums} FROM api_calls WHERE at > ? {only}"
+        total = dict(db.execute(totals, args).fetchone())
         by_user = []
-        for r in db.execute(f"SELECT user_id, {sums} FROM api_calls WHERE at > ? {only} GROUP BY user_id "
-                            "ORDER BY cost DESC", args):
+        per_user = (f"SELECT user_id, {sums} FROM api_calls WHERE at > ? {only} GROUP BY user_id "
+                              "ORDER BY cost DESC")
+        for r in db.execute(per_user, args):
             u = users.get(r["user_id"])
             d = dict(r)
             d["name"] = u["name"] if u else ("Local (no sign-in)" if r["user_id"] == 0 else "Unknown")
@@ -214,13 +224,13 @@ def report(data_dir: Path, days: int = 7, user_id: int | None = None) -> dict:
             d["questions"] = asked.get(r["user_id"], 0)
             d["per_question"] = d["cost"] / d["questions"] if d["questions"] else None
             by_user.append(d)
-        by_kind = [dict(r) | {"label": KINDS.get(r["kind"], r["kind"])} for r in db.execute(
-            f"SELECT kind, {sums} FROM api_calls WHERE at > ? {only} GROUP BY kind ORDER BY cost DESC", args)]
-        by_day = [dict(r) for r in db.execute(
-            f"SELECT substr(at, 1, 10) AS day, {sums} FROM api_calls WHERE at > ? {only} GROUP BY day ORDER BY day DESC",
-            args)]
-        by_model = [dict(r) for r in db.execute(
-            f"SELECT model, {sums} FROM api_calls WHERE at > ? {only} GROUP BY model ORDER BY cost DESC", args)]
+        per_kind = f"SELECT kind, {sums} FROM api_calls WHERE at > ? {only} GROUP BY kind ORDER BY cost DESC"
+        per_day = (f"SELECT substr(at, 1, 10) AS day, {sums} FROM api_calls WHERE at > ? {only} "
+                   "GROUP BY day ORDER BY day DESC")
+        per_model = f"SELECT model, {sums} FROM api_calls WHERE at > ? {only} GROUP BY model ORDER BY cost DESC"
+        by_kind = [dict(r) | {"label": KINDS.get(r["kind"], r["kind"])} for r in db.execute(per_kind, args)]
+        by_day = [dict(r) for r in db.execute(per_day, args)]
+        by_model = [dict(r) for r in db.execute(per_model, args)]
     return {"days": days, "total": total, "users": by_user, "kinds": by_kind, "daily": by_day,
             "models": by_model, "speed": speed(data_dir, days, user_id)}
 

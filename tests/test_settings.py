@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
@@ -109,3 +110,12 @@ def test_sql_is_written_only_in_the_modules_that_own_the_tables():
 def test_tables_are_defined_only_in_sql_files():
     for path in (st_settings.ROOT / "src").rglob("*.py"):
         assert "CREATE TABLE" not in path.read_text() and "CREATE VIRTUAL TABLE" not in path.read_text(), path
+
+
+def test_a_query_is_named_before_it_is_run():
+    """db.execute(sql, args), never db.execute("SELECT …", args): the SQL is built on its own line."""
+    for path in (st_settings.ROOT / "src").rglob("*.py"):
+        for call in ast.walk(ast.parse(path.read_text())):
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.args
+                    and call.func.attr in ("execute", "executemany", "executescript")):
+                assert isinstance(call.args[0], (ast.Name, ast.Attribute, ast.Call)), f"{path}:{call.lineno}"

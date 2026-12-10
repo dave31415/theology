@@ -207,9 +207,11 @@ def quoted_in(answer: str, text: str) -> int:
 def _db(data_dir: Path) -> sqlite3.Connection:
     db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_file(data_dir))
-    cols = {r[1] for r in db.execute("PRAGMA table_info(answers)")}
+    columns = "PRAGMA table_info(answers)"
+    cols = {r[1] for r in db.execute(columns)}
     if cols and "report_asked" not in cols:            # logs from before the column existed
-        db.execute("ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1")
+        add_report_asked = "ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1"
+        db.execute(add_report_asked)
     db.executescript(schema("usage"))
     return db
 
@@ -223,9 +225,11 @@ def forget(data_dir: Path, conversation: str) -> int:
     if not db_file(data_dir).exists():
         return 0
     with _db(data_dir) as db:
-        ids = [r[0] for r in db.execute("SELECT id FROM answers WHERE conversation=?", (conversation,))]
+        answers_of = "SELECT id FROM answers WHERE conversation=?"
+        ids = [r[0] for r in db.execute(answers_of, (conversation,))]
         for table, col in (("calls", "answer_id"), ("chunks", "answer_id"), ("answers", "id")):
-            db.executemany(f"DELETE FROM {table} WHERE {col}=?", [(i,) for i in ids])
+            delete_theirs = f"DELETE FROM {table} WHERE {col}=?"
+            db.executemany(delete_theirs, [(i,) for i in ids])
     return len(ids)
 
 
@@ -241,18 +245,17 @@ def record(data_dir: Path, *, conversation: str | None, question: str, prefs: di
     cites = cited(commands)
     ok = int(bool(report and "malformed" not in report))
     with _db(data_dir) as db:
+        insert_answers = ("INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
+                          "answer_chars, report_asked) VALUES (?,?,?,?,?,?,?,?,?,?)")
         cur = db.execute(
-            "INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
-            "answer_chars, report_asked) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation, question,
+            insert_answers, (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation, question,
              json.dumps(prefs) if prefs else None, cost, json.dumps(report) if report else None,
              (report or {}).get("wish") if ok else None, ok, len(answer), int(report_enabled())))
         aid = cur.lastrowid
-        db.executemany("INSERT INTO calls VALUES (?,?,?,?)",
-                       [(aid, i, cmd, len(out)) for i, (cmd, out) in enumerate(calls)])
-        db.executemany(
-            "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?)",
-            [(aid, c.node_id, c.node_id.split(".")[0], c.kind, c.call, c.rank, c.chars,
+        insert_calls = "INSERT INTO calls VALUES (?,?,?,?)"
+        db.executemany(insert_calls, [(aid, i, cmd, len(out)) for i, (cmd, out) in enumerate(calls)])
+        insert_chunks = "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?)"
+        db.executemany(insert_chunks, [(aid, c.node_id, c.node_id.split(".")[0], c.kind, c.call, c.rank, c.chars,
               used.get(c.node_id) or next((r for n, r in used.items() if c.kind == "read" and related(n, c.node_id)), None),
               int(any(related(c.node_id, x) for x in cites)),
               quoted_in(answer, c.text) if c.kind in ("read", "find") else 0)
@@ -269,23 +272,26 @@ def report_text(data_dir: Path, index_db: Path) -> str:
     if not db_file(data_dir).exists():
         return "No usage logged yet (data/usage.db)."
     db = _db(data_dir)
-    n, cost = db.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM answers").fetchone()
+    totals = "SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM answers"
+    n, cost = db.execute(totals).fetchone()
     if not n:
         return "No usage logged yet."
     out = [f"{n} answers logged, ${cost:.2f} in all.\n"]
 
     # A listing entry counts as opened if the same answer later read that node (or a part of it).
     db.create_function("related", 2, lambda a, b: int(related(a, b)))
-    db.execute("""CREATE TEMP VIEW IF NOT EXISTS c AS
+    chunks_with_opened = """CREATE TEMP VIEW IF NOT EXISTS c AS
         SELECT ch.*, EXISTS(SELECT 1 FROM chunks r WHERE r.answer_id = ch.answer_id AND r.kind = 'read'
                             AND r.call >= ch.call AND related(r.node_id, ch.node_id)) AS opened
-        FROM chunks ch""")
-    total = db.execute("SELECT SUM(chars) FROM chunks").fetchone()[0] or 1
+        FROM chunks ch"""
+    db.execute(chunks_with_opened)
+    all_chars = "SELECT SUM(chars) FROM chunks"
+    total = db.execute(all_chars).fetchone()[0] or 1
     out.append("Delivered by the st tools, and what behaviour shows was used")
     out.append(f"  {'kind':8} {'chunks':>6} {'chars':>9} {'share':>6} {'cited':>6} {'quoted':>7} {'opened':>7}")
-    for kind, k, chars, cited_, quoted, opened in db.execute(
-            "SELECT kind, COUNT(*), SUM(chars), AVG(cited), AVG(quotes > 0), AVG(opened) FROM c "
-            "GROUP BY kind ORDER BY SUM(chars) DESC"):
+    by_kind = ("SELECT kind, COUNT(*), SUM(chars), AVG(cited), AVG(quotes > 0), AVG(opened) FROM c "
+                "GROUP BY kind ORDER BY SUM(chars) DESC")
+    for kind, k, chars, cited_, quoted, opened in db.execute(by_kind):
         out.append(f"  {kind:8} {k:>6} {chars:>9,} {chars / total:>6.0%} {cited_:>6.0%} "
                    f"{(f'{quoted:.0%}' if kind in ('read', 'find') else '–'):>7} "
                    f"{(f'{opened:.0%}' if kind != 'read' else '–'):>7}")
@@ -293,8 +299,9 @@ def report_text(data_dir: Path, index_db: Path) -> str:
     out.append("   opened: a listing entry the agent went on to read)\n")
 
     out.append("Search hits opened, by rank")
-    rows = db.execute("SELECT rank, COUNT(*), AVG(opened OR cited) FROM c WHERE kind = 'search' "
-                      "GROUP BY rank ORDER BY rank LIMIT 8").fetchall()
+    by_rank = ("SELECT rank, COUNT(*), AVG(opened OR cited) FROM c WHERE kind = 'search' "
+                  "GROUP BY rank ORDER BY rank LIMIT 8")
+    rows = db.execute(by_rank).fetchall()
     out.append("  " + "  ".join(f"#{r}: {u:.0%} of {k}" for r, k, u in rows) if rows else "  (none)")
     shelves = {}
     try:
@@ -302,7 +309,8 @@ def report_text(data_dir: Path, index_db: Path) -> str:
     except NotReady:
         pass
     by_shelf: dict[str, list[int]] = {}
-    for work, used in db.execute("SELECT work_id, (opened OR cited) FROM c WHERE kind = 'search'"):
+    search_hits = "SELECT work_id, (opened OR cited) FROM c WHERE kind = 'search'"
+    for work, used in db.execute(search_hits):
         by_shelf.setdefault(shelves.get(work, work), []).append(used)
     if by_shelf:
         out.append("  by shelf: " + "; ".join(f"{s} {sum(v) / len(v):.0%} of {len(v)}"
@@ -310,30 +318,35 @@ def report_text(data_dir: Path, index_db: Path) -> str:
     out.append("")
 
     out.append("Faults (signs that something needed had to be fetched again)")
-    rep_cmd = db.execute("SELECT COUNT(*) FROM (SELECT answer_id, command FROM calls "
-                         "GROUP BY answer_id, command HAVING COUNT(*) > 1)").fetchone()[0]
-    rep_read = db.execute("SELECT COUNT(*) FROM (SELECT answer_id, node_id FROM chunks WHERE kind = 'read' "
-                          "GROUP BY answer_id, node_id HAVING COUNT(*) > 1)").fetchone()[0]
-    across = db.execute("""SELECT COUNT(DISTINCT a2.id || ch2.node_id) FROM chunks ch2
+    repeated_commands = ("SELECT COUNT(*) FROM (SELECT answer_id, command FROM calls "
+                     "GROUP BY answer_id, command HAVING COUNT(*) > 1)")
+    rep_cmd = db.execute(repeated_commands).fetchone()[0]
+    repeated_reads = ("SELECT COUNT(*) FROM (SELECT answer_id, node_id FROM chunks WHERE kind = 'read' "
+                       "GROUP BY answer_id, node_id HAVING COUNT(*) > 1)")
+    rep_read = db.execute(repeated_reads).fetchone()[0]
+    reread_later = """SELECT COUNT(DISTINCT a2.id || ch2.node_id) FROM chunks ch2
         JOIN answers a2 ON a2.id = ch2.answer_id
         JOIN answers a1 ON a1.conversation = a2.conversation AND a1.id < a2.id
         JOIN chunks ch1 ON ch1.answer_id = a1.id AND ch1.node_id = ch2.node_id AND ch1.kind = 'read'
-        WHERE ch2.kind = 'read'""").fetchone()[0]
+        WHERE ch2.kind = 'read'"""
+    across = db.execute(reread_later).fetchone()[0]
     out.append(f"  repeated commands within an answer: {rep_cmd}")
     out.append(f"  passages read twice within an answer: {rep_read}")
     out.append(f"  passages read again in a later answer of the same chat: {across}\n")
 
-    asked = db.execute("SELECT COUNT(*), SUM(report_ok) FROM answers WHERE report_asked = 1").fetchone()
+    reports = "SELECT COUNT(*), SUM(report_ok) FROM answers WHERE report_asked = 1"
+    asked = db.execute(reports).fetchone()
     out.append("Self-report (optional experiment, usage.REPORT)")
     if not asked[0]:
         out.append("  not asked in any logged answer")
     else:
         out.append(f"  asked in {asked[0]} answers, valid in {asked[1] or 0}")
-        agree = db.execute("""SELECT
+        agreement = """SELECT
               AVG(CASE WHEN reported_as IS NOT NULL THEN (cited OR quotes > 0 OR opened) END),
               AVG(CASE WHEN (cited OR quotes > 0) THEN reported_as IS NOT NULL END),
               AVG(reported_as IS NOT NULL)
-            FROM c JOIN answers a ON a.id = c.answer_id WHERE a.report_asked = 1 AND a.report_ok = 1""").fetchone()
+            FROM c JOIN answers a ON a.id = c.answer_id WHERE a.report_asked = 1 AND a.report_ok = 1"""
+        agree = db.execute(agreement).fetchone()
         if agree[2] is not None:
             out.append(f"  reported as used: {agree[2]:.0%} of delivered chunks")
             out.append(f"  of those, backed by behaviour (cited, quoted or opened): {agree[0] or 0:.0%}")

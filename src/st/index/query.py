@@ -36,13 +36,16 @@ def connect(index_db: Path, hidden: frozenset[str] | set[str] = frozenset()) -> 
             raise ValueError(f"bad work ID in {sorted(hidden)}")
         ids = ",".join(f"'{w}'" for w in sorted(hidden))
         work_of = "substr(node_id, 1, instr(node_id || '.', '.') - 1)"
-        db.executescript(f"""
+        hide_works = f"""
             CREATE TEMP VIEW works AS SELECT * FROM main.works WHERE id NOT IN ({ids});
             CREATE TEMP VIEW nodes AS SELECT * FROM main.nodes WHERE work_id NOT IN ({ids});
             CREATE TEMP VIEW chunks AS SELECT * FROM main.chunks WHERE {work_of} NOT IN ({ids});
-        """)
-        if db.execute("SELECT 1 FROM main.sqlite_master WHERE name='passages'").fetchone():
-            db.execute(f"CREATE TEMP VIEW passages AS SELECT * FROM main.passages WHERE work_id NOT IN ({ids})")
+        """
+        db.executescript(hide_works)
+        has_passages = "SELECT 1 FROM main.sqlite_master WHERE name='passages'"
+        if db.execute(has_passages).fetchone():
+            hide_passages = f"CREATE TEMP VIEW passages AS SELECT * FROM main.passages WHERE work_id NOT IN ({ids})"
+            db.execute(hide_passages)
         db.hidden = hidden
     return db
 
@@ -116,7 +119,8 @@ def _text_hits(db: sqlite3.Connection, refs: list[bible.Ref], filt: str, fargs: 
         return []
     out = []
     for r in rows:
-        n = db.execute(f"SELECT n.* FROM nodes n WHERE n.id=? {filt}", (r["node_id"], *fargs)).fetchone()
+        sql = f"SELECT n.* FROM nodes n WHERE n.id=? {filt}"
+        n = db.execute(sql, (r["node_id"], *fargs)).fetchone()
         if not n:
             continue
         what = "on this text" if r["kind"] == "sermon" else "commentary on"
@@ -182,9 +186,11 @@ def _matches(db: Connection, match: str, where: list[str], args: list, skip: set
 
 
 def _hit(db: Connection, r: sqlite3.Row, match: str) -> Hit:
-    node = db.execute("SELECT * FROM nodes WHERE id=?", (r["node_id"],)).fetchone()
-    snip = db.execute("SELECT snippet(chunks_fts, 1, '«', '»', ' … ', 24) FROM chunks_fts "
-                      "WHERE chunks_fts MATCH ? AND rowid = ?", (match, r["chunk"])).fetchone()[0]
+    node_row = "SELECT * FROM nodes WHERE id=?"
+    node = db.execute(node_row, (r["node_id"],)).fetchone()
+    excerpt = ("SELECT snippet(chunks_fts, 1, '«', '»', ' … ', 24) FROM chunks_fts "
+                         "WHERE chunks_fts MATCH ? AND rowid = ?")
+    snip = db.execute(excerpt, (match, r["chunk"])).fetchone()[0]
     return Hit(node_id=r["node_id"], work_id=r["work_id"], heading=node["heading"],
                path=path_str(db, r["node_id"]), level=node["level"],
                words=node["total_words"], page=r["page"],
@@ -220,9 +226,11 @@ def search(db: Connection, q: str, works: list[str] | None = None, within: str |
 
 
 def get(db: sqlite3.Connection, node_id: str) -> sqlite3.Row:
-    row = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
+    node_row = "SELECT * FROM nodes WHERE id=?"
+    row = db.execute(node_row, (node_id,)).fetchone()
     if row is None:
-        work = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
+        work_row = "SELECT * FROM works WHERE id=?"
+        work = db.execute(work_row, (node_id,)).fetchone()
         if work is None:
             raise NotFound(f"No such node: {node_id}")
     return row
@@ -242,7 +250,8 @@ def chunk(db: sqlite3.Connection, chunk_id: int) -> tuple[str, str]:
 
 
 def children(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
-    return db.execute("SELECT * FROM nodes WHERE parent_id=? ORDER BY ord", (node_id,)).fetchall()
+    sql = "SELECT * FROM nodes WHERE parent_id=? ORDER BY ord"
+    return db.execute(sql, (node_id,)).fetchall()
 
 
 def within_sql(col: str = "id") -> str:
@@ -257,17 +266,20 @@ def within_args(node_id: str) -> list[str]:
 
 
 def subtree(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
-    return db.execute(f"SELECT * FROM nodes WHERE {within_sql()} ORDER BY seq", within_args(node_id)).fetchall()
+    sql = f"SELECT * FROM nodes WHERE {within_sql()} ORDER BY seq"
+    return db.execute(sql, within_args(node_id)).fetchall()
 
 
 def work(db: sqlite3.Connection, work_id: str) -> sqlite3.Row | None:
     """One work's row, or None if there is none (or this connection doesn't show it)."""
-    return db.execute("SELECT * FROM works WHERE id=?", (work_id,)).fetchone()
+    sql = "SELECT * FROM works WHERE id=?"
+    return db.execute(sql, (work_id,)).fetchone()
 
 
 def build_id(db: sqlite3.Connection) -> str:
     """Which build of the index this is ("" for one built before builds were numbered)."""
-    row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
+    sql = "SELECT value FROM meta WHERE key='build_id'"
+    row = db.execute(sql).fetchone()
     return row[0] if row else ""
 
 
@@ -281,20 +293,24 @@ class WorkStats:
 
 def work_stats(db: sqlite3.Connection) -> WorkStats:
     """Reads through the node table: seconds while the index isn't in memory."""
-    words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
-                            "(SELECT id FROM works) GROUP BY parent_id"))
+    words_by_work = ("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
+                    "(SELECT id FROM works) GROUP BY parent_id")
+    words = dict(db.execute(words_by_work))
     covers: dict[str, list[int]] = {}
     try:
-        for wid, o in db.execute("SELECT DISTINCT work_id, book_ord FROM passages WHERE kind='commentary'"):
+        commentary_books = "SELECT DISTINCT work_id, book_ord FROM passages WHERE kind='commentary'"
+        for wid, o in db.execute(commentary_books):
             covers.setdefault(wid, []).append(o)
     except sqlite3.OperationalError:               # an index built before the passages table
         pass
-    sermons = dict(db.execute("SELECT work_id, COUNT(*) FROM nodes WHERE level='Sermon' GROUP BY work_id"))
+    sermons_by_work = "SELECT work_id, COUNT(*) FROM nodes WHERE level='Sermon' GROUP BY work_id"
+    sermons = dict(db.execute(sermons_by_work))
     return WorkStats(words, covers, sermons)
 
 
 def works(db: sqlite3.Connection) -> list[sqlite3.Row]:
-    rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
+    sql = "SELECT * FROM works ORDER BY year, id"
+    rows = db.execute(sql).fetchall()
     rank = {c: i for i, c in enumerate(_catalog.category_order())}
     return sorted(rows, key=lambda r: rank.get(r["category"], len(rank)))
 
@@ -304,18 +320,20 @@ def verses(db: sqlite3.Connection, ref: bible.Ref, version: str) -> list[sqlite3
     ord_ = [n for n, _ in bible.BOOKS].index(ref.book) + 1
     lo = ref.ch1 * 1000 + (ref.v1 or 0)
     hi = ref.ch2 * 1000 + (ref.v2 or 999)
-    return db.execute("""SELECT chapter, verse, text FROM verses
+    sql = """SELECT chapter, verse, text FROM verses
                          WHERE version=? AND book_ord=? AND chapter*1000+verse BETWEEN ? AND ?
-                         ORDER BY chapter, verse""", (version, ord_, lo, hi)).fetchall()
+                         ORDER BY chapter, verse"""
+    return db.execute(sql, (version, ord_, lo, hi)).fetchall()
 
 
 def bible_search(db: sqlite3.Connection, q: str, versions: list[str], k: int = 10) -> list[sqlite3.Row]:
     marks = ",".join("?" * len(versions))
-    return db.execute(f"""
+    sql = f"""
       SELECT v.version, v.book, v.chapter, v.verse, v.text, bm25(verses_fts) AS score
       FROM verses_fts JOIN verses v ON v.id = verses_fts.rowid
       WHERE verses_fts MATCH ? AND v.version IN ({marks})
-      ORDER BY score LIMIT ?""", [_fts_query(q), *versions, k]).fetchall()
+      ORDER BY score LIMIT ?"""
+    return db.execute(sql, [_fts_query(q), *versions, k]).fetchall()
 
 
 _QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "—": "-", "–": "-"})
@@ -338,11 +356,13 @@ def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: in
     pats += [re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)") for p in phrases] if whole_words else []
     if not phrases and not pats:
         return 0, []
-    rows = (db.execute("SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq").fetchall()
+    body_nodes = "SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq"
+    rows = (db.execute(body_nodes).fetchall()
             if within == "all" else subtree(db, within))
     if not rows:
         get(db, within)                     # raises "No such node"
-        rows = db.execute("SELECT * FROM nodes WHERE work_id=? ORDER BY seq", (within,)).fetchall()
+        nodes_of_work = "SELECT * FROM nodes WHERE work_id=? ORDER BY seq"
+        rows = db.execute(nodes_of_work, (within,)).fetchall()
     total = 0
     out: list = []
     for r in rows:

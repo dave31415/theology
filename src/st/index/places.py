@@ -37,8 +37,10 @@ def build(db: sqlite3.Connection, geo: Path) -> int:
     """(Re)build the places tables from texts/geo/. Returns how many places; 0 if the data
     hasn't been fetched (st fetch)."""
     db.executescript(schema.load("places"))
-    db.execute("DELETE FROM places")
-    db.execute("DELETE FROM place_verses")
+    delete_places = "DELETE FROM places"
+    db.execute(delete_places)
+    delete_place_verses = "DELETE FROM place_verses"
+    db.execute(delete_place_verses)
     ancient, modern = geo / "OpenBible_Ancient-Places.jsonl", geo / "OpenBible_Modern-Locations.jsonl"
     if not ancient.exists() or not modern.exists():
         return 0
@@ -59,13 +61,15 @@ def build(db: sqlite3.Connection, geo: Path) -> int:
         best = found[0] if found else None
         verses = [(int(v["sort"][:2]), int(v["sort"][2:5]), int(v["sort"][5:])) for v in a.get("verses", [])
                   if re.fullmatch(r"\d{8}", v.get("sort", ""))]
-        db.execute("INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?)", (
+        insert_places = "INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?)"
+        db.execute(insert_places, (
             a["url_slug"], re.sub(r" \d+$", "", a["friendly_id"]), (a.get("types") or ["place"])[0],
             best and best["lon"], best and best["lat"], best and best["site"], best and best["score"],
             best and best["precision"],
             json.dumps([{k: f[k] for k in ("site", "lon", "lat", "score")} for f in found[1:6]]),
             len(verses)))
-        db.executemany("INSERT INTO place_verses VALUES (?,?,?,?)", [(a["url_slug"], *v) for v in verses])
+        insert_place_verses = "INSERT INTO place_verses VALUES (?,?,?,?)"
+        db.executemany(insert_place_verses, [(a["url_slug"], *v) for v in verses])
         n += 1
     return n
 
@@ -80,10 +84,10 @@ def in_passage(db: sqlite3.Connection, book_ord: int, chapter: int, verse_from: 
                verse_to: int = 999) -> list[dict]:
     """The places named in a passage, in the order they first appear, each with its verses there."""
     db.row_factory = sqlite3.Row
-    rows = db.execute(
-        "SELECT p.*, group_concat(v.verse) AS here, min(v.verse) AS first FROM place_verses v "
-        "JOIN places p ON p.id = v.place_id WHERE v.book_ord=? AND v.chapter=? AND v.verse BETWEEN ? AND ? "
-        "GROUP BY p.id ORDER BY first, p.name", (book_ord, chapter, verse_from, verse_to)).fetchall()
+    sql = ("SELECT p.*, group_concat(v.verse) AS here, min(v.verse) AS first FROM place_verses v "
+           "JOIN places p ON p.id = v.place_id WHERE v.book_ord=? AND v.chapter=? AND v.verse BETWEEN ? AND ? "
+           "GROUP BY p.id ORDER BY first, p.name")
+    rows = db.execute(sql, (book_ord, chapter, verse_from, verse_to)).fetchall()
     out = []
     for r in rows:
         d = _row(r)
@@ -120,18 +124,17 @@ def get(db: sqlite3.Connection, place_id: str) -> dict | None:
     """One place: its location and alternatives, every verse naming it, and its Bible dictionary
     entries (by title) in the library."""
     db.row_factory = sqlite3.Row
-    r = db.execute("SELECT * FROM places WHERE id=?", (place_id,)).fetchone()
+    by_id = "SELECT * FROM places WHERE id=?"
+    r = db.execute(by_id, (place_id,)).fetchone()
     if not r:
         return None
     d = _row(r)
-    d["refs"] = [tuple(v) for v in db.execute(
-        "SELECT book_ord, chapter, verse FROM place_verses WHERE place_id=? ORDER BY book_ord, chapter, verse",
-        (place_id,))]
+    its_verses = "SELECT book_ord, chapter, verse FROM place_verses WHERE place_id=? ORDER BY book_ord, chapter, verse"
+    d["refs"] = [tuple(v) for v in db.execute(its_verses, (place_id,))]
+    dictionary_entries = ("SELECT n.id, n.work_id, w.author FROM nodes n JOIN works w ON w.id = n.work_id "
+                    "WHERE w.category='reference' AND n.level='Entry' AND lower(n.title)=lower(?) ORDER BY w.id")
     d["dictionary"] = [{"id": x["id"], "work_id": x["work_id"], "name": (x["author"] or "").split()[-1]}
-                       for x in db.execute(
-        "SELECT n.id, n.work_id, w.author FROM nodes n JOIN works w ON w.id = n.work_id "
-        "WHERE w.category='reference' AND n.level='Entry' AND lower(n.title)=lower(?) ORDER BY w.id",
-        (d["name"],))]
+                       for x in db.execute(dictionary_entries, (d["name"],))]
     return d
 
 
@@ -142,9 +145,9 @@ def by_ids(db: sqlite3.Connection, ids: list[str]) -> tuple[list[dict], list[str
     db.row_factory = sqlite3.Row
     found, missing, seen = [], [], set()
     for want in ids:
-        r = db.execute("SELECT * FROM places WHERE id=?", (want,)).fetchone() or db.execute(
-            "SELECT * FROM places WHERE lower(name)=lower(?) ORDER BY verses DESC LIMIT 1",
-            (want.replace("-", " "),)).fetchone()
+        by_name = "SELECT * FROM places WHERE lower(name)=lower(?) ORDER BY verses DESC LIMIT 1"
+        by_id = "SELECT * FROM places WHERE id=?"
+        r = db.execute(by_id, (want,)).fetchone() or db.execute(by_name, (want.replace("-", " "),)).fetchone()
         if not r:
             missing.append(want)
         elif r["id"] not in seen:
@@ -156,9 +159,8 @@ def by_ids(db: sqlite3.Connection, ids: list[str]) -> tuple[list[dict], list[str
 def search(db: sqlite3.Connection, name: str, limit: int = 10) -> list[dict]:
     """Places whose name matches (exact names first, then by how often the Bible names them)."""
     db.row_factory = sqlite3.Row
-    rows = db.execute(
-        "SELECT * FROM places WHERE name LIKE ? ORDER BY lower(name)=lower(?) DESC, verses DESC LIMIT ?",
-        (f"%{name}%", name, limit)).fetchall()
+    sql = "SELECT * FROM places WHERE name LIKE ? ORDER BY lower(name)=lower(?) DESC, verses DESC LIMIT ?"
+    rows = db.execute(sql, (f"%{name}%", name, limit)).fetchall()
     return [_row(r) for r in rows]
 
 

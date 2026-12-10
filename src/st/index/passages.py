@@ -111,9 +111,11 @@ def build(db: sqlite3.Connection) -> int:
     """(Re)build the passages table from the nodes and works tables. Returns the row count."""
     order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
     db.executescript(schema.load("passages"))
-    db.execute("DELETE FROM passages")
+    delete_passages = "DELETE FROM passages"
+    db.execute(delete_passages)
     rows = []
-    for w in db.execute("SELECT id, title, category FROM works").fetchall():
+    select_works = "SELECT id, title, category FROM works"
+    for w in db.execute(select_works).fetchall():
         kind = KINDS.get((w[2] or "").split("/")[0])
         if not kind:
             continue
@@ -121,8 +123,8 @@ def build(db: sqlite3.Connection) -> int:
         books: dict[str, str | None] = {}            # node id -> book in force there
         headed: dict[str, str | None] = {}           # the same, from headings only (not the title)
         translation: set[str] = set()                # nodes inside the author's own translation
-        for nid, parent, heading, title in db.execute(
-                "SELECT id, parent_id, heading, title FROM nodes WHERE work_id=? ORDER BY seq", (w[0],)):
+        select_nodes = "SELECT id, parent_id, heading, title FROM nodes WHERE work_id=? ORDER BY seq"
+        for nid, parent, heading, title in db.execute(select_nodes, (w[0],)):
             own = _book(heading or "") if not re.search(r"\d", heading or "") else None
             book = own or books.get(parent) or work_book
             books[nid] = book
@@ -138,7 +140,8 @@ def build(db: sqlite3.Connection) -> int:
                 start = r.ch1 * 1000 + (r.v1 or 0)
                 stop = r.ch2 * 1000 + (r.v2 if r.v2 is not None else 999)
                 rows.append((nid, w[0], node_kind, order[r.book], start, stop, str(r)))
-    db.executemany("INSERT INTO passages VALUES (?,?,?,?,?,?,?)", rows)
+    insert_passages = "INSERT INTO passages VALUES (?,?,?,?,?,?,?)"
+    db.executemany(insert_passages, rows)
     db.commit()
     return len(rows)
 

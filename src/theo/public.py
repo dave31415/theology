@@ -80,7 +80,8 @@ def choose(claude_home: Path, session_id: str, question: str, earlier: bool = Tr
 def _new_key(db: sqlite3.Connection) -> str:
     while True:
         k = "".join(secrets.choice(ALPHABET) for _ in range(8))
-        if not db.execute("SELECT 1 FROM public_pages WHERE key=?", (k,)).fetchone():
+        sql = "SELECT 1 FROM public_pages WHERE key=?"
+        if not db.execute(sql, (k,)).fetchone():
             return k
 
 
@@ -89,13 +90,14 @@ def publish(data_dir: Path, turns: list[dict], user_id: int | None, conversation
     or a new one. Its title is the first question."""
     data = json.dumps(turns, ensure_ascii=False)
     with connect(data_dir) as db:
-        row = db.execute("SELECT key FROM public_pages WHERE turns=? AND user_id IS ?", (data, user_id)).fetchone()
+        same_page = "SELECT key FROM public_pages WHERE turns=? AND user_id IS ?"
+        row = db.execute(same_page, (data, user_id)).fetchone()
         if row:
             return row["key"]
         k = _new_key(db)
-        db.execute("INSERT INTO public_pages (key, question, answer, created, user_id, conversation, turns) "
-                   "VALUES (?,?,?,?,?,?,?)",
-                   (k, turns[0]["question"], turns[-1]["answer"],
+        insert_public_pages = ("INSERT INTO public_pages (key, question, answer, created, user_id, conversation, turns) "
+                               "VALUES (?,?,?,?,?,?,?)")
+        db.execute(insert_public_pages, (k, turns[0]["question"], turns[-1]["answer"],
                     datetime.now(timezone.utc).isoformat(timespec="seconds"), user_id, conversation, data))
     return k
 
@@ -108,9 +110,11 @@ def get(data_dir: Path, key: str, count: bool = False) -> dict | None:
     if not KEY.match(key):
         return None
     with connect(data_dir) as db:
-        row = db.execute("SELECT * FROM public_pages WHERE key=?", (key,)).fetchone()
+        page = "SELECT * FROM public_pages WHERE key=?"
+        row = db.execute(page, (key,)).fetchone()
         if row and count:
-            db.execute("UPDATE public_pages SET views = views + 1 WHERE key=?", (key,))
+            count_view = "UPDATE public_pages SET views = views + 1 WHERE key=?"
+            db.execute(count_view, (key,))
     return dict(row) if row else None
 
 
@@ -118,14 +122,15 @@ def mark_deleted(data_dir: Path, conversation: str) -> int:
     """The conversation these pages came from was deleted: keep each link working, but empty it
     (it says so instead) and take it off the front page. Returns how many."""
     with connect(data_dir) as db:
-        return db.execute("UPDATE public_pages SET question='', answer='', turns=NULL, featured=NULL, deleted=? "
-                          "WHERE conversation=? AND deleted IS NULL",
-                          (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation)).rowcount
+        sql = ("UPDATE public_pages SET question='', answer='', turns=NULL, featured=NULL, deleted=? "
+               "WHERE conversation=? AND deleted IS NULL")
+        return db.execute(sql, (datetime.now(timezone.utc).isoformat(timespec="seconds"), conversation)).rowcount
 
 
 def unpublish(data_dir: Path, key: str) -> bool:
     with connect(data_dir) as db:
-        return db.execute("DELETE FROM public_pages WHERE key=?", (key,)).rowcount > 0
+        sql = "DELETE FROM public_pages WHERE key=?"
+        return db.execute(sql, (key,)).rowcount > 0
 
 
 def everyone(data_dir: Path, user_id: int | None = None, conversation: str | None = None) -> list[dict]:
@@ -140,11 +145,12 @@ def everyone(data_dir: Path, user_id: int | None = None, conversation: str | Non
         where.append("p.conversation = ?")
         args.append(conversation)
     with connect(data_dir) as db:
-        rows = db.execute(f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
-                                     p.turns, p.answer, p.featured, p.deleted, u.name
-                              FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
-                              {"WHERE " + " AND ".join(where) if where else ""}
-                              ORDER BY p.created DESC, p.rowid DESC""", args).fetchall()
+        sql = (f"""SELECT p.key, p.question, p.created, p.views, p.user_id, p.conversation,
+               p.turns, p.answer, p.featured, p.deleted, u.name
+               FROM public_pages p LEFT JOIN users u ON u.id = p.user_id
+               {"WHERE " + " AND ".join(where) if where else ""}
+               ORDER BY p.created DESC, p.rowid DESC""")
+        rows = db.execute(sql, args).fetchall()
     out = []
     for r in rows:
         d = dict(r)
@@ -159,18 +165,22 @@ def set_featured(data_dir: Path, key: str, on: bool) -> bool:
     """Show this page among the front page's examples (last, after those already chosen), or not."""
     with connect(data_dir) as db:
         if on:
-            n = db.execute("SELECT COALESCE(MAX(featured), 0) + 1 FROM public_pages").fetchone()[0]
-            return db.execute("UPDATE public_pages SET featured = COALESCE(featured, ?) "
-                              "WHERE key=? AND deleted IS NULL", (n, key)).rowcount > 0
-        return db.execute("UPDATE public_pages SET featured = NULL WHERE key=?", (key,)).rowcount > 0
+            next_place = "SELECT COALESCE(MAX(featured), 0) + 1 FROM public_pages"
+            n = db.execute(next_place).fetchone()[0]
+            feature = ("UPDATE public_pages SET featured = COALESCE(featured, ?) "
+                                   "WHERE key=? AND deleted IS NULL")
+            return db.execute(feature, (n, key)).rowcount > 0
+        unfeature = "UPDATE public_pages SET featured = NULL WHERE key=?"
+        return db.execute(unfeature, (key,)).rowcount > 0
 
 
 def featured(data_dir: Path) -> list[dict]:
     """The front page's examples, in the order they were chosen: each page's key, its question and
     how many questions it holds (a conversation, not just one answer, when more than one)."""
     with connect(data_dir) as db:
-        rows = db.execute("SELECT key, question, answer, turns FROM public_pages WHERE featured IS NOT NULL "
-                          "ORDER BY featured").fetchall()
+        sql = ("SELECT key, question, answer, turns FROM public_pages WHERE featured IS NOT NULL "
+               "ORDER BY featured")
+        rows = db.execute(sql).fetchall()
     return [{"key": r["key"], "question": r["question"], "questions": len(turns_of(dict(r)))} for r in rows]
 
 

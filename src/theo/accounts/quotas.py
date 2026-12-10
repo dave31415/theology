@@ -12,7 +12,8 @@ from theo.accounts.site import limit
 
 def record_chat(data_dir: Path, conversation: str, user: User) -> None:
     with connect(data_dir) as db:
-        db.execute("INSERT OR IGNORE INTO chats VALUES (?,?,?)", (conversation, user.id, _now().isoformat()))
+        sql = "INSERT OR IGNORE INTO chats VALUES (?,?,?)"
+        db.execute(sql, (conversation, user.id, _now().isoformat()))
 
 
 def forget_chat(data_dir: Path, conversation: str) -> int:
@@ -25,7 +26,8 @@ def forget_chat(data_dir: Path, conversation: str) -> int:
 def chat_users(data_dir: Path) -> dict[str, int]:
     """Claude Code session ID -> the user it belongs to."""
     with connect(data_dir) as db:
-        return dict(db.execute("SELECT conversation, user_id FROM chats").fetchall())
+        sql = "SELECT conversation, user_id FROM chats"
+        return dict(db.execute(sql).fetchall())
 
 
 def trial_questions(data_dir: Path) -> int:
@@ -56,12 +58,13 @@ def people(data_dir: Path) -> list[dict]:
     """Every account for the admin page, with its questions and whether it waits for approval."""
     day, trial = (_now() - timedelta(days=1)).isoformat(), trial_questions(data_dir)
     with connect(data_dir) as db:
-        rows = db.execute("""
+        sql = """
             SELECT u.id, u.username, u.name, u.role, u.status, u.disabled, u.created, u.last_seen,
                    u.daily_limit,
                    (SELECT count(*) FROM questions q WHERE q.user_id = u.id AND q.at > ?) AS today,
                    (SELECT count(*) FROM questions q WHERE q.user_id = u.id) AS total
-            FROM users u ORDER BY u.id""", (day,)).fetchall()
+            FROM users u ORDER BY u.id"""
+        rows = db.execute(sql, (day,)).fetchall()
     return [dict(r) | {"waiting": r["status"] == "trial" and r["total"] >= trial and not r["disabled"]}
             for r in rows]
 
@@ -75,22 +78,24 @@ def _questions_toward_today(data_dir: Path, user: User) -> int:
     approved from the start)."""
     since = (_now() - timedelta(days=1)).isoformat()
     with connect(data_dir) as db:
-        row = db.execute("SELECT approved_at FROM users WHERE id=?", (user.id,)).fetchone()
+        select_users = "SELECT approved_at FROM users WHERE id=?"
+        row = db.execute(select_users, (user.id,)).fetchone()
         if row and row["approved_at"] and row["approved_at"] > since:
             since = row["approved_at"]
-        return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
-                          (user.id, since)).fetchone()[0]
+        select_questions = "SELECT count(*) FROM questions WHERE user_id=? AND at > ?"
+        return db.execute(select_questions, (user.id, since)).fetchone()[0]
 
 
 def questions_in(data_dir: Path, user: User, days: int) -> int:
     """Questions (answers, Go deepers, refreshes) the user asked in the last `days` days."""
     since = _now() - timedelta(days=days)
     with connect(data_dir) as db:
-        return db.execute("SELECT count(*) FROM questions WHERE user_id=? AND at > ?",
-                          (user.id, since.isoformat())).fetchone()[0]
+        sql = "SELECT count(*) FROM questions WHERE user_id=? AND at > ?"
+        return db.execute(sql, (user.id, since.isoformat())).fetchone()[0]
 
 
 def use_question(data_dir: Path, user: User, kind: str) -> None:
     """Count one question (an answer, Go deeper or a refresh) against the user's quota."""
     with connect(data_dir) as db:
-        db.execute("INSERT INTO questions VALUES (?,?,?)", (user.id, _now().isoformat(), kind))
+        sql = "INSERT INTO questions VALUES (?,?,?)"
+        db.execute(sql, (user.id, _now().isoformat(), kind))

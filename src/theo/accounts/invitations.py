@@ -24,15 +24,17 @@ def invite(data_dir: Path, role: str = "friend", note: str = "", days: int = INV
     raw = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
     token = f"{raw[:4]}-{raw[4:]}"
     with connect(data_dir) as db:
-        db.execute("INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)",
+        sql = "INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)"
+        db.execute(sql,
                    (_hash(_code(token)), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat()))
     return token
 
 
 def _invite_row(db: sqlite3.Connection, token: str):
     """The invitation for a code; older, longer invitation tokens are matched exactly."""
-    return (db.execute("SELECT * FROM invites WHERE token=?", (_hash(_code(token)),)).fetchone()
-            or db.execute("SELECT * FROM invites WHERE token=?", (_hash(token),)).fetchone())
+    select_invites = "SELECT * FROM invites WHERE token=?"
+    return (db.execute(select_invites, (_hash(_code(token)),)).fetchone()
+            or db.execute(select_invites, (_hash(token),)).fetchone())
 
 
 def invitation(data_dir: Path, token: str) -> sqlite3.Row | None:
@@ -51,5 +53,6 @@ def accept(data_dir: Path, token: str, username: str, name: str, password: str) 
         raise AccountError("This invitation has expired or has already been used.")
     user = create_user(data_dir, username, name, password, inv["role"], "approved")
     with connect(data_dir) as db:
-        db.execute("UPDATE invites SET used_by=? WHERE token=?", (user.id, inv["token"]))
+        sql = "UPDATE invites SET used_by=? WHERE token=?"
+        db.execute(sql, (user.id, inv["token"]))
     return user

@@ -58,15 +58,17 @@ def style(w: sqlite3.Row) -> str:
 def ancestors(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     """The node and every node above it, from the top of the work down."""
     rows = []
-    cur = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
+    node_row = "SELECT * FROM nodes WHERE id=?"
+    cur = db.execute(node_row, (node_id,)).fetchone()
     while cur is not None:
         rows.append(cur)
-        cur = db.execute("SELECT * FROM nodes WHERE id=?", (cur["parent_id"],)).fetchone()
+        cur = db.execute(node_row, (cur["parent_id"],)).fetchone()
     return list(reversed(rows))
 
 
 def _work(db: sqlite3.Connection, anc: list[sqlite3.Row]) -> sqlite3.Row:
-    return db.execute("SELECT * FROM works WHERE id=?", (anc[0]["work_id"],)).fetchone()
+    sql = "SELECT * FROM works WHERE id=?"
+    return db.execute(sql, (anc[0]["work_id"],)).fetchone()
 
 
 def cite(db: sqlite3.Connection, node_id: str, page: str | None = None) -> str:
@@ -127,8 +129,8 @@ def _passage(db: sqlite3.Connection, w, anc: list[sqlite3.Row], node_id: str) ->
     passage = next((r["title"] for r in reversed(anc) if r["level"] == "Passage"), None)
     if passage is None and w["category"] == "commentaries":
         try:          # a section headed by its passage, without CCEL markers ('Daniel 9:24')
-            row = db.execute("SELECT span FROM passages WHERE node_id=? AND kind='commentary'",
-                             (node_id,)).fetchone()
+            sql = "SELECT span FROM passages WHERE node_id=? AND kind='commentary'"
+            row = db.execute(sql, (node_id,)).fetchone()
             passage = row[0] if row and ":" in row[0] else None
         except sqlite3.OperationalError:
             pass

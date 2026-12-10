@@ -66,15 +66,16 @@ def variant(p: Prefs) -> str:
 
 def saved(data_dir: Path, ref: str, p: Prefs) -> dict | None:
     with connect(data_dir) as db:
-        row = db.execute("SELECT * FROM explanations WHERE ref=? AND variant=?", (ref, variant(p))).fetchone()
+        sql = "SELECT * FROM explanations WHERE ref=? AND variant=?"
+        row = db.execute(sql, (ref, variant(p))).fetchone()
     return {"text": row["text"], "sources": json.loads(row["sources"])} if row else None
 
 
 def written_today(data_dir: Path, user_id: int) -> int:
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     with connect(data_dir) as db:
-        return db.execute("SELECT count(*) FROM explain_uses WHERE user_id=? AND at > ?",
-                          (user_id, since)).fetchone()[0]
+        sql = "SELECT count(*) FROM explain_uses WHERE user_id=? AND at > ?"
+        return db.execute(sql, (user_id, since)).fetchone()[0]
 
 
 def _verses(db: sqlite3.Connection, refs, version: str) -> str:
@@ -97,7 +98,8 @@ def start(data_dir: Path, jobs: summaries.Jobs, db: sqlite3.Connection, ref: str
     items, commentary = summaries.gather_refs(db, refs, TOTAL_WORDS, MIN_SHARE)
     if user_id:
         with connect(data_dir) as c:
-            c.execute("INSERT INTO explain_uses VALUES (?,?)", (user_id, datetime.now(timezone.utc).isoformat()))
+            sql = "INSERT INTO explain_uses VALUES (?,?)"
+            c.execute(sql, (user_id, datetime.now(timezone.utc).isoformat()))
     who = reader.section(p.audience, p.tradition, p.lens, "")
     system = PROMPT + ("\n\n" + who if who else "")
     ask = f"The reader's question: {question}" if question else "The reader asks what these verses mean."
@@ -110,7 +112,7 @@ def start(data_dir: Path, jobs: summaries.Jobs, db: sqlite3.Connection, ref: str
         if question:
             return
         with connect(data_dir) as c:
-            c.execute("INSERT OR REPLACE INTO explanations VALUES (?,?,?,?,?,?,?)",
-                      (ref, variant(p), job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
+            sql = "INSERT OR REPLACE INTO explanations VALUES (?,?,?,?,?,?,?)"
+            c.execute(sql, (ref, variant(p), job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                        datetime.now(timezone.utc).isoformat(), user_id))
     return summaries.run(jobs, key, user_id, summaries.sources_of(items), system, prompt, "explain", save)

@@ -10,14 +10,15 @@ from theo.accounts.db import AccountError, connect
 
 def setting(data_dir: Path, key: str, default: str = "") -> str:
     with connect(data_dir) as db:
-        row = db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        sql = "SELECT value FROM settings WHERE key=?"
+        row = db.execute(sql, (key,)).fetchone()
     return row["value"] if row else default
 
 
 def set_setting(data_dir: Path, key: str, value: str) -> None:
     with connect(data_dir) as db:
-        db.execute("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                   (key, value))
+        sql = "INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value"
+        db.execute(sql, (key, value))
 
 
 # Limits the owner sets on the admin page (Settings), kept in the settings table; these are the

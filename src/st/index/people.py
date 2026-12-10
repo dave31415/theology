@@ -117,7 +117,8 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
     there is an error, so a typo can't pass unnoticed."""
     db.executescript(schema.load("people"))
     for t in ("people", "person_verses", "person_links"):
-        db.execute(f"DELETE FROM {t}")
+        delete = f"DELETE FROM {t}"
+        db.execute(delete)
     people_file, verses_file = folder / "Theographic_People.json", folder / "Theographic_Verses.json"
     if not people_file.exists() or not verses_file.exists():
         return 0
@@ -128,10 +129,12 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
         f = r["fields"]
         pid = f["personLookup"]
         verses[pid] = sorted({refs[v] for v in f.get("verses", []) if v in refs})
-        db.execute("INSERT INTO people VALUES (?,?,?,?,?,?)", (
+        insert_people = "INSERT INTO people VALUES (?,?,?,?,?,?)"
+        db.execute(insert_people, (
             pid, f.get("name", ""), f.get("displayTitle") or f.get("name", ""),
             f.get("alsoCalled") or "", f.get("gender") or "", len(verses[pid])))
-        db.executemany("INSERT INTO person_verses VALUES (?,?,?,?)", [(pid, *v) for v in verses[pid]])
+        insert_person_verses = "INSERT INTO person_verses VALUES (?,?,?,?)"
+        db.executemany(insert_person_verses, [(pid, *v) for v in verses[pid]])
     links = _data_links(records)
     _correct(links, corrections, set(verses))
     rows = []
@@ -140,7 +143,8 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
         if not given:
             v["refs"] = _together(verses.get(a, []), verses.get(b, []))
         rows.append((kind, a, b, v["half"], json.dumps(v["refs"]), int(given), v["note"]))
-    db.executemany("INSERT INTO person_links VALUES (?,?,?,?,?,?,?)", rows)
+    insert_person_links = "INSERT INTO person_links VALUES (?,?,?,?,?,?,?)"
+    db.executemany(insert_person_links, rows)
     return len(records)
 
 
@@ -165,7 +169,8 @@ def _person(r: sqlite3.Row) -> dict:
 
 def get(db: sqlite3.Connection, pid: str) -> dict | None:
     db.row_factory = sqlite3.Row
-    r = db.execute("SELECT * FROM people WHERE id=?", (pid,)).fetchone()
+    sql = "SELECT * FROM people WHERE id=?"
+    r = db.execute(sql, (pid,)).fetchone()
     return _person(r) if r else None
 
 
@@ -173,11 +178,10 @@ def search(db: sqlite3.Connection, name: str, limit: int = 12) -> list[dict]:
     """People whose name, title or other names match: exact names first, then the most named."""
     db.row_factory = sqlite3.Row
     like = f"%{name}%"
-    rows = db.execute(
-        "SELECT * FROM people WHERE name LIKE ? OR title LIKE ? OR aka LIKE ? "
-        "ORDER BY (lower(name)=lower(?) OR lower(title)=lower(?) OR ','||lower(aka)||',' LIKE ?) DESC, "
-        "verses DESC LIMIT ?",
-        (like, like, like, name, name, f"%,{name.lower()},%", limit)).fetchall()
+    sql = ("SELECT * FROM people WHERE name LIKE ? OR title LIKE ? OR aka LIKE ? "
+           "ORDER BY (lower(name)=lower(?) OR lower(title)=lower(?) OR ','||lower(aka)||',' LIKE ?) DESC, "
+           "verses DESC LIMIT ?")
+    rows = db.execute(sql, (like, like, like, name, name, f"%,{name.lower()},%", limit)).fetchall()
     return [_person(r) for r in rows]
 
 
@@ -200,7 +204,8 @@ def names_of(p: dict) -> set[str]:
 
 def _links(db: sqlite3.Connection, pid: str) -> list[sqlite3.Row]:
     db.row_factory = sqlite3.Row
-    return db.execute("SELECT * FROM person_links WHERE a=? OR b=?", (pid, pid)).fetchall()
+    sql = "SELECT * FROM person_links WHERE a=? OR b=?"
+    return db.execute(sql, (pid, pid)).fetchall()
 
 
 def _evidence(r: sqlite3.Row | None) -> dict:
@@ -223,7 +228,8 @@ def _half(explicit: sqlite3.Row | None, mine: set[str], theirs: set[str]) -> boo
 
 
 def _parents(db: sqlite3.Connection, x: str) -> list[str]:
-    return [r[0] for r in db.execute("SELECT a FROM person_links WHERE kind='parent' AND b=?", (x,))]
+    sql = "SELECT a FROM person_links WHERE kind='parent' AND b=?"
+    return [r[0] for r in db.execute(sql, (x,))]
 
 
 def _who(db: sqlite3.Connection, x: str) -> dict:
@@ -242,7 +248,8 @@ def _sibling_candidates(db: sqlite3.Connection, pid: str, mine: set[str], explic
     """Everyone who may be pid's sibling: those the data links, and the other children of pid's parents."""
     out = set(explicit)
     for p in mine:
-        out |= {r[0] for r in db.execute("SELECT b FROM person_links WHERE kind='parent' AND a=?", (p,))}
+        sql = "SELECT b FROM person_links WHERE kind='parent' AND a=?"
+        out |= {r[0] for r in db.execute(sql, (p,))}
     out.discard(pid)
     return out
 
@@ -292,10 +299,9 @@ def in_passage(db: sqlite3.Connection, refs) -> list[dict]:
             hi = r.v2 if ch == r.ch2 and r.v2 else 999
             if r.v1 and not r.v2 and r.ch1 == r.ch2:
                 hi = r.v1
-            for row in db.execute(
-                    "SELECT p.*, v.verse FROM person_verses v JOIN people p ON p.id = v.person_id "
-                    "WHERE v.book_ord=? AND v.chapter=? AND v.verse BETWEEN ? AND ? ORDER BY v.verse",
-                    (order[r.book], ch, lo, hi)):
+            sql = ("SELECT p.*, v.verse FROM person_verses v JOIN people p ON p.id = v.person_id "
+                   "WHERE v.book_ord=? AND v.chapter=? AND v.verse BETWEEN ? AND ? ORDER BY v.verse")
+            for row in db.execute(sql, (order[r.book], ch, lo, hi)):
                 p = seen.setdefault(row["id"], {**_person(row), "here": []})
                 p["here"].append((ch, row["verse"]))
     return list(seen.values())
