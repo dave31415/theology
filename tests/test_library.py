@@ -11,6 +11,7 @@ from st.books import read_work, write_work
 from st.cli import app as st_app
 from st.index import query as Q
 from st.index.build import chunk_text
+from st.settings import load
 
 
 @pytest.fixture(scope="module")
@@ -79,21 +80,21 @@ def test_source_lines(db):
 # ------------------------------------------------------------------ search
 
 def test_keyword_search(db):
-    hits = Q.search("justification")
+    hits = Q.search(db, "justification")
     assert hits[0].node_id == "hodge.vol3.part3.ch17.s2"
-    assert [h.node_id for h in Q.search("only comfort", categories=["standards"])][:1] == ["hc.ld1.q1"]
-    assert all(h.work_id == "hc" for h in Q.search("comfort", works=["hc"]))
-    assert all(h.node_id.startswith("hc.ld2") for h in Q.search("misery", within="hc.ld2"))
+    assert [h.node_id for h in Q.search(db, "only comfort", categories=["standards"])][:1] == ["hc.ld1.q1"]
+    assert all(h.work_id == "hc" for h in Q.search(db, "comfort", works=["hc"]))
+    assert all(h.node_id.startswith("hc.ld2") for h in Q.search(db, "misery", within="hc.ld2"))
 
 
 def test_search_per_work_limit(db):
-    hits = Q.search("Romans", k_per_work=1)
+    hits = Q.search(db, "Romans", k_per_work=1)
     works = [h.work_id for h in hits]
     assert len(works) == len(set(works))
 
 
 def test_reference_search_lists_what_is_on_the_passage_first(db):
-    hits = Q.search("Rom 8:28")
+    hits = Q.search(db, "Rom 8:28")
     assert [h.node_id for h in hits[:3]] == [
         "calvin_romans.ch8.x9.v28", "henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
     assert hits[2].snippet == "on this text: Romans 8:28"
@@ -158,13 +159,13 @@ runner = CliRunner()
     (["works"], "hodge"),
 ])
 def test_cli(args, expect):
-    r = runner.invoke(st_app, args)
+    r = runner.invoke(st_app, args, obj=load())
     assert r.exit_code == 0, r.output
     assert expect in r.output
 
 
 def test_cli_unknown_node():
-    r = runner.invoke(st_app, ["read", "no.such.node"])
+    r = runner.invoke(st_app, ["read", "no.such.node"], obj=load())
     assert r.exit_code != 0 and "No such node" in r.output
 
 
@@ -183,9 +184,12 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
     with pytest.raises(Exception, match="No such node"):
         Q.get(db, "hc.ld1.q1")
     monkeypatch.setenv("ST_HIDE", "hc,calvin_romans")              # what Theo sets for a chat
-    assert not {h.work_id for h in Q.search("comfort")} & {"hc"}
-    assert [h.node_id for h in Q.search("Rom 8:28")][:2] == ["henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
-    r = runner.invoke(st_app, ["read", "hc.ld1.q1"])
+    settings = load()
+    assert settings.hidden == {"hc", "calvin_romans"}
+    db = Q.connect(settings.hidden)
+    assert not {h.work_id for h in Q.search(db, "comfort")} & {"hc"}
+    assert [h.node_id for h in Q.search(db, "Rom 8:28")][:2] == ["henry_nt.x4.ch8.v26-28", "spurgeon_mtp.v3.s159"]
+    r = runner.invoke(st_app, ["read", "hc.ld1.q1"], obj=settings)
     assert r.exit_code == 1 and "No such node" in r.output
     with pytest.raises(ValueError):
         Q.connect({"x'; DROP TABLE nodes; --"})

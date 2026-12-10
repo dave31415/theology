@@ -65,14 +65,14 @@ def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
     return hashlib.sha256(f"{instructions}\x00{question}\x00{passage}".encode()).hexdigest()
 
 
-def _client():
+def _client(creds: jev.Credentials):
     if not hasattr(_local, "c"):
-        _local.c = jev.client()
+        _local.c = jev.client(creds)
     return _local.c
 
 
-def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteria: dict = CRITERIA,
-          subject_key: str = "question") -> float:
+def judge(creds: jev.Credentials, question: str, passage: str, instructions: str = INSTRUCTIONS,
+          criteria: dict = CRITERIA, subject_key: str = "question") -> float:
     """Jev's probability that `passage` addresses `question` (or, with other instructions, a topic).
     Cached by instructions + question + passage."""
     cache = _load_cache()
@@ -80,7 +80,7 @@ def judge(question: str, passage: str, instructions: str = INSTRUCTIONS, criteri
     if k in cache:
         return cache[k]
     from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
-    r = _client().system_one(state={subject_key: question, "passage": passage},
+    r = _client(creds).system_one(state={subject_key: question, "passage": passage},
                              questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
     p = float(r.nouls["addresses"].noul)
     with _lock:
@@ -113,36 +113,35 @@ def best_passage(db, node_id: str, qv: np.ndarray) -> str:
     return f"{row[0]}\n\n{row[1]}"
 
 
-def rerank(question: str, works: list[str], k_per_work: int = 10, candidates: int = 10,
-           include_copyrighted: bool = False, threads: int = 8) -> list[tuple[str, str, float]]:
-    db = Q.connect()
+def rerank(db: Q.Connection, creds: jev.Credentials, question: str, works: list[str], k_per_work: int = 10,
+           candidates: int = 10, include_copyrighted: bool = False,
+           threads: int = 8) -> list[tuple[str, str, float]]:
     qv = next(iter(V._model().query_embed([question])))
     qv = qv / np.linalg.norm(qv)
     out = []
     for w in works:
-        cands = V.hybrid(question, [w], candidates)
+        cands = V.hybrid(db, question, [w], candidates)
         if _held(w) and not include_copyrighted:
             out += [(n, w, s) for n, w, s in cands[:k_per_work]]
             continue
         passages = [best_passage(db, n, qv) for n, _, _ in cands]
         _load_cache()
         with ThreadPoolExecutor(threads) as ex:
-            probs = list(ex.map(lambda p: judge(question, p), passages))
+            probs = list(ex.map(lambda p: judge(creds, question, p), passages))
         # Jev's probability first; hybrid order breaks ties
         order = sorted(range(len(cands)), key=lambda i: (-round(probs[i], 3), i))
         out += [(cands[i][0], w, probs[i]) for i in order[:k_per_work]]
     return out
 
 
-def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
-                include_copyrighted: bool = False) -> list[tuple[object, float | None]]:
+def rerank_hits(db: Q.Connection, creds: jev.Credentials, question: str, hits: list, k_per_work: int,
+                threads: int = 8, include_copyrighted: bool = False) -> list[tuple[object, float | None]]:
     """Rerank a library-wide candidate list (query.Hit objects) for `st search --rerank`.
 
     Within each work, candidates are ordered by Jev's probability; works are ordered by their
     best probability. Works not sent to the service (copyrighted) keep their search order and
     come last, with probability None."""
     global LAST_ERRORS
-    db = Q.connect()
     qv = V.embed_query(question)
     send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]
@@ -150,7 +149,7 @@ def rerank_hits(question: str, hits: list, k_per_work: int, threads: int = 8,
 
     def safe(p):
         try:
-            return judge(question, p), None
+            return judge(creds, question, p), None
         except Exception as e:                 # network, rate limit, bad key, SDK error
             return None, e
     with ThreadPoolExecutor(threads) as ex:

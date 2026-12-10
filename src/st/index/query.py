@@ -3,7 +3,6 @@ st.cite (re-exported here as cite and source_line)."""
 
 from __future__ import annotations
 
-import os
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -21,20 +20,15 @@ class Connection(sqlite3.Connection):
     hidden: frozenset[str] = frozenset()     # works this connection doesn't show
 
 
-def hidden_from_env() -> frozenset[str]:
-    """ST_HIDE: comma-separated work IDs to hide (Theo sets it for a chat's `st` commands)."""
-    return frozenset(w for w in os.environ.get("ST_HIDE", "").split(",") if w)
-
-
-def connect(hidden: frozenset[str] | set[str] | None = None) -> Connection:
-    """The index, read-only. `hidden` works (default: ST_HIDE) disappear from every query: temporary
-    views named works, nodes, chunks and passages, which SQLite resolves before the tables, show
-    only the other works (st.licence decides who sees what)."""
+def connect(hidden: frozenset[str] | set[str] = frozenset()) -> Connection:
+    """The index, read-only. `hidden` works disappear from every query: temporary views named
+    works, nodes, chunks and passages, which SQLite resolves before the tables, show only the
+    other works (st.licence decides who sees what; an `st` command hides its settings' ST_HIDE)."""
     if not DB_PATH.exists():
         raise NotReady("No index yet. Run: st index")
     db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, factory=Connection)
     db.row_factory = sqlite3.Row
-    hidden = frozenset(hidden_from_env() if hidden is None else hidden)
+    hidden = frozenset(hidden)
     if hidden:
         if not all(re.fullmatch(r"[\w-]+", w) for w in hidden):
             raise ValueError(f"bad work ID in {sorted(hidden)}")
@@ -131,12 +125,11 @@ def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
     return out
 
 
-def search(q: str, works: list[str] | None = None, within: str | None = None,  # noqa: C901
+def search(db: Connection, q: str, works: list[str] | None = None, within: str | None = None,  # noqa: C901
            k_per_work: int = 3, include_apparatus: bool = False,
            categories: list[str] | None = None, tags: list[str] | None = None) -> list[Hit]:
     """Keyword search. A query that is a Bible reference first lists the nodes preached on or
     headed by that passage, then text matches for the reference as a phrase."""
-    db = connect()
     refs = _refs(q)
     where = ["chunks_fts MATCH ?"]
     if refs:

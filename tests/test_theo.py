@@ -434,15 +434,13 @@ def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
                          {"type": "assistant", "message": {"content": [{"type": "text", "text": a}]}}]
     t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.")))
     first = describe(Prefs(audience="child"))
-    monkeypatch.setenv("THEO_SETTINGS", json.dumps(first))
-    md = C.save("s1", t).read_text()
+    md = C.save("s1", t, reader_settings=json.dumps(first)).read_text()
     assert "<details><summary>Settings used</summary>" in md and "- About you: A child, with a parent" in md
     # continued later, with other settings: the first question keeps its own
     t.write_text("\n".join(json.dumps(x) for x in turn("What is grace?", "Favour.") + turn("And faith?", "Trust.")))
-    monkeypatch.setenv("THEO_SETTINGS", json.dumps(describe(Prefs(audience="pastor"))))
-    md = C.save("s1", t).read_text()
+    md = C.save("s1", t, reader_settings=json.dumps(describe(Prefs(audience="pastor")))).read_text()
     assert md.index("A child, with a parent") < md.index("And faith?") < md.index("A pastor or teacher")
-    monkeypatch.delenv("THEO_SETTINGS")          # terminal study mode: nothing to show
+    # terminal study mode gives no settings: nothing to show
     assert "Settings used" not in C.render(None, [{"q": "Q", "answer": ["A"], "read": [], "time": None}])
 
 

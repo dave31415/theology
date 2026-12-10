@@ -17,6 +17,7 @@ import pytest
 from typer.testing import CliRunner
 
 from st.cli import app
+from st.settings import load
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
 
@@ -106,7 +107,7 @@ CASES: dict[str, list[str]] = {
 
 
 def _run(args: list[str]) -> str:
-    r = CliRunner().invoke(app, args)
+    r = CliRunner().invoke(app, args, obj=load())
     crash = "" if r.exception is None or isinstance(r.exception, SystemExit) else f"crashed: {r.exception!r}\n"
     return f"$ st {' '.join(args)}\nexit status: {r.exit_code}\n{crash}{r.output}"
 

@@ -8,7 +8,6 @@ whole each time: conversations/YYYY-MM-DD-<slug>.md.
 from __future__ import annotations
 
 import json
-import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -135,10 +134,11 @@ def _local_date(ts: str | None) -> str:
     return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d")
 
 
-def _source(node_id: str) -> str:
-    """Readable source line linking to the Markdown master copy; falls back to the bare ID."""
+def _source(node_id: str, hidden: frozenset[str]) -> str:
+    """Readable source line linking to the Markdown master copy; falls back to the bare ID (no
+    index, or a work this reader doesn't see)."""
     try:
-        db = Q.connect()
+        db = Q.connect(hidden)
         row = Q.get(db, node_id)
         line = Q.source_line(db, node_id)
         return f"[{line}](../data/books/{row['file']})" if row and row["file"] else line
@@ -167,9 +167,10 @@ def short_title(question: str, limit: int = 50) -> str:
     return " ".join(words).rstrip(",;:.-—") + "…"
 
 
-def render(title: str | None, turns: list[dict], settings: list | None = None) -> str:
+def render(title: str | None, turns: list[dict], settings: list | None = None,
+           hidden: frozenset[str] = frozenset()) -> str:
     """settings: per turn, the reader's settings it was answered with ([[name, value], ...]) or
-    None; shown after Passages read."""
+    None; shown after Passages read. hidden: works whose passages are listed by ID only."""
     date = _local_date(turns[0]["time"])
     out = [f"# {title or short_title(turns[0]['q'])}", "", f"*{date}*", ""]
     for i, t in enumerate(turns):
@@ -182,7 +183,7 @@ def render(title: str | None, turns: list[dict], settings: list | None = None) -
             out += ["\n\n".join(t["answer"]), ""]
         if t["read"]:
             out += ["<details><summary>Passages read</summary>", ""]
-            out += [f"- {_source(n)}" for n in t["read"]] + ["", "</details>", ""]
+            out += [f"- {_source(n, hidden)}" for n in t["read"]] + ["", "</details>", ""]
         used = settings[i] if settings and i < len(settings) else None
         if used:
             out += ["<details><summary>Settings used</summary>", ""]
@@ -190,15 +191,16 @@ def render(title: str | None, turns: list[dict], settings: list | None = None) -
     return "\n".join(out)
 
 
-def _settings(session_id: str, n: int) -> list:
-    """Each turn's settings, recording the current ones (THEO_SETTINGS) for turns new since the
-    last save. Earlier turns keep theirs: a conversation continued later may use other settings."""
+def _settings(session_id: str, n: int, current: str) -> list:
+    """Each turn's settings, recording the current ones (`current`: JSON, or "" for none) for turns
+    new since the last save. Earlier turns keep theirs: a conversation continued later may use
+    other settings."""
     try:
         everything = json.loads(SETTINGS.read_text())
     except (OSError, json.JSONDecodeError):
         everything = {}
     try:
-        now = json.loads(os.environ.get("THEO_SETTINGS") or "null")
+        now = json.loads(current or "null")
     except json.JSONDecodeError:
         now = None
     kept = everything.get(session_id, [])
@@ -209,7 +211,10 @@ def _settings(session_id: str, n: int) -> list:
     return kept
 
 
-def save(session_id: str, transcript: Path) -> Path | None:
+def save(session_id: str, transcript: Path, hidden: frozenset[str] = frozenset(),
+         reader_settings: str = "") -> Path | None:
+    """Save the session as Markdown. hidden: the works this reader doesn't see. reader_settings:
+    the settings the latest answers were given with, as JSON (st.settings: THEO_SETTINGS)."""
     title, turns = parse(transcript)
     if not turns or not any(t["answer"] for t in turns):
         return None
@@ -230,5 +235,6 @@ def save(session_id: str, transcript: Path) -> Path | None:
         sessions[session_id] = name
         SESSIONS.write_text(json.dumps(sessions, indent=1))
     path = CONV_DIR / name
-    path.write_text(render(title, turns, _settings(session_id, len(turns))), encoding="utf-8")
+    path.write_text(render(title, turns, _settings(session_id, len(turns), reader_settings), hidden),
+                    encoding="utf-8")
     return path

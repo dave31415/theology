@@ -17,7 +17,7 @@ from functools import lru_cache
 
 import yaml
 
-from st import licence
+from st import jev, licence
 from st.errors import NotFound
 from st.index import query as Q
 from st.index import vectors as V
@@ -82,7 +82,8 @@ def lookup(name: str) -> Topic:
     raise NotFound(f"No topic {name!r}. `uv run st topic` lists them.")
 
 
-def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: int = 8,
+def find(db: Q.Connection, creds: jev.Credentials, t: Topic, works=None, categories=None, tags=None,
+         k: int = 3, depth: int = 8,
          pool: int = 600, threshold: float = 0.5, threads: int = 16):
     """[(Hit, probability or None)], best works first: per work, up to k passages judged at or
     above `threshold`; then works kept local, unjudged, with their best search candidates."""
@@ -97,16 +98,14 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
             per[h.work_id] = per.get(h.work_id, 0) + 1
             if h.node_id not in rank or per[h.work_id] < rank[h.node_id][0]:
                 rank[h.node_id] = (per[h.work_id], h)
-    add(V.hybrid_search(phrases, works, None, depth, False, categories, tags))
+    add(V.hybrid_search(db, phrases, works, None, depth, False, categories, tags))
     # the definition by meaning only: its everyday words would only add keyword noise
-    db0 = Q.connect()
-    wids, allowed = V._allowed_nodes(db0, works, None, False, categories, tags)
-    add([V._hit_from_chunk(db0, n, cid) for n, _, _, cid in V.search(definition, wids, depth, allowed)])
+    wids, allowed = V._allowed_nodes(db, works, None, False, categories, tags)
+    add([V._hit_from_chunk(db, n, cid) for n, _, _, cid in V.search(definition, wids, depth, allowed)])
     # every work's best candidates first, then the next best, up to the pool size
     cands = [h for _, h in sorted(rank.values(), key=lambda x: (x[0], x[1].work_id))][:pool]
     local = [h for h in cands if not licence.may_send(h.work_id, "judges")]
     send = [h for h in cands if licence.may_send(h.work_id, "judges")]
-    db = Q.connect()
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]
     _load_cache()
@@ -114,7 +113,7 @@ def find(t: Topic, works=None, categories=None, tags=None, k: int = 3, depth: in
 
     def one(p):
         try:
-            return judge(stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic")
+            return judge(creds, stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic")
         except Exception:
             return None
     with ThreadPoolExecutor(threads) as ex:

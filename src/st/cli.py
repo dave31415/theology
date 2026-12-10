@@ -1,6 +1,9 @@
 """st — command-line tools over the systematic theology library.
 
 Output is plain Markdown so that both people and Claude can read it.
+
+Whoever runs `app` gives it the process's settings: app(obj=st.settings.load()). The commands
+read them from the Typer context (_settings, _db) and pass on what the library needs.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from typing import Optional
 import typer
 from typer.core import TyperGroup
 
-from st import catalog, conversation, licence, topic_cache
+from st import catalog, conversation, jev, licence, topic_cache
 from st import rerank as R
 from st import topics as T
 from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
@@ -34,6 +37,8 @@ from st.paths import ROOT
 from st.render import node_markdown, size
 from st.rerank import rerank_hits
 from st.server import serve
+from st.settings import Settings
+from st.settings import load as load_settings
 
 
 class _Group(TyperGroup):
@@ -52,6 +57,18 @@ app = typer.Typer(cls=_Group, add_completion=False, no_args_is_help=True,
 
 
 _size = size
+
+
+def _settings(ctx: typer.Context) -> Settings:
+    """The settings this run of `app` was given."""
+    if not isinstance(ctx.obj, Settings):
+        raise RuntimeError("the st commands need their settings: app(obj=st.settings.load())")
+    return ctx.obj
+
+
+def _db(ctx: typer.Context) -> Q.Connection:
+    """The index, without the works this reader may not see."""
+    return Q.connect(_settings(ctx).hidden)
 
 
 @app.command()
@@ -128,7 +145,8 @@ def catalog_cmd(check: bool = typer.Option(False, "--check", help="Verify the ca
 
 
 @app.command()
-def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omit to list the topics)"),
+def topic(ctx: typer.Context,
+          name: Optional[str] = typer.Argument(None, help="Topic ID or name (omit to list the topics)"),
           works: Optional[str] = typer.Option(None, "--works", "-w", help="Comma-separated work IDs"),
           category: str = typer.Option("all", "--category", "-c", help="Shelves, comma-separated, or 'all'"),
           tag: Optional[str] = typer.Option(None, "--tag", "-t"),
@@ -151,24 +169,25 @@ def topic(name: Optional[str] = typer.Argument(None, help="Topic ID or name (omi
         raise typer.Exit(1)
     # The agent often runs the same topic again to see more of it (| sed -n 70,200p), and working
     # one out takes seconds: a finished result is kept, and a repeat is served from it.
-    key = topic_cache.key(t.id, works, category, tag, k, threshold)
+    key = topic_cache.key(t.id, works, category, tag, k, threshold, _settings(ctx).hidden)
     if (saved := topic_cache.get(key)) is not None:
         typer.echo(saved, nl=False)
         return
     out: list[str] = []
-    complete = _topic_text(t, works, category, tag, k, threshold, out)
+    complete = _topic_text(_db(ctx), jev.credentials(_settings(ctx)), t, works, category, tag, k, threshold, out)
     text = "".join(out)
     typer.echo(text, nl=False)
     topic_cache.put(key, text, complete)
 
 
-def _topic_text(t, works, category, tag, k, threshold, out: list[str]) -> bool:
+def _topic_text(db: Q.Connection, creds: jev.Credentials, t, works, category, tag, k, threshold,
+                out: list[str]) -> bool:
     """`st topic`'s output, into `out`; False if it is incomplete (failed Jev judgments: it is
     kept only briefly)."""
     def echo(s: str = "") -> None:
         out.append(s + "\n")
     cats = None if category == "all" else category.split(",")
-    pairs, failed = T.find(t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
+    pairs, failed = T.find(db, creds, t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
                            k=k, threshold=threshold)
     echo(f"# {t.name}\n\n{t.definition}\n")
     if failed:
@@ -176,7 +195,6 @@ def _topic_text(t, works, category, tag, k, threshold, out: list[str]) -> bool:
     if not pairs:
         echo("No passage reaches the threshold. Try `st search` with other words.")
         return not failed
-    db = Q.connect()
     cat_of = {w["id"]: w["category"] for w in Q.works(db)}
     rank = {c: i for i, c in enumerate(catalog.category_order())}
     shelves: dict[str, list] = {}
@@ -193,9 +211,9 @@ def _topic_text(t, works, category, tag, k, threshold, out: list[str]) -> bool:
 
 
 @app.command()
-def works():
+def works(ctx: typer.Context):
     """List the works in the library."""
-    db = Q.connect()
+    db = _db(ctx)
     cat = None
     for w in Q.works(db):
         if w["category"] != cat:
@@ -207,21 +225,23 @@ def works():
         typer.echo(f"  {w['page_note']}{tags}")
 
 
-def rerank_search(query, works, within, k, include_apparatus, cats, tags, pool: int = 400):
+def rerank_search(db: Q.Connection, creds: jev.Credentials, query, works, within, k, include_apparatus, cats,
+                  tags, pool: int = 400):
     """Hybrid candidates, pooled round-robin across works (every work's best candidate first),
     then judged by Jev. Returns [(Hit, probability or None)]."""
-    cand = V.hybrid_search(query, works, within, max(k * 3, 5), include_apparatus, cats, tags)
+    cand = V.hybrid_search(db, query, works, within, max(k * 3, 5), include_apparatus, cats, tags)
     rank_in_work: dict[str, int] = {}
     order = []
     for h in cand:
         rank_in_work[h.work_id] = rank_in_work.get(h.work_id, 0) + 1
         order.append((rank_in_work[h.work_id], -h.score, h))
     cand = [h for *_, h in sorted(order, key=lambda t: (t[0], t[1]))][:pool]
-    return rerank_hits(query, cand, k, threads=16)
+    return rerank_hits(db, creds, query, cand, k, threads=16)
 
 
 @app.command()
 def search(
+    ctx: typer.Context,
     query: str,
     works: Optional[str] = typer.Option(None, "--works", "-w", help="Comma-separated work IDs"),
     within: Optional[str] = typer.Option(None, help="Only inside this node's subtree"),
@@ -249,22 +269,23 @@ def search(
     wl = works.split(",") if works else None
     tl = tag.split(",") if tag else None
     use_vectors = not keyword and V.available()
+    db = _db(ctx)
     probs: list = []
     if rerank and use_vectors and not Q._refs(query):
-        pairs = rerank_search(query, wl, within, k, all_, cats, tl, pool)
+        pairs = rerank_search(db, jev.credentials(_settings(ctx)), query, wl, within, k, all_, cats, tl, pool)
         hits, probs = [h for h, _ in pairs], [p for _, p in pairs]
         n_err, first = R.LAST_ERRORS
         if n_err:
             typer.echo(f"**Note: {n_err} of the Jev judgments failed** ({first}). Those candidates keep "
                        "their search order, marked *not judged*.\n")
     elif use_vectors:
-        hits = V.hybrid_search(query, wl, within, k, all_, cats, tl)
+        hits = V.hybrid_search(db, query, wl, within, k, all_, cats, tl)
     elif rerank and not keyword and not Q._refs(query):
         typer.echo("**Note: --rerank was not applied.** The vectors are out of date with the index, so this "
                    "is keyword search only. Run `uv run st index` to fix it.\n")
-        hits = Q.search(query, wl, within, k, all_, cats, tl)
+        hits = Q.search(db, query, wl, within, k, all_, cats, tl)
     else:
-        hits = Q.search(query, wl, within, k, all_, cats, tl)
+        hits = Q.search(db, query, wl, within, k, all_, cats, tl)
     if not hits:
         typer.echo("No matches.")
         return
@@ -278,9 +299,9 @@ def search(
 
 
 @app.command()
-def toc(node: str, depth: int = typer.Option(1, "--depth", "-d")):
+def toc(ctx: typer.Context, node: str, depth: int = typer.Option(1, "--depth", "-d")):
     """Outline of a work or node: children with sizes (and summaries, when present)."""
-    db = Q.connect()
+    db = _db(ctx)
     w = db.execute("SELECT * FROM works WHERE id=?", (node,)).fetchone()
     if w:
         typer.echo(f"# {w['author']}, {w['title']}")
@@ -301,22 +322,23 @@ def toc(node: str, depth: int = typer.Option(1, "--depth", "-d")):
 
 
 @app.command()
-def read(node: str, max_words: int = typer.Option(3000, "--max-words", "-m"),
+def read(ctx: typer.Context, node: str, max_words: int = typer.Option(3000, "--max-words", "-m"),
          pages: bool = typer.Option(False, "--pages", help="Keep <!-- p.N --> page markers")):
     """Read a node. Includes its children if the whole fits in --max-words;
     otherwise shows its own text plus the outline of its children."""
-    typer.echo(node_markdown(Q.connect(), node, max_words, pages))
+    typer.echo(node_markdown(_db(ctx), node, max_words, pages))
 
 
 @app.command()
-def find(query: str = typer.Argument(..., help='Words (all must appear) and/or "an exact phrase"'),
+def find(ctx: typer.Context,
+         query: str = typer.Argument(..., help='Words (all must appear) and/or "an exact phrase"'),
          within: str = typer.Option(..., "--within", "-i", help="Node or work ID to look inside, or 'all' for the whole library"),
          limit: int = typer.Option(5, "--limit", "-n"),
          word: bool = typer.Option(False, "--word", "-W", help="Whole words only: 'Paris' without 'parish'")):
     """Find the paragraphs inside a section (or a whole work) that contain a phrase or words,
     with their section ID, page and citation. Use it instead of grep for long sections.
     Words match as prefixes ('predestinat') unless --word is given."""
-    db = Q.connect()
+    db = _db(ctx)
     total, hits = Q.find(db, query, within, limit, whole_words=word)
     if not hits:
         typer.echo(f"No paragraph in `{within}` contains that.")
@@ -329,9 +351,9 @@ def find(query: str = typer.Argument(..., help='Words (all must appear) and/or "
 
 
 @app.command()
-def near(node: str):
+def near(ctx: typer.Context, node: str):
     """Parent, previous and next sibling of a node."""
-    db = Q.connect()
+    db = _db(ctx)
     n = Q.get(db, node)
     sib = Q.children(db, n["parent_id"])
     i = [s["id"] for s in sib].index(node)
@@ -344,9 +366,9 @@ def near(node: str):
 
 
 @app.command()
-def sources(nodes: list[str] = typer.Argument(..., help="Node IDs")):
+def sources(ctx: typer.Context, nodes: list[str] = typer.Argument(..., help="Node IDs")):
     """A readable Sources list: one bullet per node with author, book, headings and pages."""
-    db = Q.connect()
+    db = _db(ctx)
     for n in nodes:
         typer.echo(f"- {Q.source_line(db, n)}")
 
@@ -365,7 +387,8 @@ def _versions(v: Optional[str]) -> list[str]:
 
 
 @app.command()
-def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 18", "Ps 23"'),
+def verse(ctx: typer.Context,
+          ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 18", "Ps 23"'),
           version: Optional[str] = typer.Option(None, "--version", "-v",
                                                 help="Comma-separated: kjv,asv,bsb,svv,tr,wlc or 'all' "
                                                      "(default kjv,asv,bsb)"),
@@ -376,7 +399,7 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    db = Q.connect()
+    db = _db(ctx)
     for r in refs:
         typer.echo(f"**{r}**")
         for v in _versions(version):
@@ -407,7 +430,8 @@ def verse(ref: str = typer.Argument(..., help='e.g. "Rom. 5:12-21", "John 3:16, 
 
 
 @app.command()
-def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8", "1 Pet 5:7"'),
+def commentary(ctx: typer.Context,
+               ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8", "1 Pet 5:7"'),
                sermons: bool = typer.Option(True, "--sermons/--no-sermons", help="Also list sermons on the text"),
                k: int = typer.Option(3, "--k", "-k", help="Most entries per work")):
     """Commentary on a passage: the commentary sections and chapters, and sermons preached on
@@ -416,7 +440,7 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    db = Q.connect()
+    db = _db(ctx)
     rows = Q.passage_listing(db, refs, ("commentary", "sermon") if sermons else ("commentary",))
     if not rows:
         typer.echo(f"No commentary or sermon in the library is on {ref}. "
@@ -438,13 +462,14 @@ def commentary(ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "Romans 8",
 
 
 @app.command("bible-search")
-def bible_search(query: str,
+def bible_search(ctx: typer.Context,
+                 query: str,
                  version: Optional[str] = typer.Option("kjv", "--version", "-v",
                                                        help="Comma-separated versions, or 'all'"),
                  k: int = typer.Option(10, "--k", "-k")):
     """Find verses by their words, e.g. to identify a quotation an author gives without a reference."""
     labels = {v: lab for v, _, lab, _ in versions()}
-    rows = Q.bible_search(Q.connect(), query, _versions(version), k)
+    rows = Q.bible_search(_db(ctx), query, _versions(version), k)
     if not rows:
         typer.echo("No matches.")
     for r in rows:
@@ -467,14 +492,14 @@ def _where(p: dict) -> str:
 
 
 @app.command()
-def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"')):
+def places(ctx: typer.Context, ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"')):
     """Places named in a passage, with where each is thought to be and how certain that is
     (OpenBible.info). Use the IDs with `st place`, or in a ```map block in an answer."""
     try:
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    rows = place_index.for_refs(Q.connect(), refs)
+    rows = place_index.for_refs(_db(ctx), refs)
     if not rows:
         typer.echo(f"No places are named in {ref}.")
         return
@@ -485,10 +510,10 @@ def places(ref: str = typer.Argument(..., help='e.g. "Isaiah 10", "Acts 16:6-12"
 
 
 @app.command()
-def place(name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
+def place(ctx: typer.Context, name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
     """One place: where it is thought to be, the other proposals, the verses that name it and
     its entries in the Bible dictionaries."""
-    db = Q.connect()
+    db = _db(ctx)
     p = place_index.get(db, name)
     if not p:
         found = place_index.search(db, name)
@@ -519,14 +544,14 @@ def _who(p: dict) -> str:
 
 
 @app.command()
-def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"')):
+def people(ctx: typer.Context, ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"')):
     """People named in a passage (Theographic). Use the IDs with `st person`, or in a ```family
     block in an answer."""
     try:
         refs = parse(ref)
     except ValueError as e:
         raise SystemExit(str(e))
-    rows = people_index.in_passage(Q.connect(), refs)
+    rows = people_index.in_passage(_db(ctx), refs)
     if not rows:
         typer.echo(f"No people are named in {ref}.")
         return
@@ -537,10 +562,10 @@ def people(ref: str = typer.Argument(..., help='e.g. "Genesis 25", "Matt 1:1-16"
 
 
 @app.command()
-def person(name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
+def person(ctx: typer.Context, name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
     """One person and their family: parents, spouses, children (by their mother or father),
     siblings full and half, each link with the verses for it and any note on a disputed reading."""
-    db = Q.connect()
+    db = _db(ctx)
     p = people_index.get(db, name)
     if not p:
         want = name.strip().lower()
@@ -602,19 +627,21 @@ def log_improvement(kind: str = typer.Option(..., "--kind", "-k", help="One of: 
 
 
 @app.command("server")
-def server():
+def server(ctx: typer.Context):
     """Run the lookup service: st commands are handed to it and start warm (st.server). Theo
     starts one itself; run this for terminal study mode, or leave it out (commands still work)."""
-    serve(app)
+    serve(app, _settings(ctx))
 
 
 @app.command("save-conversation", hidden=True)
-def save_conversation():
+def save_conversation(ctx: typer.Context):
     """Stop hook: read the hook JSON on stdin and save the session as Markdown. Never fails loudly."""
     hook: dict = {}
     try:
         hook = json.load(sys.stdin)
-        conversation.save(hook["session_id"], Path(hook["transcript_path"]))
+        settings = _settings(ctx)
+        conversation.save(hook["session_id"], Path(hook["transcript_path"]), settings.hidden,
+                          settings.reader_settings)
     except Exception as e:                      # a hook must never break the chat
         conversation.HOOK_ERRORS.parent.mkdir(exist_ok=True)
         with open(conversation.HOOK_ERRORS, "a") as f:
@@ -623,12 +650,12 @@ def save_conversation():
 
 
 @app.command()
-def cite(node: str):
+def cite(ctx: typer.Context, node: str):
     """Citation for a node in the author's own divisions."""
-    db = Q.connect()
+    db = _db(ctx)
     Q.get(db, node)
     typer.echo(Q.cite(db, node))
 
 
 if __name__ == "__main__":
-    app()
+    app(obj=load_settings())

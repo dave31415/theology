@@ -1,6 +1,6 @@
 """TypeSafe (Jev) client for the experimental search work: topic tagging and reranking.
 
-The API key is taken from, in order:
+The API key is taken from, in order (st.settings reads the first two):
   1. the TYPESAFE_API_KEY environment variable (the SDK's own convention);
   2. the file named by TYPESAFE_API_KEY_FILE;
   3. ~/.config/jev/api_key.txt.
@@ -9,18 +9,28 @@ It is never stored in the repo. The SDK (typesafe-sdk) is a regular dependency: 
 
 from __future__ import annotations
 
-import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from st.errors import NotReady
+from st.settings import Settings
 
-DEFAULT_KEY_FILE = Path.home() / ".config" / "jev" / "api_key.txt"
+
+@dataclass(frozen=True)
+class Credentials:
+    """Where the key is: given directly, or else in a file (read only when Jev is asked)."""
+    key: str
+    key_file: Path
 
 
-def api_key() -> str:
-    if key := os.environ.get("TYPESAFE_API_KEY", "").strip():
-        return key
-    path = Path(os.environ.get("TYPESAFE_API_KEY_FILE") or DEFAULT_KEY_FILE).expanduser()
+def credentials(settings: Settings) -> Credentials:
+    return Credentials(settings.typesafe_api_key, settings.typesafe_api_key_file)
+
+
+def api_key(creds: Credentials) -> str:
+    if creds.key:
+        return creds.key
+    path = creds.key_file
     try:
         key = path.read_text().strip()
     except FileNotFoundError:
@@ -30,10 +40,10 @@ def api_key() -> str:
     return key
 
 
-def client(**kw):
+def client(creds: Credentials, **kw):
     try:
         # Here, not at the top: slow to import, only needed to ask Jev, and it may not be installed.
         from typesafe_sdk import TypeSafeClient  # noqa: PLC0415
     except ImportError:
         raise NotReady("TypeSafe SDK not installed: run `uv sync`") from None
-    return TypeSafeClient(api_key=api_key(), **kw)
+    return TypeSafeClient(api_key=api_key(creds), **kw)

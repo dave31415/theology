@@ -3,7 +3,7 @@ again, and a repeat is served from the saved copy — the same text, for the sam
 
 from __future__ import annotations
 
-import os
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -13,6 +13,7 @@ from st import topic_cache
 from st import topics as T
 from st.cli import app
 from st.index import vectors as V
+from st.settings import load
 
 
 @pytest.fixture
@@ -22,7 +23,7 @@ def worked_out(monkeypatch, tmp_path):
     monkeypatch.setattr(V, "available", lambda: True)
     calls = SimpleNamespace(n=0, failed=0)
 
-    def find(t, works, cats, tags, k, threshold):
+    def find(db, creds, t, works, cats, tags, k, threshold):
         calls.n += 1
         hit = SimpleNamespace(node_id="hc.ld1.q1", work_id="hc", level="Question", words=120,
                               cite="Heidelberg Q. 1", path="Lord's Day 1 › Q. 1")
@@ -32,9 +33,8 @@ def worked_out(monkeypatch, tmp_path):
 
 
 def run(*args, hide=""):
-    env = {"ST_HIDE": hide} if hide else {}
-    os.environ.pop("ST_HIDE", None)
-    return CliRunner().invoke(app, ["topic", *args], env=env)
+    settings = replace(load(), hidden=frozenset(hide.split(",")) if hide else frozenset())
+    return CliRunner().invoke(app, ["topic", *args], obj=settings)
 
 
 def test_a_repeat_is_served_from_the_saved_copy(worked_out):

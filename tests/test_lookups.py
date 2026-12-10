@@ -80,7 +80,7 @@ def test_the_stop_hook_runs_in_its_own_process(monkeypatch):
     sees: handed over, every conversation went unsaved."""
     from st import client
     import st.cli
-    monkeypatch.setattr(client, "_via_service", lambda argv: pytest.fail(f"handed to the service: {argv}"))
+    monkeypatch.setattr(client, "_via_service", lambda argv, sock: pytest.fail(f"handed to the service: {argv}"))
     ran = []
     monkeypatch.setattr(st.cli, "app", lambda **kw: ran.append(sys.argv[1:]))
     monkeypatch.setattr(sys, "argv", ["st", "save-conversation"])

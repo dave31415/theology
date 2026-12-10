@@ -1,18 +1,21 @@
 """Where things live.
 
 ROOT is the project. DATA holds what `st` and Theo build or collect (data/books/, the index,
-vectors, caches, the usage log); TEXTS holds the source texts. Both can be moved with the
-environment variables ST_DATA and ST_TEXTS, which is how the tests run on a small fixture
-library. Files kept in git under data/ (corrections.yaml, loci.yaml) stay at ROOT / "data".
+vectors, caches, the usage log); TEXTS holds the source texts. Both can be moved (st.settings:
+ST_DATA and ST_TEXTS), which is how the tests run on a small fixture library. Files kept in git
+under data/ (corrections.yaml, loci.yaml) stay at ROOT / "data".
+
+For now these are fixed when this module is first imported, from the settings as they are then;
+RefactoringPlan.md (phase 2, item 4) is to pass the folders in instead.
 """
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
+from st import settings
 
-ROOT = Path(__file__).resolve().parents[2]
-DATA = Path(os.environ["ST_DATA"]) if os.environ.get("ST_DATA") else ROOT / "data"
-TEXTS = Path(os.environ["ST_TEXTS"]) if os.environ.get("ST_TEXTS") else ROOT / "texts"
+ROOT = settings.ROOT
+_AT_IMPORT = settings.load()
+DATA = _AT_IMPORT.data
+TEXTS = _AT_IMPORT.texts
 BOOKS_DIR = DATA / "books"
 INDEX_DB = DATA / "theology.db"

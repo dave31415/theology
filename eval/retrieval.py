@@ -25,7 +25,9 @@ from pathlib import Path
 
 import yaml
 
+from st import jev
 from st.index import query as Q
+from st.settings import load as load_settings
 
 HERE = Path(__file__).resolve().parent
 
@@ -34,22 +36,22 @@ def matches(node: str, expected: list[str]) -> bool:
     return any(node == e or node.startswith(e + ".") or e.startswith(node + ".") for e in expected)
 
 
-def ranked(method: str, q: str, work: str, k: int) -> list[str]:
+def ranked(db, creds, method: str, q: str, work: str, k: int) -> list[str]:
     if method == "bm25":
-        return [h.node_id for h in Q.search(q, works=[work], k_per_work=k)]
+        return [h.node_id for h in Q.search(db, q, works=[work], k_per_work=k)]
     from st.index import vectors as V
     if method == "vector":
         return [n for n, *_ in V.search(q, [work], k)]
     if method == "hybrid":
-        return [n for n, *_ in V.hybrid(q, [work], k)]
+        return [n for n, *_ in V.hybrid(db, q, [work], k)]
     if method == "rerank":
         from st.rerank import rerank
-        return [n for n, *_ in rerank(q, [work], k_per_work=k, candidates=max(k, 20))]
+        return [n for n, *_ in rerank(db, creds, q, [work], k_per_work=k, candidates=max(k, 20))]
     raise SystemExit(f"unknown method {method}")
 
 
-def rank(q: str, work: str, expected: list[str], k: int, method: str = "bm25") -> int | None:
-    for i, n in enumerate(ranked(method, q, work, k), 1):
+def rank(db, creds, q: str, work: str, expected: list[str], k: int, method: str = "bm25") -> int | None:
+    for i, n in enumerate(ranked(db, creds, method, q, work, k), 1):
         if matches(n, expected):
             return i
     return None
@@ -58,16 +60,16 @@ def rank(q: str, work: str, expected: list[str], k: int, method: str = "bm25") -
 POOL = 400
 
 
-def library_ranks(method: str, q: str, k: int) -> list[tuple[str, str]]:
+def library_ranks(db, creds, method: str, q: str, k: int) -> list[tuple[str, str]]:
     """[(node_id, work_id)] for one search over all shelves, in display order, as `st search -c all`."""
     from st.index import vectors as V
     if method == "bm25":
-        hits = Q.search(q, k_per_work=k)
+        hits = Q.search(db, q, k_per_work=k)
     elif method == "hybrid":
-        hits = V.hybrid_search(q, k_per_work=k)
+        hits = V.hybrid_search(db, q, k_per_work=k)
     elif method == "rerank":
         from st.cli import rerank_search
-        hits = [h for h, _ in rerank_search(q, None, None, k, False, None, None, POOL)]
+        hits = [h for h, _ in rerank_search(db, creds, q, None, None, k, False, None, None, POOL)]
     else:
         raise SystemExit("library scope supports bm25, hybrid and rerank")
     return [(h.node_id, h.work_id) for h in hits]
@@ -87,6 +89,8 @@ def main() -> None:
     global POOL
     POOL = a.pool
     qs = yaml.safe_load(Path(a.file).read_text())["questions"]
+    settings = load_settings()
+    db, creds = Q.connect(settings.hidden), jev.credentials(settings)
     groups: dict[str, list[int | None]] = defaultdict(list)
     misses = []
     topic_results: dict[str, dict[str, list[str]]] = {}
@@ -95,13 +99,13 @@ def main() -> None:
             continue
         if a.method == "topic" and item["topic"] not in topic_results:
             from st import topics as T
-            pairs, _ = T.find(T.lookup(item["topic"]), k=a.k, threshold=0.0)
+            pairs, _ = T.find(db, creds, T.lookup(item["topic"]), k=a.k, threshold=0.0)
             by_work: dict[str, list[str]] = {}
             for h, _p in pairs:
                 by_work.setdefault(h.work_id, []).append(h.node_id)
             topic_results[item["topic"]] = by_work
         line = []
-        lib = library_ranks(a.method, item["q"], a.k) if a.scope == "library" else None
+        lib = library_ranks(db, creds, a.method, item["q"], a.k) if a.scope == "library" else None
         for work, exp in item["expect"].items():
             if lib is not None:
                 r = next((i for i, (n, w) in enumerate(lib, 1) if w == work and matches(n, exp)), None)
@@ -111,7 +115,7 @@ def main() -> None:
                 lst = topic_results[item["topic"]].get(work, [])
                 r = next((i for i, n in enumerate(lst, 1) if matches(n, exp)), None)
             else:
-                r = rank(item["q"], work, exp, a.k, a.method)
+                r = rank(db, creds, item["q"], work, exp, a.k, a.method)
             shelf = "sermons" if work.startswith("spurgeon") else "other"
             for g in ("all", f"style:{item['style']}", f"shelf:{shelf}"):
                 groups[g].append(r)

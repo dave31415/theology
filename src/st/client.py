@@ -3,7 +3,10 @@ starts warm, and otherwise runs it here. Kept to the standard library, so that h
 over costs a few milliseconds rather than the second it takes to load the library's modules.
 
 ST_DIRECT=1 always runs here; ST_SERVICE_ONLY=1 never does (an error if the service can't take
-the command: for tests, and for checking the service is in use)."""
+the command: for tests, and for checking the service is in use). See st.settings.
+
+The service is sent this process's whole environment with the command, and reads the command's
+settings from it (st.server), so a command gives the same answer either way."""
 
 from __future__ import annotations
 
@@ -11,8 +14,9 @@ import json
 import os
 import socket
 import sys
+from pathlib import Path
 
-from st.paths import DATA       # only os and pathlib: cheap
+from st.settings import environment, load       # standard library only: cheap
 
 # Commands that must run here: the service itself, those that change the library underneath it (a
 # running service keeps its own copy loaded until the index is rebuilt), and save-conversation,
@@ -20,16 +24,10 @@ from st.paths import DATA       # only os and pathlib: cheap
 LOCAL = {"server", "index", "ingest", "fetch", "save-conversation"}
 
 
-def _socket_path() -> str:
-    if os.environ.get("ST_SOCKET"):
-        return os.environ["ST_SOCKET"]
-    return str(DATA / "st.sock")
-
-
-def _via_service(argv: list[str]) -> int | None:
-    """Run the command in the service; None if there is no service, or it refused."""
-    path = _socket_path()
-    if not os.path.exists(path):
+def _via_service(argv: list[str], socket_path: Path) -> int | None:
+    """Run the command in the service at `socket_path`; None if there is no service, or it refused."""
+    path = str(socket_path)
+    if not socket_path.exists():
         return None
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
@@ -40,7 +38,7 @@ def _via_service(argv: list[str]) -> int | None:
     # Sent: from here on the command may have run, so it is never run a second time here.
     try:
         with s:
-            s.sendall(json.dumps({"argv": argv, "cwd": os.getcwd(), "env": dict(os.environ)}).encode() + b"\n")
+            s.sendall(json.dumps({"argv": argv, "cwd": os.getcwd(), "env": environment()}).encode() + b"\n")
             with s.makefile("rb") as f:
                 line = f.readline()
     except OSError as e:
@@ -64,17 +62,18 @@ def _via_service(argv: list[str]) -> int | None:
 
 def main() -> None:
     argv = sys.argv[1:]
-    if not os.environ.get("ST_DIRECT") and not (argv and argv[0] in LOCAL):
-        code = _via_service(argv)
+    settings = load()
+    if not settings.direct and not (argv and argv[0] in LOCAL):
+        code = _via_service(argv, settings.socket)
         if code is not None:
             sys.exit(code)
-    if os.environ.get("ST_SERVICE_ONLY"):
+    if settings.service_only:
         sys.stderr.write("Error: the lookup service isn't running (or is on another library).\n")
         sys.exit(3)
     # Here, not at the top: this loads all of the library's code, which a command handed to the
     # service never needs.
     from st.cli import app  # noqa: PLC0415
-    app(prog_name="st")
+    app(prog_name="st", obj=settings)
 
 
 if __name__ == "__main__":

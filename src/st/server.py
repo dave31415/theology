@@ -4,9 +4,9 @@ Each `st` command used to start from nothing: Python, the library's modules, the
 the passage vectors, before doing a moment's work (about a second for `st read` on the server,
 several more for `st search`). `st server` loads them once, then forks a copy of itself for each
 command (st.client sends it the command line, working folder and environment). A fork shares the
-loaded memory, so a command starts warm; each runs in its own process, with its own environment
-(ST_HIDE: the works that reader may not see) and its own output, so commands can't affect one
-another and several run at once.
+loaded memory, so a command starts warm; each runs in its own process, with its own settings read
+from the environment its client sent (st.settings; ST_HIDE: the works that reader may not see)
+and its own output, so commands can't affect one another and several run at once.
 
 Theo starts it alongside the web server (theo.api); without it, `st` runs each command itself, as
 before. The socket is DATA/st.sock (ST_SOCKET to move it).
@@ -29,16 +29,9 @@ from pathlib import Path
 
 import typer
 
-from st import paths
 from st.index import vectors as V
-
-# What must match between the client and the service: the library they read. A command from a
-# client pointed at another library (the tests' fixture, say) is refused, and it runs itself.
-SAME = ("ST_DATA", "ST_TEXTS")
-
-
-def socket_path() -> Path:
-    return Path(os.environ.get("ST_SOCKET") or paths.DATA / "st.sock")
+from st.settings import Settings
+from st.settings import load as load_settings
 
 
 def _preload() -> None:
@@ -57,16 +50,17 @@ def _vectors_stamp() -> tuple:
     return tuple(p.stat().st_mtime if p.exists() else 0 for p in (V.OUT, V.VECS))
 
 
-def _run(conn: socket.socket, app: typer.Typer) -> None:
-    """In the forked child: read one command, run it with `app`, send back its output and exit status."""
+def _run(conn: socket.socket, app: typer.Typer, mine: Settings) -> None:
+    """In the forked child: read one command, run it with `app` under its client's settings, send
+    back its output and exit status. `mine`: the service's own settings."""
     with conn.makefile("rb") as f:
         req = json.loads(f.readline())
-    env = req.get("env") or {}
-    if any(env.get(k) != os.environ.get(k) for k in SAME):
+    theirs = load_settings(req.get("env") or {})
+    # The client and the service must read the same library. A command from a client pointed at
+    # another one (the tests' fixture, say) is refused, and it runs itself.
+    if (theirs.data, theirs.texts) != (mine.data, mine.texts):
         conn.sendall(json.dumps({"refused": "another library"}).encode() + b"\n")
         return
-    os.environ.clear()
-    os.environ.update(env)
     try:
         os.chdir(req.get("cwd") or "/")
     except OSError:
@@ -75,7 +69,7 @@ def _run(conn: socket.socket, app: typer.Typer) -> None:
     sys.stdout, sys.stderr, sys.stdin = out, err, io.StringIO("")
     code = 0
     try:
-        app(args=req.get("argv") or [], prog_name="st", standalone_mode=True)
+        app(args=req.get("argv") or [], prog_name="st", standalone_mode=True, obj=theirs)
     except SystemExit as e:
         code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     except BaseException as e:                # a bug: report it like a crashed command would
@@ -89,9 +83,9 @@ def _run(conn: socket.socket, app: typer.Typer) -> None:
     conn.sendall(json.dumps(reply).encode() + b"\n")
 
 
-def serve(app: typer.Typer, path: Path | None = None) -> None:
+def serve(app: typer.Typer, settings: Settings, path: Path | None = None) -> None:
     """Answer `st` commands, each run with `app` (the commands, st.cli.app) in a fork of this process."""
-    path = path or socket_path()
+    path = path or settings.socket
     t = time.monotonic()
     _preload()
     stamp = _vectors_stamp()
@@ -117,7 +111,7 @@ def serve(app: typer.Typer, path: Path | None = None) -> None:
                 signal.signal(signal.SIGCHLD, signal.SIG_DFL)
                 signal.signal(signal.SIGTERM, signal.SIG_DFL)
                 try:
-                    _run(conn, app)
+                    _run(conn, app, settings)
                 except BaseException:
                     pass
                 finally:

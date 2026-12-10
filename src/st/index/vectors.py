@@ -178,12 +178,13 @@ def search(q: str, works: list[str] | None = None, k_per_work: int = 10,
     return out
 
 
-def hybrid(q: str, works: list[str], k_per_work: int = 10, depth: int = 50) -> list[tuple[str, str, float]]:
+def hybrid(db: Q.Connection, q: str, works: list[str], k_per_work: int = 10,
+           depth: int = 50) -> list[tuple[str, str, float]]:
     """Reciprocal rank fusion of BM25 and vector node rankings, one work at a time (for the eval)."""
     out = []
     for w in works:
         score: dict[str, float] = {}
-        for rank, h in enumerate(Q.search(q, works=[w], k_per_work=depth), 1):
+        for rank, h in enumerate(Q.search(db, q, works=[w], k_per_work=depth), 1):
             score[h.node_id] = score.get(h.node_id, 0) + 1 / (RRF_K + rank)
         for rank, (n, _, _, _) in enumerate(search(q, [w], depth), 1):
             score[n] = score.get(n, 0) + 1 / (RRF_K + rank)
@@ -227,19 +228,18 @@ def _allowed_nodes(db, works, within, include_apparatus, categories, tags) -> tu
     return wids, allowed
 
 
-def hybrid_search(q: str, works: list[str] | None = None, within: str | None = None,
+def hybrid_search(db: Q.Connection, q: str, works: list[str] | None = None, within: str | None = None,
                   k_per_work: int = 3, include_apparatus: bool = False,
                   categories: list[str] | None = None, tags: list[str] | None = None,
                   depth: int = 30) -> list[Q.Hit]:
     """Like query.search, but fusing BM25 with vector similarity. Reference queries
     ('Rom 5:12') go to query.search alone, since their matching is exact."""
     if Q._refs(q):
-        return Q.search(q, works, within, k_per_work, include_apparatus, categories, tags)
-    db = Q.connect()
+        return Q.search(db, q, works, within, k_per_work, include_apparatus, categories, tags)
     wids, allowed = _allowed_nodes(db, works, within, include_apparatus, categories, tags)
     if wids is not None and not wids:
         return []
-    bm = Q.search(q, works, within, depth, include_apparatus, categories, tags)
+    bm = Q.search(db, q, works, within, depth, include_apparatus, categories, tags)
     vec = search(q, wids, depth, allowed)
     score: dict[str, float] = {}
     best_chunk: dict[str, int] = {}

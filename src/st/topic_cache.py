@@ -18,7 +18,6 @@ import time
 from pathlib import Path
 
 from st import paths
-from st.index import query as Q
 from st.index import vectors as V
 from st.paths import DATA
 from st.topics import LOCI
@@ -31,9 +30,9 @@ def _stamp(p: Path) -> float:
     return p.stat().st_mtime if p.exists() else 0.0
 
 
-def key(topic_id: str, works, category, tag, k, threshold) -> str:
+def key(topic_id: str, works, category, tag, k, threshold, hidden: frozenset[str]) -> str:
     parts = {"topic": topic_id, "works": works, "category": category, "tag": tag, "k": k,
-             "threshold": threshold, "hidden": sorted(Q.hidden_from_env()),
+             "threshold": threshold, "hidden": sorted(hidden),
              "library": [_stamp(p) for p in (paths.INDEX_DB, V.OUT, V.VECS, LOCI)]}
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:32]
 
