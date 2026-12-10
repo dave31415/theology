@@ -129,6 +129,40 @@ def places_in(ref: str = "", ids: str = ""):
     return {"places": rows, "missing": missing, "credit": places.CREDIT}
 
 
+@router.get("/api/people")
+def people_search(q: str = ""):
+    """People whose name, title or other names match (st.index.people), for the family
+    explorer's search."""
+    from st.index import people
+    if not q.strip():
+        raise HTTPException(400, "Give q")
+    try:
+        return {"people": people.search(Q.connect(), q.strip(), 12), "credit": people.CREDIT}
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return {"people": [], "credit": people.CREDIT}   # an index built before the people tables
+
+
+@router.get("/api/person/{want}")
+def person(want: str):
+    """One person (by ID, or by name: the most named of those who go by it) and their
+    immediate family, each link with its evidence, for a family tree in an answer."""
+    from st.index import people
+    try:
+        db = Q.connect()
+        p = people.resolve(db, want)
+        f = people.family(db, p["id"]) if p else None
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        f = None
+    if not f:
+        raise HTTPException(404, f"No person {want!r}")
+    f["credit"] = people.CREDIT
+    return f
+
+
 @router.get("/api/place/{place_id}")
 def place(place_id: str, user: User = Depends(current_user)):
     """One place: where it is thought to be, the other proposals, every verse naming it and its

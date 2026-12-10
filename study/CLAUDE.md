@@ -277,6 +277,8 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
 | `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). The IDs go in a `map` block (see "Maps"). |
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
+| `uv run st people "Gen 25"` | The people a passage names, with their IDs (Theographic). The IDs go in a `family` block (see "Family trees"). |
+| `uv run st person NAME_OR_ID` | One person and their family: parents, spouses, children by their other parent, siblings full and half, each link with its verses and any note on a disputed reading. Lists the choices when a name is several people (ten Josephs). |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 
@@ -425,6 +427,38 @@ Put the map where it helps the reading, usually after the paragraph that introdu
 inside the main answer. Below it or in the text, say how certain the doubtful locations are
 (`st place` gives the certainty and the other proposed sites). The map credits OpenBible.info
 itself.
+
+## Family trees
+
+Theo draws a family tree, one you can explore, wherever an answer contains a `family` block:
+
+```family
+title: Abraham's family
+root: abraham_58
+```
+
+- `root:` the person at the centre, by the ID `uv run st person NAME` prints. Look it up: never
+  guess an ID. Where a name is several people, choose by who they are (`joseph_1710` is Jacob's
+  son, `joseph_1715` Mary's husband).
+- `title:` the heading. Give one.
+- The reader can move from anyone to anyone else in the family, see the passages for each link
+  and search for anyone in the Bible, so one tree is enough: root it at the person the question is
+  about, not one tree per generation.
+
+Never write HTML, SVG or code to draw a family tree, nor a tree in text, ASCII art or a table:
+the `family` block is the only way, and Theo draws it.
+
+When to draw one:
+- **When the reader asks** for a family tree, a genealogy or how people were related.
+- **Without being asked, when family is the point**: Jacob's twelve sons and their mothers, how
+  Ruth fits into David's line.
+- **Offer instead** when the family matters but isn't the point.
+- **Never** for doctrinal questions where family is incidental.
+
+In the text, say what the tree can't: where Scripture's genealogies skip generations (Matt. 1:8
+leaves out three kings), where the accounts differ (Matthew 1 and Luke 3 for Joseph's father) and
+where a link is an inference. `st person` gives the notes the library keeps on these. The tree
+credits Theographic itself.
 
 ## Saving the conversation
 

@@ -401,7 +401,7 @@ export default function App() {
     <SourcesContext.Provider value={settings.sources}>
     <BibleContext.Provider value={settings.answer.bible}>
       <div
-        className={`app ${panel.passage || panel.bible || panel.commentary || panel.map ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
+        className={`app ${panel.passage || panel.bible || panel.commentary || panel.map || panel.family ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
         style={{ "--pane": panelColumn(panelWidth) } as CSSProperties}
       >
         <Sidebar
@@ -536,7 +536,7 @@ export default function App() {
             />
           )}
         </main>
-        {(panel.passage || panel.bible || panel.commentary || panel.map) && (
+        {(panel.passage || panel.bible || panel.commentary || panel.map || panel.family) && (
           <SidePanel
             state={panel}
             onChange={setPanel}

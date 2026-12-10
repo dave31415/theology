@@ -7,12 +7,13 @@ import { ExplainView, SummaryView } from "./SummaryView";
 import type { ChatPrefs } from "../settings";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
+const FamilyView = lazy(() => import("./FamilyView"));
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
  *  chapter, and a commentary on the Bible passage. An empty section isn't shown. Opening
  *  something fills its own section and opens it; the others collapse to their headers, except
- *  that the Bible stays open beside a commentary on it or a map. */
-type Slot = "passage" | "bible" | "commentary" | "map";
+ *  that the Bible stays open beside a commentary on it, a map or a family tree. */
+type Slot = "passage" | "bible" | "commentary" | "map" | "family";
 
 export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
 
@@ -21,27 +22,29 @@ export const EMPTY_PANEL: PanelState = {
   bible: null,
   commentary: null,
   map: null,
-  open: { passage: false, bible: false, commentary: false, map: false },
+  family: null,
+  open: { passage: false, bible: false, commentary: false, map: false, family: false },
 };
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
  *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
- *  from an answer, or a passage: the places it names), or a node ID (a passage). */
+ *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
+ *  or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
-  if (target.startsWith("bible:"))
-    return { ...p, bible: target.slice(6), open: { passage: false, bible: true, commentary: false, map: false } };
-  if (target.startsWith("commentary:"))
-    return {
-      ...p,
-      commentary: target.slice(11),
-      open: { passage: false, bible: p.open.bible, commentary: true, map: false },
-    };
+  // only `slot` open, and the Bible too if it was open and `keepBible`
+  const only = (slot: Slot, keepBible = true) => ({
+    ...EMPTY_PANEL.open,
+    bible: keepBible && p.open.bible,
+    [slot]: true,
+  });
+  if (target.startsWith("bible:")) return { ...p, bible: target.slice(6), open: only("bible") };
+  if (target.startsWith("commentary:")) return { ...p, commentary: target.slice(11), open: only("commentary") };
   if (target.startsWith("summary:") || target.startsWith("explain:"))
-    return { ...p, commentary: target, open: { passage: false, bible: p.open.bible, commentary: true, map: false } };
-  if (target.startsWith("map:"))
-    return { ...p, map: target.slice(4), open: { passage: false, bible: p.open.bible, commentary: false, map: true } };
-  return { ...p, passage: target, open: { passage: true, bible: false, commentary: false, map: false } };
+    return { ...p, commentary: target, open: only("commentary") };
+  if (target.startsWith("map:")) return { ...p, map: target.slice(4), open: only("map") };
+  if (target.startsWith("family:")) return { ...p, family: target.slice(7), open: only("family") };
+  return { ...p, passage: target, open: only("passage", false) };
 }
 
 export function SidePanel({
@@ -62,13 +65,19 @@ export function SidePanel({
   /** The drag handle on the panel's left edge (desktop only). */
   resizer?: ReactNode;
 }) {
-  const [titles, setTitles] = useState<Record<Slot, string>>({ passage: "", bible: "", commentary: "", map: "" });
+  const [titles, setTitles] = useState<Record<Slot, string>>({
+    passage: "",
+    bible: "",
+    commentary: "",
+    map: "",
+    family: "",
+  });
   const setTitle = (slot: Slot) => (t: string) => setTitles((x) => (x[slot] === t ? x : { ...x, [slot]: t }));
   const toggle = (slot: Slot) => onChange({ ...state, open: { ...state.open, [slot]: !state.open[slot] } });
   // Emptying a section opens another if none is open, so the panel never shows only closed headers.
   const clear = (slot: Slot) => {
     const next: PanelState = { ...state, [slot]: null, open: { ...state.open, [slot]: false } };
-    const slots: Slot[] = ["map", "commentary", "bible", "passage"];
+    const slots: Slot[] = ["family", "map", "commentary", "bible", "passage"];
     if (!slots.some((s) => next[s] && next.open[s])) {
       const reopen = slots.find((s) => next[s]);
       if (reopen) next.open = { ...next.open, [reopen]: true };
@@ -134,6 +143,13 @@ export function SidePanel({
         "Map",
         <Suspense fallback={<p className="muted panel-body">Loading the map…</p>}>
           <MapView source={state.map ?? ""} onOpen={onOpen} onTitle={setTitle("map")} />
+        </Suspense>,
+      )}
+      {section(
+        "family",
+        "Family",
+        <Suspense fallback={<p className="muted panel-body">Loading the family tree…</p>}>
+          <FamilyView source={state.family ?? ""} onOpen={onOpen} onTitle={setTitle("family")} />
         </Suspense>,
       )}
     </aside>

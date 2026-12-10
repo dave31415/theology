@@ -33,6 +33,15 @@ KEEP = {
 }
 BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],
          "Romans": [7, 8, 9], "Revelation of John": [22]}
+# People (texts/people/): Abraham's family, and everyone data/genealogy.yaml names (st index checks
+# them), with only the family links among them and their verses in these chapters (BBCCC).
+PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782", "isaac_616",
+          "ishmael_630", "haran_1407", "nahor_2143", "medan_1978", "midian_2075", "rebekah_2401",
+          "israel_682", "esau_1216", "jacob_683", "joseph_1715", "mary_1938", "heli_1484",
+          "jesus_905", "james_719", "joses_1721", "simon_2747", "jude_1756", "joseph_1710"}
+PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013"}
+PEOPLE_FIELDS = ("personLookup", "displayTitle", "name", "alsoCalled", "gender", "verses", "father",
+                 "mother", "partners", "siblings", "halfSiblingsSameFather", "halfSiblingsSameMother")
 
 
 def trim(text: str) -> str:
@@ -76,6 +85,29 @@ def main() -> None:
     out = HERE / "texts" / catalog.bible_path("kjv").relative_to(catalog.TEXTS)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(bible, ensure_ascii=False, indent=0))
+    people()
+
+
+def people() -> None:
+    src = catalog.TEXTS / "people"
+    records = json.loads((src / "Theographic_People.json").read_text())
+    keep = {r["id"] for r in records if r["fields"]["personLookup"] in PEOPLE}
+    verses = [v for v in json.loads((src / "Theographic_Verses.json").read_text())
+              if str(v["fields"].get("verseID", ""))[:5] in PEOPLE_CHAPTERS]
+    vids = {v["id"] for v in verses}
+    out = []
+    for r in records:
+        if r["id"] in keep:
+            f = {k: r["fields"][k] for k in PEOPLE_FIELDS if k in r["fields"]}
+            for k in PEOPLE_FIELDS[5:]:
+                if k in f:
+                    f[k] = [x for x in f[k] if x in (vids if k == "verses" else keep)]
+            out.append({"id": r["id"], "fields": f})
+    dest = HERE / "texts" / "people"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "Theographic_People.json").write_text(json.dumps(out, ensure_ascii=False, indent=0))
+    (dest / "Theographic_Verses.json").write_text(json.dumps(
+        [{"id": v["id"], "fields": {"verseID": v["fields"]["verseID"]}} for v in verses], indent=0))
 
 
 if __name__ == "__main__":

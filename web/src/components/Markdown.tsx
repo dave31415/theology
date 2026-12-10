@@ -6,13 +6,14 @@ import remarkGfm from "remark-gfm";
 import { linkScripture, useScriptureReady } from "../scripture";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
+const FamilyView = lazy(() => import("./FamilyView"));
 
-/** The text of a ```map block, if this <pre> is one. */
-function mapBlock(node: unknown): string | null {
+/** The text of a ```map block (or another `lang`), if this <pre> is one. */
+function mapBlock(node: unknown, lang = "map"): string | null {
   type El = { tagName?: string; properties?: { className?: unknown }; children?: { value?: string }[] };
   const code = (node as { children?: El[] } | undefined)?.children?.[0];
   const cls = code?.properties?.className;
-  if (code?.tagName !== "code" || !Array.isArray(cls) || !cls.includes("language-map")) return null;
+  if (code?.tagName !== "code" || !Array.isArray(cls) || !cls.includes(`language-${lang}`)) return null;
   return (code.children ?? []).map((c) => c.value ?? "").join("");
 }
 
@@ -42,8 +43,16 @@ export function Markdown({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize]}
         components={{
-          // A ```map block (study/CLAUDE.md, mapSpec.ts) is drawn as a small map.
+          // A ```map block (study/CLAUDE.md, mapSpec.ts) is drawn as a small map, and a ```family
+          // block (familySpec.ts) as a small family tree.
           pre({ node, children }) {
+            const family = mapBlock(node, "family");
+            if (family !== null)
+              return (
+                <Suspense fallback={<p className="muted small">Loading the family tree…</p>}>
+                  <FamilyView source={family.trim()} compact onOpen={onPassage} />
+                </Suspense>
+              );
             const block = mapBlock(node);
             if (block === null) return <pre>{children}</pre>;
             return (

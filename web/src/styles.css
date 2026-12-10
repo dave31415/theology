@@ -814,3 +814,43 @@ body.resizing { cursor: col-resize; user-select: none; }
 }
 .map-card-title { font: 600 0.95rem var(--serif); }
 .map-card .map-box { height: min(300px, 40vh); }
+/* A family tree (a ```family block): one person at the centre, their family around them */
+.fam { display: flex; flex-direction: column; gap: 8px; }
+.fam-card .fam { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); }
+.fam h4 { margin: 0 0 3px; font: 600 0.72rem var(--sans, inherit); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.fam ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.fam-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fam-nav button:disabled { opacity: 0.4; cursor: default; }
+.fam-chip {
+  display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); padding: 1px 4px 1px 9px; line-height: 1.5;
+}
+.fam-chip.male { border-left: 3px solid color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.fam-chip.female { border-left: 3px solid color-mix(in srgb, #2f6f80 45%, var(--border)); }
+.fam-chip.shown { border-color: var(--accent); }
+.fam-name { background: none; border: 0; padding: 0; color: var(--text); font: inherit; cursor: pointer; }
+.fam-name:hover { text-decoration: underline; }
+.fam-extra { color: var(--muted); font-size: 0.8em; margin-left: 3px; }
+.fam-info {
+  background: none; border: 0; padding: 0 3px; color: var(--muted); font-size: 0.85em; cursor: pointer; border-radius: 4px;
+}
+.fam-info.has-note { color: var(--accent); }
+.fam-info[aria-pressed="true"] { background: var(--border); }
+.fam-centre { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 7px 0; display: flex; flex-direction: column; gap: 5px; }
+.fam-me strong { font: 600 1.12rem var(--serif); }
+.fam-view .fam-me strong { font-size: 1.3rem; }
+.fam-group { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; flex-wrap: wrap; }
+.fam-by { min-width: 5.5em; }
+.fam-evidence {
+  margin-top: 6px; border-left: 3px solid var(--accent); background: var(--surface-2); padding: 4px 9px; font-size: 0.9rem;
+}
+.fam-evidence p { margin: 3px 0; }
+.fam-note { font-style: italic; }
+.fam-search { position: relative; margin-left: auto; }
+.fam-search input { font: inherit; font-size: 0.9rem; padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); width: 12rem; }
+.fam-found {
+  position: absolute; right: 0; top: 100%; z-index: 5; margin-top: 2px; min-width: 18rem; max-height: 18rem; overflow-y: auto;
+  display: block !important; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.fam-found li { padding: 2px 0; }

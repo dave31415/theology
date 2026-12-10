@@ -20,6 +20,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `practical/` | Devotion and the Christian life: **Owen, *Of the Mortification of Sin***, **Owen, *Of Temptation***, **Owen, *Indwelling Sin***, **Flavel, *The Method of Grace***, **Edwards, *Religious Affections***, **Ryle, *Holiness***, **Wesley, *Sermons on Several Occasions***, **Bunyan, *The Pilgrim's Progress*** | starter |
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
 | `geo/` | OpenBible.info's Bible Geocoding Data (CC BY 4.0): every place the Bible names, with its verses and proposed modern sites, for maps (`st places`, maps in answers) | support files, not a work |
+| `people/` | Theographic Bible Metadata (CC BY-SA 4.0): every person the Bible names, with their parents, spouses, children, siblings and verses, for family trees (`st person`, family trees in answers); corrections in `data/genealogy.yaml` | support files, not a work |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
 ## The books added in bold
