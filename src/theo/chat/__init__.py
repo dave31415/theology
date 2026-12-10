@@ -9,5 +9,6 @@
   saved          a saved conversation shown as the chat showed it
   summarize      the Terse version of an answer
   usage          what context the agent was sent and what it used
+  search         searching the reader's saved conversations
   forget         deleting a conversation everywhere it is kept
 """

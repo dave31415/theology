@@ -78,3 +78,15 @@ CREATE TABLE IF NOT EXISTS terse_answers (
   conversation TEXT NOT NULL, question TEXT NOT NULL, text TEXT NOT NULL, unverified TEXT,
   created TEXT NOT NULL, PRIMARY KEY (conversation, question)
 );
+
+-- Search over saved conversations (theo.chat.search): one row per question and its answer, and
+-- each conversation file as it was when indexed (stamp: its modification time, owner and how many
+-- Terse versions it had), so that only what changed is indexed again.
+CREATE VIRTUAL TABLE IF NOT EXISTS conversation_fts USING fts5(
+  question, answer, sources,
+  name UNINDEXED, turn UNINDEXED, user_id UNINDEXED, date UNINDEXED,
+  tokenize='porter unicode61 remove_diacritics 2'
+);
+CREATE TABLE IF NOT EXISTS conversation_indexed (
+  name TEXT PRIMARY KEY, stamp TEXT NOT NULL, title TEXT NOT NULL
+);

@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import re
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -18,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from theo import accounts
 from st.index.database import IndexDb
-from theo.chat import forget, saved
+from theo.chat import forget, saved, search
 from theo.chat import summarize as summarizer
 from theo.accounts import User
 from theo.chat.conversations import conversations_dir, resumable, saved_sessions
@@ -328,6 +329,25 @@ def conversations(user: User = Depends(current_user), app: AppDb = Depends(app_d
     return [{"name": p.name, "title": _title(p), "date": p.name[:10],
              "session": by_name.get(p.name) if by_name.get(p.name) and resumable(by_name[p.name]) else None}
             for p in files]
+
+
+@router.get("/api/conversations/search")
+def search_conversations(q: str = Query("", max_length=500), questions_only: bool = False,
+                         since: str = Query("", alias="from", pattern=r"^(\d{4}-\d{2}-\d{2})?$"),
+                         until: str = Query("", alias="to", pattern=r"^(\d{4}-\d{2}-\d{2})?$"),
+                         user: User = Depends(current_user), settings: Settings = Depends(app_settings),
+                         state: AppState = Depends(app_state), app: AppDb = Depends(app_db)):
+    """The questions in the reader's own saved conversations that match q (theo.chat.search), with
+    a snippet each. questions_only: search only what was asked; from/to: the dates (YYYY-MM-DD) the
+    conversation was started between. The index is brought up to date first, at most every 30 s."""
+    owners = accounts.chat_users(app)
+    now = time.monotonic()
+    if now - state.conversations_searched.get(settings.data, -search.REFRESH_SECONDS - 1) > search.REFRESH_SECONDS:
+        search.refresh(app, settings.claude_home, conversations_dir(), saved_sessions(), owners)
+        state.conversations_searched[settings.data] = now
+    found = search.search(app, q, user.id, user.is_owner, questions_only, since, until)
+    by_name = {name: sid for sid, name in saved_sessions().items()}
+    return [r for r in found if _mine(by_name.get(r["name"]), user, owners)]
 
 
 @router.get("/api/conversations/{name}")
