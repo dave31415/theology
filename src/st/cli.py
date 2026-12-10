@@ -550,6 +550,7 @@ def person(name: str = typer.Argument(..., help="A person ID from `st people`, o
     if not p:
         want = name.strip().lower()
         found = [x for x in P.search(db, name, 20) if want in P.names_of(x)] or P.search(db, name)
+        found.sort(key=lambda x: -x["verses"])
         if not found:
             raise SystemExit(f"No person called {name!r}.")
         if len(found) > 1:
