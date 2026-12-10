@@ -1,6 +1,6 @@
 """The Theo app the API tests call, and how a test changes its settings.
 
-    from tests.theo_app import app, configure
+    from tests.theo_app import app, configure, state
 
 The app is built once, with sign-in off and the rest as the environment has it; tests/conftest.py
 turns sign-in off again before each test. A test that needs another setting changes it for itself:
@@ -11,9 +11,11 @@ from __future__ import annotations
 from dataclasses import replace
 
 from theo import settings as theo_settings
+from theo import state as theo_state
 from theo.api import create_app
 
 app = create_app(replace(theo_settings.load(), auth=False))
+state = theo_state.of(app)       # what the app keeps in memory: its chats, the API pass-through, ...
 
 
 def configure(monkeypatch, **changes) -> None:

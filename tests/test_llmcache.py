@@ -8,8 +8,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from theo import llmcache, llmproxy
-from tests.theo_app import app, configure
+from theo import llmcache
+from tests.theo_app import app, configure, state
 
 SSE = (b'event: message_start\ndata: {"type":"message_start"}\n\n'
        b'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}\n\n'
@@ -56,8 +56,8 @@ def proxy(tmp_path, monkeypatch):
         return httpx.Response(calls["status"], stream=httpx.ByteStream(calls["reply"]),
                               headers={"content-type": "text/event-stream"})
 
-    monkeypatch.setattr(llmproxy, "keys", {"s1": {"user_id": 7, "chat": "c1", "kind": "answer"}, "s2": {}})
-    monkeypatch.setattr(llmproxy, "_client",
+    monkeypatch.setattr(state.proxy, "keys", {"s1": {"user_id": 7, "chat": "c1", "kind": "answer"}, "s2": {}})
+    monkeypatch.setattr(state.proxy, "http",
                         httpx.AsyncClient(transport=httpx.MockTransport(handler), base_url="https://up"))
     with TestClient(app) as c:
         yield c, calls
@@ -74,14 +74,14 @@ def test_unknown_paths_are_refused(proxy):
 
 def test_second_identical_request_is_replayed(proxy):
     c, calls = proxy
-    llmcache.stats.start_turn("s1")
+    state.proxy.stats.start_turn("s1")
     assert post(c).content == SSE and calls["n"] == 1
     r = post(c, session="other-run", date="2030-01-01")
     assert r.content == SSE and r.headers["x-theo-cache"] == "hit" and calls["n"] == 1
-    assert llmcache.stats.summary("s1") == "some"            # one miss, then one hit
-    llmcache.stats.start_turn("s1")
+    assert state.proxy.stats.summary("s1") == "some"            # one miss, then one hit
+    state.proxy.stats.start_turn("s1")
     post(c)
-    assert llmcache.stats.summary("s1") == "all"
+    assert state.proxy.stats.summary("s1") == "all"
     assert llmcache.info()["entries"] == 1 and llmcache.info()["hits"] == 2
 
 
@@ -98,10 +98,10 @@ def test_incomplete_or_failed_responses_are_not_stored(proxy):
 def test_refresh_bypasses_and_replaces(proxy):
     c, calls = proxy
     post(c)
-    llmcache.stats.start_turn("s1", bypass=True)
+    state.proxy.stats.start_turn("s1", bypass=True)
     calls["reply"] = SSE.replace(b"Hi", b"Hello")
     assert post(c).content == calls["reply"] and calls["n"] == 2
-    llmcache.stats.start_turn("s1")
+    state.proxy.stats.start_turn("s1")
     assert b"Hello" in post(c).content and calls["n"] == 2     # the fresh answer replaced the old
 
 

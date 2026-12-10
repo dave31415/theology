@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from theo import accounts, costs
-from tests.theo_app import app, configure
+from tests.theo_app import app, configure, state
 
 SSE = ('event: message_start\ndata: ' + json.dumps({"type": "message_start", "message": {
            "model": "claude-opus-5-5", "usage": {"input_tokens": 1000, "cache_creation_input_tokens": 20000,
@@ -46,11 +46,11 @@ def test_cost():
 
 def test_the_pass_through_logs_each_call_against_its_user(monkeypatch):
     import httpx
-    from theo import llmcache, llmproxy
+    from theo import llmcache
     monkeypatch.setattr(llmcache, "DB_PATH", accounts.paths.DATA / "cache.db")
     configure(monkeypatch, cache=True)
-    monkeypatch.setattr(llmproxy, "keys", {"k1": {"user_id": 7, "chat": "c1", "kind": "deeper"}})
-    monkeypatch.setattr(llmproxy, "_client", httpx.AsyncClient(
+    monkeypatch.setattr(state.proxy, "keys", {"k1": {"user_id": 7, "chat": "c1", "kind": "deeper"}})
+    monkeypatch.setattr(state.proxy, "http", httpx.AsyncClient(
         transport=httpx.MockTransport(lambda r: httpx.Response(200, stream=httpx.ByteStream(SSE),
                                                                headers={"content-type": "text/event-stream"})),
         base_url="https://up"))

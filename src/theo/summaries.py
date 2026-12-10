@@ -16,7 +16,6 @@ import asyncio
 import json
 import logging
 import re
-import secrets
 import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -25,7 +24,8 @@ from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 
 from st.bible import parse
 from st.index import query as Q
-from theo import accounts, config, llmproxy
+from theo import accounts, config
+from theo.llmproxy import Proxy
 
 log = logging.getLogger("theo.summaries")
 
@@ -145,35 +145,47 @@ class Job:
         self.changed = asyncio.Event()
 
 
-jobs: dict[tuple, Job] = {}
+class Jobs:
+    """What is being written now (part of theo.state.AppState): the jobs by key, and the API
+    pass-through their calls go through."""
+
+    def __init__(self, proxy: Proxy) -> None:
+        self.proxy = proxy
+        self.by_key: dict[tuple, Job] = {}
+
+    def running(self, key: tuple) -> Job | None:
+        """The job writing under this key, if one is."""
+        job = self.by_key.get(key)
+        return job if job and not job.done else None
 
 
-def written_today(user_id: int) -> int:
+def written_today(jobs: Jobs, user_id: int) -> int:
     """Summaries this reader set writing in the last 24 hours (saved, or being written)."""
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     with connect() as db:
         n = db.execute("SELECT count(*) FROM summaries WHERE user_id=? AND created > ?", (user_id, since)).fetchone()[0]
-    return n + sum(1 for j in jobs.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
+    return n + sum(1 for j in jobs.by_key.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
 
 
-def run(llm_base: str, key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str,
+def run(jobs: Jobs, key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str,
         kind: str, save=None) -> Job:
     """Write `prompt` (one call, no tools) as a job of its own, or join the one already writing
-    under `key`. save(job): called with the finished text, before anyone is told it's done.
-    llm_base: this server's API pass-through (theo.settings)."""
-    if key in jobs and not jobs[key].done:
-        return jobs[key]
+    under `key`. save(job): called with the finished text, before anyone is told it's done."""
+    already = jobs.running(key)
+    if already:
+        return already
     job = Job(key, user_id, sources=sources)
-    jobs[key] = job
-    asyncio.get_running_loop().create_task(_write(llm_base, job, system, prompt, kind, save))
+    jobs.by_key[key] = job
+    asyncio.get_running_loop().create_task(_write(jobs, job, system, prompt, kind, save))
     return job
 
 
-def start(llm_base: str, db, book: str, chapter: int, user_id: int | None) -> Job:
+def start(jobs: Jobs, db, book: str, chapter: int, user_id: int | None) -> Job:
     """The job writing this chapter's summary: the one already running, or a new one."""
     key = ("summary", book, chapter)
-    if key in jobs and not jobs[key].done:
-        return jobs[key]
+    already = jobs.running(key)
+    if already:
+        return already
     items, text = gather(db, book, chapter)
     if not items:
         job = Job(key, user_id)
@@ -186,10 +198,10 @@ def start(llm_base: str, db, book: str, chapter: int, user_id: int | None) -> Jo
                        (book, chapter, job.text.strip(), json.dumps(job.sources), config.NOTES_MODEL,
                         datetime.now(timezone.utc).isoformat(), job.user_id))
     prompt = f"Study notes on {book} {chapter}, from these commentaries:\n\n{text}"
-    return run(llm_base, key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
+    return run(jobs, key, user_id, sources_of(items), PROMPT, prompt, "notes", save)
 
 
-def _options(llm_base: str, key: str, system: str) -> ClaudeAgentOptions:
+def _options(llm_url: str, system: str) -> ClaudeAgentOptions:
     return ClaudeAgentOptions(
         model=config.NOTES_MODEL,
         system_prompt=system,
@@ -198,7 +210,7 @@ def _options(llm_base: str, key: str, system: str) -> ClaudeAgentOptions:
         max_turns=1,
         include_partial_messages=True,         # the text as it is written
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",   # through the cache, costed
+        env={"ANTHROPIC_BASE_URL": llm_url,   # through the cache, costed
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
              # one call, at the plain input price: no session title (Claude Code would send the
              # whole commentary again to name it) and no prompt caching (never reused; the cache
@@ -207,10 +219,11 @@ def _options(llm_base: str, key: str, system: str) -> ClaudeAgentOptions:
     )
 
 
-async def _write(llm_base: str, job: Job, system: str, prompt: str, kind: str, save) -> None:
-    key = llmproxy.register(secrets.token_hex(16), user_id=job.user_id, chat=None, kind=kind)
+async def _write(jobs: Jobs, job: Job, system: str, prompt: str, kind: str, save) -> None:
+    proxy = jobs.proxy
+    key = proxy.register(user_id=job.user_id, chat=None, kind=kind)
     try:
-        async for msg in query(prompt=prompt, options=_options(llm_base, key, system)):
+        async for msg in query(prompt=prompt, options=_options(proxy.url(key), system)):
             if isinstance(msg, StreamEvent):
                 ev = msg.event
                 if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
@@ -224,11 +237,11 @@ async def _write(llm_base: str, job: Job, system: str, prompt: str, kind: str, s
         job.error = f"It couldn't be written ({type(e).__name__}). Please try again."
         log.exception("%s failed", job.key)
     finally:
-        llmproxy.keys.pop(key, None)
+        proxy.release(key)
         job.done = True
         job._wake()
-        if jobs.get(job.key) is job:
-            jobs.pop(job.key)
+        if jobs.by_key.get(job.key) is job:
+            jobs.by_key.pop(job.key)
 
 
 async def follow(job: Job):

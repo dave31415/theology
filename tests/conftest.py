@@ -44,10 +44,10 @@ def no_sign_in(monkeypatch):
 @pytest.fixture(autouse=True)
 def fresh_attempt_counter():
     """Failed sign-ins and invitation codes are counted per address; each test starts at zero."""
-    from theo.routes import auth
-    auth._failures.clear()
+    from tests.theo_app import state
+    state.sign_in_failures.clear()
     yield
-    auth._failures.clear()
+    state.sign_in_failures.clear()
 
 
 @pytest.fixture(autouse=True)

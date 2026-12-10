@@ -11,8 +11,9 @@ from st import licence
 from st.errors import NotReady
 from theo import accounts, public
 from theo.accounts import User
-from theo.routes.auth import app_settings, current_user
+from theo.routes.auth import app_settings, app_state, current_user
 from theo.settings import Settings
+from theo.state import AppState
 from theo.routes.chat import _mine
 from theo.routes.library import library_data
 
@@ -90,11 +91,11 @@ NOT_FOUND = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta 
 
 
 @router.get("/api/library/public")
-def library_public():
+def library_public(state: AppState = Depends(app_state)):
     """The Sources page's data for the front page (no sign-in): what any reader who isn't the
     owner sees, so the owner's own copies of copyrighted works aren't listed."""
     try:
-        return library_data(frozenset(licence.hidden(False)))
+        return library_data(state.library_cache, frozenset(licence.hidden(False)))
     except NotReady as e:
         raise HTTPException(503, str(e))
 

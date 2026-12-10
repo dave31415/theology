@@ -33,37 +33,38 @@ from fastapi.staticfiles import StaticFiles
 from st import licence
 from st.paths import ROOT
 from theo import llmproxy, lookups
+from theo import state as theo_state
 from theo import log as theo_log
 from theo import settings as theo_settings
 from theo.routes import admin, auth, chat, feedback, library, public, summaries
-from theo.routes.chat import sessions  # noqa: F401  (used by tests)
 from theo.settings import Settings
 
 WEB_DIST = ROOT / "web" / "dist"
 log = logging.getLogger("theo.api")
 
 
-async def _reaper():
+async def _reaper(sessions) -> None:
     while True:
         await asyncio.sleep(60)
-        await chat.sessions.reap()
+        await sessions.reap()
 
 
-def _warm_library() -> None:
+def _warm_library(cache: dict) -> None:
     """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
     first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
     try:
         for owner in (True, False):
-            library.library_data(frozenset(licence.hidden(owner)))
+            library.library_data(cache, frozenset(licence.hidden(owner)))
     except Exception as e:                       # no index yet, etc.: the page works it out later
         log.warning("library warm-up skipped: %r", e)
 
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
-    task = asyncio.create_task(_reaper())
+    state = theo_state.of(app)
+    task = asyncio.create_task(_reaper(state.sessions))
     service = asyncio.create_task(lookups.supervise()) if theo_settings.of(app).lookups else None
-    asyncio.get_running_loop().run_in_executor(None, _warm_library)
+    asyncio.get_running_loop().run_in_executor(None, _warm_library, state.library_cache)
     try:
         yield
     finally:
@@ -72,8 +73,8 @@ async def lifespan(app: FastAPI):
             service.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await service
-        await chat.sessions.close_all()
-        await llmproxy.close()
+        await state.sessions.close_all()
+        await state.proxy.close()
 
 
 class _HashedAssets(StaticFiles):
@@ -113,6 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     theo_log.setup(settings.log_level)
     app = FastAPI(title="Theo", lifespan=lifespan)
     app.state.settings = settings
+    app.state.theo = theo_state.create(settings)
     for routes in (llmproxy, auth, admin, summaries, public, chat, library, feedback):
         app.include_router(routes.router)
     _serve_web(app)

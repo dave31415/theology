@@ -157,5 +157,3 @@ class Stats:
         self.misses.pop(sid, None)
         self.bypass.discard(sid)
 
-
-stats = Stats()

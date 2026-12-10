@@ -7,17 +7,15 @@ from fastapi.testclient import TestClient
 
 from theo import accounts
 from theo.accounts import AccountError
-from tests.theo_app import app, configure
+from tests.theo_app import app, configure, state
 
-LLM = "http://127.0.0.1:8000/llm"       # where a chat's agent would send its API calls
 
 
 @pytest.fixture(autouse=True)
 def sign_in_on(monkeypatch, tmp_path):
-    from theo.routes import auth
     configure(monkeypatch, auth=True)
     monkeypatch.setattr(accounts.paths, "DATA", tmp_path)         # a fresh app.db per test
-    auth._failures.clear()
+    state.sign_in_failures.clear()
 
 
 def client_for(username, role="friend", password="correct horse battery"):
@@ -49,12 +47,12 @@ def test_login_logout_and_me():
 
 def test_too_many_failed_logins():
     from theo.routes import auth
-    auth._failures.clear()
+    state.sign_in_failures.clear()
     c = TestClient(app)
     for _ in range(auth.MAX_FAILURES):
         c.post("/api/login", json={"username": "x", "password": "y" * 12})
     assert c.post("/api/login", json={"username": "x", "password": "y" * 12}).status_code == 429
-    auth._failures.clear()
+    state.sign_in_failures.clear()
 
 
 def test_invitations():
@@ -215,16 +213,15 @@ def test_feedback_says_who_sent_it(monkeypatch, tmp_path):
 
 
 def test_too_many_answers_at_once(monkeypatch):
-    from theo.routes import chat
     accounts.set_limits({"max_active": 1})
     anna = client_for("anna")
     busy = anna.post("/api/sessions", json={}).json()["id"]
-    chat.sessions.get(busy).busy = True                       # one answer already running
+    state.sessions.get(busy).busy = True                       # one answer already running
     sid = anna.post("/api/sessions", json={}).json()["id"]
     r = anna.post(f"/api/sessions/{sid}/messages", json={"text": "Q?"})
     assert r.status_code == 503 and "busy" in r.json()["detail"]
     assert anna.get("/api/me").json()["quota"]["used"] == 0   # not counted against the quota
-    chat.sessions.get(busy).busy = False
+    state.sessions.get(busy).busy = False
 
 
 
@@ -275,7 +272,7 @@ def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
     user = accounts.authenticate("anna", "correct horse battery")
     accounts.record_chat("conv-x", user)
     monkeypatch.setattr(chat, "resumable", lambda sid: True)
-    phone = chat.sessions.new(LLM, resume="conv-x", user=user)          # open on the phone
+    phone = state.sessions.new(resume="conv-x", user=user)          # open on the phone
     phone.connected = True
 
     async def no_disconnect():
@@ -287,7 +284,7 @@ def test_one_conversation_is_answered_on_one_device_at_a_time(monkeypatch):
     phone.busy = False                                             # done; idle on the phone
     assert anna.post("/api/sessions", json={"resume": "conv-x"}).status_code == 200
     assert phone.suspended and not phone.connected                 # put to sleep, resumes later
-    asyncio.run(chat.sessions.drop(phone.id))
+    asyncio.run(state.sessions.drop(phone.id))
 
 
 def test_feedback_on_an_answer_is_kept_and_shown_back(monkeypatch, tmp_path):
@@ -309,13 +306,12 @@ def test_feedback_on_an_answer_is_kept_and_shown_back(monkeypatch, tmp_path):
 
 
 def test_right_now_shows_who_is_using_theo():
-    from theo.routes import chat
     boss = client_for("boss", "owner")
     anna = client_for("anna")
     assert anna.get("/api/admin/now").status_code == 403                    # the owner's view only
     anna.get("/api/me")                                                       # seen
     user = accounts.authenticate("anna", "correct horse battery")
-    s = chat.sessions.new(LLM, user=user)
+    s = state.sessions.new(user=user)
     s.questions.append("What is union with Christ?")
     s.busy = True
     now = boss.get("/api/admin/now").json()
@@ -323,7 +319,7 @@ def test_right_now_shows_who_is_using_theo():
     assert {r["username"] for r in now["recent"]} >= {"anna", "boss"}
     s.busy = False
     assert boss.get("/api/admin/now").json()["open"][0]["name"] == "Anna"
-    chat.sessions.by_id.pop(s.id)
+    state.sessions.by_id.pop(s.id)
 
 
 def test_admin_sees_feedback_and_marks_it_handled():
@@ -455,12 +451,12 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
 
     assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
     assert anna.delete("/api/conversations/.sessions.json").status_code == 404
-    live = chat.sessions.new(LLM, "s-union", user=user)
+    live = state.sessions.new("s-union", user=user)
     live.busy = True                                                                    # answering right now
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 409
     live.busy = False
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 200
-    assert chat.sessions.get(live.id) is None                                           # closed, so it can't save again
+    assert state.sessions.get(live.id) is None                                           # closed, so it can't save again
 
     assert sorted(p.name for p in conv.glob("*.md")) == ["2026-12-08-other.md"]
     assert list(json.loads((conv / ".sessions.json").read_text())) == ["s-other"]

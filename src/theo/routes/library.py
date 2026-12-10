@@ -17,8 +17,8 @@ from st.render import node_markdown
 from theo import lookup
 from theo.accounts import User
 from theo.prefs import shelf_prompts
-from theo.routes.auth import app_settings, current_user, hidden_for
-from theo.settings import Settings
+from theo.routes.auth import app_state, current_user, hidden_for
+from theo.state import AppState
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -49,7 +49,7 @@ def bible_outline(version: str = "kjv"):
 
 @router.get("/api/bible/find")
 async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user),
-                     settings: Settings = Depends(app_settings)):
+                     state: AppState = Depends(app_state)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
     or the book's spelling repaired (st.bible.resolve), or else as a description of a passage,
     asked of a small model (theo.lookup) and checked here. {"ref", "how": "exact" | "corrected" |
@@ -60,10 +60,10 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     found = resolve(text)
     if found:
         return {"ref": found[0], "how": "corrected" if found[1] else "exact"}
-    if not lookup.allowed(user.id or 0):
+    if not lookup.allowed(state.lookups_used, user.id or 0):
         raise HTTPException(429, "That's as many passages as can be looked up by description today. "
                                  "References such as John 3:16 still work.")
-    ref = await lookup.suggest(settings.llm_base, text, user_id=user.id or None)
+    ref = await lookup.suggest(state.proxy, text, user_id=user.id or None)
     checked = resolve(ref) if ref else None
     if checked:
         try:
@@ -195,30 +195,28 @@ def _coverage(book_ords: list[int]) -> str:
 
 
 @router.get("/api/library")
-def library(user: User = Depends(current_user)):
+def library(user: User = Depends(current_user), state: AppState = Depends(app_state)):
     """Every work by shelf (in st's shelf order), with what a commentary covers and how many
     sermons a collection holds; and the Bibles."""
     try:
-        return library_data(hidden_for(user))
+        return library_data(state.library_cache, hidden_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
 
 
-_library_cache: dict[tuple[str, frozenset[str]], dict] = {}
-
-
-def library_data(hidden: frozenset[str]) -> dict:
+def library_data(cache: dict, hidden: frozenset[str]) -> dict:
     """The Sources page's data for readers who don't see `hidden`. Working it out reads through the
     node table (seconds while the index isn't in memory), and it changes only when the index is
-    rebuilt, so it is kept per index build (meta.build_id) and per set of hidden works."""
+    rebuilt, so it is kept in `cache` (theo.state.AppState.library_cache) per index build
+    (meta.build_id) and per set of hidden works."""
     db = Q.connect(hidden)
     row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
     key = (row[0] if row else "", hidden)
-    if key not in _library_cache:
-        for old in [k for k in _library_cache if k[0] != key[0]]:
-            del _library_cache[old]                     # figures from an earlier index are stale
-        _library_cache[key] = _compute_library(db)
-    return _library_cache[key]
+    if key not in cache:
+        for old in [k for k in cache if k[0] != key[0]]:
+            del cache[old]                              # figures from an earlier index are stale
+        cache[key] = _compute_library(db)
+    return cache[key]
 
 
 def _compute_library(db) -> dict:

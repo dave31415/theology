@@ -7,14 +7,14 @@ exists before the reader goes there.
 from __future__ import annotations
 
 import re
-import secrets
 import tempfile
 import time
-from collections import defaultdict, deque
+from collections import deque
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import accounts, config, llmproxy
+from theo import accounts, config
+from theo.llmproxy import Proxy
 
 MODEL = config.LOOKUP_MODEL
 
@@ -26,12 +26,10 @@ Reply with only the reference of the one passage they most likely mean, like "Lu
 "1 Corinthians 13", using the book names of the 66-book Protestant Bible. No other words.
 If it doesn't describe a passage in the Bible, reply with only: NONE"""
 
-_used: dict[int, deque] = defaultdict(deque)
-
-
-def allowed(user_id: int) -> bool:
-    """Whether this reader has lookups left in the last 24 hours (and count this one)."""
-    q, now = _used[user_id], time.time()
+def allowed(used: dict[int, deque], user_id: int) -> bool:
+    """Whether this reader has lookups left in the last 24 hours (and count this one). used: when
+    each reader's recent lookups were (theo.state.AppState.lookups_used)."""
+    q, now = used.setdefault(user_id, deque()), time.time()
     while q and q[0] < now - 86400:
         q.popleft()
     if len(q) >= accounts.limit("lookups_per_day"):          # per reader: cheap, not free
@@ -40,7 +38,7 @@ def allowed(user_id: int) -> bool:
     return True
 
 
-def _options(llm_base: str, key: str) -> ClaudeAgentOptions:
+def _options(llm_url: str) -> ClaudeAgentOptions:
     return ClaudeAgentOptions(
         model=MODEL,
         system_prompt=PROMPT,
@@ -48,7 +46,7 @@ def _options(llm_base: str, key: str) -> ClaudeAgentOptions:
         setting_sources=[],                    # no CLAUDE.md, settings or skills
         max_turns=1,
         cwd=tempfile.gettempdir(),             # outside the repo, so no project files are picked up
-        env={"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",   # through the cache
+        env={"ANTHROPIC_BASE_URL": llm_url,   # through the cache
              "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
              # one call: no session title (a second call with the whole prompt) and no prompt
              # caching (a one-off request; caching would only add the write's premium)
@@ -56,18 +54,18 @@ def _options(llm_base: str, key: str) -> ClaudeAgentOptions:
     )
 
 
-async def suggest(llm_base: str, text: str, user_id: int | None = None) -> str | None:
-    """The model's reference for `text`, unchecked, or None if it found no passage. llm_base: this
-    server's API pass-through (theo.settings)."""
+async def suggest(proxy: Proxy, text: str, user_id: int | None = None) -> str | None:
+    """The model's reference for `text`, unchecked, or None if it found no passage. proxy: this
+    server's API pass-through."""
     parts: list[str] = []
     # a pass-through path for this call alone, so its cost is logged against the reader
-    key = llmproxy.register(secrets.token_hex(16), user_id=user_id, chat=None, kind="lookup")
+    key = proxy.register(user_id=user_id, chat=None, kind="lookup")
     try:
-        async for msg in query(prompt=text[:200], options=_options(llm_base, key)):
+        async for msg in query(prompt=text[:200], options=_options(proxy.url(key))):
             if isinstance(msg, AssistantMessage):
                 parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
     finally:
-        llmproxy.keys.pop(key, None)
+        proxy.release(key)
     reply = " ".join("".join(parts).split()).strip(" .\"'")
     if not reply or re.fullmatch(r"none", reply, re.I):
         return None

@@ -10,8 +10,9 @@ from theo import accounts, costs, public, summaries
 from theo.accounts import AccountError, User
 from theo.agent import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
-from theo.routes.auth import owner_only
-from theo.routes.chat import _title, sessions
+from theo.routes.auth import app_state, owner_only
+from theo.routes.chat import _title
+from theo.state import AppState
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
 
@@ -28,9 +29,9 @@ def _titles(user_id: int, most: int = 5) -> list[str]:
 
 
 @router.get("/now")
-def right_now():
+def right_now(state: AppState = Depends(app_state)):
     """Who is using Theo: answers being written, chats open, and accounts active in the last day."""
-    return sessions.snapshot() | {"recent": accounts.recently_active(24)}
+    return state.sessions.snapshot() | {"recent": accounts.recently_active(24)}
 
 
 @router.get("/people")

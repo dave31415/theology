@@ -14,8 +14,8 @@ from st.index import query as Q
 from theo import accounts, explain, summaries
 from theo.accounts import User
 from theo.prefs import Prefs
-from theo.routes.auth import app_settings, current_user, hidden_for
-from theo.settings import Settings
+from theo.routes.auth import app_state, current_user, hidden_for
+from theo.state import AppState
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -30,7 +30,7 @@ def _chapter(ref: str) -> tuple[str, int]:
 
 
 @router.get("/api/summary")
-def summary(ref: str):
+def summary(ref: str, state: AppState = Depends(app_state)):
     """Whether this chapter has a summary: saved (with it), writing, hidden, or none yet."""
     book, chapter = _chapter(ref)
     s = summaries.saved(book, chapter)
@@ -38,7 +38,7 @@ def summary(ref: str):
         return {"status": "hidden", "book": book, "chapter": chapter}
     if s:
         return {"status": "saved", **s}
-    return {"status": "writing" if ("summary", book, chapter) in summaries.jobs else "none", "book": book,
+    return {"status": "writing" if ("summary", book, chapter) in state.jobs.by_key else "none", "book": book,
             "chapter": chapter}
 
 
@@ -47,7 +47,7 @@ class Ask(BaseModel):
 
 
 @router.post("/api/summary")
-async def write(req: Ask, user: User = Depends(current_user), settings: Settings = Depends(app_settings)):
+async def write(req: Ask, user: User = Depends(current_user), state: AppState = Depends(app_state)):
     """The chapter's summary as NDJSON: the saved one at once, or one being written as it grows
     (a new one counts against the reader's summaries a day). Leaving doesn't stop it being saved."""
     book, chapter = _chapter(req.ref)
@@ -57,14 +57,14 @@ async def write(req: Ask, user: User = Depends(current_user), settings: Settings
     if s:
         events = _once(s)
     else:
-        job = summaries.jobs.get(("summary", book, chapter))
+        job = state.jobs.by_key.get(("summary", book, chapter))
         if not job:
             per_day = accounts.limit("summaries_per_day")
-            if not user.is_owner and user.id and summaries.written_today(user.id) >= per_day:
+            if not user.is_owner and user.id and summaries.written_today(state.jobs, user.id) >= per_day:
                 raise HTTPException(429, f"You've asked for {per_day} new summaries today. Ones already "
                                          "written are still there to read; try a new one tomorrow.")
             try:
-                job = summaries.start(settings.llm_base, Q.connect(hidden_for(user)), book, chapter, user.id or None)
+                job = summaries.start(state.jobs, Q.connect(hidden_for(user)), book, chapter, user.id or None)
             except NotReady as e:
                 raise HTTPException(503, str(e))
         events = summaries.follow(job)
@@ -83,7 +83,7 @@ class Explain(BaseModel):
 
 @router.post("/api/explain")
 async def explain_verses(req: Explain, user: User = Depends(current_user),
-                         settings: Settings = Depends(app_settings)):
+                         state: AppState = Depends(app_state)):
     """A quick explanation of verses chosen in the reader, as NDJSON (text as it's written, then
     done with the commentaries it drew on). "What do they mean?" is kept and shared; a new one
     counts against the reader's quick explanations a day, not their questions."""
@@ -98,7 +98,7 @@ async def explain_verses(req: Explain, user: User = Depends(current_user),
             raise HTTPException(429, f"You've had {per_day} quick explanations today. You can still ask Theo "
                                      "in depth, or try again tomorrow.")
         try:
-            job = explain.start(settings.llm_base, Q.connect(hidden_for(user)), ref, question, p, user.id or None)
+            job = explain.start(state.jobs, Q.connect(hidden_for(user)), ref, question, p, user.id or None)
         except ValueError:
             raise HTTPException(400, f"Not a Bible reference: {ref!r}")
         except NotReady as e:

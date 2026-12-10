@@ -25,7 +25,6 @@ import asyncio
 import contextlib
 import json
 import logging
-import secrets
 import time
 import uuid
 from pathlib import Path
@@ -49,7 +48,8 @@ from st import settings as st_settings
 from st.errors import NotFound, NotReady
 from st.index import query as Q
 from st.paths import ROOT
-from theo import config, costs, llmcache, llmproxy, usage
+from theo import config, costs, llmcache, usage
+from theo.llmproxy import Proxy
 from theo import log as theo_log
 from theo.links import activity, cited_ids, link_sources
 from theo.prefs import Prefs, describe, prompt_addition
@@ -107,15 +107,15 @@ async def _deny(tool_name, tool_input, context):
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
 
 
-def _options(llm_base: str, key: str, resume: str | None = None, append: str = "",
+def _options(llm_url: str, resume: str | None = None, append: str = "",
              hidden: frozenset[str] = frozenset(), reader: bool = False,
              settings: list[list[str]] | None = None) -> ClaudeAgentOptions:
-    """llm_base, key: the local API pass-through and the chat's secret path on it (never sent to
-    the browser). hidden: works this chat's `st` commands don't show. reader: someone other than
+    """llm_url: the chat's secret path on the local API pass-through (never sent to the
+    browser). hidden: works this chat's `st` commands don't show. reader: someone other than
     the owner, whose chat has no Read tool, so every text comes through `st` and its hiding.
     settings: the reader's settings in words (theo.prefs.describe); the Stop hook saves them with
     each question of the conversation (st.conversation)."""
-    env = {"ANTHROPIC_BASE_URL": f"{llm_base}/{key}",
+    env = {"ANTHROPIC_BASE_URL": llm_url,
            # Study mode has no use for the repo's git status, and it changes the prompt.
            "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
            **st_settings.for_agent(hidden, json.dumps(settings) if settings else "")}
@@ -160,15 +160,15 @@ def _tool_result_text(block: ToolResultBlock) -> str:
 
 
 class Session:
-    def __init__(self, llm_base: str, resume: str | None = None, prefs: Prefs | None = None,
+    def __init__(self, proxy: Proxy, resume: str | None = None, prefs: Prefs | None = None,
                  hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
-        """llm_base: this server's API pass-through (theo.settings). resume: a Claude Code session
+        """proxy: this server's API pass-through (theo.llmproxy). resume: a Claude Code session
         ID to continue (its earlier turns are the context). hidden, reader: see _options; a reader
         also gets answers in plain language (READER)."""
         self.id = uuid.uuid4().hex
-        self._llm_base = llm_base
+        self.proxy = proxy
         # The API pass-through path; never leaves the server. Its entry says whose calls they are.
-        self.key = llmproxy.register(secrets.token_hex(16), chat=self.id, user_id=None, kind="answer")
+        self.key = proxy.register(chat=self.id, user_id=None, kind="answer")
         self.resumed = resume
         self.conversation: str | None = resume
         self.prefs = prefs
@@ -179,7 +179,7 @@ class Session:
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader
         self.settings = describe(prefs)       # shown under each answer, and saved with it
-        self.client = ClaudeSDKClient(options=_options(llm_base, self.key, resume, append, self.hidden, reader,
+        self.client = ClaudeSDKClient(options=_options(proxy.url(self.key), resume, append, self.hidden, reader,
                                                        self.settings))
         self.lock = asyncio.Lock()
         self.connected = False
@@ -195,8 +195,7 @@ class Session:
         self.turn = None           # the latest answer (theo.routes.chat.Turn), kept for reconnecting
 
     async def close(self) -> None:
-        llmcache.stats.forget(self.key)
-        llmproxy.keys.pop(self.key, None)
+        self.proxy.release(self.key)
         if self.connected:
             try:
                 await self.client.disconnect()
@@ -232,7 +231,7 @@ class Session:
     async def ask(self, text: str, refresh: bool = False, kind: str = "answer"):
         """refresh: skip the response cache for this turn (fresh answers replace the cached ones).
         kind: what the turn is for, in the cost log (answer, deeper, refresh, restore)."""
-        llmproxy.keys.get(self.key, {})["kind"] = kind
+        self.proxy.keys.get(self.key, {})["kind"] = kind
         async with self.lock:
             theo_log.begin(self.id, self.conversation)
             t0 = time.monotonic()
@@ -250,7 +249,7 @@ class Session:
     def _record(self, timing: dict, cost: float | None, cached: str, outcome: str,
                 error: str | None, saved: bool | None) -> None:
         try:
-            costs.record_answer(llmproxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
+            costs.record_answer(self.proxy.keys.get(self.key) or {}, timing, cost, cached, outcome=outcome,
                                 error=error, session=self.conversation, saved=saved)
         except Exception:                            # the record must never break an answer
             log.exception("answer record failed")
@@ -264,10 +263,10 @@ class Session:
         if self.dirty:
             await self._drain()
         self.questions.append(text)
-        llmcache.stats.start_turn(self.key, bypass=refresh)
+        self.proxy.stats.start_turn(self.key, bypass=refresh)
         if not self.connected:
             if self.suspended:              # resume the conversation in a new process
-                self.client = ClaudeSDKClient(options=_options(self._llm_base, self.key, self.conversation,
+                self.client = ClaudeSDKClient(options=_options(self.proxy.url(self.key), self.conversation,
                                                                self._append, self.hidden, self._reader,
                                                                self.settings))
                 self.suspended = False
@@ -338,7 +337,7 @@ class Session:
                     error = msg.result or msg.subtype
         self.dirty = False
         self.last_used = time.monotonic()
-        cached = llmcache.stats.summary(self.key)
+        cached = self.proxy.stats.summary(self.key)
         tail = hide.flush()
         if tail:
             yield {"type": "text", "text": tail}
@@ -376,7 +375,7 @@ class Session:
         self._record(timing, cost, cached, outcome, error, saved)
         level = logging.INFO if outcome in ("ok", "stopped") else logging.WARNING
         log.log(level, "%s %s in %.1fs (model %ss, tools %.1fs, %d tool calls), $%s, cache %s%s",
-                llmproxy.keys.get(self.key, {}).get("kind", "answer"), outcome, total, timing["model"],
+                self.proxy.keys.get(self.key, {}).get("kind", "answer"), outcome, total, timing["model"],
                 timing["tools"], tool_calls, "?" if cost is None else f"{cost:.3f}", cached,
                 f": {error}" if outcome == "error" else "")
         yield {"type": "done", "cost_usd": cost, "error": error if outcome == "error" else None,
@@ -444,16 +443,18 @@ def link_answer(answer: str, commands: list[str], read: list[str], db) -> dict:
 
 
 class Sessions:
-    """Live chat sessions, closed after an hour idle."""
+    """Live chat sessions, closed after an hour idle (part of theo.state.AppState)."""
 
-    def __init__(self) -> None:
+    def __init__(self, proxy: Proxy) -> None:
+        """proxy: the API pass-through their agents call through."""
+        self.proxy = proxy
         self.by_id: dict[str, Session] = {}
 
-    def new(self, llm_base: str, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
+    def new(self, resume: str | None = None, prefs: Prefs | None = None, user=None) -> Session:
         owner = user is None or user.is_owner
-        s = Session(llm_base, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
+        s = Session(self.proxy, resume, prefs, hidden=frozenset(licence.hidden(owner)), reader=not owner)
         s.user = user              # a theo.accounts.User; only they can use this chat
-        llmproxy.keys[s.key]["user_id"] = user.id if user else None
+        self.proxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s
         return s
 

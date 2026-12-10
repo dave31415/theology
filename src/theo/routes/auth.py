@@ -4,7 +4,6 @@ the owner) making invitations. Every other endpoint requires a signed-in user (c
 from __future__ import annotations
 
 import time
-from collections import defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -12,19 +11,25 @@ from pydantic import BaseModel, Field
 from st import licence
 from theo import accounts, costs
 from theo import settings as theo_settings
+from theo import state as theo_state
 from theo.accounts import AccountError, User
 from theo.settings import Settings
+from theo.state import AppState
 
 router = APIRouter()
 COOKIE = "theo_login"
 LOCAL_OWNER = User(0, "local", "Local", "owner")
-_failures: dict[str, list[float]] = defaultdict(list)     # client address -> recent failed logins
 MAX_FAILURES, WINDOW = 10, 15 * 60
 
 
 def app_settings(request: Request) -> Settings:
     """The settings the app was built with (a dependency for the routes that need them)."""
     return theo_settings.of(request.app)
+
+
+def app_state(request: Request) -> AppState:
+    """What the app keeps in memory (a dependency for the routes that need it)."""
+    return theo_state.of(request.app)
 
 
 def current_user(request: Request) -> User:
@@ -120,17 +125,17 @@ def _client(request: Request) -> str:
 def _check_attempts(request: Request, who: str = "") -> None:
     """Refuse after MAX_FAILURES failed sign-ins, sign-ups or invitation codes from one address in
     WINDOW (and log the first refusal of each run, for the admin page)."""
-    address = _client(request)
-    _failures[address] = [t for t in _failures[address] if t > time.time() - WINDOW]
-    if len(_failures[address]) >= MAX_FAILURES:
-        if len(_failures[address]) == MAX_FAILURES:
+    address, failures = _client(request), app_state(request).sign_in_failures
+    recent = failures[address] = [t for t in failures.get(address, []) if t > time.time() - WINDOW]
+    if len(recent) >= MAX_FAILURES:
+        if len(recent) == MAX_FAILURES:
             accounts.record_event("blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
-            _failures[address].append(time.time())       # log a block once, not each refused try
+            recent.append(time.time())                   # log a block once, not each refused try
         raise HTTPException(429, "Too many failed attempts. Try again in a few minutes.")
 
 
 def _failed(request: Request) -> None:
-    _failures[_client(request)].append(time.time())
+    app_state(request).sign_in_failures.setdefault(_client(request), []).append(time.time())
 
 
 @router.post("/api/login")
@@ -143,7 +148,7 @@ def login(req: Login, request: Request, response: Response):
         accounts.record_event("login_failed", _client(request), req.username,
                               "wrong password" if known else "no such account")
         raise HTTPException(401, "That username and password don't match.")
-    _failures.pop(_client(request), None)
+    app_state(request).sign_in_failures.pop(_client(request), None)
     return _sign_in(response, request, user)
 
 

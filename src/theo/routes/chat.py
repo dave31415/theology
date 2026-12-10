@@ -21,11 +21,11 @@ from theo import summarize as summarizer
 from theo.accounts import User
 from theo.agent import Sessions, conversations_dir, open_index, resumable, saved_sessions
 from theo.prefs import Prefs
-from theo.routes.auth import app_settings, current_user, hidden_for
+from theo.routes.auth import app_settings, app_state, current_user, hidden_for
 from theo.settings import Settings
+from theo.state import AppState
 
 router = APIRouter(dependencies=[Depends(current_user)])
-sessions = Sessions()
 log = logging.getLogger("theo.chat")
 CONV_NAME = re.compile(r"^[\w.-]+\.md$")
 
@@ -56,21 +56,21 @@ class Refresh(BaseModel):
     question: str        # must match that turn, so a stale page can't refresh the wrong one
 
 
-def _session(sid: str, user: User):
+def _session(sessions: Sessions, sid: str, user: User):
     s = sessions.get(sid)
     if not s or (s.user is not None and s.user.id != user.id):
         raise HTTPException(404, "No such chat session (it may have expired). Start a new chat.")
     return s
 
 
-def _room() -> None:
+def _room(sessions: Sessions) -> None:
     """Refuse a new answer while as many are running as the admin page allows (Answers at once),
     so the server's memory is never overcommitted."""
     if sessions.active() >= accounts.limit("max_active"):
         raise HTTPException(503, "Theo is busy answering other questions. Please try again in a minute.")
 
 
-async def _one_device(conversation: str | None, but=None) -> None:
+async def _one_device(sessions: Sessions, conversation: str | None, but=None) -> None:
     """A conversation is answered on one device at a time: two Claude Code processes writing the
     same transcript would muddle it. A chat on it that is answering elsewhere refuses this one; an
     idle one is put to sleep, and its next question resumes from the transcript (with this
@@ -116,24 +116,26 @@ def _mine(session_id: str | None, user: User, owners: dict[str, int]) -> bool:
 
 @router.post("/api/sessions")
 async def new_session(req: NewSession | None = None, user: User = Depends(current_user),
-                      settings: Settings = Depends(app_settings)):
+                      state: AppState = Depends(app_state)):
+    sessions = state.sessions
     resume = req.resume if req else None
     if resume and (not resumable(resume) or not _mine(resume, user, accounts.chat_users())):
         raise HTTPException(404, "That conversation can't be continued (its transcript is missing).")
     if resume:
-        await _one_device(resume)
-    return {"id": sessions.new(settings.llm_base, resume, req.prefs if req else None, user=user).id}
+        await _one_device(sessions, resume)
+    return {"id": sessions.new(resume, req.prefs if req else None, user=user).id}
 
 
 @router.post("/api/sessions/{sid}/messages")
-async def send(sid: str, msg: Message, user: User = Depends(current_user)):
-    s = _session(sid, user)
+async def send(sid: str, msg: Message, user: User = Depends(current_user), state: AppState = Depends(app_state)):
+    sessions = state.sessions
+    s = _session(sessions, sid, user)
     if not msg.text.strip():
         raise HTTPException(400, "Empty message")
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
-    await _one_device(s.conversation, but=s)
-    _room()
+    await _one_device(sessions, s.conversation, but=s)
+    _room(sessions)
     _spend(user, "answer")
     s.busy = True                                # claimed now, so a double submit gets 409
     return _start(s, _owned(s.ask(msg.text), user))
@@ -213,10 +215,11 @@ def _stream(turn: Turn, after: int) -> StreamingResponse:
 
 
 @router.get("/api/sessions/{sid}/events")
-async def more_events(sid: str, after: int = Query(0, ge=0), user: User = Depends(current_user)):
+async def more_events(sid: str, after: int = Query(0, ge=0), user: User = Depends(current_user),
+                      state: AppState = Depends(app_state)):
     """The rest of the chat's latest answer, from event number `after` on: for a browser whose
     connection dropped while it was streaming."""
-    s = _session(sid, user)
+    s = _session(state.sessions, sid, user)
     if s.turn is None:
         raise HTTPException(404, "This chat has no answer to continue.")
     return _stream(s.turn, min(after, len(s.turn.events)))
@@ -227,35 +230,35 @@ DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the
 
 
 @router.post("/api/sessions/{sid}/deeper")
-async def deeper(sid: str, req: Deeper, user: User = Depends(current_user)):
+async def deeper(sid: str, req: Deeper, user: User = Depends(current_user), state: AppState = Depends(app_state)):
     """The thorough answer to a question already answered, asked as a follow-up in the same chat
     so it builds on what was read. Slower and dearer, so only on request."""
-    s = _session(sid, user)
+    s = _session(state.sessions, sid, user)
     if s.busy or s.lock.locked():
         raise HTTPException(409, "Still answering the last question")
-    await _one_device(s.conversation, but=s)
-    _room()
+    await _one_device(state.sessions, s.conversation, but=s)
+    _room(state.sessions)
     _spend(user, "deeper")
     s.busy = True
     return _start(s, _owned(s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user))
 
 
 @router.post("/api/summarize")
-async def summarize(req: Summarize, user: User = Depends(current_user), settings: Settings = Depends(app_settings)):
+async def summarize(req: Summarize, user: User = Depends(current_user), state: AppState = Depends(app_state)):
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
-    out = await summarizer.summarize(settings.llm_base, req.text, user_id=user.id, audience=req.audience)
+    out = await summarizer.summarize(state.proxy, req.text, user_id=user.id, audience=req.audience)
     if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users()):
         summarizer.keep(req.conversation, req.question, out)
     return out
 
 
 @router.post("/api/sessions/{sid}/refresh")
-async def refresh(sid: str, req: Refresh, user: User = Depends(current_user),
-                  settings: Settings = Depends(app_settings)):
+async def refresh(sid: str, req: Refresh, user: User = Depends(current_user), state: AppState = Depends(app_state)):
     """Answer turn `turn` again, fresh. A new chat replays the earlier questions (from the cache,
     so quickly and at no cost) and then asks that one without the cache. Later turns are dropped."""
-    old = _session(sid, user)
+    sessions = state.sessions
+    old = _session(sessions, sid, user)
     if old.resumed:
         raise HTTPException(409, "Answers in a continued conversation can't be refreshed yet.")
     if old.busy or old.lock.locked():
@@ -263,10 +266,10 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user),
     if not 0 <= req.turn < len(old.questions) or old.questions[req.turn] != req.question:
         raise HTTPException(409, "This chat has changed on the server, so that answer can't be refreshed. "
                                  "Ask the question again in a new chat.")
-    _room()
+    _room(sessions)
     _spend(user, "refresh")
     questions = old.questions[:req.turn + 1]
-    new = sessions.new(settings.llm_base, prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
+    new = sessions.new(prefs=old.prefs, user=user)   # the same preferences as the chat it replaces
     new.busy = True
     await sessions.drop(sid)
 
@@ -289,8 +292,8 @@ async def refresh(sid: str, req: Refresh, user: User = Depends(current_user),
 
 
 @router.post("/api/sessions/{sid}/interrupt")
-async def interrupt(sid: str, user: User = Depends(current_user)):
-    await _session(sid, user).interrupt()
+async def interrupt(sid: str, user: User = Depends(current_user), state: AppState = Depends(app_state)):
+    await _session(state.sessions, sid, user).interrupt()
     return {"ok": True}
 
 
@@ -328,13 +331,14 @@ def conversation(name: str, user: User = Depends(current_user), settings: Settin
 
 @router.delete("/api/conversations/{name}")
 async def delete_conversation(name: str, user: User = Depends(current_user),
-                              settings: Settings = Depends(app_settings)):
+                              settings: Settings = Depends(app_settings), state: AppState = Depends(app_state)):
     """Delete one of the reader's saved conversations, everywhere it is kept (theo.forget). Any
     live chat on it is closed first, so it can't be saved again; refused while one is answering."""
     path = conversations_dir() / name
     sid = {n: s for s, n in saved_sessions().items()}.get(name)
     if not CONV_NAME.match(name) or not path.is_file() or not _mine(sid, user, accounts.chat_users()):
         raise HTTPException(404, "No such conversation")
+    sessions = state.sessions
     live = sessions.sharing(sid) if sid else []
     if any(s.busy or s.lock.locked() for s in live):
         raise HTTPException(409, "Theo is answering in this conversation right now. Let it finish, or press Stop, "
