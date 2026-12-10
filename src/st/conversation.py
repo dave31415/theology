@@ -7,6 +7,7 @@ whole each time: conversations/YYYY-MM-DD-<slug>.md.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 import json
 import re
 from datetime import datetime
@@ -55,7 +56,7 @@ def _result_text(block) -> str:
     return "\n".join(x.get("text", "") for x in (c or []) if isinstance(x, dict))
 
 
-def passages_read(commands: list[str], outputs: list[tuple[str, str]]) -> list[str]:
+def passages_read(commands: list[str], outputs: Sequence[tuple[str, str]]) -> list[str]:
     """The passages an answer read, as node IDs in order: the node of each `st read`, and those
     paragraphs printed by `st find` that the answer went on to cite (the IDs given to
     `st sources`, as themselves or through a section around them or a paragraph inside them). A
@@ -119,7 +120,8 @@ def _assistant(content: list, pending: dict[str, tuple[int, str]], turns: list[d
 def parse(transcript: Path) -> tuple[str | None, list[dict]]:
     """Returns (title, turns); each turn is {q, time, answer: [text], read: [node ids], tools:
     [(name, input)]}: read by passages_read, tools every tool call the answer made, in order."""
-    title, turns = None, []
+    title = None
+    turns: list[dict] = []
     pending: dict[str, tuple[int, str]] = {}    # tool_use id of a Bash call -> (turn index, command)
     for d in _entries(transcript):
         t = d.get("type")

@@ -41,7 +41,8 @@ def read_html(path: Path) -> str:
     msg = email.message_from_bytes(raw, policy=policy.default)
     for part in msg.walk():
         if part.get_content_type() == "text/html":
-            return part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8")
+            return part.get_payload(decode=True).decode(   # type: ignore[union-attr]  # bytes, with decode=True
+                part.get_content_charset() or "utf-8")
     raise ValueError(f"{path}: no HTML page inside")
 
 
@@ -128,7 +129,8 @@ def build(path: Path, wid: str, author: str, title: str, year: int, tradition: s
     top_titles = {t.lower() for t in top or []}
 
     # split into the body and the notes
-    body, notes = [], {}
+    body: list[list] = []                # [text, is a heading, italic]
+    notes: dict[str, str] = {}
     in_notes = False
     for text, bold, italic in p.out:
         head = bold and len(_unformat(text)) <= HEADING_MAX
@@ -159,7 +161,7 @@ def build(path: Path, wid: str, author: str, title: str, year: int, tradition: s
         if head:
             name = _unformat(text)
             sub = italic and section is not None and name.lower() not in top_titles
-            parent = section if sub else root
+            parent = section if sub and section is not None else root
             counts[id(parent)] = counts.get(id(parent), 0) + 1
             node = Node(id=f"{parent.id}.s{counts[id(parent)]}", level="Subsection" if sub else "Section",
                         title=name)

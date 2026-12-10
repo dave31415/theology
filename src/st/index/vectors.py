@@ -41,7 +41,7 @@ BLOCK = 16_384
 RRF_K = 60
 
 
-def _rows(db) -> list[tuple[int, str, str, str]]:
+def _rows(db: sqlite3.Connection) -> list[tuple[int, str, str, str]]:
     return db.execute("""
         SELECT c.id, c.node_id, n.work_id, f.path_titles || '\n\n' || c.text
         FROM chunks c JOIN nodes n ON n.id = c.node_id JOIN chunks_fts f ON f.rowid = c.id
@@ -176,7 +176,9 @@ def search(index_db: Path, q: str, works: list[str] | None = None, k_per_work: i
         mask &= np.isin(nodes, list(allowed))
     idx = np.nonzero(mask)[0]
     sims = _similarities(vecs, qv.astype(np.float32))[idx]
-    out, seen, per = [], set(), {}
+    out: list[tuple[str, str, float, int]] = []
+    seen: set[str] = set()
+    per: dict[str, int] = {}
     for pos in np.argsort(-sims):
         j = idx[pos]
         n, w = str(nodes[j]), str(wks[j])
@@ -206,7 +208,7 @@ def hybrid(db: Q.Connection, q: str, works: list[str], k_per_work: int = 10,
 
 # ------------------------------------------------------------------ st search, hybrid
 
-def _allowed_nodes(db, works, within, include_apparatus, categories, tags) -> tuple[list[str] | None, set[str] | None]:
+def _allowed_nodes(db: sqlite3.Connection, works, within, include_apparatus, categories, tags) -> tuple[list[str] | None, set[str] | None]:
     """Work IDs and (if needed) node IDs passing the same filters as query.search."""
     wsql, wargs = [], []
     if works:
@@ -286,7 +288,7 @@ def _ranks(nodes: list[str], works: list[str]) -> dict[str, int]:
     return out
 
 
-def _hit_from_chunk(db, node_id: str, chunk_id: int) -> Q.Hit:
+def _hit_from_chunk(db: sqlite3.Connection, node_id: str, chunk_id: int) -> Q.Hit:
     node = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
     text, page = db.execute("SELECT text, page FROM chunks WHERE id=?", (chunk_id,)).fetchone()
     words = text.split()

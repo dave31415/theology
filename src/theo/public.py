@@ -15,6 +15,7 @@ unpublish it.
 
 from __future__ import annotations
 
+import sqlite3
 import html
 import json
 import re
@@ -95,7 +96,7 @@ def choose(claude_home: Path, session_id: str, question: str, earlier: bool = Tr
     return chosen
 
 
-def _new_key(db) -> str:
+def _new_key(db: sqlite3.Connection) -> str:
     while True:
         k = "".join(secrets.choice(ALPHABET) for _ in range(8))
         if not db.execute("SELECT 1 FROM public_pages WHERE key=?", (k,)).fetchone():
@@ -149,7 +150,8 @@ def unpublish(data_dir: Path, key: str) -> bool:
 def everyone(data_dir: Path, user_id: int | None = None, conversation: str | None = None) -> list[dict]:
     """Every public page (or this reader's, or one conversation's), newest first, with who made it,
     how many questions it holds and the last of them (the answer it was made under)."""
-    where, args = [], []
+    where: list[str] = []
+    args: list = []
     if user_id is not None:
         where.append("p.user_id = ?")
         args.append(user_id)

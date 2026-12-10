@@ -3,6 +3,7 @@ verses a modern version leaves out. References and versions themselves are st.bi
 
 from __future__ import annotations
 
+import sqlite3
 from st.bible import BOOKS, DISPLAY, Ref, parse, versions
 from st.errors import NotFound
 from st.index import query as Q
@@ -14,7 +15,7 @@ from st.index import query as Q
 OMITS = {"asv", "rv", "bsb"}
 
 
-def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
+def omitted(db: sqlite3.Connection, ref: Ref, version: str) -> list[tuple[int, int, str]]:
     """KJV verses in `ref` that `version` leaves out, as (chapter, verse, KJV text); [] for a
     Bible not in OMITS."""
     if version not in OMITS:
@@ -24,7 +25,7 @@ def omitted(db, ref: Ref, version: str) -> list[tuple[int, int, str]]:
             if (r["chapter"], r["verse"]) not in have]
 
 
-def outline(db, version: str = "kjv") -> list[dict]:
+def outline(db: sqlite3.Connection, version: str = "kjv") -> list[dict]:
     """The books this Bible has, in canonical order, each with the number of verses in each of its
     chapters (the highest verse number, so a verse the Bible leaves out still counts), for the
     reader's book, chapter and verse pickers. ValueError for an unknown version."""
@@ -41,7 +42,7 @@ def outline(db, version: str = "kjv") -> list[dict]:
             for o, chs in sorted(chapters.items())]
 
 
-def chapter(db, ref: str, version: str = "kjv") -> dict:
+def chapter(db: sqlite3.Connection, ref: str, version: str = "kjv") -> dict:
     """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
     and after it (across book boundaries) for paging. ValueError for an unknown version or a
     reference that can't be read; NotFound if this Bible lacks the chapter."""

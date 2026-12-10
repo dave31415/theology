@@ -162,13 +162,14 @@ def delivered(calls: list[tuple[str, str]]) -> list[Chunk]:
         lines = result.split("\n")
         rank, n = 0, 0
         while n < len(lines):
-            if HIT.match(lines[n]):
+            hit = HIT.match(lines[n])
+            if hit:
                 j = n + 1
                 while j < len(lines) and lines[j].startswith((" ", "\t")) and not HIT.match(lines[j]):
                     j += 1
                 block = "\n".join(lines[n:j])
                 rank += 1
-                out.append(Chunk(HIT.match(lines[n]).group(1), _entry_kind(lines[n]), i, rank, len(block), block))
+                out.append(Chunk(hit.group(1), _entry_kind(lines[n]), i, rank, len(block), block))
                 n = j
             else:
                 n += 1
@@ -246,7 +247,7 @@ def record(data_dir: Path, *, conversation: str | None, question: str, prefs: di
             if isinstance(u, dict) and isinstance(u.get("id"), str):
                 used[u["id"]] = u.get("as") if u.get("as") in ROLES else "informed"
     cites = cited(commands)
-    ok = int(bool(report) and "malformed" not in report)
+    ok = int(bool(report and "malformed" not in report))
     with _db(data_dir) as db:
         cur = db.execute(
             "INSERT INTO answers (at, conversation, question, prefs, cost_usd, report, wish, report_ok, "
@@ -264,6 +265,7 @@ def record(data_dir: Path, *, conversation: str | None, question: str, prefs: di
               int(any(related(c.node_id, x) for x in cites)),
               quoted_in(answer, c.text) if c.kind in ("read", "find") else 0)
              for c in chunks])
+    assert aid is not None
     return aid
 
 

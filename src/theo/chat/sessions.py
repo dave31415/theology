@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 import time
 from pathlib import Path
 
@@ -64,7 +65,8 @@ class Sessions:
     def snapshot(self) -> dict:
         """Right now: answers being written, and chats open (for the owner's Usage)."""
         now = time.monotonic()
-        answering, open_ = [], []
+        answering: list[dict[str, Any]] = []
+        open_: list[dict[str, Any]] = []
         for s in self.by_id.values():
             who = s.user.name if s.user else "Local (no sign-in)"
             if s.busy or s.lock.locked():

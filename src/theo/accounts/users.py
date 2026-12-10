@@ -26,6 +26,7 @@ def create_user(data_dir: Path, username: str, name: str, password: str, role: s
                              (username, name, _hasher.hash(password), role, _now().isoformat(), status))
         except sqlite3.IntegrityError:
             raise AccountError("That username is taken.") from None
+        assert cur.lastrowid is not None
         return User(cur.lastrowid, username, name, role, status)
 
 

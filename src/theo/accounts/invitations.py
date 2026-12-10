@@ -29,7 +29,7 @@ def invite(data_dir: Path, role: str = "friend", note: str = "", days: int = INV
     return token
 
 
-def _invite_row(db, token: str):
+def _invite_row(db: sqlite3.Connection, token: str):
     """The invitation for a code; older, longer invitation tokens are matched exactly."""
     return (db.execute("SELECT * FROM invites WHERE token=?", (_hash(_code(token)),)).fetchone()
             or db.execute("SELECT * FROM invites WHERE token=?", (_hash(token),)).fetchone())

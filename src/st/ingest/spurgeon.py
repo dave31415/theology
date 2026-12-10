@@ -15,6 +15,7 @@ Pages are PDF pages within each sermon's file; the printed volume pagination isn
 
 from __future__ import annotations
 
+from typing import Any
 import re
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def _is_ref(line: str) -> bool:
 def _header(lines: list[str]) -> tuple[dict, list[str]]:  # noqa: C901
     """Parse the first page's header. Returns (meta, remaining lines)."""
     nonblank = [l.strip() for l in lines if l.strip()]
-    meta = {"title": "", "number": None, "delivery": "", "text": "", "ref": "", "note": ""}
+    meta: dict[str, Any] = {"title": "", "number": None, "delivery": "", "text": "", "ref": "", "note": ""}
     meta["preamble"] = []
     i = next((k for k, l in enumerate(nonblank[:60]) if NUMBER.match(l)), None)
     if i is None:
@@ -100,6 +101,7 @@ def _header(lines: list[str]) -> tuple[dict, list[str]]:  # noqa: C901
             t0 -= 1
         meta["preamble"] = nonblank[:t0]
     m = NUMBER.match(nonblank[i])
+    assert m                                   # i is a line that matches
     meta["number"], meta["to"], meta["letter"] = int(m.group(1)), m.group(2), (m.group(3) or "").upper()
     banner = re.compile(r"TABERNACLE\s+PULPIT\s+VOL|^THE METROPOLITAN$|^Published in \d{4}", re.I)
     title_lines = [l for l in nonblank[t0:i] if not banner.search(l)]
@@ -161,7 +163,9 @@ def _division_title(para: str) -> str:
     """Spurgeon marks each head by setting its key phrase in capitals ("let us consider THE
     CAUSES OF THIS UNBELIEF"). Use the sentence holding that phrase when it is short, else the
     phrase alone; with no capitals, the opening sentence or words."""
-    body = HEAD.match(para).group(2).strip()
+    head = HEAD.match(para)
+    assert head, para
+    body = head.group(2).strip()
     sentences = re.findall(r".+?(?:[.?!](?=\s|$)|$)", body)[:3]
     for sent in sentences:
         sent = sent.strip()
@@ -185,8 +189,8 @@ def sermon(path: Path) -> tuple[int | None, Node]:  # noqa: C901
     pages = [normalize(t) for t in page_texts(path)]
     if not pages or not pages[0].strip():
         raise ValueError("no extractable text (damaged or empty PDF?)")
-    vol = next((int(VOLUME.match(l.strip()).group(1)) for p in pages for l in p.split("\n")
-                if VOLUME.match(l.strip())), None)
+    vol = next((int(m.group(1)) for p in pages for l in p.split("\n")
+                if (m := VOLUME.match(l.strip()))), None)
     meta, body0 = _header(_strip_page(pages[0]))
     raw = list(body0)
     if meta["preamble"]:           # e.g. a letter "To the Readers" printed before the sermon
@@ -250,7 +254,9 @@ def sermon(path: Path) -> tuple[int | None, Node]:  # noqa: C901
 
 
 def _num(s: Node) -> int:
-    return int(re.match(r"s(\d+)", s.id.rsplit(".", 1)[1]).group(1))
+    m = re.match(r"s(\d+)", s.id.rsplit(".", 1)[1])
+    assert m, s.id
+    return int(m.group(1))
 
 
 def _renumber(s: Node, vol: int) -> None:

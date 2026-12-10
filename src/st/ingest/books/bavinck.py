@@ -31,6 +31,7 @@ def build(texts_dir: Path) -> Work:
     heads = []
     for it in items:
         m = re.match(r"^(\d+)\.\s*(.*)$", it.title)
+        assert m, it.title
         n = int(m.group(1))
         title = m.group(2).strip().rstrip(".")
         node = Node(id=f"bavinck.ch{n}", level="Chapter", number=f"Chapter {n}", title=title,
@@ -46,7 +47,7 @@ def build(texts_dir: Path) -> Work:
             print(f"bavinck: no study questions found in {h.payload.id}")
         h.payload.text = finish(t)
     for a, b in zip(root.children, root.children[1:] + [None]):
-        a.page_end = str(int(b.page_start) - 1) if b else str(len(pages))
+        a.page_end = str(int(b.page_start) - 1) if b and b.page_start else str(len(pages))
     if missing:
         print(f"bavinck: headings not found: {missing}")
     return Work(

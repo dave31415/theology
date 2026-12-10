@@ -86,7 +86,7 @@ class Judge:
             return cache[k]
         from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
         r = self._client().system_one(state={subject_key: question, "passage": passage},
-                                      questions={"addresses": Noul(instructions=instructions, criteria=criteria)})
+                                      questions={"addresses": Noul(instructions=instructions, criteria=criteria)})   # type: ignore[call-overload]
         p = float(r.nouls["addresses"].noul)
         with self._lock:
             cache[k] = p

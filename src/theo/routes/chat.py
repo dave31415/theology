@@ -191,9 +191,10 @@ class Turn:
                     await asyncio.wait_for(
                         self._changed.wait_for(lambda: len(self.events) > i or self.finished), heartbeat)
                 except TimeoutError:
-                    new, done = [None], False
+                    new: list[dict | None] = [None]
+                    done = False
                 else:
-                    new, done = self.events[i:], self.finished
+                    new, done = list(self.events[i:]), self.finished
             if new == [None]:
                 yield None
                 continue

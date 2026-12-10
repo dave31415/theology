@@ -3,6 +3,8 @@ and an answer's Sources linked to the passages."""
 
 from __future__ import annotations
 
+import sqlite3
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 
@@ -12,7 +14,7 @@ from st.index import query as Q
 from theo.chat.links import cited_ids, link_sources
 
 
-def open_index(index_db: Path, hidden: frozenset[str] = frozenset()):
+def open_index(index_db: Path, hidden: frozenset[str] = frozenset()) -> Q.Connection | None:
     """The library's index without the hidden works, or None if it isn't built."""
     try:
         return Q.connect(index_db, hidden)
@@ -20,7 +22,7 @@ def open_index(index_db: Path, hidden: frozenset[str] = frozenset()):
         return None
 
 
-def citer(db):
+def citer(db: sqlite3.Connection | None) -> Callable[[str], str] | None:
     """node ID -> its short citation, for the lookups' labels (None without an index)."""
     return (lambda nid: Q.cite(db, nid)) if db else None
 
@@ -31,7 +33,7 @@ def tool_detail(tool_input: dict) -> str:
             or str(tool_input))
 
 
-def finish(answer: str, commands: list[str], db, outputs: list[tuple[str, str]] = ()) -> dict:
+def finish(answer: str, commands: list[str], db: sqlite3.Connection | None, outputs: Sequence[tuple[str, str]] = ()) -> dict:
     """Link the Sources bullets, and list the passages read (conversation.passages_read: the
     rule the saved conversation uses too), each with its source line. outputs: (command, output)."""
     if not db:
@@ -39,7 +41,7 @@ def finish(answer: str, commands: list[str], db, outputs: list[tuple[str, str]] 
     return link_answer(answer, commands, conversation.passages_read(commands, list(outputs)), db)
 
 
-def link_answer(answer: str, commands: list[str], read: list[str], db) -> dict:
+def link_answer(answer: str, commands: list[str], read: list[str], db: sqlite3.Connection) -> dict:
     """{"answer": with its Sources bullets linked, "read": [{id, line}]}, for an answer whose
     commands and passages read (node IDs) are known (finish; theo.chat.saved)."""
     lines: dict[str, str] = {}

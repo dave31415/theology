@@ -71,11 +71,11 @@ def _fts_query(q: str) -> str:
     return " OR ".join(f'"{t}"' for t in terms) or '""'
 
 
-def path_str(db, node_id: str) -> str:
+def path_str(db: sqlite3.Connection, node_id: str) -> str:
     return " › ".join(r["heading"] for r in ancestors(db, node_id))
 
 
-def _refs(q: str):
+def _refs(q: str) -> list[bible.Ref] | None:
     """The query as Bible references, or None if it isn't one ('1 John 5:1', 'Ps 70')."""
     if not re.search(r"\d", q):
         return None
@@ -93,7 +93,7 @@ def _roman(n: int) -> str:
     return out
 
 
-def _ref_query(refs) -> str:
+def _ref_query(refs: list[bible.Ref]) -> str:
     """FTS phrases for a reference as the books write it: 'Romans 5:12', 'Rom. 5:12', 'Rom. v. 12'."""
     abbrs = dict(bible.BOOKS)
     phrases = set()
@@ -107,7 +107,7 @@ def _ref_query(refs) -> str:
     return "text : (" + " OR ".join(f'"{p}"' for p in sorted(phrases)) + ")"
 
 
-def _text_hits(db, refs, filt: str, fargs: list) -> list[Hit]:
+def _text_hits(db: sqlite3.Connection, refs: list[bible.Ref], filt: str, fargs: list) -> list[Hit]:
     """Nodes *on* a passage overlapping `refs`: commentary sections and chapters, and sermons
     preached on that text (the passages table, st.index.passages)."""
     try:
@@ -219,7 +219,7 @@ def search(db: Connection, q: str, works: list[str] | None = None, within: str |
     return text_hits + hits
 
 
-def get(db, node_id: str):
+def get(db: sqlite3.Connection, node_id: str) -> sqlite3.Row:
     row = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
     if row is None:
         work = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
@@ -228,7 +228,7 @@ def get(db, node_id: str):
     return row
 
 
-def children(db, node_id: str):
+def children(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     return db.execute("SELECT * FROM nodes WHERE parent_id=? ORDER BY ord", (node_id,)).fetchall()
 
 
@@ -243,17 +243,17 @@ def within_args(node_id: str) -> list[str]:
     return [node_id, node_id + ".", node_id + "/"]
 
 
-def subtree(db, node_id: str):
+def subtree(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     return db.execute(f"SELECT * FROM nodes WHERE {within_sql()} ORDER BY seq", within_args(node_id)).fetchall()
 
 
-def works(db):
+def works(db: sqlite3.Connection) -> list[sqlite3.Row]:
     rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
     rank = {c: i for i, c in enumerate(_catalog.category_order())}
     return sorted(rows, key=lambda r: rank.get(r["category"], len(rank)))
 
 
-def verses(db, ref, version: str) -> list[sqlite3.Row]:
+def verses(db: sqlite3.Connection, ref: bible.Ref, version: str) -> list[sqlite3.Row]:
     """Rows for one parsed Ref in one version."""
     ord_ = [n for n, _ in bible.BOOKS].index(ref.book) + 1
     lo = ref.ch1 * 1000 + (ref.v1 or 0)
@@ -263,7 +263,7 @@ def verses(db, ref, version: str) -> list[sqlite3.Row]:
                          ORDER BY chapter, verse""", (version, ord_, lo, hi)).fetchall()
 
 
-def bible_search(db, q: str, versions: list[str], k: int = 10):
+def bible_search(db: sqlite3.Connection, q: str, versions: list[str], k: int = 10) -> list[sqlite3.Row]:
     marks = ",".join("?" * len(versions))
     return db.execute(f"""
       SELECT v.version, v.book, v.chapter, v.verse, v.text, bm25(verses_fts) AS score
@@ -279,7 +279,8 @@ def _norm(s: str) -> str:
     return " ".join(strip_markers(s).translate(_QUOTES).lower().split())
 
 
-def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words: bool = False):
+def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: int = 120,
+         whole_words: bool = False) -> tuple[int, list[tuple[str, str | None, str]]]:
     """Paragraphs inside `within` (a node or a whole work) that contain the query.
     "Quoted phrases" must appear exactly (case, spacing and curly quotes ignored);
     other words must all appear in the paragraph. Words match as prefixes ('predestinat'),
@@ -296,7 +297,8 @@ def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words
     if not rows:
         get(db, within)                     # raises "No such node"
         rows = db.execute("SELECT * FROM nodes WHERE work_id=? ORDER BY seq", (within,)).fetchall()
-    total, out = 0, []
+    total = 0
+    out: list = []
     for r in rows:
         page = r["page_start"]
         for para in re.split(r"\n\s*\n", r["text"] or ""):
@@ -323,7 +325,7 @@ def find(db, q: str, within: str, limit: int = 5, window: int = 120, whole_words
     return total, out
 
 
-def passage_listing(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[dict]:
+def passage_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[str, ...] = ("commentary", "sermon")) -> list[dict]:
     """passages.on(), as plain records with each node's citation and size: what `st commentary` and the
     Bible reader's "On this passage" show."""
     out = []

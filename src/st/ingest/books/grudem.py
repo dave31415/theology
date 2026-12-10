@@ -93,6 +93,7 @@ def build(texts_dir: Path) -> Work:  # noqa: C901
         if m:
             chapter = Node(id=f"grudem.ch{m.group(1)}", level="Chapter",
                            number=f"Chapter {m.group(1)}", title=m.group(2).strip())
+            assert part is not None                # a chapter comes after its part
             part.children.append(chapter)
             heads.append(Head(it.page, t, chapter))
             section = None
@@ -111,10 +112,10 @@ def build(texts_dir: Path) -> Work:  # noqa: C901
             continue
         m = re.match(r"^(\d+)\.\s+(.*)$", t)
         if m and section is not None:
-            sub = Node(id=f"{section.id}{m.group(1)}", level="Subsection",
-                       number=f"{m.group(1)}", title=m.group(2).strip())
-            section.children.append(sub)
-            heads.append(Head(it.page, t, sub))
+            subsection = Node(id=f"{section.id}{m.group(1)}", level="Subsection",
+                              number=f"{m.group(1)}", title=m.group(2).strip())
+            section.children.append(subsection)
+            heads.append(Head(it.page, t, subsection))
             continue
         # anything else inside chapter 1 ("Other Works", bibliography lists) is apparatus text
     # Add each chapter's study-aids node, found in the text.

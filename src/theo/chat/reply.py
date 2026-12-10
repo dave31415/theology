@@ -3,6 +3,7 @@ become for the browser (theo.chat.session lists the events)."""
 
 from __future__ import annotations
 
+import sqlite3
 import time
 from dataclasses import dataclass, field
 
@@ -44,7 +45,7 @@ def outcome_of(error: str | None, interrupted: bool, answer: str) -> str:
 class Reply:
     """What the messages of one answer have said so far. Each method takes one kind of message and
     returns the events to send on."""
-    db: object                                                   # the index, for the lookups' labels (or None)
+    db: sqlite3.Connection | None                                # the index, for the lookups' labels
     commands: list[str] = field(default_factory=list)            # every Bash command run
     answer: list[str] = field(default_factory=list)              # the answer's text blocks
     outputs: list[tuple[str, str]] = field(default_factory=list)   # (command, output), for the usage log

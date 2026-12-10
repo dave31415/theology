@@ -126,6 +126,7 @@ def build(texts_dir: Path) -> Work:
         if title in SKIP:
             continue
         m = re.match(r"^Part (\w+):\s*(.*)$", title)
+        assert m, title
         pn = PART_NUM[m.group(1)]
         part = Node(id=f"berkhof.part{pn}", level="Part", number=f"Part {m.group(1)}", title=m.group(2))
         root.children.append(part)

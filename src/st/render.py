@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from st.index import query as Q
 from st.model import strip_markers
 
@@ -10,7 +11,7 @@ def size(words: int) -> str:
     return f"{words:,}w"
 
 
-def node_markdown(db, node: str, max_words: int = 3000, pages: bool = False,
+def node_markdown(db: sqlite3.Connection, node: str, max_words: int = 3000, pages: bool = False,
                   header: bool = True) -> str:
     """A node as Markdown: the whole subtree if it fits in max_words; otherwise its own text
     plus the outline of its children. header adds the path line and the Cite-as line."""

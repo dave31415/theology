@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 import re
 import subprocess
 import unicodedata
@@ -42,7 +43,7 @@ def outline(path: str | Path) -> list[OutlineItem]:
                 walk(e, depth + 1)
             else:
                 try:
-                    p = r.get_destination_page_number(e) + 1
+                    p = r.get_destination_page_number(e) + 1   # type: ignore[operator]  # None is caught below
                 except Exception:
                     continue
                 items.append(OutlineItem(depth, p, " ".join(str(e.title).split())))
@@ -61,11 +62,11 @@ def link_targets(path: str | Path, page: int) -> list[int]:
         if d is None:
             continue
         if isinstance(d, list):
-            targets.append(r.get_page_number(d[0].get_object()) + 1)
+            targets.append(r.get_page_number(d[0].get_object()) + 1)   # type: ignore[operator]  # None: a broken PDF, an error
         else:
             nd = r.named_destinations.get(str(d))
             if nd is not None:
-                targets.append(r.get_destination_page_number(nd) + 1)
+                targets.append(r.get_destination_page_number(nd) + 1)   # type: ignore[operator]
     return targets
 
 
@@ -117,7 +118,7 @@ def norm_key(s: str) -> str:
 class Head:
     page: int                 # 1-based PDF page where the heading is expected
     title: str                # heading text to look for
-    payload: object = None    # caller's data (e.g. the Node)
+    payload: Any = None       # caller's data (e.g. the Node)
     find: bool = True         # False: starts at top of page, nothing to strip
 
 

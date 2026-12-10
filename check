@@ -1,9 +1,9 @@
 #!/bin/sh
 # The checks CI runs (.github/workflows/ci.yml calls this script), run here before a push.
-#   ./check            everything: ruff, pytest, the web tests and the web build
-#   ./check python     ruff and pytest
+#   ./check            everything: ruff, mypy, pytest, the web tests and the web build
+#   ./check python     ruff, mypy and pytest
 #   ./check web        the web tests and the build (which type-checks)
-#   ./check types      mypy's report on src/ (not yet part of the checks: it still finds errors)
+#   ./check types      mypy alone (the types in src/)
 # Each step's output is shown only if it fails; the first failure stops the rest. The git pre-push
 # hook (.githooks/pre-push) runs it; `git push --no-verify` skips that.
 set -eu
@@ -31,6 +31,7 @@ step() {
 
 if [ "$what" != web ]; then
   step ruff uv run ruff check src tests eval
+  step mypy uv run mypy
   step pytest uv run pytest tests -q
 fi
 if [ "$what" != python ]; then

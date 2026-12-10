@@ -105,13 +105,13 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   client. Build it with `cd web && npm install && npm run build`, then run `uv run theo serve`
   (127.0.0.1:8000). For development, `./run` starts both `uv run theo serve --reload --no-auth` and `npm run dev`
   in `web/` (http://localhost:5173; Ctrl-C stops both; `./run --auth` keeps sign-in).
-  Checks: `./check` runs what CI runs: ruff, pytest (the tests build their own small library from
+  Checks: `./check` runs what CI runs: ruff, mypy, pytest (the tests build their own small library from
   `tests/fixtures/`; regenerate it with `uv run python tests/fixtures/make.py`), the web tests and the
   web build (`./check python` or `./check web` for half). Run it before committing. The exact output
   of the `st` commands is recorded in `tests/golden/` (`tests/test_cli_golden.py`; after an intended
   change, `uv run pytest --update-golden` and review the diff). After changing `src/st/ingest/` or
   `src/st/index/`, `uv run python tests/compare_library.py` rebuilds the real library in a temporary
-  folder and compares it with `data/`. `./check types` is mypy's report (not yet a check). CI calls
+  folder and compares it with `data/`. `./check types` runs mypy alone. CI calls
   `./check` (`.github/workflows/ci.yml`), and the git pre-push hook runs it (`.githooks/pre-push`; turn it on
   once per clone with `git config core.hooksPath .githooks`). The agent's API calls go through a local pass-through with a
   response cache keyed on the exact request (`src/theo/llm/llmcache.py`, `data/llm_cache.db`). Turn it

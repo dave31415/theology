@@ -10,6 +10,7 @@ their best search candidates are listed as not judged.
 
 from __future__ import annotations
 
+from typing import Any
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -90,7 +91,7 @@ def find(db: Q.Connection, judge: Judge, t: Topic, works=None, categories=None, 
     definition = f"{t.name}. {t.definition}"
     # the synonyms as exact phrases: precise for keywords, and fast on 100K chunks
     phrases = " OR ".join('"' + x.replace('"', "") + '"' for x in [t.name] + t.synonyms)
-    rank: dict[str, tuple[int, object]] = {}
+    rank: dict[str, tuple[int, Any]] = {}
 
     def add(hits):
         per: dict[str, int] = {}

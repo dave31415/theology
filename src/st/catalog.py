@@ -96,7 +96,8 @@ def _load() -> tuple[dict[str, Entry], dict[str, Entry], list[File]]:
     """(works, bibles, support files). Work IDs and Bible version IDs are separate namespaces:
     `wlc` is both the Westminster Larger Catechism and the Westminster Leningrad Codex."""
     d = _document()
-    works, bibles_ = {}, {}
+    works: dict[str, Entry] = {}
+    bibles_: dict[str, Entry] = {}
     for w in d["works"]:
         w = dict(w)
         files = [File(**f) for f in w.pop("files", [])]

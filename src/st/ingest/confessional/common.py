@@ -73,7 +73,7 @@ def format_refs(osis: list[str]) -> str:
         if isinstance(val, list):
             s = f"{ch}:" + ", ".join(f"{a}" if a == b else f"{a}–{b}" for a, b in val)
         else:
-            s = val
+            s = str(val)
         if book == last_book:
             out[-1] += f"; {s}"
         else:

@@ -75,7 +75,8 @@ def price(model: str) -> tuple[float, float, float] | None:
 
 def usage_from(content_type: str, payload: bytes) -> tuple[str, dict] | None:
     """(model, usage) from a Messages API response, streamed (SSE) or not."""
-    model, usage = "", {}
+    model = ""
+    usage: dict = {}
     try:
         if "text/event-stream" in content_type:
             for line in payload.decode("utf-8", "replace").splitlines():

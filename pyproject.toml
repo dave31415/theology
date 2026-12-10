@@ -59,6 +59,11 @@ max-complexity = 10
 "eval/**" = ["C901", "PLC0415"]
 
 [tool.mypy]
-# A report for now (`./check types`), not yet one of the checks: see RefactoringPlan.md, phase 6.
+# One of the checks (`./check`, or `./check types` alone).
 files = ["src"]
 python_version = "3.12"
+check_untyped_defs = true         # functions without annotations are checked too
+
+[[tool.mypy.overrides]]
+module = ["lxml", "lxml.*"]       # no type stubs installed
+ignore_missing_imports = true

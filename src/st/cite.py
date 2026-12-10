@@ -48,14 +48,14 @@ def _catalog() -> _Catalog:
         shelf_style={c["id"]: s.cite for s in catalog.shelves() for c in s.categories if s.cite})
 
 
-def style(w) -> str:
+def style(w: sqlite3.Row) -> str:
     """The citation style of a work (a row of the works table)."""
     c = _catalog()
     e = c.entries.get(w["id"])
     return (e and e.cite.get("style")) or c.shelf_style.get(w["category"] or "") or "divisions"
 
 
-def ancestors(db, node_id: str) -> list[sqlite3.Row]:
+def ancestors(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     """The node and every node above it, from the top of the work down."""
     rows = []
     cur = db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()
@@ -65,11 +65,11 @@ def ancestors(db, node_id: str) -> list[sqlite3.Row]:
     return list(reversed(rows))
 
 
-def _work(db, anc):
+def _work(db: sqlite3.Connection, anc: list[sqlite3.Row]) -> sqlite3.Row:
     return db.execute("SELECT * FROM works WHERE id=?", (anc[0]["work_id"],)).fetchone()
 
 
-def cite(db, node_id: str, page: str | None = None) -> str:
+def cite(db: sqlite3.Connection, node_id: str, page: str | None = None) -> str:
     """Citation in the author's own divisions, e.g. 'Hodge, ST III, Ch. XVII § 2, p. 118'."""
     anc = ancestors(db, node_id)
     if not anc:
@@ -91,7 +91,7 @@ def cite(db, node_id: str, page: str | None = None) -> str:
     return f"{_name(w)}, {abbr} {' '.join(parts)}{pgs}".replace("  ", " ").replace(" ,", ",")
 
 
-def source_line(db, node_id: str) -> str:
+def source_line(db: sqlite3.Connection, node_id: str) -> str:
     """One readable bullet for a Sources list: author, book, the path of headings, pages."""
     anc = ancestors(db, node_id)
     if not anc:
@@ -118,11 +118,11 @@ def _surname(author: str) -> str:
     return author.split(" and ")[0].split(",")[0].split()[-1] if author else ""
 
 
-def _name(w) -> str:
+def _name(w: sqlite3.Row) -> str:
     return _catalog().short.get(w["id"]) or _surname(w["author"]) or w["id"]
 
 
-def _passage(db, w, anc, node_id: str) -> str | None:
+def _passage(db: sqlite3.Connection, w, anc: list[sqlite3.Row], node_id: str) -> str | None:
     """The Bible passage a commentary section is on, if the node is one."""
     passage = next((r["title"] for r in reversed(anc) if r["level"] == "Passage"), None)
     if passage is None and w["category"] == "commentaries":
@@ -135,7 +135,7 @@ def _passage(db, w, anc, node_id: str) -> str | None:
     return passage
 
 
-def _classic_parts(anc) -> list[str]:
+def _classic_parts(anc: list[sqlite3.Row]) -> list[str]:
     parts = []
     for r in anc:
         num = r["number"] or ""
@@ -155,7 +155,7 @@ def _classic_parts(anc) -> list[str]:
     return parts
 
 
-def _division_parts(anc) -> list[str]:
+def _division_parts(anc: list[sqlite3.Row]) -> list[str]:
     """Works added later: every division counts, numbered ones by number, the rest by title
     ('Henry, Commentary "Romans" ch. V'; 'Calvin, Romans ch. 5 "Romans 5:12-14"')."""
     parts = []
@@ -169,7 +169,7 @@ def _division_parts(anc) -> list[str]:
     return parts
 
 
-def _cite_confessional(w, anc) -> str:
+def _cite_confessional(w: sqlite3.Row, anc: list[sqlite3.Row]) -> str:
     n = anc[-1]
     label = (n["number"] or "").replace("Chapter ", "ch. ").replace("Article ", "Art. ")
     if not label:
@@ -180,7 +180,7 @@ def _cite_confessional(w, anc) -> str:
     return f"{w['short']} {label}".strip()
 
 
-def _cite_sermon(w, anc, page=None) -> str:
+def _cite_sermon(w: sqlite3.Row, anc: list[sqlite3.Row], page: str | None = None) -> str:
     """Volumes 1–6 are NPSP (New Park Street Pulpit), the rest MTP."""
     vol = next((r for r in anc if r["level"] == "Volume"), None)
     serm = next((r for r in anc if r["level"] == "Sermon"), None)
@@ -193,7 +193,7 @@ def _cite_sermon(w, anc, page=None) -> str:
     return out + (f", pdf p. {pg}" if pg else "")
 
 
-def _sermon_source(w, anc) -> str:
+def _sermon_source(w: sqlite3.Row, anc: list[sqlite3.Row]) -> str:
     """'C. H. Spurgeon, *Metropolitan Tabernacle Pulpit* 17, No. 991, “The Fourfold Treasure”
     (1 Corinthians 1:30-31), I: Our Spiritual Existence (pdf pp. 1–3)'."""
     vol = next((r for r in anc if r["level"] == "Volume"), None)
@@ -204,6 +204,7 @@ def _sermon_source(w, anc) -> str:
     out = f"{w['author']}, *{book}* {vno}" if vol else f"{w['author']}, *{w['title']}*"
     if serm:
         m = re.match(r"^(.*?)\s*(\([^()]*\d[^()]*\))?$", serm["title"])
+        assert m                                   # the pattern matches any title
         out += f", {serm['number']}, “{m.group(1).strip('“”')}”" + (f" {m.group(2)}" if m.group(2) else "")
     if div:
         def caps_in(src):

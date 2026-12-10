@@ -12,6 +12,7 @@ written again (the admin page).
 
 from __future__ import annotations
 
+import sqlite3
 import asyncio
 import json
 import logging
@@ -90,13 +91,13 @@ def _record(row) -> dict:
             "user_id": row["user_id"], "hidden": bool(row["hidden"])}
 
 
-def gather(db, book: str, chapter: int) -> tuple[list[dict], str]:
+def gather(db: sqlite3.Connection, book: str, chapter: int) -> tuple[list[dict], str]:
     """The commentary on the chapter: (sources, as listed in the reader; the text for the model,
     each commentator's sections together, cut to its share of TOTAL_WORDS)."""
     return gather_refs(db, parse(f"{book} {chapter}"), TOTAL_WORDS, MIN_SHARE)
 
 
-def gather_refs(db, refs, total: int, min_share: int) -> tuple[list[dict], str]:
+def gather_refs(db: sqlite3.Connection, refs, total: int, min_share: int) -> tuple[list[dict], str]:
     """The commentary on these verses (the most specific sections, st.index.passages): (sources;
     the text for the model, each commentator's sections together, cut to its share of `total`)."""
     items = Q.passage_listing(db, refs, ("commentary",))
@@ -181,7 +182,7 @@ def run(jobs: Jobs, key: tuple, user_id: int | None, sources: list[dict], system
     return job
 
 
-def start(data_dir: Path, jobs: Jobs, db, book: str, chapter: int, user_id: int | None) -> Job:
+def start(data_dir: Path, jobs: Jobs, db: sqlite3.Connection, book: str, chapter: int, user_id: int | None) -> Job:
     """The job writing this chapter's summary: the one already running, or a new one."""
     key = ("summary", book, chapter)
     already = jobs.running(key)

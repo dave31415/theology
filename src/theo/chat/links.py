@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import shlex
+from collections.abc import Callable
 
 from st.conversation import NODES_IN_SOURCES
 
@@ -30,8 +31,9 @@ def cited_ids(commands: list[str]) -> list[str]:
 def _key(line: str) -> str:
     """A source line for matching: the agent sometimes retypes a bullet instead of pasting it,
     with straight quotes for curly ones, a hyphen for a dash or the emphasis stars dropped."""
-    t = line.strip().translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
-                                              "\u2013": "-", "\u2014": "-", "*": None, "_": None}))
+    plain: dict[str, str | int | None] = {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                                          "\u2013": "-", "\u2014": "-", "*": None, "_": None}
+    t = line.strip().translate(str.maketrans(plain))
     return " ".join(t.split()).casefold()
 
 
@@ -121,7 +123,7 @@ def _positional(args: list[str]) -> list[str]:
     return out
 
 
-def _st_label(sub: str, args: list[str], cite) -> str:
+def _st_label(sub: str, args: list[str], cite: Callable[[str], str] | None) -> str:
     """The status line for one `st` subcommand with these positional arguments."""
     verb = _VERBS.get(sub, "Looking something up")
     if sub == "topic" and not args:
@@ -141,7 +143,7 @@ def _st_label(sub: str, args: list[str], cite) -> str:
     return f"{verb} {target}"
 
 
-def activity(tool: str, tool_input: dict, cite=None) -> str:
+def activity(tool: str, tool_input: dict, cite: Callable[[str], str] | None = None) -> str:
     """A short, non-technical status line for one tool call. cite(node_id) -> str is optional
     and turns node IDs into readable citations."""
     if tool == "Skill":

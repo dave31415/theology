@@ -54,6 +54,7 @@ def place(ctx: typer.Context, name: str = typer.Argument(..., help="A place ID f
                 typer.echo(f"- `{f['id']}` {f['name']} ({f['kind']}, {f['verses']} verses) — {_where(f)}")
             return
         p = place_index.get(db, found[0]["id"])
+    assert p is not None
     typer.echo(f"# {p['name']} (`{p['id']}`, {p['kind']})\n")
     typer.echo(f"Location: {_where(p)}" + (f", to about {p['precision_m']:,} m" if p["precision_m"] else ""))
     for a in p["alternatives"]:
@@ -107,7 +108,9 @@ def person(ctx: typer.Context, name: str = typer.Argument(..., help="A person ID
                 typer.echo(f"- {_who(f)}")
             return
         p = found[0]
-    f = people_index.family(db, p["id"])
+    fam = people_index.family(db, p["id"])
+    assert fam is not None
+    f = fam
     typer.echo(f"# {_who(f)}\n")
 
     def line(r: dict, extra: str = "") -> str:

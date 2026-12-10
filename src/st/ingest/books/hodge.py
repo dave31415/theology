@@ -158,6 +158,7 @@ def make_node(parent: Node, depth: int, title: str, counter: dict[str, int]) -> 
         m = re.match(r"^Part ([IVX]+)\.?\s*(.*)$", title)
         if m:
             n = roman_to_int(m.group(1))
+            assert n is not None
             rest = m.group(2).strip(". ")
             if "continued" in rest.lower():
                 rest = PART_TITLES.get(n, "") + " (continued)"
@@ -169,6 +170,7 @@ def make_node(parent: Node, depth: int, title: str, counter: dict[str, int]) -> 
         counter[parent.id] = counter.get(parent.id, 0) + 1
         if m:
             n = roman_to_int(m.group(1))
+            assert n is not None
             counter[parent.id] = n
             return Node(id=f"{parent.id}.ch{n}", level="Chapter", number=f"Chapter {m.group(1).upper()}",
                         title=m.group(2).strip(". "))

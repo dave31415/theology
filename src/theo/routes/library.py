@@ -185,7 +185,8 @@ def place(place_id: str, user: User = Depends(current_user), index_db: Path = De
 def _coverage(book_ords: list[int]) -> str:
     """[1,2,3,4,5,6,19] -> 'Genesis–Joshua, Psalm' (runs of consecutive books)."""
     names = [DISPLAY[n] for n, _ in BOOKS]
-    runs, out = [], []
+    runs: list[list[int]] = []
+    out: list[str] = []
     for o in sorted(set(book_ords)):
         if runs and o == runs[-1][1] + 1:
             runs[-1][1] = o
@@ -222,7 +223,7 @@ def library_data(index_db: Path, cache: dict, hidden: frozenset[str]) -> dict:
     return cache[key]
 
 
-def _compute_library(db) -> dict:
+def _compute_library(db: sqlite3.Connection) -> dict:
     words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
                             "(SELECT id FROM works) GROUP BY parent_id"))
     covers: dict[str, list[int]] = {}

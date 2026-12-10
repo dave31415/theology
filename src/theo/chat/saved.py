@@ -12,6 +12,7 @@ instead.
 
 from __future__ import annotations
 
+import sqlite3
 import json
 from datetime import datetime
 from pathlib import Path
@@ -49,7 +50,7 @@ def _timing(row: dict | None) -> dict | None:
     return {k: row[k] for k in ("total", "start", "model", "tools", "turns", "tool_calls")}
 
 
-def turns(data_dir: Path, claude_home: Path, session: str, db) -> list[dict] | None:
+def turns(data_dir: Path, claude_home: Path, session: str, db: sqlite3.Connection | None) -> list[dict] | None:
     """The saved conversation's questions, as the chat showed them; None if its transcript is gone.
     db: the index as this reader sees it (source lines, lookups' citations), or None."""
     path = public.transcript(claude_home, session)

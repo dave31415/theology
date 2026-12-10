@@ -27,7 +27,7 @@ def may_send(work_id: str, destination: str) -> bool:
     if destination not in DESTINATIONS:
         raise ValueError(f"Unknown destination {destination!r}; expected one of {DESTINATIONS}")
     e = catalog.entries().get(work_id)
-    return bool(e) and destination in (e.licence.get("send_to") or [])
+    return e is not None and destination in (e.licence.get("send_to") or [])
 
 
 def problems(entry: catalog.Entry) -> list[str]:
@@ -51,7 +51,7 @@ def problems(entry: catalog.Entry) -> list[str]:
 def may_serve(work_id: str) -> bool:
     """May people other than the owner see this work?"""
     e = catalog.entries().get(work_id)
-    return bool(e) and e.licence.get("serve_to_others", True) is not False
+    return e is not None and e.licence.get("serve_to_others", True) is not False
 
 
 def hidden(owner: bool) -> set[str]:

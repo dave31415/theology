@@ -63,7 +63,7 @@ def parse(page: str) -> list[dict]:
 
 def held() -> dict[str, str]:
     """CCEL path → catalog work ID, for every work the library has."""
-    out = {}
+    out: dict[str, str] = {}
     for wid, e in catalog.entries().items():
         for f in e.files:
             m = re.match(r"https://ccel\.org/ccel/(?:[a-z]/)?([^/]+)/([^/.]+)", f.url or "")

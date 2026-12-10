@@ -33,12 +33,12 @@ def _ccel(texts: Path, wid, author, title, year, tradition, category, short="", 
 
 def _creeds_json(texts: Path, wid: str):
     e = catalog.work(wid)
-    return creeds_json.build(catalog.path(texts, wid), wid, e.title, e.year, e.category, e.cite.get("abbr", ""))
+    return creeds_json.build(catalog.path(texts, wid), wid, e.title, e.year, e.category, e.cite.get("abbr", ""))   # type: ignore[arg-type]  # a work has a title, year and shelf
 
 
 def _web_essay(texts: Path, wid: str):
     e = catalog.work(wid)
-    return web_essay.build(catalog.path(texts, wid), wid, e.author, e.title, e.year, e.tradition, e.category,
+    return web_essay.build(catalog.path(texts, wid), wid, e.author, e.title, e.year, e.tradition, e.category,   # type: ignore[arg-type]
                  e.cite.get("abbr", ""), top=e.ingest.get("top", []))
 
 

@@ -14,6 +14,7 @@ new one counts against the reader's quick explanations a day (accounts.LIMITS).
 
 from __future__ import annotations
 
+import sqlite3
 import json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
@@ -88,7 +89,7 @@ def written_today(data_dir: Path, user_id: int) -> int:
                           (user_id, since)).fetchone()[0]
 
 
-def _verses(db, refs, version: str) -> str:
+def _verses(db: sqlite3.Connection, refs, version: str) -> str:
     lines = []
     for r in refs:
         for row in Q.verses(db, r, version):
@@ -96,7 +97,7 @@ def _verses(db, refs, version: str) -> str:
     return "\n".join(lines)
 
 
-def start(data_dir: Path, jobs: summaries.Jobs, db, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
+def start(data_dir: Path, jobs: summaries.Jobs, db: sqlite3.Connection, ref: str, question: str, p: Prefs, user_id: int | None) -> summaries.Job:
     """The job explaining these verses: a new one, or the one already writing the same kept
     explanation. Raises ValueError for a reference that isn't one."""
     refs = parse(ref)

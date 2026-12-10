@@ -281,6 +281,7 @@ class Builder:
                     if own is None:
                         own = (paras, notes)
                     else:
+                        assert section is not None
                         self._set_text(section, paras, notes)
                     k += 1
                     num = m.group(1)
@@ -299,6 +300,7 @@ class Builder:
                 if t:
                     paras.append(t)
         if own is not None:                     # the last section's text, then the division's own
+            assert section is not None
             self._set_text(section, paras, notes)
             paras, notes = own
         self._set_text(node, paras, notes)

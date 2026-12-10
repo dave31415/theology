@@ -58,7 +58,8 @@ CREATE INDEX IF NOT EXISTS person_links_b ON person_links(b);
 
 
 def _key(kind: str, a: str, b: str) -> tuple[str, str, str]:
-    return (kind, a, b) if kind == "parent" else (kind, *sorted((a, b)))
+    lo, hi = sorted((a, b))
+    return (kind, a, b) if kind == "parent" else (kind, lo, hi)
 
 
 def load_corrections(path: Path = CORRECTIONS) -> list[dict]:
@@ -290,9 +291,9 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:
         c["with"] = next((p for p in parents(c["id"]) if p != pid), None)
     mine = set(parents(pid))
     for s in _sibling_candidates(db, pid, mine, set(explicit_sibs)):
-        theirs, r = set(parents(s)), explicit_sibs.get(s)
-        rel["siblings"].append({**who(s), "half": _half(r, mine, theirs), "via": sorted(mine & theirs),
-                                "link": _evidence(r)})
+        theirs, sib = set(parents(s)), explicit_sibs.get(s)
+        rel["siblings"].append({**who(s), "half": _half(sib, mine, theirs), "via": sorted(mine & theirs),
+                                "link": _evidence(sib)})
     for k in rel:
         rel[k].sort(key=lambda x: (-x["verses"], x["title"]))      # the most-named first
     return {**me, **rel, "names": {x: who(x)["title"] for x in

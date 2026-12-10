@@ -3,6 +3,7 @@ is told about themselves and the works they don't see, and where its API calls g
 
 from __future__ import annotations
 
+from claude_agent_sdk.types import SystemPromptPreset
 import json
 
 from claude_agent_sdk import (
@@ -73,12 +74,15 @@ def agent_options(llm_url: str, resume: str | None = None, append: str = "",
            # Study mode has no use for the repo's git status, and it changes the prompt.
            "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
            **st_settings.for_agent(hidden, json.dumps(settings) if settings else "")}
+    prompt: SystemPromptPreset = {"type": "preset", "preset": "claude_code"}
+    if append:
+        prompt["append"] = append
     return ClaudeAgentOptions(
         env=env,
         cwd=STUDY_DIR,
         setting_sources=["project", "local"],
         # The reader's answer preferences (theo.reader.prefs) are appended to the study prompt.
-        system_prompt={"type": "preset", "preset": "claude_code", **({"append": append} if append else {})},
+        system_prompt=prompt,
         tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
         can_use_tool=_deny,
         include_partial_messages=True,

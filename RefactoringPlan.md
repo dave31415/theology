@@ -2,7 +2,8 @@
 
 A plan for refactoring the Python code (`src/st`, `src/theo`) to follow
 `RefactoringPreferences.md`. Work happens on the `refactor` branch. Status: **phases 0
-to 5 done (2026-12-10); phase 6 (types) next, then the merge.** See "Progress" at the end.
+to 6 done (2026-12-10); the merge into `main` is what remains.** See "Progress" at the
+end.
 
 ## Scope and agreed decisions
 
@@ -355,3 +356,27 @@ nothing (`st search "Obadiah 1:3"`) crashed, because its fallback to a word sear
 called without the index. No test covered it; one does now.
 
 Checks: 295 tests pass; `./check` passes; the full library rebuild matches `data/`.
+
+### Phase 6: done (2026-12-10)
+
+- mypy is one of the checks: `./check` runs it after ruff (`./check types` runs it
+  alone), so CI and the pre-push hook do too. It reports no errors in `src/`.
+- It also checks functions that have no annotations (`check_untyped_defs`).
+- The 94 errors it reported are fixed, most by saying what a variable holds or by
+  stating a fact the code relied on (`assert m`, where a pattern always matches). Six
+  lines carry a `# type: ignore[...]` with the reason beside it: four where a missing
+  value is already an error (three in `pdf.py`, one in `web_essay.py`), two where the
+  catalog's optional fields are passed on (`ingest/run.py`), and Jev's `Noul` call.
+- lxml has no type stubs here, so mypy is told not to look for them.
+- Signatures added: every `db` parameter (33) is `sqlite3.Connection`, or
+  `Connection | None` in the four chat functions that work without an index; the
+  query and citation functions (`st.index.query`, `st.cite`) say what they take and
+  return.
+
+Left: 227 functions still lack a full signature. 122 are route handlers and commands,
+which FastAPI and Typer call, not our code; the rest are mostly parsers' helpers that
+take lxml elements. New functions should have signatures; requiring them everywhere
+(`disallow_untyped_defs`) is not turned on.
+
+Checks: 295 tests pass; `./check` passes, mypy included; the full library rebuild
+matches `data/`.

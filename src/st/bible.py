@@ -21,7 +21,7 @@ _ORDER = ["kjv", "asv", "bsb", "svv", "tr", "wlc", "rv", "geneva", "web", "sblgn
 
 
 @lru_cache(maxsize=1)
-def versions() -> list[tuple[str, str, str, str]]:
+def versions() -> list[tuple[str, str, str | None, str | None]]:
     """The Bibles, in display order: (id, file under the texts folder, label, note)."""
     out = []
     for vid in _ORDER:
@@ -137,13 +137,14 @@ def _piece(piece: str, book: str, ch: int | None, after_verse: bool, ref: str) -
     mm = re.fullmatch(r"(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?(?:\s*ff?:?)?", piece)
     if not mm:
         raise ValueError(f"Can't read {piece!r} in {ref!r}")
-    a, b, c, d = (int(x) if x else None for x in mm.groups())
+    a = int(mm.group(1))
+    b, c, d = (int(x) if x else None for x in mm.groups()[1:])
     if b is None and ch is not None and ":" not in piece and after_verse:
         # "John 3:16, 18" → verse 18 of chapter 3; "3:16-18, 20-22" likewise
         return Ref(book, ch, a, ch, c or a), ch
     if b is None:                 # whole chapter(s): "Ps 23", "Isa 52-53"
         return Ref(book, a, None, c or a, None), c or a
-    if d is not None:             # "1:1-2:3"
+    if c is not None and d is not None:             # "1:1-2:3"
         return Ref(book, a, b, c, d), c
     return Ref(book, a, b, a, c or b), a           # "5:12" or "5:12-21"
 
