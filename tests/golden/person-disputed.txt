@@ -1,6 +1,6 @@
 $ st person Jesus
 exit status: 0
-# `jesus_905` Jesus Christ (also Lord, Son, Lamb, Saviour), 16 verses
+# `jesus_905` Jesus Christ (also Lord, Son, Lamb, Saviour), 60 verses
 
 Parents:
 - `joseph_1715` Joseph (Mary's Husband) — Matthew 1:16; Matthew 1:18–25; Luke 3:23

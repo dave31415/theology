@@ -31,16 +31,22 @@ KEEP = {
     "calvin_romans": ["calvin_romans.ch8.x9"],                  # commentary sections on verses
     "henry_nt": ["henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
     "spurgeon_mtp": ["spurgeon_mtp.v3.s159"],                   # a sermon on Romans 8:28
+    # Bible dictionaries, for person and place pages (Hitchcock: what a name means)
+    "easton": ["easton.b.barnabas", "easton.p.philippi"],
+    "smith_dict": ["smith_dict.b.barnabas", "smith_dict.p.philippi"],
+    "hitchcock": ["hitchcock.b.barnabas", "hitchcock.p.philippi"],
 }
 BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],
-         "Romans": [7, 8, 9], "Revelation of John": [22]}
+         "Romans": [7, 8, 9], "Revelation of John": [22], "Acts": [4, 13, 16], "Philippians": [1]}
 # People (texts/people/): Abraham's family, and everyone data/genealogy.yaml names (st index checks
 # them), with only the family links among them and their verses in these chapters (BBCCC).
 PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782", "isaac_616",
           "ishmael_630", "haran_1407", "nahor_2143", "medan_1978", "midian_2075", "rebekah_2401",
           "israel_682", "esau_1216", "jacob_683", "joseph_1715", "mary_1938", "heli_1484",
-          "jesus_905", "james_719", "joses_1721", "simon_2747", "jude_1756", "joseph_1710"}
-PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013"}
+          "jesus_905", "james_719", "joses_1721", "simon_2747", "jude_1756", "joseph_1710",
+          "barnabas_1722", "paul_2479", "timotheus_2863"}       # Barnabas's page; those named at Philippi
+PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013",
+                   "44004", "44013", "44016", "50001"}
 PEOPLE_FIELDS = ("personLookup", "displayTitle", "name", "alsoCalled", "gender", "verses", "father",
                  "mother", "partners", "siblings", "halfSiblingsSameFather", "halfSiblingsSameMother")
 

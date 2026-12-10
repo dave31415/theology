@@ -1,0 +1,28 @@
+$ st place philippi --page
+exit status: 0
+# Philippi (`philippi`, settlement)
+
+Location: certain (41.012, 24.285), to about 5 m
+Named in 4 verses, Acts 16 – 1 Thessalonians 2
+Hitchcock's meaning of the name (1869): “same as Philip, in the plural”
+
+Dictionaries: Easton `easton.p.philippi`; Smith `smith_dict.p.philippi`
+
+People named here (in the same verses: not a claim that they were there):
+- `jesus_905` Jesus Christ, 1 verse
+- `paul_2479` Paul, 1 verse
+- `timotheus_2863` Timotheus, 1 verse
+
+Verses:
+- Acts 16:12; 20:6
+- Philippians 1:1
+- 1 Thessalonians 2:2
+
+In full:
+- Acts 16:12: And from thence to Philippi, which is the chief city of that part of Macedonia, and a colony: and we were in that city abiding certain days.
+- Acts 20:6: (not in this Bible)
+- Philippians 1:1: Paul and Timotheus, the servants of Jesus Christ, to all the saints in Christ Jesus which are at Philippi, with the bishops and deacons:
+- 1 Thessalonians 2:2: (not in this Bible)
+
+Places: OpenBible.info (CC BY 4.0)
+People: Theographic Bible Metadata (CC BY-SA 4.0)

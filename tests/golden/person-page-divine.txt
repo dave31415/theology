@@ -1,0 +1,14 @@
+$ st person jesus_905 --page
+exit status: 0
+# Jesus Christ (`jesus_905`)
+
+Also called: Lord, Son, Lamb, Saviour, God, Holy, Word, prophet, master, Light, Prince, Branch, Immanuel, root, Judge, Emmanuel, Sun, King, Messiah, Wonderful, Counsellor, Sceptre, Star, Shiloh
+Named in 60 verses, Matthew 1 – Philippians 1
+
+Family: `st person jesus_905`
+
+Places named alongside him (in the same verses: not a claim that he was there):
+- `philippi` Philippi, 1 verse
+
+People: Theographic Bible Metadata (CC BY-SA 4.0)
+Places: OpenBible.info (CC BY 4.0)

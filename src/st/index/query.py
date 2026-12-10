@@ -208,6 +208,25 @@ def node(db: sqlite3.Connection, node_id: str) -> sqlite3.Row | None:
     return db.execute(sql, (node_id,)).fetchone()
 
 
+NAME_MEANINGS = "hitchcock"   # the dictionary of what names mean: a page shows it apart
+
+
+def dictionary_entries(db: sqlite3.Connection, titles: list[str]) -> list[dict]:
+    """The Bible dictionaries' entries (the reference shelf's Entry nodes) under any of these
+    titles, matched without regard to case: [{id, work_id, title, name: the author's surname,
+    text}], by dictionary, then in the order the titles are given."""
+    want = list(dict.fromkeys(t.lower() for t in titles if t.strip()))
+    if not want:
+        return []
+    marks = ",".join("?" * len(want))
+    sql = ("SELECT n.id, n.work_id, n.title, n.text, w.author FROM nodes n JOIN works w ON w.id = n.work_id "
+           f"WHERE w.category='reference' AND n.level='Entry' AND lower(n.title) IN ({marks})")
+    rows = db.execute(sql, want).fetchall()
+    rows = sorted(rows, key=lambda x: (x["work_id"], want.index(x["title"].lower()), x["id"]))
+    return [{"id": x["id"], "work_id": x["work_id"], "title": x["title"],
+             "name": (x["author"] or "").split()[-1], "text": x["text"] or ""} for x in rows]
+
+
 def chunk(db: sqlite3.Connection, chunk_id: int) -> tuple[str, str]:
     """(heading path, text) of one chunk."""
     sql = "SELECT f.path_titles, c.text FROM chunks c JOIN chunks_fts f ON f.rowid = c.id WHERE c.id = ?"

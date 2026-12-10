@@ -26,6 +26,8 @@ from pathlib import Path
 import yaml
 
 from st.bible import BOOKS, parse
+from st.index import places, verselist
+from st.index import query as Q
 from st.index.places import ref_text
 from st.paths import ROOT
 
@@ -33,6 +35,14 @@ CORRECTIONS = ROOT / "data" / "genealogy.yaml"
 CREDIT = "People: Theographic Bible Metadata (CC BY-SA 4.0)"
 KINDS = ("parent", "spouse", "sibling")
 BOTH_MAX = 6  # verses naming both people kept as a link's evidence
+# God, Jesus and the Holy Spirit, whom Theographic counts among the people: named in much of the
+# Bible, so their pages give the count of verses, not the list. Their dictionary entries are under
+# several titles. God is shown as "God (Yahweh)".
+DIVINE: dict[str, tuple[str, list[str]]] = {          # ID: (title on the page, dictionary titles)
+    "god_1324": ("God (Yahweh)", ["God", "Jehovah", "Jah", "Lord"]),
+    "jesus_905": ("Jesus Christ", ["Jesus", "Jesus Christ", "Christ", "Messiah", "Son of God"]),
+    "holy_spirit_7400": ("Holy Spirit", ["Holy Spirit", "Holy Ghost", "Spirit", "Comforter"]),
+}
 
 
 def _key(kind: str, a: str, b: str) -> tuple[str, str, str]:
@@ -304,3 +314,56 @@ def in_passage(db: sqlite3.Connection, refs) -> list[dict]:
                 p = seen.setdefault(row["id"], {**_person(row), "here": []})
                 p["here"].append((ch, row["verse"]))
     return list(seen.values())
+
+
+def verses_of(db: sqlite3.Connection, pid: str) -> list[tuple[int, int, int]]:
+    """Every verse naming the person, as (book number, chapter, verse), in order."""
+    sql = "SELECT book_ord, chapter, verse FROM person_verses WHERE person_id=? ORDER BY book_ord, chapter, verse"
+    return [(r[0], r[1], r[2]) for r in db.execute(sql, (pid,))]
+
+
+def namesakes(db: sqlite3.Connection, p: dict) -> int:
+    """How many others go by the person's name (ten Josephs: 9 for each)."""
+    sql = "SELECT count(*) FROM people WHERE lower(name)=lower(?) AND id<>?"
+    return db.execute(sql, (p["name"], p["id"])).fetchone()[0]
+
+
+def _other_names(p: dict) -> list[str]:
+    """The person's other names, each once whatever its case ('Master', 'master': Master)."""
+    seen = {p["name"].lower()}
+    out = []
+    for a in (x.strip() for x in p["aka"].split(",")):
+        if a and a.lower() not in seen:
+            seen.add(a.lower())
+            out.append(a)
+    return out
+
+
+def page(db: sqlite3.Connection, pid: str, version: str = "kjv") -> dict | None:
+    """Everything a person's page shows: who they are and their other names; the dictionaries'
+    entries under their name (every one: with `namesakes`, one may be about another person of the
+    name), Hitchcock's meaning of the name apart; whether they have family to show; the located
+    places named in the same verses (st.index.places.named_with_person); and their verses
+    (st.index.verselist), only counted for God, Jesus and the Holy Spirit."""
+    me = get(db, pid)
+    if not me:
+        return None
+    divine = DIVINE.get(pid)
+    titles = divine[1] if divine else [me["name"], me["title"].split(" (")[0]]
+    entries = Q.dictionary_entries(db, titles)
+    fam = family(db, pid) or {}
+    return {
+        **me,
+        "title": divine[0] if divine else me["title"],
+        "aka": _other_names(me),
+        "divine": bool(divine),
+        "namesakes": 0 if divine else namesakes(db, me),
+        "dictionary": [{k: e[k] for k in ("id", "work_id", "name", "title")}
+                       for e in entries if e["work_id"] != Q.NAME_MEANINGS],
+        "meanings": [{k: e[k] for k in ("id", "title", "text")} for e in entries if e["work_id"] == Q.NAME_MEANINGS],
+        "family": any(fam.get(k) for k in ("parents", "spouses", "children", "siblings")),
+        "places": places.named_with_person(db, pid),
+        "verse_list": verselist.listing(db, verses_of(db, pid), version, listed=not divine),
+        "credit": CREDIT,
+        "places_credit": places.CREDIT,
+    }

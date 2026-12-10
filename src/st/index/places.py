@@ -20,6 +20,8 @@ import sqlite3
 from pathlib import Path
 
 from st.bible import BOOKS, DISPLAY
+from st.index import query as Q
+from st.index import verselist
 
 CREDIT = "Places: OpenBible.info (CC BY 4.0)"
 
@@ -130,10 +132,7 @@ def get(db: sqlite3.Connection, place_id: str) -> dict | None:
     d = _row(r)
     its_verses = "SELECT book_ord, chapter, verse FROM place_verses WHERE place_id=? ORDER BY book_ord, chapter, verse"
     d["refs"] = [tuple(v) for v in db.execute(its_verses, (place_id,))]
-    dictionary_entries = ("SELECT n.id, n.work_id, w.author FROM nodes n JOIN works w ON w.id = n.work_id "
-                    "WHERE w.category='reference' AND n.level='Entry' AND lower(n.title)=lower(?) ORDER BY w.id")
-    d["dictionary"] = [{"id": x["id"], "work_id": x["work_id"], "name": (x["author"] or "").split()[-1]}
-                       for x in db.execute(dictionary_entries, (d["name"],))]
+    d["dictionary"] = [{k: e[k] for k in ("id", "work_id", "name")} for e in Q.dictionary_entries(db, [d["name"]])]
     return d
 
 
@@ -174,3 +173,50 @@ def certainty(score: int | None) -> str:
     if score >= 200:
         return "possible"
     return "uncertain"
+
+
+CO_NAMED = 25       # places shown on a person's page
+CO_NAMED_PEOPLE = 40   # people shown on a place's page
+
+
+def named_with_person(db: sqlite3.Connection, person_id: str, limit: int = CO_NAMED) -> list[dict]:
+    """The located places named in the same verses as a person (st.index.people), the most often
+    named together first, each with `together`: how many verses name both. Being named together
+    is not a claim that the person was there."""
+    db.row_factory = sqlite3.Row
+    sql = ("SELECT p.*, count(*) AS together FROM person_verses v JOIN place_verses pv "
+           "ON pv.book_ord = v.book_ord AND pv.chapter = v.chapter AND pv.verse = v.verse "
+           "JOIN places p ON p.id = pv.place_id WHERE v.person_id=? AND p.lon IS NOT NULL "
+           "GROUP BY p.id ORDER BY together DESC, p.verses DESC, p.name LIMIT ?")
+    return [_row(r) | {"certainty": certainty(r["score"])} for r in db.execute(sql, (person_id, limit))]
+
+
+def people_named_with(db: sqlite3.Connection, place_id: str, limit: int = CO_NAMED_PEOPLE) -> list[dict]:
+    """The people (st.index.people) named in the same verses as a place, the most often named
+    together first: [{id, title, verses, together}]. Being named together is not a claim that
+    they were there."""
+    sql = ("SELECT p.id, p.title, p.verses, count(*) AS together FROM place_verses v JOIN person_verses pv "
+           "ON pv.book_ord = v.book_ord AND pv.chapter = v.chapter AND pv.verse = v.verse "
+           "JOIN people p ON p.id = pv.person_id WHERE v.place_id=? "
+           "GROUP BY p.id ORDER BY together DESC, p.verses DESC, p.title LIMIT ?")
+    return [dict(r) for r in db.execute(sql, (place_id, limit))]
+
+
+def page(db: sqlite3.Connection, place_id: str, version: str = "kjv") -> dict | None:
+    """Everything a place's page shows: its location and the other proposed sites (with their
+    certainty), its dictionary entries (Hitchcock's meaning of the name apart), its verses (st.index.verselist) and the people named in
+    the same verses (people_named_with)."""
+    d = get(db, place_id)
+    if not d:
+        return None
+    d["certainty"] = certainty(d["score"])
+    for a in d["alternatives"]:
+        a["certainty"] = certainty(a["score"])
+    entries = Q.dictionary_entries(db, [d["name"]])
+    d["dictionary"] = [{k: e[k] for k in ("id", "work_id", "name", "title")}
+                       for e in entries if e["work_id"] != Q.NAME_MEANINGS]
+    d["meanings"] = [{k: e[k] for k in ("id", "title", "text")} for e in entries if e["work_id"] == Q.NAME_MEANINGS]
+    d["verse_list"] = verselist.listing(db, d.pop("refs"), version)
+    d["people"] = people_named_with(db, place_id)
+    d["credit"] = CREDIT
+    return d

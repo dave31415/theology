@@ -13,6 +13,10 @@
   POST /api/summarize                      {"text", "conversation", "question"} -> a terse version (kept)
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
   GET  /api/node/{node_id}                 a passage for the side panel
+  GET  /api/person/{id}/page?version=      a person's page (st.index.people.page)
+  GET  /api/place/{id}/page?version=       a place's page (st.index.places.page)
+  GET  /api/chapter-names?ref=             the people and places a passage names, for the reader
+  GET  /api/names?q=                       people and places by name, for the side panel's search
   GET  /api/conversations                  saved conversations, newest first
   GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.chat.saved)
 

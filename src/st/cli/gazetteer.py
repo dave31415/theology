@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import typer
 
-from st.bible import parse
+from st.bible import parse, versions
 from st.index import people as people_index
 from st.index import places as place_index
 from st.cli.app import _db, app
@@ -37,8 +37,55 @@ def places(ctx: typer.Context, ref: str = typer.Argument(..., help='e.g. "Isaiah
     typer.echo(f"\n{place_index.CREDIT}")
 
 
+PAGE_HELP = "Everything its page in Theo shows: the people or places named alongside, the verses in full"
+VERSION_HELP = "The Bible the page's verses are quoted from"
+
+
+def _version(v: str) -> str:
+    if v not in {x for x, *_ in versions()}:
+        raise SystemExit(f"Unknown version {v!r}; choose from {', '.join(x for x, *_ in versions())}")
+    return v
+
+
+def _verses(vl: dict) -> None:
+    """A page's Verses: every verse by book, runs joined, and the first few in full."""
+    if not vl["listed"]:
+        return
+    typer.echo("\nVerses:")
+    for g in vl["groups"]:
+        typer.echo(f"- {g['book']} {'; '.join(g['refs'])}")
+    if vl["shown"]:
+        more = vl["count"] - len(vl["shown"])
+        typer.echo(f"\nThe first {len(vl['shown'])} in full:" if more else "\nIn full:")
+        for v in vl["shown"]:
+            typer.echo(f"- {v['ref']}: {v['text'] or '(not in this Bible)'}")
+
+
+def _place_page(db, place_id: str, version: str) -> None:
+    p = place_index.page(db, place_id, version)
+    assert p is not None
+    typer.echo(f"# {p['name']} (`{p['id']}`, {p['kind']})\n")
+    typer.echo(f"Location: {_where(p)}" + (f", to about {p['precision_m']:,} m" if p["precision_m"] else ""))
+    for a in p["alternatives"]:
+        typer.echo(f"- also proposed: {a['site']} ({a['certainty']}; {a['lat']:.3f}, {a['lon']:.3f})")
+    vl = p["verse_list"]
+    typer.echo(f"Named in {vl['count']} verse{'s' if vl['count'] != 1 else ''}" + (f", {vl['span']}" if vl["span"] else ""))
+    for m in p["meanings"]:
+        typer.echo(f"Hitchcock's meaning of the name (1869): \u201c{m['text']}\u201d")
+    if p["dictionary"]:
+        typer.echo("\nDictionaries: " + "; ".join(f"{d['name']} `{d['id']}`" for d in p["dictionary"]))
+    if p["people"]:
+        typer.echo("\nPeople named here (in the same verses: not a claim that they were there):")
+        for x in p["people"]:
+            typer.echo(f"- `{x['id']}` {x['title']}, {x['together']} verse{'s' if x['together'] != 1 else ''}")
+    _verses(vl)
+    typer.echo(f"\n{place_index.CREDIT}" + (f"\n{people_index.CREDIT}" if p["people"] else ""))
+
+
 @app.command()
-def place(ctx: typer.Context, name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'")):
+def place(ctx: typer.Context, name: str = typer.Argument(..., help="A place ID from `st places`, or a name: 'Bethel'"),
+          page: bool = typer.Option(False, "--page", help=PAGE_HELP),
+          version: str = typer.Option("kjv", "--version", "-v", help=VERSION_HELP)):
     """One place: where it is thought to be, the other proposals, the verses that name it and
     its entries in the Bible dictionaries."""
     db = _db(ctx)
@@ -55,6 +102,9 @@ def place(ctx: typer.Context, name: str = typer.Argument(..., help="A place ID f
             return
         p = place_index.get(db, found[0]["id"])
     assert p is not None
+    if page:
+        _place_page(db, p["id"], _version(version))
+        return
     typer.echo(f"# {p['name']} (`{p['id']}`, {p['kind']})\n")
     typer.echo(f"Location: {_where(p)}" + (f", to about {p['precision_m']:,} m" if p["precision_m"] else ""))
     for a in p["alternatives"]:
@@ -90,24 +140,65 @@ def people(ctx: typer.Context, ref: str = typer.Argument(..., help='e.g. "Genesi
     typer.echo(f"\n{people_index.CREDIT}")
 
 
+def _person_page(db, pid: str, version: str) -> None:
+    p = people_index.page(db, pid, version)
+    assert p is not None
+    typer.echo(f"# {p['title']} (`{p['id']}`)\n")
+    if p["aka"]:
+        typer.echo(f"Also called: {', '.join(p['aka'])}")
+    vl = p["verse_list"]
+    typer.echo(f"Named in {vl['count']:,} verse{'s' if vl['count'] != 1 else ''}" + (f", {vl['span']}" if vl["span"] else ""))
+    for m in p["meanings"]:
+        typer.echo(f"Hitchcock's meaning of the name (1869): {m['title']}, \u201c{m['text']}\u201d")
+    if p["dictionary"]:
+        typer.echo("\nDictionaries: " + "; ".join(f"{d['name']} `{d['id']}`" for d in p["dictionary"]))
+        if p["namesakes"]:
+            n = p["namesakes"]
+            typer.echo(f"({n} other{'s' if n != 1 else ''} called {p['name']}: an entry may be about "
+                       f"{'one of them' if n != 1 else 'the other'}.)")
+    if p["family"]:
+        typer.echo(f"\nFamily: `st person {p['id']}`")
+    if p["places"]:
+        him, he = {"Male": ("him", "he was"), "Female": ("her", "she was")}.get(p["gender"], ("them", "they were"))
+        typer.echo(f"\nPlaces named alongside {him} (in the same verses: not a claim that {he} there):")
+        for x in p["places"]:
+            typer.echo(f"- `{x['id']}` {x['name']}, {x['together']} verse{'s' if x['together'] != 1 else ''}")
+    _verses(vl)
+    typer.echo(f"\n{people_index.CREDIT}" + (f"\n{place_index.CREDIT}" if p["places"] else ""))
+
+
+def _find_person(db, name: str) -> dict | None:
+    """The person with this ID, or the one person who goes by the name; else the choices are
+    listed (most named first) and None returned."""
+    p = people_index.get(db, name)
+    if p:
+        return p
+    want = name.strip().lower()
+    found = [x for x in people_index.search(db, name, 20) if want in people_index.names_of(x)] or people_index.search(db, name)
+    found.sort(key=lambda x: -x["verses"])
+    if not found:
+        raise SystemExit(f"No person called {name!r}.")
+    if len(found) > 1:
+        typer.echo(f"Several people match {name!r} (most named first):")
+        for f in found:
+            typer.echo(f"- {_who(f)}")
+        return None
+    return found[0]
+
+
 @app.command()
-def person(ctx: typer.Context, name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'")):
+def person(ctx: typer.Context, name: str = typer.Argument(..., help="A person ID from `st people`, or a name: 'Abraham'"),
+           page: bool = typer.Option(False, "--page", help=PAGE_HELP),
+           version: str = typer.Option("kjv", "--version", "-v", help=VERSION_HELP)):
     """One person and their family: parents, spouses, children (by their mother or father),
     siblings full and half, each link with the verses for it and any note on a disputed reading."""
     db = _db(ctx)
-    p = people_index.get(db, name)
+    p = _find_person(db, name)
     if not p:
-        want = name.strip().lower()
-        found = [x for x in people_index.search(db, name, 20) if want in people_index.names_of(x)] or people_index.search(db, name)
-        found.sort(key=lambda x: -x["verses"])
-        if not found:
-            raise SystemExit(f"No person called {name!r}.")
-        if len(found) > 1:
-            typer.echo(f"Several people match {name!r} (most named first):")
-            for f in found:
-                typer.echo(f"- {_who(f)}")
-            return
-        p = found[0]
+        return
+    if page:
+        _person_page(db, p["id"], _version(version))
+        return
     fam = people_index.family(db, p["id"])
     assert fam is not None
     f = fam

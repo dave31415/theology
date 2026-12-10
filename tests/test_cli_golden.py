@@ -94,6 +94,7 @@ CASES: dict[str, list[str]] = {
     "place-id": ["place", "jerusalem"],
     "place-lower-case": ["place", "philippi"],
     "place-unknown": ["place", "Atlantis"],
+    "place-page": ["place", "philippi", "--page"],
     "people": ["people", "Genesis 25"],
     "people-verses": ["people", "Matt 1:1-16"],
     "people-none": ["people", "Psalm 23"],
@@ -103,6 +104,8 @@ CASES: dict[str, list[str]] = {
     "person-several": ["person", "Joseph"],
     "person-disputed": ["person", "Jesus"],
     "person-unknown": ["person", "Zaphod"],
+    "person-page": ["person", "barnabas", "--page"],
+    "person-page-divine": ["person", "jesus_905", "--page"],
 }
 
 

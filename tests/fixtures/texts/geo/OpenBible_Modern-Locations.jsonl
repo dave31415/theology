@@ -6,3 +6,5 @@
 {"id": "mbc6d8b", "friendly_id": "Khirbet Khamasa", "lonlat": "35.108160,31.706390", "precision": {"description": "50 m", "meters": 50, "radius_geometry_id": "g5b7905", "type": "distance"}}
 {"id": "mec5201", "friendly_id": "Philippi", "lonlat": "24.284576,41.012072", "precision": {"description": "point in visible remains", "meters": 5, "type": "visible"}}
 {"id": "m639fec", "friendly_id": "Qalunya", "lonlat": "35.164190,31.792890", "precision": {"description": "point in recent settlement", "meters": 250, "radius_geometry_id": "g05b253", "type": "settlement"}}
+{"id": "mbe432b", "friendly_id": "Antioch on the Orontes", "lonlat": "36.171743,36.226691", "precision": {"description": "point in visible remains", "meters": 5, "type": "visible"}}
+{"id": "me751fb", "friendly_id": "Cyprus", "lonlat": "33.000000,35.000000", "precision": {"description": "point on island", "type": "region"}}
