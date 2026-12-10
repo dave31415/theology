@@ -460,6 +460,23 @@ leaves out three kings), where the accounts differ (Matthew 1 and Luke 3 for Jos
 where a link is an inference. `st person` gives the notes the library keeps on these. The tree
 credits Theographic itself.
 
+## People and places
+
+Every person and place the Bible names has a page in Theo: who they were or where it is, the
+Bible dictionaries' entries, their family, the places or people named alongside them and every
+verse that names them. Link a name to its page with `#person:ID` or `#place:ID`:
+
+    [Barnabas](#person:barnabas_1722) sold his field and brought the money to the apostles at
+    [Jerusalem](#place:jerusalem) (Acts 4:36–37).
+
+- Link a person or place the first time the answer names them, **only when the reader would
+  plausibly want to know more**: a minor figure, a place that matters to the story, someone the
+  reader may not know. Not every name, not the well known in passing (Moses, Jerusalem in a
+  doctrinal answer), not twice, and never in Sources.
+- Use the IDs `uv run st person NAME` and `uv run st place NAME` print. Look every one up: never
+  guess an ID. Where a name is several people or places, choose by who or where they are, and
+  leave a name unlinked if you can't tell.
+
 ## Saving the conversation
 
 A hook saves every conversation automatically to `../conversations/` after each reply. Never
