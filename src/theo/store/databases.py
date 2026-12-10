@@ -26,28 +26,23 @@ class Databases(NamedTuple):
     cache: CacheDb
 
 
-# Columns added to app.db's tables since each was first made.
-APP_ADDED = {
-    "users": {"last_seen": "TEXT",                                   # 2026-12: Right now in Usage
-              "status": "TEXT NOT NULL DEFAULT 'approved'",          # 2026-12: sign-up
-              "daily_limit": "INTEGER",
-              "approved_at": "TEXT"},                                # 2026-12: approval starts the day afresh
-    # how each answer ended (ok, error, stopped, empty), the error, the Claude Code session, and
-    # whether the conversation was saved
-    "answer_times": {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"},
-    "feedback": {"done": "INTEGER NOT NULL DEFAULT 0"},              # 2026-12: admin page
-    "public_pages": {"turns": "TEXT",                                # before threads
-                     "featured": "INTEGER",                          # before the front page's examples
-                     "deleted": "TEXT"},                             # before conversations could be deleted
-}
-USAGE_ADDED = {"answers": {"report_asked": "INTEGER DEFAULT 1"}}     # logs from before the column existed
-CACHE_ADDED = {"responses": {"chat": "TEXT", "conversation": "TEXT"}}   # before responses were tagged with their chat
-
-
 def _app(data_dir: Path) -> AppDb:
     full_path = data_dir / "app.db"
     schema = "app.sql"
-    columns_added = APP_ADDED
+    # columns added to its tables since each was first made
+    columns_added = {
+        "users": {"last_seen": "TEXT",                               # 2026-12: Right now in Usage
+                  "status": "TEXT NOT NULL DEFAULT 'approved'",      # 2026-12: sign-up
+                  "daily_limit": "INTEGER",
+                  "approved_at": "TEXT"},                            # 2026-12: approval starts the day afresh
+        # how each answer ended (ok, error, stopped, empty), the error, the Claude Code session,
+        # and whether the conversation was saved
+        "answer_times": {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"},
+        "feedback": {"done": "INTEGER NOT NULL DEFAULT 0"},          # 2026-12: admin page
+        "public_pages": {"turns": "TEXT",                            # before threads
+                         "featured": "INTEGER",                      # before the front page's examples
+                         "deleted": "TEXT"},                         # before conversations could be deleted
+    }
     # when answer settings moved from the browser to the account (2026-12): an older account
     # takes its browser's settings once (adopts_browser_prefs); a newer one starts from the defaults
     prefs_since = ("INSERT OR IGNORE INTO settings VALUES ('prefs_since', ?)",
@@ -59,14 +54,16 @@ def _app(data_dir: Path) -> AppDb:
 def _usage(data_dir: Path) -> UsageDb:
     full_path = data_dir / "usage.db"
     schema = "usage.sql"
-    columns_added = USAGE_ADDED
+    # added since the table was first made: logs from before the column existed lack it
+    columns_added = {"answers": {"report_asked": "INTEGER DEFAULT 1"}}
     return UsageDb(Database(full_path, schema, columns_added))
 
 
 def _cache(data_dir: Path) -> CacheDb:
     full_path = data_dir / "llm_cache.db"
     schema = "llm_cache.sql"
-    columns_added = CACHE_ADDED
+    # added since the table was first made: before responses were tagged with their chat
+    columns_added = {"responses": {"chat": "TEXT", "conversation": "TEXT"}}
     return CacheDb(Database(full_path, schema, columns_added))
 
 

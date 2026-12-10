@@ -11,7 +11,8 @@ class Database:
     """One SQLite database, kept in one file. connect() opens it; the first time, it makes the
     tables and any column a table has gained since the file was made.
 
-    schema: the name of the .sql file beside this module that defines the tables (each statement safe to repeat).
+    schema: the name of the .sql file beside this module that defines the tables (each statement
+    safe to repeat).
     added: {table: {column: definition}}, columns added to a table since it was first made.
     seed: (sql, args) statements run once after that. rows: give rows as sqlite3.Row."""
 
