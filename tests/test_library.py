@@ -196,3 +196,28 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
 
 def test_a_reference_nothing_is_written_on_falls_back_to_its_words(db):
     assert Q.search(db, "Obadiah 1:3") == []                  # no source cites it: searched as words, none found
+
+
+def test_a_work_and_the_figures_for_the_sources_page(db):
+    w = Q.works(db)[0]
+    assert Q.work(db, w["id"])["title"] == w["title"]
+    assert Q.work(db, "no-such-work") is None
+    stats = Q.work_stats(db)
+    assert stats.words[w["id"]] > 0
+    assert set(stats.words) <= {x["id"] for x in Q.works(db)}
+    assert isinstance(Q.build_id(db), str)
+
+
+def test_a_hidden_work_has_no_row_and_no_figures():
+    index = load().index_db
+    wid = Q.works(Q.connect(index))[0]["id"]
+    hidden = Q.connect(index, frozenset({wid}))
+    assert Q.work(hidden, wid) is None
+    assert wid not in Q.work_stats(hidden).words
+
+
+def test_the_names_a_reference_may_use():
+    from st.bible import book_names
+    names = book_names()
+    assert "1 cor" in names["aliases"] and "romans" in names["full"]
+    assert "i corinthians" in names["full"]               # as the books are named in the data

@@ -97,6 +97,13 @@ def _aliases() -> dict[str, str]:
 _ALIASES = _aliases()
 
 
+def book_names() -> dict[str, list[str]]:
+    """Every way a book may be written in a reference, normalized ("1 cor", "romans"):
+    {"aliases": names and abbreviations, "full": full names only}."""
+    full = {k for name, _ in BOOKS for k in (name.lower(), DISPLAY[name].lower())}
+    return {"aliases": sorted(_ALIASES), "full": sorted(full)}
+
+
 def book_name(s: str) -> str | None:
     k = _key(s)
     if k in _ALIASES:

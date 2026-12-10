@@ -13,11 +13,10 @@ from claude_agent_sdk import (
 
 from st import catalog
 from st import settings as st_settings
-from st.paths import ROOT
+from theo.paths import STUDY_DIR
 from theo import config
 
 
-STUDY_DIR = ROOT / "study"
 
 
 READER = """# Who you are answering

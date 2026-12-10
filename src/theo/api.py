@@ -32,7 +32,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from st import licence
-from st.paths import ROOT
+from theo.paths import WEB_DIST
 from theo.llm import llmproxy
 from theo import lookups
 from theo import state as theo_state
@@ -41,7 +41,6 @@ from theo import settings as theo_settings
 from theo.routes import admin, auth, chat, feedback, library, public, summaries
 from theo.settings import Settings
 
-WEB_DIST = ROOT / "web" / "dist"
 log = logging.getLogger("theo.api")
 
 

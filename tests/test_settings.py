@@ -80,3 +80,11 @@ def test_serve_options_reach_a_reloading_server(monkeypatch):
     theo_settings.export(chosen)
     again = theo_settings.load()
     assert (again.port, again.auth, again.cache) == (9001, False, False)
+
+
+def test_theo_uses_only_the_library_s_public_names():
+    """Theo asks st for what it needs: no private names imported, no SQL on the index's tables."""
+    for path in (st_settings.ROOT / "src" / "theo").rglob("*.py"):
+        text = path.read_text()
+        assert not re.search(r"^\s*from st[\w.]* import .*\b_\w", text, re.M), path
+        assert not re.search(r"\b(FROM|JOIN) (nodes|works|passages|verses|meta)\b", text), path

@@ -247,6 +247,39 @@ def subtree(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     return db.execute(f"SELECT * FROM nodes WHERE {within_sql()} ORDER BY seq", within_args(node_id)).fetchall()
 
 
+def work(db: sqlite3.Connection, work_id: str) -> sqlite3.Row | None:
+    """One work's row, or None if there is none (or this connection doesn't show it)."""
+    return db.execute("SELECT * FROM works WHERE id=?", (work_id,)).fetchone()
+
+
+def build_id(db: sqlite3.Connection) -> str:
+    """Which build of the index this is ("" for one built before builds were numbered)."""
+    row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
+    return row[0] if row else ""
+
+
+@dataclass
+class WorkStats:
+    """Figures per work ID, for a list of the library."""
+    words: dict[str, int]              # words in the work
+    covers: dict[str, list[int]]       # a commentary: the Bible books (by number) it covers
+    sermons: dict[str, int]            # a sermon collection: how many sermons
+
+
+def work_stats(db: sqlite3.Connection) -> WorkStats:
+    """Reads through the node table: seconds while the index isn't in memory."""
+    words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
+                            "(SELECT id FROM works) GROUP BY parent_id"))
+    covers: dict[str, list[int]] = {}
+    try:
+        for wid, o in db.execute("SELECT DISTINCT work_id, book_ord FROM passages WHERE kind='commentary'"):
+            covers.setdefault(wid, []).append(o)
+    except sqlite3.OperationalError:               # an index built before the passages table
+        pass
+    sermons = dict(db.execute("SELECT work_id, COUNT(*) FROM nodes WHERE level='Sermon' GROUP BY work_id"))
+    return WorkStats(words, covers, sermons)
+
+
 def works(db: sqlite3.Connection) -> list[sqlite3.Row]:
     rows = db.execute("SELECT * FROM works ORDER BY year, id").fetchall()
     rank = {c: i for i, c in enumerate(_catalog.category_order())}

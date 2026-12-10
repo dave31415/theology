@@ -1,27 +1,19 @@
-"""The conversations saved on disk (by the Stop hook: st.conversation), and whether one can be
-continued."""
+"""The conversations saved on disk (by the Stop hook: st.conversation, which also reads them back),
+and whether one can be continued."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from claude_agent_sdk import get_session_info
 
 from st import conversation
+from st.conversation import saved_sessions
 from theo.chat.options import STUDY_DIR
 
 
 def conversations_dir() -> Path:
     return conversation.CONV_DIR
-
-
-def saved_sessions() -> dict[str, str]:
-    """Claude Code session ID -> saved conversation file name (kept by the Stop hook)."""
-    try:
-        return json.loads(conversation.SESSIONS.read_text())
-    except (OSError, ValueError):
-        return {}
 
 
 def resumable(session_id: str) -> bool:

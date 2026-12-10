@@ -7,7 +7,7 @@ from dataclasses import replace
 import typer
 import uvicorn
 
-from st.paths import ROOT
+from theo.paths import SOURCE, WEB_DIST
 from theo import accounts, bookqueue
 from theo.llm import costs, llmcache
 from theo.chat import usage
@@ -54,7 +54,7 @@ def serve(ctx: typer.Context, port: int = typer.Option(8000, "--port", "-p"),
         typer.echo("No owner account yet: create one with `theo user add USERNAME --owner` "
                    "(or use --no-auth on this machine).")
     typer.echo(f"API response cache: {'on' if settings.cache else 'off'} ({llmcache.db_file(settings.data)})")
-    if not (ROOT / "web" / "dist" / "index.html").exists():
+    if not (WEB_DIST / "index.html").exists():
         typer.echo("Note: web/dist is not built, so only the API is served. "
                    "Run `npm run build` in web/, or `npm run dev` there for development.")
     if reload:
@@ -62,7 +62,7 @@ def serve(ctx: typer.Context, port: int = typer.Option(8000, "--port", "-p"),
         # name, and the settings go by the environment (create_app loads them there).
         theo_settings.export(settings)
         uvicorn.run("theo.api:create_app", factory=True, host=host, port=port, reload=True,
-                    reload_dirs=[str(ROOT / "src")])
+                    reload_dirs=[str(SOURCE)])
     else:
         uvicorn.run(create_app(settings), host=host, port=port)
 

@@ -210,6 +210,33 @@ def render(title: str | None, turns: list[dict], settings: list | None = None,
     return "\n".join(out)
 
 
+def saved_sessions() -> dict[str, str]:
+    """Claude Code session ID -> saved conversation file name."""
+    try:
+        return json.loads(SESSIONS.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def settings_used(session_id: str) -> list:
+    """The settings each turn of a saved conversation was answered with (None for a turn without)."""
+    try:
+        return json.loads(SETTINGS.read_text()).get(session_id) or []
+    except (OSError, ValueError):
+        return []
+
+
+def hook_error(since: float) -> str | None:
+    """The Stop hook's latest failure, if it was logged at or after `since` (time.time())."""
+    try:
+        if HOOK_ERRORS.stat().st_mtime < since - 1:
+            return None
+        lines = HOOK_ERRORS.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    except OSError:
+        return None
+    return lines[-1] if lines else None
+
+
 def _settings(session_id: str, n: int, current: str) -> list:
     """Each turn's settings, recording the current ones (`current`: JSON, or "" for none) for turns
     new since the last save. Earlier turns keep theirs: a conversation continued later may use

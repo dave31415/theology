@@ -380,3 +380,24 @@ take lxml elements. New functions should have signatures; requiring them everywh
 
 Checks: 295 tests pass; `./check` passes, mypy included; the full library rebuild
 matches `data/`.
+
+### After the plan: Theo's use of `st` (2026-12-10)
+
+Theo imports `st` and never the reverse. Four places where Theo reached past `st`'s
+public functions are fixed:
+
+- The Sources page's SQL on the index is now `st.index.query`: `work`, `build_id` and
+  `work_stats`.
+- `st.bible.book_names()` replaces Theo's import of the private `_ALIASES`.
+- `st.conversation` reads back what its Stop hook writes: `saved_sessions`,
+  `settings_used`, `hook_error`.
+- `theo.paths` names the repository folders Theo uses (`study/`, `web/dist`,
+  `improvements/`) once, in place of `ROOT / ...` in seven files.
+
+A test (`tests/test_settings.py`) fails if Theo imports a private name from `st` or
+writes SQL on the index's tables.
+
+Not done, on purpose: one shared FastAPI dependency that opens the index for a route.
+A SQLite connection belongs to the thread that opened it, and FastAPI may open it on
+another; the routes also answer a missing index differently (503, 404 or an empty
+list).

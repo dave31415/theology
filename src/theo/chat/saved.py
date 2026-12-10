@@ -13,7 +13,6 @@ instead.
 from __future__ import annotations
 
 import sqlite3
-import json
 from datetime import datetime
 from pathlib import Path
 
@@ -57,10 +56,7 @@ def turns(data_dir: Path, claude_home: Path, session: str, db: sqlite3.Connectio
     if not path:
         return None
     raw = conversation.parse(path)[1]
-    try:
-        settings = json.loads(conversation.SETTINGS.read_text()).get(session) or []
-    except (OSError, ValueError):
-        settings = []
+    settings = conversation.settings_used(session)
     rows = _answer_rows(data_dir, session, [_when(t["time"]) for t in raw])
     terse = summarizer.kept(data_dir, session)
     cite = citer(db)

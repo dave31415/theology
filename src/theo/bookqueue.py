@@ -30,15 +30,14 @@ import yaml
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query
 
 from st import catalog, ccel_titles, conversation
-from st.paths import ROOT
+from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.llm import costs
 
 log = logging.getLogger("theo.bookqueue")
 
 MODEL = "claude-haiku-5-5"
-IMPROVEMENTS = ROOT / "improvements"
 QUEUE = IMPROVEMENTS / "book-queue.md"
-DECISIONS = ROOT / "data" / "book-decisions.yaml"   # in git and in the image
+DECISIONS = REPO_DATA / "book-decisions.yaml"   # in git and in the image
 CACHE = IMPROVEMENTS / ".book-queue-cache.json"
 
 def public_domain_before() -> int:

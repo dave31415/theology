@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from st.paths import ROOT
+from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.accounts import User
 from theo.routes.auth import app_data_dir, current_user
 
@@ -36,7 +36,7 @@ CREATE INDEX IF NOT EXISTS feedback_user ON feedback(user_id, at);
 def feedback_file(data_dir: Path) -> Path:
     """The Markdown copy of what readers send: in the repository's improvements/ when working here;
     in the data folder (the volume) on a server."""
-    return ROOT / "improvements" / "feedback.md" if data_dir == ROOT / "data" else data_dir / "feedback.md"
+    return IMPROVEMENTS / "feedback.md" if data_dir == REPO_DATA else data_dir / "feedback.md"
 
 
 def connect(data_dir: Path) -> sqlite3.Connection:

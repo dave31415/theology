@@ -232,7 +232,7 @@ class Session:
         # failures, so check the file was written by this turn.
         saved = await saved_since(self.conversation, wall0) if outcome == "ok" and self.conversation else None
         if saved is False:
-            error = hook_error(wall0) or "the Stop hook wrote nothing"
+            error = conversation.hook_error(wall0) or "the Stop hook wrote nothing"
             log.error("conversation not saved: %s", error)
         self._record(timing, cost, cached, outcome, error, saved)
         level = logging.INFO if outcome in ("ok", "stopped") else logging.WARNING
@@ -259,14 +259,3 @@ async def saved_since(session_id: str, since: float) -> bool:
         if time.monotonic() >= deadline:
             return False
         await asyncio.sleep(0.2)
-
-
-def hook_error(since: float) -> str | None:
-    """The Stop hook's latest failure, if it was logged at or after `since` (time.time())."""
-    try:
-        if conversation.HOOK_ERRORS.stat().st_mtime < since - 1:
-            return None
-        lines = conversation.HOOK_ERRORS.read_text(encoding="utf-8", errors="replace").strip().splitlines()
-    except OSError:
-        return None
-    return lines[-1] if lines else None

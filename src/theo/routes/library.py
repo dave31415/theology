@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 
 from st import catalog
-from st.bible import _ALIASES, BOOKS, DISPLAY, parse, resolve, versions
+from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
 from st.index import people, places
 from st.index import query as Q
@@ -33,8 +33,7 @@ def shelves():
 def bible_books():
     """Every name and abbreviation st.bible accepts, normalized ("1 cor", "romans"). The client
     links references written with any of them; the server parses on click."""
-    full = {k for name, _ in BOOKS for k in (name.lower(), DISPLAY[name].lower())}
-    return {"aliases": sorted(_ALIASES), "full": sorted(full)}
+    return book_names()
 
 
 @router.get("/api/bible/outline")
@@ -214,8 +213,7 @@ def library_data(index_db: Path, cache: dict, hidden: frozenset[str]) -> dict:
     rebuilt, so it is kept in `cache` (theo.state.AppState.library_cache) per index build
     (meta.build_id) and per set of hidden works."""
     db = Q.connect(index_db, hidden)
-    row = db.execute("SELECT value FROM meta WHERE key='build_id'").fetchone()
-    key = (row[0] if row else "", hidden)
+    key = (Q.build_id(db), hidden)
     if key not in cache:
         for old in [k for k in cache if k[0] != key[0]]:
             del cache[old]                              # figures from an earlier index are stale
@@ -224,15 +222,8 @@ def library_data(index_db: Path, cache: dict, hidden: frozenset[str]) -> dict:
 
 
 def _compute_library(db: sqlite3.Connection) -> dict:
-    words = dict(db.execute("SELECT parent_id, SUM(total_words) FROM nodes WHERE parent_id IN "
-                            "(SELECT id FROM works) GROUP BY parent_id"))
-    covers: dict[str, list[int]] = {}
-    try:
-        for wid, o in db.execute("SELECT DISTINCT work_id, book_ord FROM passages WHERE kind='commentary'"):
-            covers.setdefault(wid, []).append(o)
-    except sqlite3.OperationalError:
-        pass
-    sermons = dict(db.execute("SELECT work_id, COUNT(*) FROM nodes WHERE level='Sermon' GROUP BY work_id"))
+    stats = Q.work_stats(db)
+    words, covers, sermons = stats.words, stats.covers, stats.sermons
     shelves: dict[str, dict] = {}
     for w in Q.works(db):
         cat = w["category"] or "other"
@@ -270,7 +261,7 @@ def node(node_id: str, user: User = Depends(current_user), index_db: Path = Depe
     except NotFound:
         n = None
     if not n:
-        w = db.execute("SELECT * FROM works WHERE id=?", (node_id,)).fetchone()
+        w = Q.work(db, node_id)
         if w:                                   # a whole work: its outline, as st toc shows it
             kids = Q.children(db, node_id)
             lines = [f"- `{c['id']}` {c['heading']} ({c['total_words']:,}w)" for c in kids]
@@ -281,7 +272,7 @@ def node(node_id: str, user: User = Depends(current_user), index_db: Path = Depe
                     "children": [{"id": c["id"], "heading": c["heading"], "words": c["total_words"]} for c in kids]}
         raise HTTPException(404, f"No such passage: {node_id}")
     path = [{"id": r["id"], "heading": r["heading"]} for r in Q.ancestors(db, node_id)]
-    w = db.execute("SELECT id, title FROM works WHERE id=?", (n["work_id"],)).fetchone()
+    w = Q.work(db, n["work_id"])
     if w and path and path[0]["id"] != w["id"]:   # the work itself, whose page lists its contents
         path.insert(0, {"id": w["id"], "heading": w["title"]})
     siblings = Q.children(db, n["parent_id"])

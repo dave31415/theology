@@ -13,14 +13,14 @@ from functools import lru_cache
 
 import yaml
 
-from st.paths import ROOT
+from theo.paths import STUDY_DIR
 
 DEFAULT_AUDIENCE, DEFAULT_LENS, DEFAULT_BIBLE = "christian", "reformed", "kjv"
 
 
 @lru_cache(maxsize=1)
 def wording() -> dict:
-    return yaml.safe_load((ROOT / "study" / "reader.yaml").read_text())
+    return yaml.safe_load((STUDY_DIR / "reader.yaml").read_text())
 
 
 def audiences() -> set[str]:
