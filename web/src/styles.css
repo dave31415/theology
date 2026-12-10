@@ -675,6 +675,34 @@ body.resizing { cursor: col-resize; user-select: none; }
 .my-public { list-style: none; padding: 0; margin: 0; }
 .my-public li { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .my-public .public-actions { margin-left: 0; display: flex; margin-top: 2px; }
+/* Under an answer: Create public link and Export, side by side */
+.answer-share { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
+.export-menu { position: relative; margin: 6px 0 4px; }
+.export-menu > summary { list-style: none; display: inline; }
+.export-menu > summary::-webkit-details-marker { display: none; }
+.export-menu ul { position: absolute; z-index: 20; left: 0; top: 1.6em; margin: 0; padding: 6px 0; list-style: none;
+  min-width: 17rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+.export-menu li a { display: block; padding: 6px 14px; color: var(--text); text-decoration: none; font-size: 0.875rem; }
+.export-menu li a:hover, .export-menu li a:focus-visible { background: var(--surface-2); }
+.export-note { padding: 4px 14px 2px; }
+/* The print page (/export/…, PrintView): a document to print or save as a PDF */
+.print-page { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; font: var(--base)/1.6 var(--serif); }
+.print-page .md h1 { font-size: 1.6rem; line-height: 1.3; }
+.print-page .md h2 { font-size: 1.3rem; margin-top: 2rem; }
+.print-page a { color: inherit; text-decoration: none; }
+.print-page .bible-link { white-space: nowrap; }   /* a reference kept on one line */
+.print-page .map-card figcaption button, .print-page .leaflet-control-zoom, .print-page .fam-nav { display: none; }
+.print-page .map-card, .print-page h2, .print-page h3, .print-page li { break-inside: avoid; }
+.print-page h2, .print-page h3 { break-after: avoid; }
+.print-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 1.5rem; }
+@page { margin: 18mm 16mm 20mm; @bottom-center { content: counter(page); font: 10pt Georgia, serif; color: #6b665d; } }
+@media print {
+  .no-print { display: none !important; }
+  html, body, #root { height: auto; }
+  body { background: #fff; }
+  .print-page { max-width: none; padding: 0; font-size: 11.5pt; }
+  .print-page .md p, .print-page .md li { orphans: 3; widows: 3; }
+}
 /* Admin › Public links, and the page listing them all */
 .admin-count { margin: 0 0 6px; }
 .admin-newest { margin: 0 0 12px; padding-left: 1.2em; }

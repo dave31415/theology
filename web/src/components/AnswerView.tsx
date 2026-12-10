@@ -3,6 +3,7 @@ import { countItems, splitAnswer } from "../sections";
 import { SourcesContext } from "../settings";
 import { Markdown } from "./Markdown";
 import { PublicLink } from "./PublicLink";
+import { ExportMenu } from "./ExportMenu";
 
 /** An answer as collapsible sections: the answer and Beyond your library open, Sources closed.
  *  An answer with neither extra section (e.g. a clarifying question) is shown plainly. */
@@ -77,7 +78,10 @@ export function SavedConversation({
             <AnswerView text={t.trim()} onPassage={onPassage} />
             {/* not under Go deeper's turn: its answer goes with the question before it */}
             {conversation && q && !q.startsWith("Go deeper on my question") && (
-              <PublicLink conversation={conversation} question={q} extended={false} terse={false} />
+              <div className="answer-share">
+                <PublicLink conversation={conversation} question={q} extended={false} terse={false} />
+                <ExportMenu conversation={conversation} question={q} extended={false} terse={false} />
+              </div>
             )}
           </div>
         );

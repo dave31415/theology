@@ -63,6 +63,7 @@ export function useScriptureReady(): boolean {
   return useSyncExternalStore(
     (f) => (listeners.add(f), () => listeners.delete(f)),
     () => pattern !== null,
+    () => pattern !== null, // rendered outside a browser (the web tests)
   );
 }
 

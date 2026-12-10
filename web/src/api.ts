@@ -747,3 +747,42 @@ export async function getFamily(who: string): Promise<Family> {
 export async function searchPeople(q: string): Promise<BiblePerson[]> {
   return (await json<{ people: BiblePerson[] }>(await fetch(`/api/people?${new URLSearchParams({ q })}`))).people;
 }
+
+/** What to export (theo.chat.export): the answer to `question` (the version shown: Go deeper's if
+ *  `extended`), or the whole conversation it is in. */
+export type ExportChoice = { conversation: string; question?: string; extended?: boolean; whole?: boolean };
+
+function exportQuery(c: ExportChoice, format: "md" | "print"): string {
+  const q = new URLSearchParams({ format });
+  if (c.question) q.set("question", c.question);
+  if (c.extended) q.set("extended", "true");
+  if (c.whole) q.set("whole", "true");
+  return q.toString();
+}
+
+/** The Markdown file to download. */
+export const exportUrl = (c: ExportChoice) =>
+  `/api/export/${encodeURIComponent(c.conversation)}?${exportQuery(c, "md")}`;
+
+/** The print page (PrintView), which opens the browser's print dialog to save it as a PDF. */
+export const printUrl = (c: ExportChoice) => `/export/${encodeURIComponent(c.conversation)}?${exportQuery(c, "print")}`;
+
+/** The print page's document: Markdown with its maps and family trees kept, and a file name. */
+export async function getPrintable(c: ExportChoice) {
+  return json<{ filename: string; markdown: string }>(
+    await fetch(`/api/export/${encodeURIComponent(c.conversation)}?${exportQuery(c, "print")}`),
+  );
+}
+
+/** The print page's choice, from its own address (printUrl). */
+export function printChoice(location: { pathname: string; search: string }): ExportChoice | null {
+  const m = location.pathname.match(/^\/export\/([^/]+)$/);
+  if (!m) return null;
+  const q = new URLSearchParams(location.search);
+  return {
+    conversation: decodeURIComponent(m[1]),
+    question: q.get("question") ?? undefined,
+    extended: q.get("extended") === "true",
+    whole: q.get("whole") === "true",
+  };
+}
