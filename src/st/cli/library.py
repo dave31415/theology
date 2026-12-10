@@ -177,7 +177,7 @@ def search(
 def toc(ctx: typer.Context, node: str, depth: int = typer.Option(1, "--depth", "-d")):
     """Outline of a work or node: children with sizes (and summaries, when present)."""
     db = _db(ctx)
-    w = db.execute("SELECT * FROM works WHERE id=?", (node,)).fetchone()
+    w = Q.work(db, node)
     if w:
         typer.echo(f"# {w['author']}, {w['title']}")
     else:
@@ -232,7 +232,7 @@ def near(ctx: typer.Context, node: str):
     n = Q.get(db, node)
     sib = Q.children(db, n["parent_id"])
     i = [s["id"] for s in sib].index(node)
-    par = db.execute("SELECT * FROM nodes WHERE id=?", (n["parent_id"],)).fetchone()
+    par = Q.node(db, n["parent_id"])
     typer.echo(f"- parent: `{n['parent_id']}` {par['heading'] if par else '(work)'}")
     if i > 0:
         typer.echo(f"- previous: `{sib[i-1]['id']}` {sib[i-1]['heading']} ({_size(sib[i-1]['total_words'])})")

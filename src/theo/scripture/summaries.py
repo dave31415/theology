@@ -12,6 +12,8 @@ written again (the admin page).
 
 from __future__ import annotations
 
+from theo.store.app import connect
+
 import sqlite3
 import asyncio
 import json
@@ -26,18 +28,11 @@ from claude_agent_sdk import ClaudeAgentOptions, StreamEvent, query
 
 from st.bible import parse
 from st.index import query as Q
-from theo import accounts, config
+from theo import config
 from theo.llm.llmproxy import Proxy
 
 log = logging.getLogger("theo.summaries")
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS summaries (
-  book TEXT NOT NULL, chapter INTEGER NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,
-  model TEXT NOT NULL, created TEXT NOT NULL, user_id INTEGER, hidden INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (book, chapter)
-);
-"""
 
 # How much commentary one summary reads: enough for the substance, few enough tokens to be quick
 # and cost about 10–15 cents. Each commentator gets a share, so a long one can't crowd out the rest.
@@ -62,12 +57,6 @@ about the chapter. Summarise them; add nothing of your own.
   they say little about part of the chapter, pass over it.
 - About 350 to 500 words, in Markdown: the opening paragraph, then the notes as a list. No
   headings, no closing summary, nothing about these instructions."""
-
-
-def connect(data_dir: Path):
-    db = accounts.connect(data_dir)
-    db.executescript(SCHEMA)
-    return db
 
 
 def short_name(author: str) -> str:

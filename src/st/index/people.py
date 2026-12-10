@@ -16,6 +16,8 @@ parents, spouses, children by their other parent, siblings full and half).
 
 from __future__ import annotations
 
+from st.index import schema
+
 import functools
 import json
 import sqlite3
@@ -32,29 +34,6 @@ CREDIT = "People: Theographic Bible Metadata (CC BY-SA 4.0)"
 KINDS = ("parent", "spouse", "sibling")
 BOTH_MAX = 6  # verses naming both people kept as a link's evidence
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS people (
-  id TEXT PRIMARY KEY,            -- Theographic's ID: 'abraham_58'
-  name TEXT,                      -- 'Abraham'
-  title TEXT,                     -- told apart from others of the name: 'Joseph (Mary''s Husband)'
-  aka TEXT,                       -- other names, comma-separated: 'Abram'
-  gender TEXT,                    -- Male, Female, or ''
-  verses INT                      -- how many verses name them
-);
-CREATE TABLE IF NOT EXISTS person_verses (person_id TEXT, book_ord INT, chapter INT, verse INT);
-CREATE INDEX IF NOT EXISTS person_verses_ref ON person_verses(book_ord, chapter, verse);
-CREATE INDEX IF NOT EXISTS person_verses_person ON person_verses(person_id);
-CREATE TABLE IF NOT EXISTS person_links (
-  kind TEXT,                      -- parent (a is b's parent), spouse, sibling
-  a TEXT, b TEXT,                 -- spouse and sibling: a < b
-  half INT,                       -- sibling: 1 half, 0 full, NULL unknown
-  refs TEXT,                      -- JSON list of references: 'Genesis 20:12'
-  given INT,                      -- 1: refs state the link (data/genealogy.yaml); 0: where both are named
-  note TEXT
-);
-CREATE INDEX IF NOT EXISTS person_links_a ON person_links(a);
-CREATE INDEX IF NOT EXISTS person_links_b ON person_links(b);
-"""
 
 
 def _key(kind: str, a: str, b: str) -> tuple[str, str, str]:
@@ -136,7 +115,7 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
     """(Re)build the people tables from texts/people/ and data/genealogy.yaml. Returns how many
     people; 0 if the data hasn't been fetched (st fetch). A correction naming someone who isn't
     there is an error, so a typo can't pass unnoticed."""
-    db.executescript(SCHEMA)
+    db.executescript(schema.load("people"))
     for t in ("people", "person_verses", "person_links"):
         db.execute(f"DELETE FROM {t}")
     people_file, verses_file = folder / "Theographic_People.json", folder / "Theographic_Verses.json"

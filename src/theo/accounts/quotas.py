@@ -15,6 +15,13 @@ def record_chat(data_dir: Path, conversation: str, user: User) -> None:
         db.execute("INSERT OR IGNORE INTO chats VALUES (?,?,?)", (conversation, user.id, _now().isoformat()))
 
 
+def forget_chat(data_dir: Path, conversation: str) -> int:
+    """Drop the record of whose conversation this was (it is being deleted). Returns how many rows."""
+    sql = "DELETE FROM chats WHERE conversation=?"
+    with connect(data_dir) as db:
+        return db.execute(sql, (conversation,)).rowcount
+
+
 def chat_users(data_dir: Path) -> dict[str, int]:
     """Claude Code session ID -> the user it belongs to."""
     with connect(data_dir) as db:

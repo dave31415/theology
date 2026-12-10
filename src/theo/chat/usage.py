@@ -19,6 +19,8 @@ strips the block from what the reader sees (and the save-conversation hook strip
 
 from __future__ import annotations
 
+from theo.store import schema
+
 import json
 import re
 import sqlite3
@@ -208,17 +210,7 @@ def _db(data_dir: Path) -> sqlite3.Connection:
     cols = {r[1] for r in db.execute("PRAGMA table_info(answers)")}
     if cols and "report_asked" not in cols:            # logs from before the column existed
         db.execute("ALTER TABLE answers ADD COLUMN report_asked INTEGER DEFAULT 1")
-    db.executescript("""
-    CREATE TABLE IF NOT EXISTS answers (
-        id INTEGER PRIMARY KEY, at TEXT, conversation TEXT, question TEXT, prefs TEXT,
-        cost_usd REAL, report TEXT, wish TEXT, report_ok INTEGER, answer_chars INTEGER,
-        report_asked INTEGER);
-    CREATE TABLE IF NOT EXISTS calls (
-        answer_id INTEGER, call INTEGER, command TEXT, output_chars INTEGER);
-    CREATE TABLE IF NOT EXISTS chunks (
-        answer_id INTEGER, node_id TEXT, work_id TEXT, kind TEXT, call INTEGER, rank INTEGER,
-        chars INTEGER, reported_as TEXT, cited INTEGER, quotes INTEGER);
-    """)
+    db.executescript(schema("usage"))
     return db
 
 

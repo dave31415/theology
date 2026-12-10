@@ -14,6 +14,8 @@ message_stop). Entries live in data/llm_cache.db. Turn the cache off with `theo 
 
 from __future__ import annotations
 
+from theo.store import schema
+
 import hashlib
 import json
 import re
@@ -69,9 +71,7 @@ def complete(content_type: str, payload: bytes) -> bool:
 def _db(data_dir: Path) -> sqlite3.Connection:
     db_file(data_dir).parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_file(data_dir))
-    db.execute("""CREATE TABLE IF NOT EXISTS responses (
-        key TEXT PRIMARY KEY, model TEXT, content_type TEXT, body BLOB,
-        created TEXT, hits INTEGER DEFAULT 0, last_hit TEXT, chat TEXT, conversation TEXT)""")
+    db.executescript(schema("llm_cache"))
     cols = {r[1] for r in db.execute("PRAGMA table_info(responses)")}
     if "chat" not in cols:                       # before responses were tagged with their chat
         db.execute("ALTER TABLE responses ADD COLUMN chat TEXT")

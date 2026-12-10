@@ -6,6 +6,8 @@ and renamed into place, so readers never see a half-built index.
 
 from __future__ import annotations
 
+from st.index import schema
+
 import json
 import os
 import re
@@ -20,50 +22,6 @@ from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
 
-SCHEMA = """
-CREATE TABLE works (
-  id TEXT PRIMARY KEY, author TEXT, title TEXT, year INT, tradition TEXT,
-  levels TEXT, page_note TEXT, category TEXT, short TEXT, tags TEXT
-);
-CREATE TABLE nodes (
-  id TEXT PRIMARY KEY,
-  work_id TEXT REFERENCES works,
-  parent_id TEXT,
-  ord INT, seq INT, depth INT,
-  level TEXT, number TEXT, title TEXT, heading TEXT,
-  text TEXT,
-  own_words INT, total_words INT,
-  page_start TEXT, page_end TEXT,
-  summary TEXT,
-  kind TEXT,
-  file TEXT
-);
-CREATE INDEX nodes_parent ON nodes(parent_id, ord);
-CREATE INDEX nodes_work_seq ON nodes(work_id, seq);
--- search joins every matching chunk to its node for work_id and kind; with this index it doesn't
--- read the node row, whose kind column comes after the (long) text
-CREATE INDEX nodes_meta ON nodes(id, work_id, kind);
-CREATE TABLE chunks (
-  id INTEGER PRIMARY KEY,
-  node_id TEXT REFERENCES nodes,
-  ord INT, text TEXT, page TEXT
-);
-CREATE INDEX chunks_node ON chunks(node_id);
-CREATE VIRTUAL TABLE chunks_fts USING fts5(
-  path_titles, text,
-  tokenize='porter unicode61 remove_diacritics 2'
-);
-CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE verses (
-  id INTEGER PRIMARY KEY,
-  version TEXT, book_ord INT, book TEXT, chapter INT, verse INT, text TEXT
-);
-CREATE UNIQUE INDEX verses_ref ON verses(version, book_ord, chapter, verse);
-CREATE VIRTUAL TABLE verses_fts USING fts5(
-  text, content='verses', content_rowid='id',
-  tokenize='porter unicode61 remove_diacritics 2'
-);
-"""
 
 
 def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]]:
@@ -105,7 +63,7 @@ def build(db_path: Path, books_dir: Path, texts: Path) -> dict:
     if tmp.exists():
         tmp.unlink()
     db = sqlite3.connect(tmp)
-    db.executescript(SCHEMA)
+    db.executescript(schema.load("index"))
     stats = {}
     for wid in work_ids(books_dir):
         work = read_work(wid, books_dir)

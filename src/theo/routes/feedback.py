@@ -1,17 +1,17 @@
 """Feedback from readers: general messages (the Feedback dialog) and notes on one answer (the row
-under each answer: helpful or not, and comments). Each is stored in data/app.db (table feedback),
+under each answer: helpful or not, and comments). Each is stored in data/app.db (theo.feedback),
 so readers can see what they sent, and appended to a Markdown file for triage in dev mode: improvements/feedback.md here, feedback.md in
 the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from theo import feedback as store
 from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.accounts import User
 from theo.routes.auth import app_data_dir, current_user
@@ -24,30 +24,12 @@ FEEDBACK_KINDS = {"suggestion": "suggestion", "feature": "feature request", "pro
 RATINGS = {"1": "1/5, not useful", "2": "2/5, a little useful", "3": "3/5, somewhat useful",
            "4": "4/5, useful", "5": "5/5, very useful", "up": "helpful", "down": "not helpful"}
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS feedback (
-  id INTEGER PRIMARY KEY, at TEXT NOT NULL, user_id INTEGER, kind TEXT NOT NULL,
-  rating TEXT, text TEXT NOT NULL DEFAULT '', question TEXT, answer TEXT, conversation TEXT
-);
-CREATE INDEX IF NOT EXISTS feedback_user ON feedback(user_id, at);
-"""
 
 
 def feedback_file(data_dir: Path) -> Path:
     """The Markdown copy of what readers send: in the repository's improvements/ when working here;
     in the data folder (the volume) on a server."""
     return IMPROVEMENTS / "feedback.md" if data_dir == REPO_DATA else data_dir / "feedback.md"
-
-
-def connect(data_dir: Path) -> sqlite3.Connection:
-    db_path = data_dir / "app.db"
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(db_path)
-    db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA)
-    if "done" not in {r[1] for r in db.execute("PRAGMA table_info(feedback)")}:
-        db.execute("ALTER TABLE feedback ADD COLUMN done INTEGER NOT NULL DEFAULT 0")   # 2026-12: admin page
-    return db
 
 
 class FeedbackContext(BaseModel):
@@ -92,11 +74,7 @@ def _append(data_dir: Path, heading: str, user: User, lines: list[str]) -> None:
 
 def _store(data_dir: Path, user: User, kind: str, text: str, rating=None, question=None, answer=None,
            conversation=None) -> dict:
-    now = datetime.now(timezone.utc).isoformat()
-    with connect(data_dir) as db:
-        cur = db.execute("INSERT INTO feedback (at, user_id, kind, rating, text, question, answer, conversation) "
-                         "VALUES (?,?,?,?,?,?,?,?)", (now, user.id, kind, rating, text, question, answer, conversation))
-    return {"id": cur.lastrowid, "at": now, "kind": kind, "rating": rating, "text": text, "question": question}
+    return store.add(data_dir, user.id, kind, text, rating, question, answer, conversation)
 
 
 @router.post("/api/feedback")
@@ -141,37 +119,18 @@ def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), dat
 def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user),
                          data_dir: Path = Depends(app_data_dir)):
     """What this reader has said about one answer (a question in a conversation), oldest first."""
-    q = "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? AND kind='answer' AND question=?"
-    args: list = [user.id, _one(question)]
-    if conversation:
-        q += " AND conversation=?"
-        args.append(conversation)
-    with connect(data_dir) as db:
-        return [dict(r) for r in db.execute(q + " ORDER BY at", args)]
+    return store.on_answer(data_dir, user.id, _one(question), conversation)
 
 
-def everyone(data_dir: Path, days: int = 365, include_done: bool = True) -> list[dict]:
-    """All readers' feedback for the admin page, newest first, with who sent it."""
-    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    with connect(data_dir) as db:
-        rows = db.execute(
-            "SELECT f.id, f.at, f.kind, f.rating, f.text, f.question, f.answer, f.conversation, f.done, "
-            "u.name, u.username FROM feedback f LEFT JOIN users u ON u.id = f.user_id "
-            f"WHERE f.at > ? {'' if include_done else 'AND f.done = 0'} ORDER BY f.at DESC LIMIT 1000",
-            (since,)).fetchall()
-    return [dict(r) | {"done": bool(r["done"])} for r in rows]
+everyone = store.everyone                 # for the admin page (theo.routes.admin)
 
 
 def set_done(data_dir: Path, feedback_id: int, done: bool) -> None:
-    with connect(data_dir) as db:
-        if not db.execute("UPDATE feedback SET done=? WHERE id=?", (int(done), feedback_id)).rowcount:
-            raise HTTPException(404, "No such feedback.")
+    if not store.set_done(data_dir, feedback_id, done):
+        raise HTTPException(404, "No such feedback.")
 
 
 @router.get("/api/my-feedback")
 def my_feedback(user: User = Depends(current_user), data_dir: Path = Depends(app_data_dir)):
     """Everything this reader has sent, newest first."""
-    with connect(data_dir) as db:
-        return [dict(r) for r in db.execute(
-            "SELECT id, at, kind, rating, text, question FROM feedback WHERE user_id=? ORDER BY at DESC LIMIT 500",
-            (user.id,))]
+    return store.by_reader(data_dir, user.id)

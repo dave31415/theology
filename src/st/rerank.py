@@ -113,9 +113,8 @@ def best_passage(db: Q.Connection, node_id: str, qv: np.ndarray) -> str:
     j = idx[np.argmax(vecs[idx] @ qv)] if len(idx) else None
     if j is None:
         return ""
-    row = db.execute("SELECT f.path_titles, c.text FROM chunks c JOIN chunks_fts f ON f.rowid = c.id "
-                     "WHERE c.id = ?", (int(ids[j]),)).fetchone()
-    return f"{row[0]}\n\n{row[1]}"
+    path, text = Q.chunk(db, int(ids[j]))
+    return f"{path}\n\n{text}"
 
 
 def rerank(db: Q.Connection, judge: Judge, question: str, works: list[str], k_per_work: int = 10,

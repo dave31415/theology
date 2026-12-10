@@ -15,6 +15,8 @@ unpublish it.
 
 from __future__ import annotations
 
+from theo.store.app import connect
+
 import sqlite3
 import html
 import json
@@ -26,33 +28,12 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from st.conversation import parse
-from theo import accounts
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS public_pages (
-  key TEXT PRIMARY KEY, question TEXT NOT NULL, answer TEXT NOT NULL, created TEXT NOT NULL,
-  user_id INTEGER, conversation TEXT, views INTEGER NOT NULL DEFAULT 0, turns TEXT
-);
-CREATE INDEX IF NOT EXISTS public_by_user ON public_pages (user_id);
-"""
 # How Theo words Go deeper to the agent (theo.routes.chat.DEEPER): such a turn is the thorough
 # version of the answer before it, not a question of its own.
 DEEPER = "Go deeper on my question: "
 ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"      # no 0/o, 1/l/i: easy to read out or retype
 KEY = re.compile(rf"^[{ALPHABET}]{{8}}$")
-
-
-def connect(data_dir: Path):
-    db = accounts.connect(data_dir)
-    db.executescript(SCHEMA)
-    cols = {r[1] for r in db.execute("PRAGMA table_info(public_pages)")}
-    if "turns" not in cols:                                # before threads
-        db.execute("ALTER TABLE public_pages ADD COLUMN turns TEXT")
-    if "featured" not in cols:                             # before the front page's examples
-        db.execute("ALTER TABLE public_pages ADD COLUMN featured INTEGER")
-    if "deleted" not in cols:                              # before conversations could be deleted
-        db.execute("ALTER TABLE public_pages ADD COLUMN deleted TEXT")
-    return db
 
 
 # ---- the conversation, from its transcript

@@ -13,6 +13,8 @@ these figures should agree with it to within a few percent (PRICES must follow p
 
 from __future__ import annotations
 
+from theo.store.app import connect
+
 import json
 import sqlite3
 from pathlib import Path
@@ -32,38 +34,6 @@ PRICES: dict[str, tuple[float, float, float]] = {
 KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answers",
          "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
          "explain": "Quick explanations", "other": "Other"}
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS api_calls (
-  at TEXT NOT NULL, user_id INTEGER, chat TEXT, kind TEXT NOT NULL, model TEXT,
-  input INTEGER, cache_write INTEGER, cache_read INTEGER, output INTEGER,
-  cost REAL, cached INTEGER NOT NULL DEFAULT 0
-);
-CREATE INDEX IF NOT EXISTS api_calls_at ON api_calls(at);
-CREATE TABLE IF NOT EXISTS answer_times (
-  at TEXT NOT NULL, user_id INTEGER, chat TEXT, kind TEXT NOT NULL,
-  total REAL, start REAL, model REAL, tools REAL, turns INTEGER, tool_calls INTEGER,
-  cost REAL, cached TEXT, outcome TEXT, error TEXT, session TEXT, saved INTEGER
-);
-CREATE INDEX IF NOT EXISTS answer_times_at ON answer_times(at);
-"""
-# Columns added to answer_times since it was made: how each answer ended (ok, error, stopped,
-# empty), the error, the Claude Code session, and whether the conversation was saved.
-ADDED = {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"}
-
-
-def connect(data_dir: Path) -> sqlite3.Connection:
-    db_path = data_dir / "app.db"
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(db_path)
-    db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA)
-    have = {r[1] for r in db.execute("PRAGMA table_info(answer_times)")}
-    for col, kind in ADDED.items():
-        if col not in have:
-            db.execute(f"ALTER TABLE answer_times ADD COLUMN {col} {kind}")
-    return db
-
 
 def price(model: str) -> tuple[float, float, float] | None:
     """The model's prices, also for an ID with a date or other suffix."""

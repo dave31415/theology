@@ -12,6 +12,8 @@ the conversation deletes them (theo.chat.forget).
 
 from __future__ import annotations
 
+from theo.store.app import connect
+
 import json
 import re
 import tempfile
@@ -20,7 +22,7 @@ from datetime import datetime, timezone
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
-from theo import accounts, config, reader
+from theo import config, reader
 from theo.llm.llmproxy import Proxy
 
 
@@ -82,24 +84,12 @@ async def summarize(proxy: Proxy, text: str, user_id: int | None = None, audienc
 
 # ---- kept summaries, for saved conversations
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS terse_answers (
-  conversation TEXT NOT NULL, question TEXT NOT NULL, text TEXT NOT NULL, unverified TEXT,
-  created TEXT NOT NULL, PRIMARY KEY (conversation, question)
-);
-"""
-
-
-def _connect(data_dir: Path):
-    db = accounts.connect(data_dir)
-    db.executescript(SCHEMA)
-    return db
 
 
 def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> None:
     """Keep the summary of the answer to `question` in a conversation (its Claude Code session);
     the latest summary of a question asked twice replaces the first."""
-    with _connect(data_dir) as db:
+    with connect(data_dir) as db:
         db.execute("INSERT OR REPLACE INTO terse_answers (conversation, question, text, unverified, created) "
                    "VALUES (?,?,?,?,?)", (conversation, question.strip(), summary["text"],
                                           json.dumps(summary.get("unverified") or []),
@@ -108,12 +98,12 @@ def keep(data_dir: Path, conversation: str, question: str, summary: dict) -> Non
 
 def kept(data_dir: Path, conversation: str) -> dict[str, dict]:
     """question -> {"text", "unverified"}: the summaries kept for a conversation."""
-    with _connect(data_dir) as db:
+    with connect(data_dir) as db:
         rows = db.execute("SELECT question, text, unverified FROM terse_answers WHERE conversation=?",
                           (conversation,)).fetchall()
     return {r["question"]: {"text": r["text"], "unverified": json.loads(r["unverified"] or "[]")} for r in rows}
 
 
 def forget(data_dir: Path, conversation: str) -> int:
-    with _connect(data_dir) as db:
+    with connect(data_dir) as db:
         return db.execute("DELETE FROM terse_answers WHERE conversation=?", (conversation,)).rowcount

@@ -88,3 +88,24 @@ def test_theo_uses_only_the_library_s_public_names():
         text = path.read_text()
         assert not re.search(r"^\s*from st[\w.]* import .*\b_\w", text, re.M), path
         assert not re.search(r"\b(FROM|JOIN) (nodes|works|passages|verses|meta)\b", text), path
+
+
+# Where SQL may be written: the modules that own a database's tables.
+SQL_HOMES = ("st/index/", "st/cite.py",
+             "theo/store/", "theo/accounts/", "theo/feedback.py", "theo/public.py",
+             "theo/llm/costs.py", "theo/llm/llmcache.py",
+             "theo/chat/usage.py", "theo/chat/summarize.py",
+             "theo/scripture/summaries.py", "theo/scripture/explain.py")
+
+
+def test_sql_is_written_only_in_the_modules_that_own_the_tables():
+    src = st_settings.ROOT / "src"
+    for path in src.rglob("*.py"):
+        name = path.relative_to(src).as_posix()
+        if not name.startswith(SQL_HOMES):
+            assert not re.search(r"\.(execute|executemany|executescript)\(", path.read_text()), name
+
+
+def test_tables_are_defined_only_in_sql_files():
+    for path in (st_settings.ROOT / "src").rglob("*.py"):
+        assert "CREATE TABLE" not in path.read_text() and "CREATE VIRTUAL TABLE" not in path.read_text(), path

@@ -68,8 +68,7 @@ def delete(data_dir: Path, path: Path, session_id: str | None, claude_home: Path
                 p.unlink(missing_ok=True)
             n += 1
         removed["claude_files"] = n
-        with accounts.connect(data_dir) as db:
-            removed["owner"] = db.execute("DELETE FROM chats WHERE conversation=?", (session_id,)).rowcount
+        removed["owner"] = accounts.forget_chat(data_dir, session_id)
         removed["answer_log"] = usage.forget(data_dir, session_id)
         removed["cached"] = llmcache.forget(data_dir, session_id)
         removed["terse"] = summarizer.forget(data_dir, session_id)

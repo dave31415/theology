@@ -228,6 +228,19 @@ def get(db: sqlite3.Connection, node_id: str) -> sqlite3.Row:
     return row
 
 
+def node(db: sqlite3.Connection, node_id: str) -> sqlite3.Row | None:
+    """The node's row, or None (get() raises instead)."""
+    sql = "SELECT * FROM nodes WHERE id=?"
+    return db.execute(sql, (node_id,)).fetchone()
+
+
+def chunk(db: sqlite3.Connection, chunk_id: int) -> tuple[str, str]:
+    """(heading path, text) of one chunk."""
+    sql = "SELECT f.path_titles, c.text FROM chunks c JOIN chunks_fts f ON f.rowid = c.id WHERE c.id = ?"
+    row = db.execute(sql, (chunk_id,)).fetchone()
+    return row[0], row[1]
+
+
 def children(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
     return db.execute("SELECT * FROM nodes WHERE parent_id=? ORDER BY ord", (node_id,)).fetchall()
 

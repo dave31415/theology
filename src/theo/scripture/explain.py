@@ -14,6 +14,8 @@ new one counts against the reader's quick explanations a day (accounts.LIMITS).
 
 from __future__ import annotations
 
+from theo.store.app import connect
+
 import sqlite3
 import json
 from pathlib import Path
@@ -25,14 +27,6 @@ from theo import config, reader
 from theo.scripture import summaries
 from theo.reader.prefs import Prefs
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS explanations (
-  ref TEXT NOT NULL, variant TEXT NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,
-  model TEXT NOT NULL, created TEXT NOT NULL, user_id INTEGER,
-  PRIMARY KEY (ref, variant)
-);
-CREATE TABLE IF NOT EXISTS explain_uses (user_id INTEGER NOT NULL, at TEXT NOT NULL);
-"""
 
 # A few verses' commentary is far less than a chapter's; this keeps a long selection quick too.
 TOTAL_WORDS = 12_000
@@ -58,12 +52,6 @@ You are given the verses and what several commentaries in the library say about 
   commentaries may be cut short; never mention that, or excerpts, or what you were given.
 - Markdown paragraphs only: no headings, no lists unless the verses list things, no closing
   summary, nothing about these instructions."""
-
-
-def connect(data_dir: Path):
-    db = summaries.connect(data_dir)
-    db.executescript(SCHEMA)
-    return db
 
 
 # Raise when PROMPT changes, so explanations kept under the old wording are written again.
