@@ -136,17 +136,6 @@ terms:
       ground between the necessary and the free knowledge of God.
   related: [omniscience, arminianism]
 
-- id: mercy
-  term: Mercy
-  group: theology
-  underline: false
-  defs:
-  - node: berkhof.part1.d1.ch7.c
-    quote: >-
-      It may be defined as the goodness or love of God shown to those who are in misery or
-      distress, irrespective of their deserts.
-  related: [grace]
-
 - id: grace
   term: Grace
   group: theology
@@ -160,7 +149,7 @@ terms:
     quote: >-
       (2.) Favour, kindness, friendship (Gen. 6:8; 18:3; 19:19; 2 Tim. 1:9). (3.) God’s
       forgiving mercy (Rom. 11:6; Eph. 2:5).
-  related: [mercy, common-grace, means-of-grace]
+  related: [common-grace, means-of-grace]
 
 - id: trinity
   term: Trinity
@@ -321,19 +310,6 @@ terms:
       accomplishment.
   related: [infralapsarianism, decree, predestination]
 
-- id: creation
-  term: Creation
-  group: theology
-  underline: false
-  defs:
-  - node: berkhof.part1.d2.ch3.c
-    quote: >-
-      Creation in the strict sense of the word may be defined as that free act of God whereby He,
-      according to His sovereign; will and for His own glory, in the beginning brought forth the
-      whole visible and invisible; universe, without the use of preexistent material, and thus
-      gave it an existence, distinct from His own and yet always dependent on Him.
-  related: [providence]
-
 - id: providence
   term: Providence
   aka: [providential]
@@ -352,7 +328,7 @@ terms:
     quote: >-
       Literally means foresight, but is generally used to denote God’s preserving and governing
       all things by means of second causes
-  related: [concurrence, decree, creation]
+  related: [concurrence, decree]
 
 - id: concurrence
   term: Concurrence
@@ -386,7 +362,7 @@ terms:
       General revelation is rooted in creation, is addressed to man as man, and more particularly
       to human reason, and finds its purpose in the realization of the end of his creation, to
       know God and thus enjoy communion with Him.
-  related: [special-revelation, theism]
+  related: [special-revelation]
 
 - id: special-revelation
   term: Special revelation
@@ -419,17 +395,6 @@ terms:
       which made their writings the record of a progressive divine revelation
   related: [special-revelation, canon]
 
-- id: theism
-  term: Theism
-  aka: [theist, theistic]
-  group: theology
-  defs:
-  - node: hodge.vol1.part1.ch2
-    quote: >-
-      Theism is the doctrine of an extra-mundane, personal God, the creator, preserver, and
-      governor of the world.
-  related: [deism, pantheism]
-
 - id: deism
   term: Deism
   aka: [deist, deists, deistic]
@@ -441,7 +406,7 @@ terms:
       immanence.
   - node: strong.part4.ch4.sec2.t3.p1
     quote: Deism is the exaggeration of the truth of God's transcendence.
-  related: [theism, pantheism, providence]
+  related: [pantheism, providence]
 
 - id: pantheism
   term: Pantheism
@@ -453,7 +418,7 @@ terms:
       Pantheism is that method of thought which conceives of the universe as the development of
       one intelligent and voluntary, yet impersonal, substance, which reaches consciousness only
       in man.
-  related: [theism, deism]
+  related: [deism]
 
 # ---------------------------------------------------------------- Man and sin
 
@@ -519,22 +484,6 @@ terms:
       The theory of creationism holds that God creates a new soul at the birth of every
       individual.
   related: [traducianism]
-
-- id: sin
-  term: Sin
-  group: theology
-  underline: false
-  defs:
-  - node: berkhof.part2.d2.ch2.b
-    quote: >-
-      In conclusion it may be said that sin may be defined as lack of conformity to the moral law
-      of God, either in act, disposition, or state.
-  - node: easton.s.sin
-    quote: >-
-      Is “any want of conformity unto or transgression of the law of God” (1 John 3:4; Rom.
-      4:15), in the inward state and habit of the soul, as well as in the outward conduct of the
-      life, whether by omission or commission
-  related: [original-sin, total-depravity]
 
 - id: original-sin
   term: Original sin
@@ -815,17 +764,7 @@ terms:
     quote: >-
       It denotes that he was anointed or consecrated to his great redemptive work as Prophet,
       Priest, and King of his people.
-  related: [messiah, mediator]
-
-- id: mediator
-  term: Mediator
-  aka: [mediatorial]
-  group: theology
-  defs:
-  - node: easton.m.mediator
-    quote: >-
-      One who intervenes between two persons who are at variance, with a view to reconcile them.
-  related: [threefold-office, atonement]
+  related: [messiah]
 
 - id: active-obedience
   term: Active obedience
@@ -847,7 +786,7 @@ terms:
     quote: >-
       His passive obedience consisted in His paying the penalty of sin by His sufferings and
       death, and thus discharging the debt of all His people.
-  related: [active-obedience, atonement, substitution]
+  related: [active-obedience, atonement]
 
 - id: atonement
   term: Atonement
@@ -866,11 +805,11 @@ terms:
     quote: >-
       The meaning of the word is simply at-one-ment, i.e., the state of being at one or being
       reconciled
-  related: [propitiation, expiation, substitution, limited-atonement, redemption]
+  related: [propitiation, expiation, limited-atonement, redemption]
 
 - id: propitiation
   term: Propitiation
-  aka: [propitiate, propitiated, propitiatory, propitious]
+  aka: [propitiate, propitiated, propitiatory, propitious, hilasterion]
   group: theology
   defs:
   - node: easton.p.propitiation
@@ -884,7 +823,7 @@ terms:
       Guilt is expiated, in the Scriptural representation, covered, by satisfaction, i.e., by
       vicarious punishment. God is thereby rendered propitious, i.e., it is now consistent with
       his nature to pardon and bless the sinner.
-  related: [expiation, atonement, mercy-seat, hilasterion]
+  related: [expiation, atonement, mercy-seat]
 
 - id: expiation
   term: Expiation
@@ -899,18 +838,7 @@ terms:
   - node: hodge.vol2.part3.ch6.s3
     quote: >-
       Expiation and propitiation are correlative terms. The sinner, or his guilt is expiated;
-  related: [propitiation, atonement, substitution]
-
-- id: substitution
-  term: Substitution
-  aka: [vicarious, vicarious atonement, vicarious suffering, penal substitution, substitutionary atonement]
-  group: theology
-  defs:
-  - node: hodge.vol2.part3.ch6.s3
-    quote: >-
-      Vicarious suffering is suffering endured by one person in the stead of another, i.e., in his
-      place.
-  related: [atonement, expiation, passive-obedience]
+  related: [propitiation, atonement]
 
 - id: redemption
   term: Redemption
@@ -924,17 +852,7 @@ terms:
   - node: easton.r.redemption
     quote: >-
       The purchase back of something that had been lost, by the payment of a ransom.
-  related: [ransom, atonement]
-
-- id: ransom
-  term: Ransom
-  group: theology
-  defs:
-  - node: easton.r.ransom
-    quote: >-
-      The price or payment made for our redemption, as when it is said that the Son of man “gave
-      his life a ransom for many”
-  related: [redemption]
+  related: [atonement]
 
 - id: limited-atonement
   term: Limited atonement
@@ -971,19 +889,7 @@ terms:
       connected with saving grace, it does not remove sin nor set man free, but merely restrains
       the outward manifestations of sin and promotes outward morality and decency, good order in
       society and civic righteousness, the development of science and art, and so on.
-  related: [grace, civil-righteousness]
-
-- id: civil-righteousness
-  term: Civil righteousness
-  aka: [justitia civilis]
-  group: latin
-  defs:
-  - node: berkhof.part4.ch3.f
-    quote: >-
-      Common grace enables man to perform what is generally called justitia civilis, that is,
-      that which is right in civil or natural affairs, in distinction from that which is right in
-      religious matters
-  related: [common-grace]
+  related: [grace]
 
 - id: mystical-union
   term: Mystical union
@@ -1040,25 +946,7 @@ terms:
     quote: >-
       This word literally means a “new birth.” The Greek word so rendered (palingenesia) is used
       by classical writers with reference to the changes produced by the return of spring.
-  related: [effectual-calling, conversion, synergism, ordo-salutis]
-
-- id: conversion
-  term: Conversion
-  aka: [converted]
-  group: theology
-  underline: false
-  defs:
-  - node: berkhof.part4.ch7.b
-    quote: >-
-      (a) Active conversion is that act of God whereby He causes the regenerated sinner, in His
-      conscious life, to turn to Him in repentance and faith. (b) Passive conversion is the
-      resulting conscious act of the regenerated sinner whereby he, through the grace of God,
-      turns to God in repentance and faith.
-  - node: strong.part6.ch2.sec2.t3
-    quote: >-
-      Conversion is that voluntary change in the mind of the sinner, in which he turns, on the
-      one hand, from sin, and on the other hand, to Christ.
-  related: [regeneration, repentance, faith]
+  related: [effectual-calling, synergism, ordo-salutis]
 
 - id: repentance
   term: Repentance
@@ -1077,7 +965,7 @@ terms:
     quote: >-
       Metanoeo, meaning to change one’s mind and purpose, as the result of after knowledge. This
       verb, with (3) the cognate noun metanoia, is used of true repentance
-  related: [conversion, faith]
+  related: [faith]
 
 - id: faith
   term: Faith
@@ -1094,7 +982,7 @@ terms:
     quote: >-
       Faith is in general the persuasion of the mind that a certain statement is true (Phil.
       1:27; 2 Thess. 2:13). Its primary idea is trust.
-  related: [justification, conversion, repentance]
+  related: [justification, repentance]
 
 - id: justification
   term: Justification
@@ -1241,19 +1129,6 @@ terms:
 
 # ---------------------------------------------------------------- The church and the sacraments
 
-- id: church
-  term: Church
-  aka: [ecclesia]
-  group: church
-  underline: false
-  defs:
-  - node: easton.c.church
-    quote: >-
-      In the New Testament it is the translation of the Greek word ecclesia, which is synonymous
-      with the Hebrew kahal of the Old Testament, both words meaning simply an assembly, the
-      character of which can only be known from the connection in which the word is found.
-  related: [invisible-church]
-
 - id: invisible-church
   term: Invisible church
   aka: [visible church, church invisible, church visible, visible and invisible church]
@@ -1265,7 +1140,6 @@ terms:
       Church is the Church as God sees it, a Church which contains only believers, while the
       visible Church is the Church as man sees it, consisting of those who profess Jesus Christ
       with their children and therefore adjudged to be the community of the saints.
-  related: [church]
 
 - id: means-of-grace
   term: Means of grace
@@ -1384,7 +1258,7 @@ terms:
       presbyter. These different names are simply titles of the same office, “bishop” designating
       the function, namely, that of oversight, and “presbyter” the dignity appertaining to the
       office.
-  related: [elder, deacon]
+  related: [elder]
 
 - id: elder
   term: Elder
@@ -1396,18 +1270,7 @@ terms:
     quote: >-
       A name frequently used in the Old Testament as denoting a person clothed with authority,
       and entitled to respect and reverence (Gen. 50:7).
-  related: [bishop, deacon]
-
-- id: deacon
-  term: Deacon
-  aka: [deacons, diaconate]
-  group: church
-  underline: false
-  defs:
-  - node: easton.d.deacon
-    quote: >-
-      Anglicized form of the Greek word diaconos, meaning a “runner,” “messenger,” “servant.”
-  related: [elder, bishop]
+  related: [bishop]
 
 - id: sabbath
   term: Sabbath
@@ -1422,30 +1285,6 @@ terms:
     quote: >-
       It is however to be remembered that the specific object of the Christian Sabbath is the
       commemoration of the resurrection of Jesus Christ from the dead.
-  related: []
-
-- id: saint
-  term: Saint
-  aka: [saints]
-  group: church
-  underline: false
-  defs:
-  - node: easton.s.saint
-    quote: >-
-      One separated from the world and consecrated to God; one holy by profession and by
-      covenant; a believer in Christ
-  related: [sanctification]
-
-- id: apostle
-  term: Apostle
-  aka: [apostles, apostolic]
-  group: church
-  underline: false
-  defs:
-  - node: easton.a.apostle
-    quote: >-
-      A person sent by another; a messenger; envoy. This word is once used as a descriptive
-      designation of Jesus Christ, the Sent of the Father (Heb. 3:1; John 20:21).
   related: []
 
 # ---------------------------------------------------------------- The last things
@@ -1519,7 +1358,7 @@ terms:
     quote: >-
       (Heb., “the all-demanding world” = Gr. Hades, “the unknown region”), the invisible world of
       departed souls.
-  related: [hades, gehenna, paradise]
+  related: [hades, gehenna]
 
 - id: hades
   term: Hades
@@ -1529,7 +1368,7 @@ terms:
     quote: >-
       That which is out of sight, a Greek word used to denote the state or place of the dead. All
       the dead alike go into this place.
-  related: [sheol, gehenna, paradise]
+  related: [sheol, gehenna]
 
 - id: gehenna
   term: Gehenna
@@ -1542,29 +1381,7 @@ terms:
       to Molech
   related: [sheol, hades]
 
-- id: paradise
-  term: Paradise
-  group: bible
-  underline: false
-  defs:
-  - node: easton.p.paradise
-    quote: >-
-      A Persian word (pardes), properly meaning a “pleasure-ground” or “park” or “king’s garden.”
-      (See EDEN.) It came in course of time to be used as a name for the world of happiness and
-      rest hereafter
-  related: [sheol, hades]
-
 # ---------------------------------------------------------------- Latin and Greek words
-
-- id: hilasterion
-  term: Hilasterion
-  group: latin
-  defs:
-  - node: easton.e.expiation
-    quote: >-
-      The cover or lid of the ark is termed in the LXX. hilasterion, that which covered or shut
-      out the claims and demands of the law against the sins of God’s people
-  related: [mercy-seat, propitiation]
 
 - id: paraclete
   term: Paraclete
@@ -1604,18 +1421,6 @@ terms:
       (Heb. mashiah), in all the thirty-nine instances of its occurring in the Old Testament, is
       rendered by the LXX. “Christos.” It means anointed.
   related: [threefold-office]
-
-- id: gospel
-  term: Gospel
-  group: bible
-  underline: false
-  defs:
-  - node: easton.g.gospel
-    quote: >-
-      A word of Anglo-Saxon origin, and meaning “God’s spell”, i.e., word of God, or rather,
-      according to others, “good spell”, i.e., good news. It is the rendering of the Greek
-      evangelion, i.e., “good message.”
-  related: []
 
 - id: canon
   term: Canon
@@ -1665,16 +1470,6 @@ terms:
       The five-fold volume, consisting of the first five books of the Old Testament.
   related: []
 
-- id: talmud
-  term: Talmud
-  group: bible
-  defs:
-  - node: smith_dict.t.talmud
-    quote: >-
-      (i.e. doctrine, from the Hebrew word “to learn”) is a large collection of writings,
-      containing a full account of the civil and religious laws of the Jews.
-  related: [pharisees, scribes]
-
 - id: tabernacle
   term: Tabernacle
   aka: [tent of meeting]
@@ -1685,7 +1480,7 @@ terms:
       The tabernacle was the tent of Jehovah, called by the same name as the tents of the people
       in the midst of which it stood. It was also called the sanctuary and the tabernacle of the
       congregation.
-  related: [ark-of-the-covenant, holy-of-holies, mercy-seat, shewbread, laver]
+  related: [ark-of-the-covenant, mercy-seat]
 
 - id: ark-of-the-covenant
   term: Ark of the covenant
@@ -1697,7 +1492,7 @@ terms:
       It appears to have been an oblong chest of shittim (acacia) wood, 2 1/2 cubits long by 1
       1/2 broad and deep. Within and without gold was overlaid on the wood, and on the upper side
       or lid, which was edged round about with gold, the mercy-seat was placed.
-  related: [mercy-seat, tabernacle, holy-of-holies]
+  related: [mercy-seat, tabernacle]
 
 - id: mercy-seat
   term: Mercy seat
@@ -1708,39 +1503,7 @@ terms:
     quote: >-
       (Heb. kapporeth, a “covering;” LXX. and N.T., hilasterion; Vulg., propitiatorium), the
       covering or lid of the ark of the covenant (q.v.).
-  related: [ark-of-the-covenant, hilasterion, propitiation, day-of-atonement]
-
-- id: holy-of-holies
-  term: Holy of holies
-  aka: [most holy place]
-  group: bible
-  defs:
-  - node: easton.h.holy_of_holies
-    quote: >-
-      The second or interior portion of the tabernacle. It was left in total darkness. No one was
-      permitted to enter it except the high priest, and that only once a year.
-  related: [tabernacle, ark-of-the-covenant, day-of-atonement]
-
-- id: shewbread
-  term: Shewbread
-  aka: [shew-bread, showbread, bread of the presence]
-  group: bible
-  defs:
-  - node: smith_dict.s.shewbread
-    quote: >-
-      Shew-bread was unleavened bread placed upon a table which stood in the sanctuary together
-      with the seven-branched candlestick and the altar of incense.
-  related: [tabernacle]
-
-- id: laver
-  term: Laver
-  group: bible
-  defs:
-  - node: easton.l.laver
-    quote: >-
-      the sacred wash-bowl of the tabernacle and temple (Ex. 30:18, 28; 31:9; 35:16; 38:8; 39:39;
-      40:7, 11, 30, etc.), a basin for the water used by the priests in their ablutions.
-  related: [tabernacle]
+  related: [ark-of-the-covenant, propitiation, day-of-atonement]
 
 - id: ephod
   term: Ephod
@@ -1751,7 +1514,7 @@ terms:
       Something girt, a sacred vestment worn originally by the high priest (Ex. 28:4), afterwards
       by the ordinary priest (1 Sam. 22:18), and characteristic of his office (1 Sam. 2:18, 28;
       14:3).
-  related: [urim-and-thummim, levites]
+  related: [urim-and-thummim]
 
 - id: urim-and-thummim
   term: Urim and Thummim
@@ -1768,18 +1531,6 @@ terms:
       final and satisfying answer. On every side we meet with confessions of ignorance.
   related: [ephod]
 
-- id: levites
-  term: Levites
-  aka: [Levite]
-  group: bible
-  defs:
-  - node: easton.l.levite
-    quote: >-
-      This name is, however, generally used as the title of that portion of the tribe which was
-      set apart for the subordinate offices of the sanctuary service (1 Kings 8:4; Ezra 2:70), as
-      assistants to the priests.
-  related: [tithe]
-
 - id: burnt-offering
   term: Burnt offering
   aka: [burnt offerings, burnt-offering, whole burnt offering, olah]
@@ -1789,19 +1540,6 @@ terms:
     quote: >-
       Hebrew olah; i.e., “ascending,” the whole being consumed by fire, and regarded as ascending
       to God while being consumed.
-  related: [altar]
-
-- id: altar
-  term: Altar
-  aka: [altars]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.a.altar
-    quote: >-
-      (Heb. mizbe’ah, from a word meaning “to slay”), any structure of earth (Ex. 20:24) or
-      unwrought stone (20:25) on which sacrifices were offered.
-  related: [burnt-offering]
 
 - id: day-of-atonement
   term: Day of Atonement
@@ -1812,7 +1550,7 @@ terms:
     quote: >-
       The great annual day of humiliation and expiation for the sins of the nation, “the fast”
       (Acts 27:9), and the only one commanded in the law of Moses.
-  related: [scapegoat, holy-of-holies, mercy-seat]
+  related: [scapegoat, mercy-seat]
 
 - id: scapegoat
   term: Scapegoat
@@ -1845,7 +1583,7 @@ terms:
     quote: >-
       I.e., “fiftieth”, found only in the New Testament (Acts 2:1; 20:16; 1 Cor. 16:8). The
       festival so named is first spoken of in Ex. 23:16 as “the feast of harvest,”
-  related: [passover, first-fruits]
+  related: [passover]
 
 - id: feast-of-tabernacles
   term: Feast of Tabernacles
@@ -1857,29 +1595,6 @@ terms:
       The third of the great annual festivals of the Jews (Lev. 23:33-43). It is also called the
       “feast of ingathering” (Ex. 23:16; Deut. 16:13).
   related: [passover, pentecost]
-
-- id: first-fruits
-  term: First-fruits
-  aka: [firstfruits, first fruits]
-  group: bible
-  defs:
-  - node: easton.f.first_fruits
-    quote: >-
-      The first-fruits of the ground were offered unto God just as the first-born of man and
-      animals.
-  related: [pentecost, tithe]
-
-- id: tithe
-  term: Tithe
-  aka: [tithes, tithing]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.t.tithe
-    quote: >-
-      A tenth of the produce of the earth consecrated and set apart for special purposes. The
-      dedication of a tenth to God was recognized as a duty before the time of Moses.
-  related: [first-fruits, levites]
 
 - id: jubilee
   term: Jubilee
@@ -1903,18 +1618,6 @@ terms:
       6:2-21. The word denotes generally one who is separated from others and consecrated to God.
   related: []
 
-- id: circumcision
-  term: Circumcision
-  group: bible
-  underline: false
-  defs:
-  - node: easton.c.circumcision
-    quote: >-
-      Cutting around. This rite, practised before, as some think, by divers races, was appointed
-      by God to be the special badge of his chosen people, an abiding sign of their consecration
-      to him.
-  related: [covenant]
-
 - id: cherubim
   term: Cherubim
   aka: [cherub, cherubs]
@@ -1936,27 +1639,6 @@ terms:
       their burning love.
   related: [cherubim]
 
-- id: teraphim
-  term: Teraphim
-  group: bible
-  defs:
-  - node: easton.t.teraphim
-    quote: >-
-      Givers of prosperity, idols in human shape, large or small, analogous to the images of
-      ancestors which were revered by the Romans.
-  related: []
-
-- id: high-place
-  term: High place
-  aka: [high places]
-  group: bible
-  defs:
-  - node: easton.h.high_place
-    quote: >-
-      An eminence, natural or artificial, where worship by sacrifice or offerings was made (1
-      Kings 13:32; 2 Kings 17:29).
-  related: [altar]
-
 - id: shekinah
   term: Shekinah
   aka: [Shechinah]
@@ -1967,7 +1649,7 @@ terms:
       A Chaldee word meaning resting-place, not found in Scripture, but used by the later Jews to
       designate the visible symbol of God’s presence in the tabernacle, and afterwards in
       Solomon’s temple.
-  related: [tabernacle, holy-of-holies]
+  related: [tabernacle]
 
 - id: sanhedrin
   term: Sanhedrin
@@ -1979,7 +1661,7 @@ terms:
       More correctly Sanhedrin (Gr. synedrion), meaning “a sitting together,” or a “council.” This
       word (rendered “council,” A.V.) is frequently used in the New Testament (Matt. 5:22; 26:59;
       Mark 15:1, etc.) to denote the supreme judicial and administrative council of the Jews
-  related: [pharisees, sadducees, scribes]
+  related: [pharisees, sadducees]
 
 - id: pharisees
   term: Pharisees
@@ -1991,7 +1673,7 @@ terms:
       Separatists (Heb. persahin, from parash, “to separate”). They were probably the successors
       of the Assideans (i.e., the “pious”), a party that originated in the time of Antiochus
       Epiphanes in revolt against his heathenizing policy.
-  related: [sadducees, scribes, sanhedrin, essenes]
+  related: [sadducees, sanhedrin]
 
 - id: sadducees
   term: Sadducees
@@ -2009,146 +1691,6 @@ terms:
       the influence of Grecian customs and philosophy during the period of Greek domination.
   related: [pharisees, sanhedrin]
 
-- id: scribes
-  term: Scribes
-  aka: [scribe]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.s.scribes
-    quote: >-
-      It is evident that in New Testament times the scribes belonged to the sect of the
-      Pharisees, who supplemented the ancient written law by their traditions (Matt. 23)
-  - node: easton.s.scribes
-    quote: >-
-      They were in the time of our Lord the public teachers of the people, and frequently came
-      into collision with him.
-  related: [pharisees, talmud]
-
-- id: essenes
-  term: Essenes
-  aka: [Essene]
-  group: bible
-  defs:
-  - node: easton.e.essenes
-    quote: >-
-      A Jewish mystical sect somewhat resembling the Pharisees. They affected great purity. They
-      originated about B.C. 100, and disappeared from history after the destruction of Jerusalem.
-  related: [pharisees, sadducees]
-
-- id: herodians
-  term: Herodians
-  group: bible
-  defs:
-  - node: easton.h.herodians
-    quote: >-
-      A Jewish political party who sympathized with (Mark 3:6; 12:13; Matt, 22:16; Luke 20:20)
-      the Herodian rulers in their general policy of government, and in the social customs which
-      they introduced from Rome.
-  related: [pharisees, sadducees, zealots]
-
-- id: zealots
-  term: Zealots
-  aka: [Zealot]
-  group: bible
-  defs:
-  - node: easton.z.zealots
-    quote: >-
-      A sect of Jews which originated with Judas the Gaulonite (Acts 5:37). They refused to pay
-      tribute to the Romans, on the ground that this was a violation of the principle that God was
-      the only king of Israel.
-  related: [herodians]
-
-- id: publican
-  term: Publican
-  aka: [publicans, tax collector, tax collectors]
-  group: bible
-  defs:
-  - node: easton.p.publican
-    quote: >-
-      One who farmed the taxes (e.g., Zacchaeus, Luke 19:2) to be levied from a town or district,
-      and thus undertook to pay to the supreme government a certain amount.
-  related: []
-
-- id: samaritans
-  term: Samaritans
-  aka: [Samaritan]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.s.samaritans
-    quote: >-
-      The name given to the new and mixed inhabitants whom Esarhaddon (B.C. 677), the king of
-      Assyria, brought from Babylon and other places and settled in the cities of Samaria
-  related: []
-
-- id: proselyte
-  term: Proselyte
-  aka: [proselytes]
-  group: bible
-  defs:
-  - node: easton.p.proselyte
-    quote: >-
-      Is used in the LXX. for “stranger” (1 Chr. 22:2), i.e., a comer to Palestine; a sojourner
-      in the land (Ex. 12:48; 20:10; 22:21), and in the New Testament for a convert to Judaism.
-  related: [gentiles]
-
-- id: gentiles
-  term: Gentiles
-  aka: [Gentile, goyim]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.g.gentiles
-    quote: >-
-      (Heb., usually in plural, goyim), meaning in general all nations except the Jews.
-  related: [proselyte, dispersion]
-
-- id: dispersion
-  term: Dispersion
-  aka: [diaspora]
-  group: bible
-  defs:
-  - node: easton.d.dispersion
-    quote: >-
-      (Gr. diaspora, “scattered,” James 1:1; 1 Pet. 1:1) of the Jews. At various times, and from
-      the operation of divers causes, the Jews were separated and scattered into foreign
-      countries
-  related: [gentiles]
-
-- id: phylacteries
-  term: Phylacteries
-  aka: [phylactery, tephillin]
-  group: bible
-  defs:
-  - node: easton.p.phylacteries
-    quote: >-
-      (Gr. phulakteria; i.e., “defences” or “protections”), called by modern Jews tephillin (i.e.,
-      “prayers”) are mentioned only in Matt. 23:5.
-  related: [pharisees]
-
-- id: corban
-  term: Corban
-  group: bible
-  defs:
-  - node: easton.c.corban
-    quote: >-
-      It means a gift or offering consecrated to God. Anything over which this word was once
-      pronounced was irrevocably dedicated to the temple.
-  related: [pharisees]
-
-- id: rabbi
-  term: Rabbi
-  aka: [rabbis, rabboni]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.r.rabbi
-    quote: >-
-      My master, a title of dignity given by the Jews to their doctors of the law and their
-      distinguished teachers.
-  related: [scribes]
-
 - id: selah
   term: Selah
   group: bible
@@ -2160,47 +1702,6 @@ terms:
       or “pause;”
   related: []
 
-- id: hosanna
-  term: Hosanna
-  group: bible
-  defs:
-  - node: easton.h.hosanna
-    quote: >-
-      Save now! or Save, we beseech, (Matt. 21:9). This was a customary form of acclamation at
-      the feast of Tabernacles.
-  related: [hallelujah]
-
-- id: hallelujah
-  term: Hallelujah
-  aka: [alleluia]
-  group: bible
-  defs:
-  - node: easton.h.hallelujah
-    quote: >-
-      Praise ye Jehovah, frequently rendered “Praise ye the LORD,” stands at the beginning of ten
-      of the psalms
-  related: [hosanna, hallel]
-
-- id: hallel
-  term: Hallel
-  group: bible
-  defs:
-  - node: easton.h.hallel
-    quote: >-
-      Praise, the name given to the group of Psalms 113-118, which are preeminently psalms of
-      praise.
-  related: [hallelujah, passover]
-
-- id: amen
-  term: Amen
-  group: bible
-  underline: false
-  defs:
-  - node: easton.a.amen
-    quote: >-
-      This Hebrew word means firm, and hence also faithful (Rev. 3:14).
-  related: []
-
 - id: maranatha
   term: Maranatha
   group: bible
@@ -2210,58 +1711,3 @@ terms:
       (1 Cor. 16:22) consists of two Aramean words, Maran’athah, meaning, “our Lord comes,” or is
       “coming.”
   related: [anathema]
-
-- id: mammon
-  term: Mammon
-  group: bible
-  defs:
-  - node: easton.m.mammon
-    quote: >-
-      A Chaldee or Syriac word meaning “wealth” or “riches” (Luke 16:9-11); also, by
-      personification, the god of riches (Matt. 6:24; Luke 16:9-11).
-  related: []
-
-- id: belial
-  term: Belial
-  group: bible
-  defs:
-  - node: easton.b.belial
-    quote: >-
-      Worthlessness, frequently used in the Old Testament as a proper name. It is first used in
-      Deut. 13:13. In the New Testament it is found only in 2 Cor. 6:15, where it is used as a
-      name of Satan
-  related: []
-
-- id: golgotha
-  term: Golgotha
-  aka: [Calvary]
-  group: bible
-  defs:
-  - node: easton.g.golgotha
-    quote: >-
-      The common name of the spot where Jesus was crucified. It is interpreted by the evangelists
-      as meaning “the place of a skull”
-  related: []
-
-- id: talent
-  term: Talent
-  aka: [talents]
-  group: bible
-  underline: false
-  defs:
-  - node: easton.t.talent
-    quote: >-
-      Of silver contained 3,000 shekels (Ex. 38:25, 26), and was equal to 94 3/7 lbs.
-      avoirdupois.
-  related: [shekel]
-
-- id: shekel
-  term: Shekel
-  aka: [shekels]
-  group: bible
-  defs:
-  - node: easton.s.shekel
-    quote: >-
-      Weight, the common standard both of weight and value among the Hebrews. It is estimated at
-      220 English grains, or a little more than half an ounce avoirdupois.
-  related: [talent]
