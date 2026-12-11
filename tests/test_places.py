@@ -1,5 +1,5 @@
 """Places in the Bible, for maps (st.index.places): built into the index from OpenBible.info's
-data (a three-place sample in tests/fixtures/texts/geo/), looked up by passage and by ID."""
+data (a five-place sample, cut by hand, in tests/fixtures/texts/geo/), looked up by passage and by ID."""
 
 from fastapi.testclient import TestClient
 

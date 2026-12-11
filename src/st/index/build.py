@@ -18,7 +18,7 @@ from pathlib import Path
 
 from st import bible
 from st.books import read_work, work_ids
-from st.index import passages, people, places
+from st.index import events, passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
@@ -57,8 +57,8 @@ def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]
 
 
 def build(index_db: IndexDb, books_dir: Path, texts: Path) -> dict:
-    """Write the index from the works in books_dir and, from texts, the Bibles, the places and the
-    people (st.settings: index_db, books_dir, texts): into a new file, put in place of the old one
+    """Write the index from the works in books_dir and, from texts, the Bibles, the places, the
+    people and the events (st.settings: index_db, books_dir, texts): into a new file, put in place of the old one
     when it is complete."""
     tmp = index_db.path.with_suffix(".db.tmp")
     if tmp.exists():
@@ -107,6 +107,7 @@ def build(index_db: IndexDb, books_dir: Path, texts: Path) -> dict:
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
     stats["places"] = {"rows": places.build(db, texts / "geo")}          # places in the Bible, for maps
     stats["people"] = {"rows": people.build(db, texts / "people")}          # people in the Bible, for family trees
+    stats["events"] = {"rows": events.build(db, texts / "people", texts / "geo")}   # events and periods, for timelines
     db.commit()
     insert_chunks_fts = "INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')"
     db.execute(insert_chunks_fts)

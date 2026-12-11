@@ -5,7 +5,8 @@
 // siblings, full and half. Choosing anyone puts them at the centre; Back and the root's button
 // retrace the way. Each link's ⓘ shows the evidence for it: the passages that state it, or else
 // where Scripture names both, and any note on an inference or a disputed reading
-// (data/genealogy.yaml). The people and links are Theographic's (st.index.people).
+// (data/genealogy.yaml). "Open page" opens the person at the centre's page (PersonView). The
+// people and links are Theographic's (st.index.people).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getFamily, searchPeople, type BiblePerson, type Family, type Relative } from "../api";
 import { familyBlock, familyTitle, parseFamilySpec } from "../familySpec";
@@ -197,7 +198,10 @@ export default function FamilyView({
         <div className={`fam-me ${family.gender.toLowerCase()}`}>
           <strong>{family.title}</strong>
           {akas(family).length > 0 && <span className="muted small"> also {akas(family).join(", ")}</span>}
-          <span className="muted small"> · named in {family.verses} verse{family.verses === 1 ? "" : "s"}</span>
+          <span className="muted small"> · named in {family.verses} verse{family.verses === 1 ? "" : "s"}</span>{" "}
+          <button className="link-btn small" onClick={() => onOpen(`person:${family.id}`)} title={`${family.title}'s page`}>
+            Open page
+          </button>
         </div>
         {family.spouses.length > 0 && (
           <>

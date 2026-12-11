@@ -1,4 +1,4 @@
-"""The index's tables: the .sql files in sql/, by name (index, passages, places, people)."""
+"""The index's tables: the .sql files in sql/, by name (index, passages, places, people, events)."""
 
 from __future__ import annotations
 

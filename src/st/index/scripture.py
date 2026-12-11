@@ -43,6 +43,12 @@ def outline(db: sqlite3.Connection, version: str = "kjv") -> list[dict]:
             for o, chs in sorted(chapters.items())]
 
 
+def chapter_lengths(db: sqlite3.Connection, book_ord: int, version: str = "kjv") -> dict[int, int]:
+    """Each chapter of a book and its last verse number, in this Bible: {1: 31, 2: 25, …}."""
+    sql = "SELECT chapter, MAX(verse) FROM verses WHERE version=? AND book_ord=? GROUP BY chapter"
+    return {c: v for c, v in db.execute(sql, (version, book_ord))}
+
+
 def chapter(db: sqlite3.Connection, ref: str, version: str = "kjv") -> dict:
     """The chapter `ref` starts in, with the verses it names highlighted, and the chapters before
     and after it (across book boundaries) for paging. ValueError for an unknown version or a

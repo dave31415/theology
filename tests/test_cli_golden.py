@@ -94,6 +94,7 @@ CASES: dict[str, list[str]] = {
     "place-id": ["place", "jerusalem"],
     "place-lower-case": ["place", "philippi"],
     "place-unknown": ["place", "Atlantis"],
+    "place-page": ["place", "philippi", "--page"],
     "people": ["people", "Genesis 25"],
     "people-verses": ["people", "Matt 1:1-16"],
     "people-none": ["people", "Psalm 23"],
@@ -103,6 +104,18 @@ CASES: dict[str, list[str]] = {
     "person-several": ["person", "Joseph"],
     "person-disputed": ["person", "Jesus"],
     "person-unknown": ["person", "Zaphod"],
+    "person-page": ["person", "barnabas", "--page"],
+    "person-page-divine": ["person", "jesus_905", "--page"],
+    # events, for timelines
+    "events-passage": ["events", "1 Kings 12"],
+    "events-church-range": ["events", "1500..1650", "--kind", "church"],
+    "events-bc-range": ["events", "1500 BC..1400 BC"],
+    "events-person": ["events", "Moses"],
+    "events-none": ["events", "Zaphod"],
+    "event": ["event", "exodus-from-egypt"],
+    "event-church": ["event", "heidelberg-catechism"],
+    "event-not-in-library": ["event", "pca-founded"],
+    "event-unknown": ["event", "exodus"],
 }
 
 

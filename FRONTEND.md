@@ -207,6 +207,29 @@ Other?:
       once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
     - "On this passage" lists the commentaries and sermons on the verses.
+    - **Person and place pages (2026-12-10):** `person:<id>` and `place:<id>` in the side panel
+      (`PersonView.tsx`, `PlaceView.tsx`, shared parts in `NamePage.tsx`), from
+      `/api/person/{id}/page` and `/api/place/{id}/page` (`st.index.people.page`,
+      `st.index.places.page`; `st person|place ID --page` prints the same). No model calls: the
+      dictionaries' entries (Hitchcock's meaning of the name apart, labelled 1869), a small
+      `FamilyView` and `MapView`, the places or people named in the same verses (labelled as such,
+      not a claim they were there), the verses by book with runs joined (the first 30 quoted in the
+      reader's Bible; God, Jesus and the Holy Spirit only counted), and "Ask Theo about…". They open
+      from `#person:`/`#place:` links in answers (study/CLAUDE.md), the family tree's "Open page",
+      a map's place details ("Open the place page"), the reader's per-chapter "People and places"
+      (`/api/chapter-names`) and the pages' own search for people and places together (`/api/names`).
+    - **Timelines (2026-12-10):** a ```` ```timeline ```` block in an answer (`timelineSpec.ts`:
+      `events:`, `periods:`, `range:`, `passage:`, `title:`) is drawn small in the answer and full
+      in the side panel (`timeline:<block>`) by `TimelineView.tsx`, an SVG: a year scale with BC and
+      AD and no year 0, periods as labelled bands, events in lanes packed so labels don't collide
+      (`packLanes`; the higher `weight` keep their labels as it zooms out), a span as a bar, a
+      disputed date as a hatched band with a tick per proposal, biblical events as circles and
+      church history as diamonds. In the panel: drag, wheel, pinch, + and −, arrow keys and Enter,
+      a search for any event, and the chosen event's details (`/api/event/{id}`: date and
+      proposals, verses as `read:` links, people, places with a small `MapView`, and for church
+      history its sources in the library, or "Not in the library"). Data: `/api/events`
+      (`st.index.events`: Theographic's events and data/timeline.yaml). Person and place pages list
+      their events, with "Show on a timeline". No model calls.
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
       is written until it's clicked; then `theo/scripture/summaries.py` gathers the chapter's commentary
       sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to

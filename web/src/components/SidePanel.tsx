@@ -6,16 +6,20 @@ import { WorkSearch } from "./LibrarySearch";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
 import { ExplainView, SummaryView } from "./SummaryView";
+import PersonView from "./PersonView";
+import PlaceView from "./PlaceView";
 import type { ChatPrefs } from "../settings";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
+const TimelineView = lazy(() => import("./TimelineView"));
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
- *  chapter, and a commentary on the Bible passage. An empty section isn't shown. Opening
- *  something fills its own section and opens it; the others collapse to their headers, except
- *  that the Bible stays open beside a commentary on it, a map or a family tree. */
-type Slot = "passage" | "bible" | "commentary" | "map" | "family";
+ *  chapter, a commentary on the Bible passage, a map, a family tree, a timeline, and a person's
+ *  or a place's page. An empty section isn't shown. Opening something fills its own section and opens
+ *  it; the others collapse to their headers, except that the Bible stays open beside a
+ *  commentary on it, a map, a family tree, a timeline or a page. */
+type Slot = "passage" | "bible" | "commentary" | "map" | "family" | "timeline" | "person" | "place";
 
 export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
 
@@ -25,14 +29,22 @@ export const EMPTY_PANEL: PanelState = {
   commentary: null,
   map: null,
   family: null,
-  open: { passage: false, bible: false, commentary: false, map: false, family: false },
+  timeline: null,
+  person: null,
+  place: null,
+  open: { passage: false, bible: false, commentary: false, map: false, family: false, timeline: false, person: false, place: false },
 };
+
+/** Whether the panel has anything to show. */
+export const panelHasContent = (p: PanelState) => SLOTS.some((s) => p[s]);
+const SLOTS: Slot[] = ["person", "place", "timeline", "family", "map", "commentary", "bible", "passage"];
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
  *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
- *  or a node ID (a passage). */
+ *  "timeline:<block>" (a ```timeline block, or a passage: the events it covers),
+ *  "person:<id>" and "place:<id>" (their pages), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   // only `slot` open, and the Bible too if it was open and `keepBible`
   const only = (slot: Slot, keepBible = true) => ({
@@ -46,6 +58,9 @@ export function openInPanel(p: PanelState, target: string): PanelState {
     return { ...p, commentary: target, open: only("commentary") };
   if (target.startsWith("map:")) return { ...p, map: target.slice(4), open: only("map") };
   if (target.startsWith("family:")) return { ...p, family: target.slice(7), open: only("family") };
+  if (target.startsWith("timeline:")) return { ...p, timeline: target.slice(9), open: only("timeline") };
+  if (target.startsWith("person:")) return { ...p, person: target.slice(7), open: only("person") };
+  if (target.startsWith("place:")) return { ...p, place: target.slice(6), open: only("place") };
   return { ...p, passage: target, open: only("passage", false) };
 }
 
@@ -56,6 +71,7 @@ export function SidePanel({
   prefs,
   busy,
   onAskDeep,
+  onAsk,
   resizer,
 }: {
   state: PanelState;
@@ -64,6 +80,8 @@ export function SidePanel({
   prefs: ChatPrefs; // for quick explanations, written for the reader
   busy: boolean;
   onAskDeep: (ref: string, question: string) => void;
+  /** Ask Theo a question in the chat (a person's or place's page). */
+  onAsk: (question: string) => void;
   /** The drag handle on the panel's left edge (desktop only). */
   resizer?: ReactNode;
 }) {
@@ -73,15 +91,17 @@ export function SidePanel({
     commentary: "",
     map: "",
     family: "",
+    timeline: "",
+    person: "",
+    place: "",
   });
   const setTitle = (slot: Slot) => (t: string) => setTitles((x) => (x[slot] === t ? x : { ...x, [slot]: t }));
   const toggle = (slot: Slot) => onChange({ ...state, open: { ...state.open, [slot]: !state.open[slot] } });
   // Emptying a section opens another if none is open, so the panel never shows only closed headers.
   const clear = (slot: Slot) => {
     const next: PanelState = { ...state, [slot]: null, open: { ...state.open, [slot]: false } };
-    const slots: Slot[] = ["family", "map", "commentary", "bible", "passage"];
-    if (!slots.some((s) => next[s] && next.open[s])) {
-      const reopen = slots.find((s) => next[s]);
+    if (!SLOTS.some((s) => next[s] && next.open[s])) {
+      const reopen = SLOTS.find((s) => next[s]);
       if (reopen) next.open = { ...next.open, [reopen]: true };
     }
     onChange(next);
@@ -153,6 +173,23 @@ export function SidePanel({
         <Suspense fallback={<p className="muted panel-body">Loading the family tree…</p>}>
           <FamilyView source={state.family ?? ""} onOpen={onOpen} onTitle={setTitle("family")} />
         </Suspense>,
+      )}
+      {section(
+        "timeline",
+        "Timeline",
+        <Suspense fallback={<p className="muted panel-body">Loading the timeline…</p>}>
+          <TimelineView source={state.timeline ?? ""} onOpen={onOpen} onTitle={setTitle("timeline")} />
+        </Suspense>,
+      )}
+      {section(
+        "person",
+        "Person",
+        <PersonView id={state.person ?? ""} onOpen={onOpen} onTitle={setTitle("person")} onAsk={onAsk} busy={busy} />,
+      )}
+      {section(
+        "place",
+        "Place",
+        <PlaceView id={state.place ?? ""} onOpen={onOpen} onTitle={setTitle("place")} onAsk={onAsk} busy={busy} />,
       )}
     </aside>
   );

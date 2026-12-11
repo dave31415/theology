@@ -21,6 +21,14 @@ exit status: 0
 - **henry_nt** — Matthew Henry, *Commentary on the Whole Bible, vol. 6: Acts to Revelation* (1714); English Presbyterian (Nonconformist)
   Print pages from CCEL page breaks.  [reformed,puritan,presbyterian]
 
+## reference
+- **smith_dict** — William Smith, *Smith's Bible Dictionary* (1863); Anglican
+  This CCEL edition has no page numbers; cite by entry.  [19th-century]
+- **hitchcock** — Roswell D. Hitchcock, *Bible Names Dictionary* (1869); American Presbyterian
+  This CCEL edition has no page numbers; cite by division.  [19th-century]
+- **easton** — M. G. Easton, *Illustrated Bible Dictionary* (1897); Scottish Presbyterian
+  This CCEL edition has no page numbers; cite by division.  [19th-century]
+
 ## sermons
 - **spurgeon_mtp** — C. H. Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit* (1855); Reformed Baptist
   Pages are pages of each sermon's spurgeongems.org PDF (lightly edited text: spelling, punctuation, deity pronouns); the printed volume pagination isn't carried. Cite by volume and sermon number.  [reformed-baptist,baptist,19th-century]

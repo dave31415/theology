@@ -1,6 +1,6 @@
 $ st person Abraham
 exit status: 0
-# `abraham_58` Abraham (also Abram), 50 verses
+# `abraham_58` Abraham (also Abram), 51 verses
 
 Parents:
 - `terah_2841` Terah — both named in Genesis 11:26; Genesis 11:27; Genesis 11:28–29; Genesis 11:31

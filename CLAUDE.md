@@ -70,7 +70,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool (its commands are in `src/st/cli/`, one module per group): `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people` and `person`. Run `uv run st --help`. `st server` is the lookup
+  `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people`, `person`, `events` and `event`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
   Environment variables are read in two places only, `src/st/settings.py` and `src/theo/settings.py`
@@ -103,6 +103,13 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   trees appear in answers when the agent writes a ```` ```family ```` block naming the person at
   the centre (`study/CLAUDE.md`; `web/src/familySpec.ts`): a family explorer, small in the answer
   and full in the side panel (`web/src/components/FamilyView.tsx`). Credit Theographic on every tree.
+- Timelines: Theographic's events (`texts/people/Theographic_Events.json`, dated by Ussher's and
+  Jones's chronology) and `data/timeline.yaml` (disputed dates with their proposals, periods, and
+  the hand-written church-history events, each citing node IDs in the library) go into the `events`
+  tables during `st index` (`src/st/index/events.py`, which checks every ID and source node); `st
+  events` and `st event` look them up. The agent writes a ```` ```timeline ```` block of event
+  IDs (`study/CLAUDE.md`; `web/src/timelineSpec.ts`), drawn small in the answer and full in the
+  side panel (`web/src/components/TimelineView.tsx`). Credit Theographic on every timeline.
 - `study/` is study mode, the chat interface (`cd study && claude`).
 - `src/theo/` and `web/` are Theo, the web front end (see `FRONTEND.md`). `src/theo/` is a FastAPI
   backend (endpoints in `src/theo/routes/`) that runs each chat as study mode through the Claude Agent SDK. Its packages:

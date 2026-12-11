@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import people, places
+from st.index import events, people, places
 from st.index import query as Q
 from st.index.scripture import chapter, outline
 from st.render import node_markdown
@@ -181,6 +181,153 @@ def place(place_id: str, user: User = Depends(current_user), index_db: IndexDb =
     p["refs"] = [places.ref_text(*r) for r in p["refs"]]
     p["credit"] = places.CREDIT
     return p
+
+
+def _bible(version: str) -> str:
+    if version not in {v for v, *_ in versions()}:
+        raise HTTPException(400, f"Unknown Bible: {version}")
+    return version
+
+
+@router.get("/api/person/{person_id}/page")
+def person_page(person_id: str, version: str = "kjv", user: User = Depends(current_user),
+                index_db: IndexDb = Depends(app_index_db)):
+    """A person's page (st.index.people.page): who they are, their dictionary entries, whether
+    they have family, the places named alongside them and their verses, quoted from `version`."""
+    version = _bible(version)
+    try:
+        db = index_db.connect(hidden_for(user))
+        p = people.resolve(db, person_id)
+        page = people.page(db, p["id"], version) if p else None
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        page = None                                # an index built before the people tables
+    if not page:
+        raise HTTPException(404, f"No person {person_id!r}")
+    page["events"] = events.of_person(db, page["id"])
+    page["events_credit"] = events.CREDIT
+    return page
+
+
+@router.get("/api/place/{place_id}/page")
+def place_page(place_id: str, version: str = "kjv", user: User = Depends(current_user),
+               index_db: IndexDb = Depends(app_index_db)):
+    """A place's page (st.index.places.page): where it is thought to be, its dictionary entries,
+    the people named in the same verses and its verses, quoted from `version`."""
+    version = _bible(version)
+    try:
+        db = index_db.connect(hidden_for(user))
+        found, _ = places.by_ids(db, [place_id])          # an ID, or a name
+        page = places.page(db, found[0]["id"], version) if found else None
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        page = None
+    if not page:
+        raise HTTPException(404, f"No place {place_id!r}")
+    page["people_credit"] = people.CREDIT
+    page["events"] = events.of_place(db, page["id"])
+    page["events_credit"] = events.CREDIT
+    return page
+
+
+@router.get("/api/events")
+def events_for(ids: str = "", periods: str = "", ref: str = "", q: str = "", kind: str = "",
+               from_: int | None = Query(None, alias="from"), to: int | None = None,
+               index_db: IndexDb = Depends(app_index_db)):
+    """The events for a timeline in an answer (st.index.events): those with the given IDs
+    (comma-separated, in that order), those a passage covers, those between the years `from` and
+    `to` (negative for BC), or those a search `q` finds (a title, a person or a place); and the
+    periods named (or, without any, those the events begin in). `missing` lists the IDs not found."""
+    want = [i.strip() for i in ids.split(",") if i.strip()]
+    spans = [i.strip() for i in periods.split(",") if i.strip()]
+    if not (want or spans or ref.strip() or q.strip() or (from_ is not None and to is not None)):
+        raise HTTPException(400, "Give ids, periods, ref, q, or from and to")
+    if kind and kind not in events.KINDS:
+        raise HTTPException(400, f"Unknown kind: {kind}")
+    try:
+        refs = parse(ref) if ref.strip() else []
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = index_db.connect()
+        if not events.has_events(db):
+            raise sqlite3.OperationalError("no events table")
+        found, missing = events.by_ids(db, want)
+        if refs:
+            found += events.for_refs(db, refs, kind or None)
+        if from_ is not None and to is not None:
+            found += events.in_range(db, min(from_, to), max(from_, to), kind or None)
+        if q.strip():
+            found += events.lookup(db, q, kind or None)[1][:40]
+        named, missing_spans = events.by_ids(db, spans)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return {"events": [], "periods": [], "missing": want + spans, "chronology": events.CHRONOLOGY,
+                "credits": [events.CREDIT]}         # an index built before the events tables
+    return events.timeline(db, found, named, missing + missing_spans)
+
+
+@router.get("/api/event/{event_id}")
+def event(event_id: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """One event in full (st.index.events.detail): its date and the proposals where scholars
+    differ, its verses, people, places and, for church history, its sources in the library (those
+    in works this reader doesn't see left out)."""
+    try:
+        db = index_db.connect(hidden_for(user))
+        found, _ = events.by_ids(db, [event_id]) if events.has_events(db) else ([], [])
+        e = events.detail(db, found[0]["id"]) if found else None
+    except NotReady as err:
+        raise HTTPException(503, str(err))
+    if not e:
+        raise HTTPException(404, f"No event {event_id!r}")
+    e["credit"] = events.CHURCH_CREDIT if e["kind"] == "church" else events.CREDIT
+    e["chronology"] = events.CHRONOLOGY if e["kind"] == "bible" else None
+    return e
+
+
+@router.get("/api/chapter-names")
+def chapter_names(ref: str, index_db: IndexDb = Depends(app_index_db)):
+    """Everyone and everywhere a passage names, in the order they first appear, for the Bible
+    reader's People and places."""
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = index_db.connect()
+        who = people.in_passage(db, refs)
+        where = places.for_refs(db, refs)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        who, where = [], []
+    return {
+        "people": [{"id": p["id"], "title": p["title"], "verses": p["verses"], "here": len(p["here"])} for p in who],
+        "places": [{"id": p["id"], "name": p["name"], "kind": p["kind"], "located": p["lon"] is not None,
+                    "here": len(p["here"])} for p in where],
+        "credits": [people.CREDIT, places.CREDIT],
+    }
+
+
+@router.get("/api/names")
+def names_search(q: str = "", index_db: IndexDb = Depends(app_index_db)):
+    """People and places whose names match, for the side panel's search: each with its kind."""
+    if not q.strip():
+        raise HTTPException(400, "Give q")
+    try:
+        db = index_db.connect()
+        who = people.search(db, q.strip(), 8)
+        where = places.search(db, q.strip(), 6)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        who, where = [], []
+    return {"names": [{"kind": "person", "id": p["id"], "name": p["title"], "verses": p["verses"]} for p in who]
+            + [{"kind": "place", "id": p["id"], "name": p["name"], "verses": p["verses"], "what": p["kind"]}
+               for p in where]}
 
 
 def _coverage(book_ords: list[int]) -> str:

@@ -5,3 +5,9 @@ exit status: 0
 - `hodge.vol3.part3.ch17.s2` (§, 120w) — Hodge, ST III Pt III ch. XVII § 2, p. 118
   Volume III › Part III. Soteriology (continued) › Chapter XVII. Justification › § 2. Justification is a Forensic Act
   > By this the Reformers intended, in the first place, to deny the Romish doctrine of subjective «justification». That «is», that «justification» consists in an …
+- `hodge.vol1.intro.ch1.s1` (§, 120w) — Hodge, ST I "Introduction" ch. I § 1, p. 1
+  Volume I › Introduction › Chapter I. On Method › § 1. Theology a Science
+  > … Science «is» more than knowledge. Knowledge «is» the persuasion of «what» «is» true on adequate evidence. But the facts of astronomy, chemistry, or history …
+- `hodge.vol2.part2.ch8.s6` (§, 120w) — Hodge, ST II Pt II ch. VIII § 6, p. 164
+  Volume II › Part II. Anthropology › Chapter VIII. Sin › § 6. Doctrine of the Church of Rome
+  > This «is» a point very difficult to decide. Romanists themselves are as much at variance as to «what» their Church teaches concerning original sin …

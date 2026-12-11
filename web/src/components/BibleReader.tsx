@@ -5,7 +5,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { useMe } from "./Auth";
-import { OnThisPassage, versesOf, type Chapter } from "./BibleView";
+import { ChapterNames, OnThisPassage, versesOf, type Chapter } from "./BibleView";
 import { explainTarget } from "./SummaryView";
 import {
   BOOK_GROUPS,
@@ -57,6 +57,14 @@ export function BibleReader({
   const asked = useRef(0);
   const [picked, setPicked] = useState<Record<string, Picked>>({});
   const [notes, setNotes] = useState<Set<string>>(new Set()); // chapters showing their commentary list
+  const [names, setNames] = useState<Set<string>>(new Set()); // chapters showing their people and places
+  const flip = (set: (f: (s: Set<string>) => Set<string>) => void, ck: string) =>
+    set((s) => {
+      const t = new Set(s);
+      if (t.has(ck)) t.delete(ck);
+      else t.add(ck);
+      return t;
+    });
   const [question, setQuestion] = useState("");
   const [copied, setCopied] = useState(false);
   // What a typed entry was taken to mean, when it was corrected or found from a description
@@ -382,27 +390,21 @@ export function BibleReader({
         {chapters.map((c) => {
           const ck = `${c.book} ${c.chapter}`;
           const open = notes.has(ck);
+          const named = names.has(ck);
           return (
             <article key={ck} className="reader-chapter">
               {c.chapter === 1 && <div className="reader-book">{c.book}</div>}
               <h2 className="reader-ch-title">
                 {c.book} {c.chapter}
-                <button
-                  className="link-btn small reader-notes"
-                  aria-expanded={open}
-                  onClick={() =>
-                    setNotes((s) => {
-                      const t = new Set(s);
-                      if (open) t.delete(ck);
-                      else t.add(ck);
-                      return t;
-                    })
-                  }
-                >
+                <button className="link-btn small reader-notes" aria-expanded={open} onClick={() => flip(setNotes, ck)}>
                   {open ? "Hide commentary and sermons" : "Commentary and sermons"}
+                </button>
+                <button className="link-btn small reader-names" aria-expanded={named} onClick={() => flip(setNames, ck)}>
+                  {named ? "Hide people and places" : "People and places"}
                 </button>
               </h2>
               {open && <OnThisPassage passage={ck} onOpen={onOpen} />}
+              {named && <ChapterNames passage={ck} onOpen={onOpen} />}
               <div className="verses">
                 {versesOf(c).map((v) => {
                   const key = verseKey(c.book, c.chapter, v.n);

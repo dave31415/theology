@@ -811,3 +811,155 @@ export function printChoice(location: { pathname: string; search: string }): Exp
     whole: q.get("whole") === "true",
   };
 }
+
+// ---- Events, for timelines (st.index.events: Theographic's, and Theo's church history) ----
+
+/** A date where scholars differ: one proposal and who holds it. */
+export interface Proposal {
+  year: number; // negative for BC, no year 0
+  label: string; // "early date"
+  basis: string; // "1 Kings 6:1 (…)"
+  about: boolean;
+}
+
+export interface TimelineEvent {
+  id: string; // "exodus-from-egypt"
+  title: string;
+  kind: "bible" | "church" | "period";
+  year: number | null; // negative for BC; null: undated
+  end_year: number | null; // null for a point
+  about: boolean; // "c."
+  lo: number | null; // the range of the proposals (= year, end_year when none)
+  hi: number | null;
+  proposals: Proposal[];
+  weight: number; // 1 minor … 3 major
+  seq: number; // order
+  date: string; // "c. 1491 BC"
+  period_of?: string; // a period: "bible" or "church"
+}
+
+export interface TimelineData {
+  events: TimelineEvent[];
+  periods: TimelineEvent[];
+  missing: string[];
+  chronology: string; // which chronology the biblical dates follow
+  credits: string[];
+}
+
+/** The events for a timeline: by ID, by passage, by years or by a search; and the periods. */
+export async function getEvents(want: { ids?: string[]; periods?: string[]; ref?: string; q?: string; from?: number; to?: number }): Promise<TimelineData> {
+  const q = new URLSearchParams();
+  if (want.ids?.length) q.set("ids", want.ids.join(","));
+  if (want.periods?.length) q.set("periods", want.periods.join(","));
+  if (want.ref) q.set("ref", want.ref);
+  if (want.q) q.set("q", want.q);
+  if (want.from !== undefined && want.to !== undefined) {
+    q.set("from", String(want.from));
+    q.set("to", String(want.to));
+  }
+  return json(await fetch(`/api/events?${q}`));
+}
+
+export interface EventDetail extends TimelineEvent {
+  note: string | null;
+  verses: { book: string; refs: string[]; count: number }[];
+  verse_count: number;
+  passage: string; // the first run of verses, to open
+  people: { id: string; title: string }[];
+  places: { id: string; name: string; kind: string; lon: number | null; lat: number | null; certainty: string }[];
+  sources: { id: string; cite: string }[] | null; // church history: null when not cited at all
+  credit: string;
+  chronology: string | null;
+}
+
+export async function getEvent(id: string): Promise<EventDetail> {
+  return json(await fetch(`/api/event/${encodeURIComponent(id)}`));
+}
+
+// ---- Person and place pages (st.index.people.page, st.index.places.page) ----
+
+/** A page's Verses: every verse grouped by book ("13:1–3"), and the first few in full. Not
+ *  `listed` for God, Jesus and the Holy Spirit: only the count and span. */
+export interface VerseList {
+  count: number;
+  span: string; // "Acts 4 – Colossians 4"
+  listed: boolean;
+  groups: { book: string; refs: string[]; count: number }[];
+  shown: { ref: string; book: string; text: string }[];
+}
+
+export interface DictionaryEntry {
+  id: string; // a node ID, opened in the side panel
+  work_id: string;
+  name: string; // "Easton"
+  title: string;
+}
+
+/** Hitchcock's meaning of the name (1869). */
+export interface NameMeaning {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface PersonPage {
+  id: string;
+  name: string;
+  title: string;
+  aka: string[];
+  gender: string;
+  verses: number;
+  divine: boolean;
+  namesakes: number; // others who go by the name: a dictionary entry may be about one of them
+  dictionary: DictionaryEntry[];
+  meanings: NameMeaning[];
+  family: boolean;
+  places: (Omit<MapPlace, "here"> & { together: number })[];
+  verse_list: VerseList;
+  events: TimelineEvent[];
+  credit: string;
+  places_credit: string;
+  events_credit: string;
+}
+
+export interface PlacePage extends Omit<PlaceDetail, "refs" | "dictionary"> {
+  dictionary: DictionaryEntry[];
+  meanings: NameMeaning[];
+  people: { id: string; title: string; verses: number; together: number }[];
+  verse_list: VerseList;
+  events: TimelineEvent[];
+  people_credit: string;
+  events_credit: string;
+}
+
+export async function getPersonPage(id: string, version: string): Promise<PersonPage> {
+  return json(await fetch(`/api/person/${encodeURIComponent(id)}/page?${new URLSearchParams({ version })}`));
+}
+
+export async function getPlacePage(id: string, version: string): Promise<PlacePage> {
+  return json(await fetch(`/api/place/${encodeURIComponent(id)}/page?${new URLSearchParams({ version })}`));
+}
+
+/** Everyone and everywhere a chapter names, for the reader's People and places. */
+export interface ChapterNames {
+  people: { id: string; title: string; verses: number; here: number }[];
+  places: { id: string; name: string; kind: string; located: boolean; here: number }[];
+  credits: string[];
+}
+
+export async function getChapterNames(ref: string): Promise<ChapterNames> {
+  return json(await fetch(`/api/chapter-names?${new URLSearchParams({ ref })}`));
+}
+
+/** A person or a place found by name, for the side panel's search. */
+export interface FoundName {
+  kind: "person" | "place";
+  id: string;
+  name: string;
+  verses: number;
+  what?: string; // a place's kind
+}
+
+export async function searchNames(q: string): Promise<FoundName[]> {
+  return (await json<{ names: FoundName[] }>(await fetch(`/api/names?${new URLSearchParams({ q })}`))).names;
+}

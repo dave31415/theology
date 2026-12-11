@@ -1,0 +1,641 @@
+# Timelines (st.index.events): everything we add to or change in Theographic's events, written by
+# hand, like data/genealogy.yaml for its family links.
+#
+# Theographic dates its events by one chronology, Ussher's as revised by Floyd Nolen Jones
+# (creation in 4004 BC, the Exodus in 1491 BC, Solomon's death in 975 BC). That is one chronology
+# among several; where scholars date an event differently it is listed under `disputed`.
+#
+# Dates: integer years, negative for BC (no year 0: -1 is 1 BC). `about: true` prints "c.".
+# `weight`: 1 minor … 3 major, which labels survive zooming out (Theographic's events are 2 if they
+# stand alone and 1 if they are a birth, a death, a lifetime or part of another event, unless
+# `weights` says otherwise).
+# Every ID named here must exist (st index stops if one doesn't); so must every source node in a
+# work the index holds. People are Theographic's IDs (st person), places OpenBible's (st place).
+
+# Theographic's events that matter most: their labels stay when the timeline is zoomed out.
+weights:
+  creation-of-all-things: 3
+  the-fall: 3
+  the-great-flood: 3
+  tower-of-babel: 3
+  abraham-enters-canaan: 3
+  abrahamic-covenant: 3
+  birth-of-isaac: 2
+  sodom-destroyed: 2
+  joseph-sold-to-egypt: 3
+  exodus-from-egypt: 3
+  ten-commandments-given: 3
+  crossing-the-jordan-into-canaan: 3
+  reign-of-saul: 3
+  david-kills-goliath: 2
+  reign-of-david: 3
+  reign-of-solomon: 3
+  construction-of-solomons-temple: 3
+  fall-of-jerusalem: 3
+  cyrus-decrees-the-rebuilding-of-the-temple: 3
+  second-temple-dedicated: 3
+  nehemiah-rebuilds-the-wall-of-jerusalem: 3
+  birth-of-jesus: 3
+  john-baptizes-jesus: 3
+  sermon-on-the-mount: 3
+  the-transfiguration: 3
+  triumphal-entry: 2
+  the-last-supper: 3
+  crucifixion-and-burial: 3
+  resurrection-and-ascension: 3
+  the-holy-spirit-comes: 3
+  saul-is-converted: 3
+  jerusalem-council: 3
+  first-missionary-journey: 3
+  paul-arrives-at-rome: 3
+
+# Events dated differently by different scholars: drawn as a band from the earliest proposal to
+# the latest, with each proposal listed and who holds it.
+disputed:
+  creation-of-all-things:
+    proposals:
+    - {year: -4004, label: "Ussher's date", basis: "the Hebrew genealogies of Gen. 5 and 11 read as complete, without gaps (this chronology)"}
+    - {year: -5500, label: Septuagint chronology, about: true, basis: "the longer ages in the Greek text of Gen. 5 and 11, followed by many of the Fathers"}
+    note: "Many who hold that the genealogies have gaps (Hodge, Warfield) give no date at all."
+  abraham-enters-canaan:
+    proposals:
+    - {year: -1921, label: "Ussher and Jones", basis: "this chronology"}
+    - {year: -2091, label: early-Exodus chronology, about: true, basis: "counting back from an Exodus in 1446 BC with 430 years in Egypt (Exod. 12:40) and the patriarchs' ages"}
+  exodus-from-egypt:
+    proposals:
+    - {year: -1491, label: "Ussher and Jones", basis: "this chronology"}
+    - {year: -1446, label: early date, about: true, basis: "1 Kings 6:1 (480 years before Solomon's fourth year, 966 BC by Thiele's reckoning)"}
+    - {year: -1260, label: late date, about: true, basis: "Exod. 1:11 (the city of Rameses) and the archaeology of Canaan"}
+  construction-of-solomons-temple:
+    proposals:
+    - {year: -1012, label: "Ussher and Jones", basis: "this chronology"}
+    - {year: -966, label: "Thiele", basis: "the reigns of the kings fitted to Assyrian dates (Thiele, Mysterious Numbers of the Hebrew Kings)"}
+  death-of-solomon:
+    proposals:
+    - {year: -975, label: "Ussher and Jones", basis: "this chronology, adding up the reigns in Kings"}
+    - {year: -931, label: "Thiele", basis: "co-regencies and Assyrian synchronisms (Ahab at Qarqar, 853 BC)"}
+  kingdom-divided:
+    proposals:
+    - {year: -975, label: "Ussher and Jones", basis: "this chronology, adding up the reigns in Kings"}
+    - {year: -931, label: "Thiele", basis: "co-regencies and Assyrian synchronisms (Ahab at Qarqar, 853 BC)"}
+  fall-of-samaria:
+    proposals:
+    - {year: -721, label: "Ussher and Jones", basis: "this chronology"}
+    - {year: -722, label: "most historians", basis: "Assyrian records of Shalmaneser V and Sargon II"}
+  fall-of-jerusalem:
+    proposals:
+    - {year: -586, label: "most historians", basis: "Babylonian records; this chronology too"}
+    - {year: -587, label: "others", basis: "Zedekiah's years counted from a different new year (2 Kings 25:2)"}
+  ezra-leads-exiles-to-jerusalem:
+    proposals:
+    - {year: -467, label: "Ussher and Jones", basis: "Artaxerxes' reign counted from 473 BC (this chronology)"}
+    - {year: -458, label: "most historians", basis: "the seventh year of Artaxerxes I counted from 465 BC (Ezra 7:7)"}
+  birth-of-jesus:
+    proposals:
+    - {year: -6, label: earlier date, about: true, basis: "Herod's order to kill the boys two years old and under (Matt. 2:16)"}
+    - {year: -4, label: "this chronology", basis: "before Herod's death in 4 BC (Josephus)"}
+  crucifixion-and-burial:
+    proposals:
+    - {year: 30, label: "AD 30", basis: "this chronology: a ministry beginning in AD 26–27 (Luke 3:1, 23)"}
+    - {year: 33, label: "AD 33", basis: "a three-year ministry from Tiberius's fifteenth year counted from AD 14; Nisan 14 also fell on a Friday that year"}
+  jerusalem-council:
+    proposals:
+    - {year: 46, label: "this chronology", basis: "Theographic's dating of Acts"}
+    - {year: 49, label: "most scholars", basis: "Paul's fourteen years (Gal. 2:1) and Gallio in Corinth (Acts 18:12)"}
+
+# Biblical events Theographic lacks.
+bible:
+- id: kingdom-divided
+  title: The kingdom divided
+  year: -975
+  weight: 3
+  verses: ["1 Kings 12:1-20", "2 Chronicles 10"]
+  people: [rehoboam_2412, jeroboam_872]
+  places: [shechem]
+  note: "The ten northern tribes reject Rehoboam at Shechem and make Jeroboam king."
+- id: fall-of-samaria
+  title: Fall of Samaria
+  year: -721
+  weight: 3
+  verses: ["2 Kings 17:1-23", "2 Kings 18:9-12"]
+  people: [hoshea_1559, shalmaneser_2529]
+  places: [samaria-1]
+  note: "Assyria takes Samaria after a three-year siege and carries Israel into exile."
+
+# Periods: shaded bands behind the events. `event:` takes the dates from one of Theographic's.
+periods:
+- {id: patriarchs, title: The patriarchs, year: -1921, end: -1635, about: true}
+- {id: israel-in-egypt, title: Israel in Egypt, year: -1706, end: -1491, about: true}
+- {id: wilderness, title: The wilderness, event: wilderness-wanderings}
+- {id: judges, title: The judges, year: -1424, end: -1095, about: true}
+- {id: united-monarchy, title: The united kingdom, event: united-kingdom}
+- {id: divided-kingdom, title: The divided kingdom, year: -975, end: -721}
+- {id: judah-alone, title: Judah alone, year: -721, end: -586}
+- {id: the-exile, title: The exile, event: babylonian-captivity}
+- {id: the-return, title: The return from exile, event: return-from-exile}
+- {id: between-the-testaments, title: Between the Testaments, year: -440, end: -4, about: true}
+- {id: life-of-christ, title: The life of Christ, year: -4, end: 30}
+- {id: apostolic-age, title: The apostolic age, year: 30, end: 100, about: true}
+- {id: early-church, title: The early church, year: 100, end: 313, kind: church}
+- {id: imperial-church, title: The church of the councils, year: 313, end: 590, kind: church}
+- {id: middle-ages, title: The Middle Ages, year: 590, end: 1517, kind: church}
+- {id: reformation, title: The Reformation, year: 1517, end: 1648, kind: church}
+- {id: modern-church, title: After the Reformation, year: 1648, end: 1973, kind: church}
+
+# Church history: short and deliberate. Each event cites the passages in the library on it
+# (`sources`, node IDs); `sources: []` means the library has nothing on it ("not in the library").
+church:
+- id: fall-of-jerusalem-ad70
+  title: Jerusalem and the Temple destroyed
+  year: 70
+  weight: 3
+  places: [jerusalem]
+  sources: [josephus.x3.b6.ch4, npnf2_01.x3.b3.x5, npnf2_01.x3.b3.x7]
+  note: "Titus's army takes Jerusalem and burns the Temple, as Jesus foretold (Matt. 24:2)."
+- id: persecution-under-nero
+  title: Persecution under Nero
+  year: 64
+  about: true
+  weight: 2
+  places: [rome]
+  sources: [npnf2_01.x3.b2.x26]
+  note: "Nero blames the Christians for the fire of Rome; by tradition Peter and Paul die in Rome."
+- id: persecution-under-domitian
+  title: Persecution under Domitian
+  year: 95
+  about: true
+  weight: 1
+  places: [patmos]
+  sources: [npnf2_01.x3.b3.x17, npnf2_01.x3.b3.x18]
+  note: "By early tradition, John is banished to Patmos and writes the Revelation."
+- id: clement-to-corinthians
+  title: Clement of Rome writes to the Corinthians
+  year: 96
+  about: true
+  weight: 1
+  sources: [anf_01.x2.x2, npnf2_01.x3.b3.x16]
+  note: "The earliest Christian letter outside the New Testament."
+- id: martyrdom-of-ignatius
+  title: Martyrdom of Ignatius of Antioch
+  year: 107
+  about: true
+  weight: 1
+  sources: [anf_01.x5.x25, npnf2_01.x3.b3.x36]
+  note: "Taken to Rome to die in the arena, he writes seven letters to the churches on the way."
+- id: martyrdom-of-polycarp
+  title: Martyrdom of Polycarp
+  year: 155
+  about: true
+  weight: 2
+  places: [smyrna]
+  sources: [anf_01.x4.x4]
+  note: "The aged bishop of Smyrna, a disciple of John, is burned: \"Eighty and six years have I served him.\""
+- id: justin-martyr
+  title: Justin Martyr executed at Rome
+  year: 165
+  about: true
+  weight: 1
+  places: [rome]
+  sources: [anf_01.x8]
+  note: "The first great apologist, who defended the faith to the emperors."
+- id: irenaeus-against-heresies
+  title: Irenaeus writes Against Heresies
+  year: 180
+  about: true
+  weight: 2
+  sources: [anf_01.x9]
+  note: "The bishop of Lyons answers the Gnostics from Scripture and the apostles' teaching."
+- id: persecution-under-decius
+  title: Persecution under Decius
+  year: 250
+  weight: 1
+  sources: [npnf2_01.x3.b6.x39]
+  note: "The first empire-wide persecution: every citizen must sacrifice to the gods."
+- id: great-persecution
+  title: The Great Persecution under Diocletian
+  year: 303
+  end: 311
+  weight: 2
+  sources: [npnf2_01.x3.b8.x2, npnf2_01.x3.b8.x3]
+  note: "Churches destroyed, Scriptures burned and Christians killed across the empire."
+- id: milvian-bridge
+  title: Constantine wins at the Milvian Bridge
+  year: 312
+  weight: 2
+  places: [rome]
+  sources: [npnf2_01.x4.x6.b1.x28, npnf2_01.x4.x6.b1.x38]
+  note: "After his vision of the cross, Constantine defeats Maxentius and takes Rome."
+- id: edict-of-milan
+  title: Edict of Milan
+  year: 313
+  weight: 3
+  sources: [npnf2_01.x3.b10.x5]
+  note: "Constantine and Licinius give Christians freedom of worship and restore their property."
+- id: athanasius-on-the-incarnation
+  title: Athanasius writes On the Incarnation
+  year: 318
+  about: true
+  weight: 1
+  sources: [npnf2_04.x7]
+  note: "Why the Word became flesh: to restore the image of God and conquer death."
+- id: council-of-nicaea
+  title: Council of Nicaea
+  year: 325
+  weight: 3
+  sources: [npnf2_14.x7.x2, npnf2_14.x7.x3, schaff_creeds1.ch2.x3]
+  note: "The first ecumenical council condemns Arius: the Son is \"of one substance with the Father\"."
+- id: council-of-constantinople-381
+  title: First Council of Constantinople
+  year: 381
+  weight: 3
+  sources: [npnf2_14.x9.x2, creeds.nicene]
+  note: "Confirms Nicaea against the Arians, confesses the Holy Spirit's deity and completes the Nicene Creed."
+- id: conversion-of-augustine
+  title: Conversion of Augustine
+  year: 386
+  weight: 2
+  sources: [npnf1_01.x6.b8.x12]
+  note: "In a garden at Milan, Augustine hears \"Take up and read\" and reads Romans 13:13–14."
+- id: council-of-carthage-397
+  title: Council of Carthage lists the canon
+  year: 397
+  weight: 1
+  sources: [npnf2_14.x15]
+  note: "A North African council lists the books of Scripture read in the churches."
+- id: jerome-vulgate
+  title: Jerome completes the Vulgate
+  year: 405
+  about: true
+  weight: 1
+  sources: []
+  note: "Jerome's Latin Bible, translated from the Hebrew and Greek, becomes the Western church's Bible."
+- id: sack-of-rome
+  title: Alaric sacks Rome
+  year: 410
+  weight: 2
+  places: [rome]
+  sources: [npnf1_02.x4]
+  note: "The Goths take Rome; Augustine answers the pagans' blame with The City of God."
+- id: pelagian-controversy
+  title: The Pelagian controversy
+  year: 411
+  end: 418
+  weight: 2
+  sources: [npnf1_05.x5, npnf1_05.x14]
+  note: "Augustine against Pelagius on sin and grace; Pelagius condemned at Carthage in 418."
+- id: council-of-ephesus
+  title: Council of Ephesus
+  year: 431
+  weight: 2
+  places: [ephesus]
+  sources: [npnf2_14.x10.x2, npnf2_14.x10.x11]
+  note: "Condemns Nestorius: Christ is one person, and Mary is the mother of God (Theotokos)."
+- id: council-of-chalcedon
+  title: Council of Chalcedon
+  year: 451
+  weight: 3
+  sources: [npnf2_14.x11.x13, creeds.chalcedon, schaff_creeds1.ch2.x4]
+  note: "Christ is one person in two natures, \"without confusion, without change, without division, without separation\"."
+- id: council-of-orange
+  title: Second Council of Orange
+  year: 529
+  weight: 1
+  sources: [hodge.vol2.part2.ch8.s6]
+  note: "Upholds Augustine against semi-Pelagianism: even the beginning of faith is God's gift."
+- id: council-of-constantinople-553
+  title: Second Council of Constantinople
+  year: 553
+  weight: 1
+  sources: [npnf2_14.x12.x2]
+  note: "The fifth ecumenical council condemns the Three Chapters."
+- id: gregory-the-great
+  title: Gregory the Great becomes bishop of Rome
+  year: 590
+  weight: 2
+  places: [rome]
+  sources: [calvin_inst.b4.ch7]
+  note: "Pastor, missionary to England and the shaper of the medieval papacy."
+- id: council-of-constantinople-681
+  title: Third Council of Constantinople
+  year: 680
+  end: 681
+  weight: 1
+  sources: [npnf2_14.x13]
+  note: "Christ has two wills, divine and human, against the Monothelites."
+- id: second-council-of-nicaea
+  title: Second Council of Nicaea
+  year: 787
+  weight: 2
+  sources: [npnf2_14.x16]
+  note: "The seventh ecumenical council restores the veneration of images."
+- id: charlemagne-crowned
+  title: Charlemagne crowned emperor
+  year: 800
+  weight: 1
+  sources: []
+  note: "The pope crowns the Frankish king emperor in Rome on Christmas Day."
+- id: east-west-schism
+  title: The East–West Schism
+  year: 1054
+  weight: 3
+  sources: [npnf2_14.x9.x4]
+  note: "Rome and Constantinople excommunicate each other; the filioque is one of the causes."
+- id: anselm-cur-deus-homo
+  title: Anselm writes Cur Deus Homo
+  year: 1098
+  weight: 2
+  sources: [anselm.x6]
+  note: "Why God became man: the satisfaction owed for sin, which only the God-man could pay."
+- id: fourth-lateran-council
+  title: Fourth Lateran Council
+  year: 1215
+  weight: 1
+  sources: []
+  note: "Defines transubstantiation and requires yearly confession."
+- id: aquinas-summa
+  title: Aquinas writes the Summa Theologica
+  year: 1265
+  end: 1274
+  weight: 2
+  sources: [aquinas_summa.x2]
+  note: "The summit of medieval scholastic theology."
+- id: wycliffe-bible
+  title: Wycliffe's English Bible
+  year: 1382
+  about: true
+  weight: 1
+  sources: []
+  note: "Wycliffe and his followers translate the Latin Bible into English."
+- id: hus-burned
+  title: Jan Hus burned at Constance
+  year: 1415
+  weight: 2
+  sources: [schaff_creeds1.ch7.x5.x1]
+  note: "The Bohemian reformer is condemned by the Council of Constance and burned."
+- id: ninety-five-theses
+  title: Luther's Ninety-five Theses
+  year: 1517
+  weight: 3
+  sources: [schaff_creeds1.ch6.x1]
+  note: "Luther challenges the sale of indulgences at Wittenberg: the Reformation begins."
+- id: diet-of-worms
+  title: Luther at the Diet of Worms
+  year: 1521
+  weight: 2
+  sources: [schaff_creeds1.ch6.x2]
+  note: "Luther refuses to recant unless convinced by Scripture and plain reason."
+- id: zurich-reformation
+  title: Zwingli's Sixty-seven Conclusions
+  year: 1523
+  weight: 2
+  sources: [schaff_hcc8.x4.x3.x8, schaff_hcc8.x4.x3.x9]
+  note: "After a public disputation, Zurich takes the Reformed side."
+- id: first-anabaptists
+  title: The first Anabaptists
+  year: 1525
+  weight: 1
+  sources: [schaff_hcc8.x4.x3.x16, schaff_hcc8.x4.x3.x17]
+  note: "Zwingli's radical followers rebaptize one another in Zurich."
+- id: marburg-colloquy
+  title: Marburg Colloquy
+  year: 1529
+  weight: 1
+  sources: [schaff_hcc8.x4.x3.x18, schaff_creeds1.ch5.x3]
+  note: "Luther and Zwingli agree on fourteen articles but part over the Lord's Supper."
+- id: augsburg-confession
+  title: Augsburg Confession
+  year: 1530
+  weight: 3
+  sources: [schaff_creeds1.ch6.x2, melanchthon_apology.x2]
+  note: "Melanchthon's confession of the Lutheran faith, read before the emperor."
+- id: death-of-zwingli
+  title: Zwingli killed at Cappel
+  year: 1531
+  weight: 1
+  sources: [schaff_hcc8.x4.x5.x6]
+  note: "Zwingli dies with Zurich's army in the second war of Cappel."
+- id: act-of-supremacy
+  title: Henry VIII's Act of Supremacy
+  year: 1534
+  weight: 1
+  sources: [schaff_creeds1.ch7.n5.x1]
+  note: "The king is declared head of the Church of England, which breaks with Rome."
+- id: calvins-institutes
+  title: Calvin's Institutes first published
+  year: 1536
+  weight: 3
+  sources: [schaff_hcc8.x4.x9.x11, calvin_inst.x2]
+  note: "The first edition at Basel; the last and fullest, in 1559."
+- id: calvin-returns-to-geneva
+  title: Calvin's ministry in Geneva
+  year: 1541
+  end: 1564
+  weight: 2
+  sources: [schaff_hcc8.x4.x12.x3, schaff_hcc8.x4.x13]
+  note: "Recalled to Geneva, Calvin orders its church by the Ecclesiastical Ordinances."
+- id: council-of-trent
+  title: Council of Trent
+  year: 1545
+  end: 1563
+  weight: 2
+  sources: [schaff_creeds1.ch4.x3]
+  note: "Rome's answer to the Reformation: justification, Scripture and tradition, the sacraments."
+- id: execution-of-servetus
+  title: Servetus executed at Geneva
+  year: 1553
+  weight: 1
+  sources: [schaff_hcc8.x4.x16.x20]
+  note: "The anti-Trinitarian is burned with the approval of the Swiss churches."
+- id: scots-confession
+  title: Scots Confession
+  year: 1560
+  weight: 2
+  sources: [scots.1, schaff_creeds1.ch7.x7.x3]
+  note: "Knox and five others write the Reformed confession of Scotland."
+- id: belgic-confession
+  title: Belgic Confession
+  year: 1561
+  weight: 2
+  sources: [belgic.1, schaff_creeds1.ch7.x3.x3]
+  note: "Guido de Brès's confession for the persecuted Reformed churches of the Low Countries."
+- id: heidelberg-catechism
+  title: Heidelberg Catechism
+  year: 1563
+  weight: 2
+  sources: [hc.ld1, schaff_creeds1.ch7.n3.x2]
+  note: "Ursinus and Olevianus's catechism for the Palatinate: \"What is thy only comfort?\""
+- id: death-of-calvin
+  title: Death of Calvin
+  year: 1564
+  weight: 1
+  sources: [schaff_hcc8.x4.x18.x1]
+  note: "Calvin dies at Geneva; Beza succeeds him."
+- id: second-helvetic-confession
+  title: Second Helvetic Confession
+  year: 1566
+  weight: 1
+  sources: [helvetic2.1, schaff_creeds1.ch7.n1.x5]
+  note: "Bullinger's confession, received across the Reformed churches."
+- id: thirty-nine-articles
+  title: Thirty-Nine Articles
+  year: 1571
+  weight: 2
+  sources: [art39.1, schaff_creeds1.ch7.n5.x5]
+  note: "The Church of England's articles of religion, in their final form."
+- id: st-bartholomews-day
+  title: St Bartholomew's Day massacre
+  year: 1572
+  weight: 1
+  sources: [schaff_hcc8.x4.x4.x10]
+  note: "Thousands of French Protestants (Huguenots) killed in Paris and beyond."
+- id: formula-of-concord
+  title: Formula of Concord
+  year: 1577
+  weight: 1
+  sources: [schaff_creeds1.ch6.x6]
+  note: "Settles the disputes among Lutherans after Luther's death."
+- id: edict-of-nantes
+  title: Edict of Nantes
+  year: 1598
+  weight: 1
+  sources: [schaff_creeds1.ch7.x3.x1]
+  note: "Henry IV grants the Huguenots toleration (revoked in 1685)."
+- id: king-james-bible
+  title: King James Bible
+  year: 1611
+  weight: 2
+  sources: []
+  note: "The Authorized Version, the English Bible of the next three centuries."
+- id: synod-of-dort
+  title: Synod of Dort
+  year: 1618
+  end: 1619
+  weight: 3
+  sources: [dort.i, schaff_creeds1.ch7.x3.x4]
+  note: "Answers the Remonstrants (Arminians) with the Canons of Dort."
+- id: westminster-assembly
+  title: Westminster Assembly
+  year: 1643
+  end: 1653
+  weight: 3
+  sources: [schaff_creeds1.ch7.x8.x2, fog.s1, dpw.s1]
+  note: "Called by Parliament to reform the Church of England; writes the Westminster Standards."
+- id: solemn-league-and-covenant
+  title: Solemn League and Covenant
+  year: 1643
+  weight: 1
+  sources: [schaff_creeds1.ch7.x7.x4]
+  note: "Scotland and the English Parliament covenant to reform religion in the three kingdoms."
+- id: westminster-confession
+  title: Westminster Confession of Faith
+  year: 1646
+  weight: 3
+  sources: [wcf.1, schaff_creeds1.ch7.x8.x3]
+  note: "Completed by the Assembly; adopted by the Church of Scotland in 1647."
+- id: westminster-catechisms
+  title: Westminster Larger and Shorter Catechisms
+  year: 1647
+  weight: 2
+  sources: [wsc.q1, wlc.q1, schaff_creeds1.ch7.x8.x5]
+  note: "\"What is the chief end of man?\""
+- id: savoy-declaration
+  title: Savoy Declaration
+  year: 1658
+  weight: 1
+  sources: [savoy.1, schaff_creeds1.ch8.x3]
+  note: "The Congregationalists' revision of the Westminster Confession."
+- id: great-ejection
+  title: The Great Ejection
+  year: 1662
+  weight: 1
+  sources: [schaff_creeds1.ch7.x8.x1]
+  note: "About two thousand Puritan ministers are put out of the Church of England."
+- id: second-london-confession
+  title: Second London Baptist Confession
+  year: 1689
+  weight: 2
+  sources: [lbcf.1, schaff_creeds1.ch8.x6]
+  note: "The Particular Baptists' revision of the Westminster Confession, published openly in 1689."
+- id: presbytery-of-philadelphia
+  title: Presbytery of Philadelphia
+  year: 1706
+  weight: 2
+  sources: [schaff_creeds1.ch7.x8.x7]
+  note: "The first presbytery in America, led by Francis Makemie."
+- id: marrow-controversy
+  title: The Marrow controversy
+  year: 1718
+  end: 1722
+  weight: 1
+  sources: [fisher_marrow.pt1]
+  note: "The Church of Scotland condemns The Marrow of Modern Divinity; Boston and the Marrow men defend its free offer of the gospel."
+- id: adopting-act
+  title: The Adopting Act
+  year: 1729
+  weight: 2
+  sources: [schaff_creeds1.ch7.x8.x7]
+  note: "The Synod of Philadelphia adopts the Westminster Confession and Catechisms, allowing scruples over non-essential articles."
+- id: great-awakening
+  title: The Great Awakening
+  year: 1734
+  end: 1743
+  weight: 2
+  sources: [edwards_works1.x1.ch7, edwards_works1.x1.ch12]
+  note: "Revival under Edwards at Northampton and Whitefield's preaching across the colonies."
+- id: wesleys-conversion
+  title: John Wesley's conversion
+  year: 1738
+  weight: 1
+  sources: [schaff_creeds1.ch8.x10]
+  note: "Wesley's heart is \"strangely warmed\"; the Methodist revival follows."
+- id: old-side-new-side
+  title: The Old Side–New Side schism
+  year: 1741
+  end: 1758
+  weight: 1
+  sources: [schaff_creeds1.ch7.x8.x7]
+  note: "American Presbyterians divide over the revival and reunite in 1758."
+- id: first-general-assembly
+  title: First General Assembly (PCUSA)
+  year: 1789
+  weight: 2
+  sources: [schaff_creeds1.ch7.x8.x7]
+  note: "The American church revises the Confession on the civil magistrate (1788) and meets as a General Assembly."
+- id: old-school-new-school
+  title: The Old School–New School division
+  year: 1837
+  end: 1869
+  weight: 2
+  sources: [schaff_creeds1.ch7.x8.x7]
+  note: "The Presbyterian Church divides over the Plan of Union and New Haven theology; the Northern branches reunite in 1869."
+- id: southern-presbyterian-church
+  title: Southern Presbyterian Church formed
+  year: 1861
+  weight: 2
+  sources: []
+  note: "Southern presbyteries leave the Old School church and form what becomes the PCUS."
+- id: first-vatican-council
+  title: First Vatican Council
+  year: 1870
+  weight: 1
+  sources: [schaff_creeds1.ch4.x10, schaff_creeds1.ch4.x12]
+  note: "Defines papal infallibility."
+- id: hodges-systematic-theology
+  title: Hodge's Systematic Theology
+  year: 1871
+  end: 1873
+  weight: 1
+  sources: [hodge.vol1.intro.ch1.s1]
+  note: "Old Princeton's summary of Reformed theology."
+- id: orthodox-presbyterian-church
+  title: Orthodox Presbyterian Church founded
+  year: 1936
+  weight: 1
+  sources: []
+  note: "Machen and others leave the PCUSA over modernism."
+- id: pca-founded
+  title: Presbyterian Church in America founded
+  year: 1973
+  weight: 3
+  sources: []
+  note: "Conservative congregations leave the PCUS to form a church faithful to the Westminster Standards."
