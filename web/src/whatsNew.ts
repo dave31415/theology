@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-10",
     items: [
+      "Compare the confessions: open a section of the Westminster Confession and choose Compare to see it beside the original 1647 text, the Savoy Declaration and the 1689 Baptist Confession, word by word, with notes on what changed and why it matters. The catechisms can be compared with their 1647 text too.",
       "In the Bible reader, the commentary list now starts with the confessions and catechisms that use the verses you're reading as a proof text, showing the very words each one supports. Choose one to open it with those words marked.",
       "Reading the Westminster Confession or another confession or catechism, tap a footnote to see its proof texts, quoted in your Bible; Show all proof texts opens every one.",
       "Family trees in answers: ask Theo for someone's family (\"Show me Abraham's family tree\") and the answer includes one you can explore. Choose anyone to see their parents, wives or husbands, children (grouped by their mother) and brothers and sisters, and keep going from there; Back retraces your steps. The ⓘ beside each person shows where Scripture says so, and notes where a link is disputed or inferred, such as Joseph's father in Matthew and Luke. In the larger family tree beside the conversation you can also search for anyone in the Bible.",

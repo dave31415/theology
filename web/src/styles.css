@@ -874,3 +874,28 @@ body.resizing { cursor: col-resize; user-select: none; }
 .proof-verses .omitted { color: var(--muted); }
 .proof-clause { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; border-radius: 2px; }
 .proofs-toggle { display: block; margin: 0 0 8px; }
+
+/* The confession harmony (HarmonyView.tsx): struck = only in the Westminster text, underlined =
+   only in the other */
+.harmony-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-family: var(--sans); margin-bottom: 10px; }
+.harmony-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.harmony-seg button { font: 0.8125rem var(--sans); padding: 3px 10px; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
+.harmony-seg button + button { border-left: 1px solid var(--border); }
+.harmony-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.harmony-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font: 600 0.9375rem var(--sans); margin: 14px 0 4px; }
+.harmony-text { font-family: var(--serif); line-height: 1.6; margin: 0 0 6px; }
+.harmony-text del { color: var(--error); text-decoration-thickness: 1px; }
+.harmony-text ins { color: var(--link); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px;
+  background: color-mix(in srgb, var(--link) 10%, transparent); }
+.harmony-other { border-top: 1px solid var(--border); }
+.harmony-label { font: 500 0.6875rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px;
+  background: var(--surface-2); color: var(--muted); }
+.harmony-label.same { color: var(--muted); }
+.harmony-label.wording { color: var(--link); }
+.harmony-label.changed { color: var(--accent-text); background: var(--accent); }
+.harmony-label.absent { font-style: italic; }
+.harmony-note { font-size: 0.875rem; background: var(--surface-2); border-radius: 6px; padding: 6px 10px; margin: 10px 0 0; }
+.harmony-key { margin-top: 12px; }
+.harmony-overview { width: 100%; border-collapse: collapse; font: 0.8125rem var(--sans); }
+.harmony-overview th, .harmony-overview td { text-align: left; padding: 2px 6px 2px 0; }
+.harmony-overview .harmony-chapter { padding-top: 10px; font-weight: 600; border-bottom: 1px solid var(--border); }

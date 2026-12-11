@@ -7,6 +7,8 @@ import { ExplainView, SummaryView } from "./SummaryView";
 import { BibleContext, type ChatPrefs } from "../settings";
 import { labelKey, markUnmarked, parseTarget } from "../proofs";
 import { useProofs, type FootnoteView } from "./ProofTexts";
+import { HarmonyView } from "./HarmonyView";
+import { comparable, compareLabel, harmonyTarget } from "../harmony";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
@@ -32,7 +34,8 @@ export const EMPTY_PANEL: PanelState = {
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
  *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
- *  or a node ID (a passage). */
+ *  "harmony:<node ID>[?with=…]" (a confession's section beside the others, in the passage
+ *  section), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   // only `slot` open, and the Bible too if it was open and `keepBible`
   const only = (slot: Slot, keepBible = true) => ({
@@ -116,7 +119,15 @@ export function SidePanel({
   return (
     <aside className="panel" aria-label="Sources">
       {resizer}
-      {section("passage", "Passage", <PassageView id={state.passage ?? ""} onOpen={onOpen} onTitle={setTitle("passage")} />)}
+      {section(
+        "passage",
+        "Passage",
+        state.passage?.startsWith("harmony:") ? (
+          <HarmonyView target={state.passage} onOpen={onOpen} onTitle={setTitle("passage")} />
+        ) : (
+          <PassageView id={state.passage ?? ""} onOpen={onOpen} onTitle={setTitle("passage")} />
+        ),
+      )}
       {section(
         "bible",
         "Bible",
@@ -233,6 +244,11 @@ function PassageView({ id: target, onOpen, onTitle }: { id: string; onOpen: (t: 
           <p className="cite">
             Cite as <strong>{passage.cite}</strong>
           </p>
+          {comparable(passage.id) && (
+            <button className="link-btn small proofs-toggle" onClick={() => onOpen(harmonyTarget(passage.id))}>
+              {compareLabel(passage.id)} ›
+            </button>
+          )}
           {proofs && (
             <button
               className="link-btn small proofs-toggle"

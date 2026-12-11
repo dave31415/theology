@@ -183,3 +183,71 @@ def test_cited_and_proofs_endpoints():
     assert first["marker"] == "q1a" and first["refs"][0]["ref"] == "Romans 14:7–8"
     assert c.get("/api/proofs/no.such").status_code == 404
     assert c.get("/api/proofs/hc.ld1.q1", params={"version": "niv"}).status_code == 400
+
+
+# ---- The confession harmony (st.index.harmony) -----------------------------------------------------
+
+def test_harmony_diff_runs_and_labels():
+    from st.index.harmony import as_text, diff
+    same = diff("as to leave men unexcusable; yet", "as to leave men inexcusable: yet", {"unexcusable": "inexcusable"})
+    assert same.label == "Identical"
+    # spelling and punctuation shown on request
+    shown = diff("as to leave men unexcusable; yet", "as to leave men inexcusable: yet", {}, show_spelling=True)
+    assert shown.label != "Identical" and "[-unexcusable;-] {+inexcusable:+}" in as_text(shown.runs)
+    small = diff("There is no other Head of the Church but the Lord Jesus Christ.",
+                 "There is no other head of the church but our Lord Jesus Christ.", {})
+    assert small.label == "Wording only" and as_text(small.runs) == (
+        "There is no other head of the church but [-the-] {+our+} Lord Jesus Christ.")
+    clause = diff("He may not do it.", "He may not do it, tolerating a false religion.", {})
+    assert clause.label == "Changed"
+    # same + ins gives back the other text (same + del, the base's words in the other's spelling)
+    other = "".join(r["text"] for r in clause.runs if r["op"] != "del")
+    assert other == "He may not do it, tolerating a false religion."
+
+
+def test_harmony_is_checked_when_the_index_is_built(tmp_path):
+    import sqlite3
+    from st.index import harmony
+    from st.settings import load
+    db = sqlite3.connect(tmp_path / "copy.db")
+    sqlite3.connect(load().index_db).backup(db)
+    bad = tmp_path / "harmony.yaml"
+    bad.write_text("pairs:\n  wcf1647.1.1: {savoy: savoy.1.99, lbcf: lbcf.1.1}\n  wcf1647.1.2: {lbcf: lbcf.1.1}\n")
+    with pytest.raises(ValueError) as e:
+        harmony.build(db, bad)
+    assert "no node savoy.1.99" in str(e.value) and "lbcf.1.1 is paired twice" in str(e.value)
+
+
+def test_harmony_compare():
+    index = IndexDb(load().index_db).connect()
+    from st.index import harmony
+    got = harmony.compare(index, "savoy.29.4")             # any member finds its group
+    assert got["base"]["node_id"] == "wcf1647.28.4" and got["base"]["cite"].endswith("(1647)")
+    by = {o["work"]: o for o in got["others"]}
+    assert by["savoy"]["label"] == "Changed" and by["lbcf"]["label"] == "Changed"   # Savoy adds a clause
+    assert [n["work"] for n in got["notes"]] == ["lbcf"]   # the note on the PCA's revision isn't shown beside the 1647
+    assert got["prev"] == "wcf1647.28.3" and got["next"] == "wcf1647.28.5"
+    only = harmony.compare(index, "wcf1647.28.5", "lbcf")
+    assert [(o["work"], o["label"]) for o in only["others"]] == [("lbcf", "Not in the 1689")]
+    assert harmony.compare(index, "wsc1647.q1") is not None
+    assert harmony.compare(index, "hc.ld1.q1") is None
+
+
+def test_harmony_endpoints():
+    c = TestClient(app)
+    # the owner's search hides the 1647 text (they see the PCA's), but the harmony still compares it
+    r = c.get("/api/harmony/savoy.1.1", params={"with": "lbcf"})
+    assert r.status_code == 200
+    assert r.json()["base"]["node_id"] == "wcf1647.1.1" and r.json()["base"]["label"] is None
+    assert [o["work"] for o in r.json()["others"]] == ["lbcf"]
+    assert c.get("/api/harmony/savoy.1.1", params={"with": "nonsense"}).status_code == 400
+    assert c.get("/api/harmony/hc.ld1.q1").status_code == 404
+    assert [ch["chapter"] for ch in c.get("/api/harmony/overview").json()] == ["wcf1647.1", "wcf1647.28"]
+
+
+def test_harmony_overview():
+    index = IndexDb(load().index_db).connect()
+    from st.index import harmony
+    overview = harmony.overview(index)
+    assert [c["chapter"] for c in overview] == ["wcf1647.1", "wcf1647.28"]
+    assert overview[1]["sections"][4]["labels"] == {"savoy": "Identical", "lbcf": "Not in the 1689"}

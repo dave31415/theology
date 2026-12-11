@@ -1,0 +1,17 @@
+$ st harmony wcf1647.28.4
+exit status: 0
+# WCF 28.4 (1647) (`wcf1647.28.4`)
+
+Not only those that do actually profess faith in and obedience unto Christ, but also the infants of one or both believing parents are to be baptized.
+
+## Savoy: Savoy 29.4 (`savoy.29.4`): Changed
+
+Not only those that do actually profess faith in and obedience unto Christ, but also the infants of one or both believing parents are to be baptized, {+and those only.+}
+
+## The 1689: LBCF 29.2 (`lbcf.29.2`): Changed
+
+[-Not only-] Those [-that-] {+who+} do actually profess {+repentance towards God,+} faith in, and obedience [-unto-] {+to, our Lord Jesus+} Christ, [-but also-] {+are+} the [-infants-] {+only proper subjects+} of [-one or both believing parents are to be baptized-] {+this ordinance+}.
+
+Note (the 1689): The 1689 teaches the baptism of those who profess repentance and faith (29.2) by immersion (29.4).
+
+[previous `wcf1647.28.3`; next `wcf1647.28.5`]

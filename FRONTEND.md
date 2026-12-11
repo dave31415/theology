@@ -217,6 +217,14 @@ Other?:
       opens its proof texts under the paragraph, quoted in the reader's Bible with "Open in the
       reader" (`/api/proofs/<node>`); "Show all proof texts" opens every one. The 1689's
       footnotes, which have no marker, get one at the end of their paragraph.
+    - **Compare (2026-12-10):** a section of the Confession or a catechism question opened in the
+      Passage section has a Compare button: `harmony:<node>` (`HarmonyView.tsx`, `harmony.ts`,
+      `/api/harmony/<node>?with=`) sets it beside the 1647 text, Savoy and the 1689, words only in
+      the Westminster text struck through and words only in the other underlined, each with its
+      label (Identical, Wording only, Changed, Not in …) and the hand-written notes; "Show
+      spelling and punctuation" shows those differences too. `harmony:overview`
+      (`/api/harmony/overview`) is the whole Confession at a glance. The owner sees the PCA's text
+      compared with the 1647; other readers see the 1647 text as the base.
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
       is written until it's clicked; then `theo/scripture/summaries.py` gathers the chapter's commentary
       sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to

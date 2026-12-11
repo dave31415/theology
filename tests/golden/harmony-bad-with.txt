@@ -1,0 +1,3 @@
+$ st harmony wcf1647.1.1 --with nonsense
+exit status: 1
+Unknown --with 'nonsense'; choose from all, savoy, lbcf, 1689, 1647, wcf1647, wlc1647, wsc1647

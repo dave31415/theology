@@ -1,0 +1,3 @@
+$ st harmony hc.ld1.q1
+exit status: 0
+hc.ld1.q1 isn't in the harmony (the Westminster Confession and Catechisms, their 1647 text, Savoy and the 1689).

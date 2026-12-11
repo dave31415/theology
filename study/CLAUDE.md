@@ -342,6 +342,12 @@ Cite them in the usual short form, as `st cite` prints it: `WCF 11.1`, `WSC Q. 3
 - `uv run st cited REF --kind proof` lists the standards that use a verse as a proof text, for
   questions such as "is this verse used for that doctrine?" or "what do the standards do with
   Romans 9?" (give the verses: `"Rom 9:1-33"` is too long a range; ask a few verses at a time).
+- `uv run st harmony wcf.20.1` sets a section of the Confession beside the 1647 text, the Savoy
+  Declaration (Congregational, 1658) and the 1689 Baptist Confession, word by word
+  (`[-only in the WCF-]`, `{+only in the other+}`; `--with savoy|1689|1647`), with notes on the
+  substantive differences; for a catechism question, against its 1647 text. Use it for "how does
+  the 1689 differ from the WCF on …?" and "what did the American revision change?", and quote
+  the words that differ, not the labels.
 - **Church order:** `uv run st search "terms" -c standards/church_order`; read `fog.s7` or `dpw.s5`; cite
   as `Form of Govt. "Deacons"` or `Directory "Of the Preaching of the Word"`.
   - These are **historical (1645), not PCA rules**. Say "the Westminster Directory (1645)

@@ -1,0 +1,32 @@
+# The test library's confession harmony (data/harmony.yaml's form). The PCA's text isn't in the
+# test library, so the 1647 text is the base here.
+pairs:
+  wcf1647.1.1: {savoy: savoy.1.1, lbcf: lbcf.1.1}
+  wcf1647.1.2: {savoy: savoy.1.2, lbcf: lbcf.1.2}
+  wcf1647.1.3: {savoy: savoy.1.3, lbcf: lbcf.1.3}
+  wcf1647.1.4: {savoy: savoy.1.4, lbcf: lbcf.1.4}
+  wcf1647.1.5: {savoy: savoy.1.5, lbcf: lbcf.1.5}
+  wcf1647.1.6: {savoy: savoy.1.6, lbcf: lbcf.1.6}
+  wcf1647.1.7: {savoy: savoy.1.7, lbcf: lbcf.1.7}
+  wcf1647.1.8: {savoy: savoy.1.8, lbcf: lbcf.1.8}
+  wcf1647.1.9: {savoy: savoy.1.9, lbcf: lbcf.1.9}
+  wcf1647.1.10: {savoy: savoy.1.10, lbcf: lbcf.1.10}
+  wcf1647.28.1: {savoy: savoy.29.1, lbcf: lbcf.29.1}
+  wcf1647.28.2: {savoy: savoy.29.2, lbcf: lbcf.29.3}
+  wcf1647.28.3: {savoy: savoy.29.3, lbcf: lbcf.29.4}
+  wcf1647.28.4: {savoy: savoy.29.4, lbcf: lbcf.29.2}
+  wcf1647.28.5: {savoy: savoy.29.5}
+  wcf1647.28.6: {savoy: savoy.29.6}
+  wcf1647.28.7: {savoy: savoy.29.7}
+  # a work the index hasn't at all is passed over
+  wcf.1.1: {}
+
+numbered: {wsc: wsc1647}
+
+chapters:
+  wcf.28:
+    lbcf: "The 1689 teaches the baptism of those who profess repentance and faith (29.2) by immersion (29.4)."
+    wcf1647: "A note on the PCA's revision: shown only beside the PCA's text."
+
+spelling:
+  unexcusable: inexcusable

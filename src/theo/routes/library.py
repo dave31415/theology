@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import citations, people, places
+from st.index import citations, harmony, people, places
 from st.index import query as Q
 from st.index.scripture import chapter, omitted, outline
 from st.render import node_markdown
@@ -152,6 +152,35 @@ def proofs(node_id: str, version: str = "kjv", user: User = Depends(current_user
         out.append({"node_id": nid, "marker": f.marker, "text": f.text, "clause": f.clause,
                     "marked": f.marked, "refs": refs})
     return {"node_id": node_id, "version": version, "footnotes": out}
+
+
+@router.get("/api/harmony/overview")
+def harmony_overview(user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """The Confession chapter by chapter: each section's label beside each other text
+    (st.index.harmony.overview)."""
+    try:
+        db = index_db.connect(hidden_for(user))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    return harmony.overview(db)
+
+
+@router.get("/api/harmony/{node_id}")
+def harmony_of(node_id: str, with_: str = Query("all", alias="with"), spelling: bool = False,
+               user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """A section of the Confession (or a catechism question) beside its 1647 text, Savoy and the
+    1689, as runs (st.index.harmony.compare). `with`: all, savoy, lbcf or 1647. Whose text is the
+    base depends on what this reader sees: the PCA's, else the 1647."""
+    if with_ not in harmony.WITH:
+        raise HTTPException(400, f"Unknown with: {with_}")
+    try:
+        db = index_db.connect(hidden_for(user))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    got = harmony.compare(db, node_id, with_, spelling)
+    if got is None:
+        raise HTTPException(404, f"{node_id} isn't in the harmony")
+    return got
 
 
 @router.get("/api/places")

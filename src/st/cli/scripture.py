@@ -1,5 +1,6 @@
 """The Bibles: verse, commentary (what is written on a passage), bible-search, bibles, cited (where
-the library cites a passage), proofs (a standard's proof texts)."""
+the library cites a passage), proofs (a standard's proof texts), harmony (a standard beside its 1647
+text, Savoy and the 1689)."""
 
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from typing import Optional
 import typer
 
 from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
-from st.index import citations
+from st.index import citations, harmony
 from st.index import query as Q
 from st.index.scripture import omitted
 from st.cli.app import _db, _size, app
@@ -200,3 +201,45 @@ def proofs(ctx: typer.Context,
             cut = f" … [{len(rows) - max_verses} more verses]" if len(rows) > max_verses else ""
             left = "".join(f" *(The {labels[version]} leaves out {c}:{n}. KJV: {t})*" for c, n, t in gaps)
             typer.echo(f"- **{r}**: {body}{cut}{left}")
+
+
+@app.command("harmony")
+def harmony_(ctx: typer.Context,
+             node: Optional[str] = typer.Argument(None, help="A section or question: wcf.1.1, savoy.20.1, wsc.q1"),
+             with_: str = typer.Option("all", "--with", "-w", help="all, savoy, lbcf (or 1689) or 1647"),
+             spelling: bool = typer.Option(False, "--spelling", help="Show differences of spelling and punctuation too"),
+             propose: bool = typer.Option(False, "--propose", help="Propose the pairs for data/harmony.yaml afresh "
+                                                                    "(to check by hand)")):
+    """A section of the Westminster Confession (or a catechism question) beside its 1647 text, the
+    Savoy Declaration and the 1689 Baptist Confession, word by word: [-only in the first-],
+    {+only in the other+}. Spelling and punctuation are ignored unless --spelling."""
+    db = _db(ctx)
+    if propose:
+        harmony.write_proposal(db)
+        return
+    if not node:
+        raise SystemExit("Give a section or question, e.g. st harmony wcf.1.1")
+    if with_ not in harmony.WITH:
+        raise SystemExit(f"Unknown --with {with_!r}; choose from {', '.join(harmony.WITH)}")
+    Q.get(db, node)
+    got = harmony.compare(db, node, with_, spelling)
+    if got is None:
+        typer.echo(f"{node} isn't in the harmony (the Westminster Confession and Catechisms, their 1647 "
+                   "text, Savoy and the 1689).")
+        return
+    base = got["base"]
+    typer.echo(f"# {base['cite']} (`{base['node_id']}`)" + (f": {base['label']}" if base["label"] else ""))
+    typer.echo(f"\n{base['text']}")
+    for o in got["others"]:
+        name = o["name"][0].upper() + o["name"][1:]
+        if not o["node_id"]:
+            typer.echo(f"\n## {name}: {o['label']}")
+            continue
+        typer.echo(f"\n## {name}: {o['cite']} (`{o['node_id']}`): {o['label']}")
+        if o["label"] != "Identical":
+            typer.echo(f"\n{harmony.as_text(o['runs']).strip()}")
+    for n in got["notes"]:
+        typer.echo(f"\nNote ({n['name']}): {n['note']}")
+    near = [f"previous `{got['prev']}`" if got["prev"] else "", f"next `{got['next']}`" if got["next"] else ""]
+    if any(near):
+        typer.echo(f"\n[{'; '.join(x for x in near if x)}]")

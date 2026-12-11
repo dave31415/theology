@@ -1,0 +1,7 @@
+$ st harmony wsc1647.q1
+exit status: 0
+# WSC Q. 1 (1647) (`wsc1647.q1`)
+
+Man's chief end is to glorify God, and to enjoy him for ever.
+
+[next `wsc1647.q33`]

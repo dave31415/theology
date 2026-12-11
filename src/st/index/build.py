@@ -18,7 +18,7 @@ from pathlib import Path
 
 from st import bible
 from st.books import read_work, work_ids
-from st.index import citations, passages, people, places
+from st.index import citations, harmony, passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
@@ -56,9 +56,10 @@ def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]
     return chunks
 
 
-def build(index_db: IndexDb, books_dir: Path, texts: Path) -> dict:
+def build(index_db: IndexDb, books_dir: Path, texts: Path, harmony_file: Path = harmony.FILE) -> dict:
     """Write the index from the works in books_dir and, from texts, the Bibles, the places and the
-    people (st.settings: index_db, books_dir, texts): into a new file, put in place of the old one
+    people (st.settings: index_db, books_dir, texts), and the confession harmony from harmony_file
+    (data/harmony.yaml): into a new file, put in place of the old one
     when it is complete."""
     tmp = index_db.path.with_suffix(".db.tmp")
     if tmp.exists():
@@ -106,6 +107,7 @@ def build(index_db: IndexDb, books_dir: Path, texts: Path) -> dict:
     stats["bibles"] = {"verses": db.execute(select_verses).fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
     stats["citations"] = {"rows": citations.build(db)}    # every verse cited, and where (after passages)
+    stats["harmony"] = {"groups": harmony.build(db, harmony_file)}   # the confessions side by side
     stats["places"] = {"rows": places.build(db, texts / "geo")}          # places in the Bible, for maps
     stats["people"] = {"rows": people.build(db, texts / "people")}          # people in the Bible, for family trees
     db.commit()
