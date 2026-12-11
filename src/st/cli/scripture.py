@@ -1,6 +1,6 @@
 """The Bibles: verse, commentary (what is written on a passage), bible-search, bibles, cited (where
 the library cites a passage), proofs (a standard's proof texts), harmony (a standard beside its 1647
-text, Savoy and the 1689)."""
+text, Savoy and the 1689), history (how a passage was read through the centuries)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Optional
 import typer
 
 from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
-from st.index import citations, harmony
+from st.index import citations, harmony, history as eras
 from st.index import query as Q
 from st.index.scripture import omitted
 from st.cli.app import _db, _size, app
@@ -243,3 +243,40 @@ def harmony_(ctx: typer.Context,
     near = [f"previous `{got['prev']}`" if got["prev"] else "", f"next `{got['next']}`" if got["next"] else ""]
     if any(near):
         typer.echo(f"\n[{'; '.join(x for x in near if x)}]")
+
+
+@app.command()
+def history(ctx: typer.Context,
+            ref: str = typer.Argument(..., help='e.g. "John 6:44", "Rom 9"'),
+            k: int = typer.Option(eras.CITES_SHOWN, "--k", "-k", help="Most citing sections per era")):
+    """How the library's writers read a passage, era by era (the early church, medieval, the
+    Reformation, the Puritans and Reformed orthodox, the 18th and 19th centuries, the 20th): the
+    commentary on it, sermons on it, then the sections that cite it, most focused first (focus:
+    the share of a section's references that are to the passage, more if it quotes it). The
+    standards' proof texts are left out (st cited --kind proof)."""
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    found = eras.through_the_centuries(_db(ctx), refs)
+    if not found:
+        typer.echo(f"Nothing in the library is on or cites {ref}.")
+        return
+    for era in found:
+        typer.echo(f"\n## {era['name']} ({era['years']})")
+        cites = 0
+        more = era["more"]
+        for i in era["items"]:
+            if i["kind"] == "on":
+                typer.echo(f"- *on* `{i['node_id']}` {i['cite']} ({i['span']})")
+            elif i["kind"] == "sermon":
+                typer.echo(f"- *sermon* `{i['node_id']}` {i['cite']}: {i['title']}")
+            elif cites < k:
+                cites += 1
+                quoted = ", quotes it" if i["quotes"] else ""
+                typer.echo(f"- *cites* `{i['node_id']}` {i['cite']} ({', '.join(i['refs'])}; focus "
+                           f"{i['focus']:.2f}{quoted}): {i['excerpt']}")
+            else:
+                more += 1
+        if more:
+            typer.echo(f"[{more} more citing it; use -k to show more]")

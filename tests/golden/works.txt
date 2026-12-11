@@ -4,6 +4,10 @@ exit status: 0
 ## standards/confessions
 - **creeds** — *The Ecumenical Creeds* (451); Ancient church
   Cited by creed. The Apostles’ Creed here is the modern ecumenical (ELLC) wording (“descended to the dead”); the traditional form (“descended into hell”, “Holy Ghost”) is quoted in HC Q. 23.  [ancient,ecumenical]
+- **helvetic2** — *The Second Helvetic Confession* (1566); Reformed (Swiss)
+  Cited by chapter.  [reformed,reformation]
+- **dort** — Synod of Dort, *The Canons of Dort* (1619); Reformed (Dutch)
+  Cited by head and article (e.g. Dort I.7; Dort I, Rej. 3).  [reformed,three-forms-of-unity]
 - **wcf1647** — Westminster Assembly, *The Westminster Confession of Faith* (1646); Reformed (Presbyterian) — 1647 text
   Cited by chapter and section. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and the PCA's amendments.  [reformed,presbyterian,westminster]
 - **savoy** — *The Savoy Declaration* (1658); Reformed (Congregational)
@@ -18,14 +22,28 @@ exit status: 0
   Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and the PCA's amendments.  [reformed,presbyterian,westminster]
 
 ## theology/systematic
+- **aquinas_summa** — Thomas Aquinas, *Summa Theologica* (1265); Roman Catholic (Thomist)
+  This CCEL edition (the 1920 Dominican translation) has no page numbers; cite by part, question and article.  [catholic,medieval,thomist]
 - **hodge** — Charles Hodge, *Systematic Theology* (1871); Old Princeton (Reformed)
   Print-edition page numbers (Scribner, 1871–73), from the CCEL page index; accurate to about ±1 page.  [reformed,presbyterian,old-princeton,19th-century]
+- **berkhof** — Louis Berkhof, *Systematic Theology* (1938); Dutch Reformed
+  This edition (CCEL) has no page numbers; cite by Part, chapter and lettered section.  [reformed,dutch-reformed,20th-century]
 
 ## commentaries
 - **calvin_romans** — John Calvin, *Commentary on Romans* (1540); Reformed
   This CCEL edition has no page numbers; cite by division.  [reformed,reformation]
+- **calvin_john1** — John Calvin, *Commentary on John, vol. 1* (1553); Reformed
+  This CCEL edition has no page numbers; cite by division.  [reformed,reformation]
 - **henry_nt** — Matthew Henry, *Commentary on the Whole Bible, vol. 6: Acts to Revelation* (1714); English Presbyterian (Nonconformist)
   Print pages from CCEL page breaks.  [reformed,puritan,presbyterian]
+- **jfb** — Robert Jamieson, A. R. Fausset and David Brown, *Commentary Critical and Explanatory on the Whole Bible* (1871); Reformed (Scottish)
+  This CCEL edition has no page numbers; cite by passage.  [reformed,scottish,19th-century]
+
+## fathers
+- **npnf1_03** — Augustine of Hippo, *Nicene and Post-Nicene Fathers, Series I, vol. 3: On the Holy Trinity; Doctrinal and Moral Treatises* (400); Ancient church (Latin)
+  Print pages of the edition CCEL transcribed, from its page breaks.  [ancient,patristic]
+- **npnf1_05** — Augustine of Hippo, *Nicene and Post-Nicene Fathers, Series I, vol. 5: Anti-Pelagian Writings* (412); Ancient church (Latin)
+  Print pages of the edition CCEL transcribed, from its page breaks.  [ancient,patristic]
 
 ## sermons
 - **spurgeon_mtp** — C. H. Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit* (1855); Reformed Baptist

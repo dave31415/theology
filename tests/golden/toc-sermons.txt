@@ -3,3 +3,5 @@ exit status: 0
 # C. H. Spurgeon, The New Park Street and Metropolitan Tabernacle Pulpit
 - `spurgeon_mtp.v3` Vol. 3 (288w)
   - `spurgeon_mtp.v3.s159` No. 159. The True Christian’s Blessedness (Romans 8:28) (288w, p. 1)
+- `spurgeon_mtp.v5` Vol. 5 (360w)
+  - `spurgeon_mtp.v5.s239` No. 239. Jacob and Esau (Romans 9:13) (360w, p. 1)

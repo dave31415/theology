@@ -1,0 +1,3 @@
+$ st history Obad 1:3
+exit status: 0
+Nothing in the library is on or cites Obad 1:3.

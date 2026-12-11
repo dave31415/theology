@@ -276,6 +276,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st near NODE` | Parent and neighbouring sections |
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
 | `uv run st cited "Rom 8:28" [--kind proof\|text] [-c theology] [-k 3]` | **Where the library cites a verse**: the standards that give it as a proof text (with the words it proves), then every section that cites it in its text (with the sentence), grouped by work. An exact lookup; use it to see how authors use a verse, beyond the commentaries *on* it. Only verses and short ranges are indexed, not whole chapters. |
+| `uv run st history "John 6:44" [-k 5]` | **How a passage was read through the centuries**: era by era (the early church, medieval, the Reformation, the Puritans and Reformed orthodox, the 18th and 19th centuries, the 20th), the commentary on it, sermons on it, then the sections that cite it, most focused first, each with the sentence. For "how has X been interpreted?" or "did the early church read Y this way?". |
 | `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). The IDs go in a `map` block (see "Maps"). |
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
 | `uv run st people "Gen 25"` | The people a passage names, with their IDs (Theographic). The IDs go in a `family` block (see "Family trees"). |
@@ -393,6 +394,11 @@ Public-domain Bibles are available as an extra source, listed by `uv run st bibl
 - **The Septuagint:** when an author or a New Testament writer quotes "the LXX", show `lxx` or
   `lxx_en`. For the Psalms, give the English number. `st verse` converts it and shows the LXX
   number. Jeremiah's chapter order is *not* converted.
+- **How a passage has been read:** for "how has X been interpreted?" or "did the early church read
+  Y this way?", start with `uv run st history REF`, then read the leading items of each era
+  (`st read`). Present them in chronological order, era by era, and say which eras the library
+  has nothing on rather than filling them in. An era is the work's date (a collection by its
+  author's), so Spurgeon is 19th-century and Augustine early, whatever the translation's date.
 - Cite verses as `John 4:24 (KJV)`. Scripture quoted from these Bibles belongs in the cited
   answer. It is a primary source, not general knowledge.
 - Whenever you quote, paraphrase or allude to a verse, put its reference right beside it, with

@@ -337,7 +337,7 @@ def test_library_endpoint():
     assert calvin["covers"] == "Romans" and calvin["words"] > 100
     henry = next(w for w in shelves["commentaries"]["works"] if w["id"] == "henry_nt")
     assert henry["covers"] == "Romans" and shelves["commentaries"]["groups"] == []   # one work each
-    assert shelves["sermons"]["works"][0]["sermons"] == 1
+    assert shelves["sermons"]["works"][0]["sermons"] == 2
     assert any(b["label"] == "KJV" for b in d["bibles"])
     o = c.get("/api/node/hc").json()                        # a whole work: its outline
     assert "Heidelberg" in o["cite"] and "`hc.ld1`" in o["markdown"]

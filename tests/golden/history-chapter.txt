@@ -1,0 +1,15 @@
+$ st history Rom 9
+exit status: 0
+
+## Early church (to 600)
+- *cites* `npnf1_03.x4.x2.x100` Augustine, NPNF1 3 "Doctrinal Treatises of St. Augustin" "The Enchiridion" "Predestination to Eternal Life is Wholly of God’s Free Grace", p. 268 (Romans 9:12, Romans 9:13, Romans 9:14, Romans 9:15, Romans 9:16, Romans 9:18; focus 0.75, quotes it): … He does it of mercy; when He does it not, it is of justice that He does it not for “He hath mercy on whom He will have mercy, and whom He will He hardeneth.” And when the apostle said this, he was illustrating the grace of God, in connection with which he had just spoken of the twins in the womb of Rebecca, …
+
+## Reformation (1500–1600)
+- *on* `calvin_romans.ch9` Calvin, Romans ch. 9 (Romans 9)
+
+## Puritan and Reformed orthodox (1600–1750)
+- *cites* `dort.i.a10` Dort I.10 (Romans 9:11, Romans 9:12, Romans 9:13; focus 0.90, quotes it): … any good or evil," etc., it was said (namely to Rebecca): "the elder shall serve the younger; as it is written, Jacob have I loved, but Esau have I hated," Romans 9:11,12,13.
+
+## Eighteenth and nineteenth centuries (1750–1900)
+- *sermon* `spurgeon_mtp.v5.s239` Spurgeon, NPSP 5, No. 239, pdf p. 1: Jacob and Esau (Romans 9:13)
+- *cites* `jfb.x10.x39.ch1.v3` JFB on Malachi 1:3 (Romans 9:13; focus 0.25): My adoption of Jacob, therefore, was altogether by gratuitous favor (Ro 9:13). So God has passed by our elder brethren, the angels who kept not their first estate, and yet He has provided salvation for man.

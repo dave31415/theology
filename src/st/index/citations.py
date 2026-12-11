@@ -368,3 +368,65 @@ def counts(db: sqlite3.Connection, node_ids: list[str]) -> dict[str, int]:
         sql = f"SELECT node_id, refs FROM citation_counts WHERE node_id IN ({','.join('?' * len(part))})"
         out.update({nid: n for nid, n in db.execute(sql, part)})
     return out
+
+
+def _ref(book_ord: int, start: int, stop: int) -> Ref:
+    return Ref(BOOKS[book_ord - 1][0], start // 1000, start % 1000, stop // 1000, stop % 1000)
+
+
+def _share(book_ord: int, start: int, stop: int, lo: int, hi: int) -> float:
+    """The share of a cited span's verses that are within lo..hi (chapter*1000 + verse)."""
+    inside = _ref(book_ord, max(start, lo), min(stop, hi))
+    return bible.verse_count(inside) / bible.verse_count(_ref(book_ord, start, stop))
+
+
+def in_body(text: str, pos: int) -> int:
+    """Where a reference at `pos` is cited in the body of the text: the position of its footnote's
+    marker if it is in a footnote (the Fathers' "[^4]: John vi. 44."), else `pos`."""
+    line = text.rfind("\n", 0, pos) + 1
+    m = _DEF.match(text, line)
+    if not m:
+        return pos
+    mark = re.search(r"\[\^" + re.escape(m.group(1)) + r"\](?!:)", text)
+    return mark.start() if mark else pos
+
+
+def citing(db: sqlite3.Connection, refs: list[Ref], skip_shelves: tuple[str, ...] = ()) -> list[dict]:
+    """The nodes that cite a verse in `refs` in their text (kind text), one record per node, for
+    weighing how much each says about it (st.index.history): node_id, work_id, work (title),
+    author, year, category, refs (the verses cited, as in cited()), hits (how many of the node's
+    references are to these verses), weight (the same, each counted by the share of its verses that
+    are in `refs`: "Rom. 9:1–29" is a twenty-ninth of a reference to Rom. 9:13), node_refs (how
+    many references it has in all), positions (where each
+    is in its text: for a reference in a footnote, where the footnote's marker is) and text (the
+    node's text). Works on `skip_shelves` are left out."""
+    found: dict[str, dict] = {}
+    seen: set[tuple[str, int]] = set()
+    for ref in refs:
+        o, lo, hi = _bounds(ref)
+        for row in _rows(db, ref, "text", None):
+            if (row["category"] or "").split("/")[0] in skip_shelves:
+                continue
+            rec = found.get(row["node_id"])
+            if rec is None:
+                rec = found[row["node_id"]] = {
+                    "node_id": row["node_id"], "work_id": row["work_id"], "work": row["work_title"],
+                    "author": row["author"], "year": row["year"], "category": row["category"],
+                    "refs": [], "hits": 0, "weight": 0.0, "node_refs": row["node_refs"] or 0, "positions": [],
+                    "text": row["text"]}
+            if (row["node_id"], row["pos"]) in seen:      # the same reference, overlapping two of `refs`
+                continue
+            seen.add((row["node_id"], row["pos"]))
+            at = in_body(row["text"], row["pos"])
+            if at not in rec["positions"]:
+                rec["positions"].append(at)
+            rec["hits"] += 1
+            rec["weight"] += _share(row["book_ord"], row["start"], row["stop"], lo, hi)
+            span = (row["book_ord"], row["start"], row["stop"])
+            if span not in rec["refs"]:
+                rec["refs"].append(span)
+    for rec in found.values():
+        rec["refs"] = [span_text(*span) for span in sorted(rec["refs"])]
+        rec["positions"].sort()
+        rec["node_refs"] = max(rec["node_refs"], rec["hits"])
+    return list(found.values())

@@ -1836,6 +1836,8 @@ works:
     abbr: 'Works'
   display: 'Flavius Josephus, The Complete Works, tr. William Whiston (1st century; tr. 1737)'
   year: 94
+  # Through the centuries: its references are in Whiston's notes (1737), not Josephus's text
+  era: none
   tradition: Jewish (first-century)
   category: background
   tags:
@@ -2363,6 +2365,8 @@ works:
     abbr: Creeds II
   display: 'Philip Schaff, The Creeds of Christendom, vol. 2: The Greek and Latin Creeds (1877)'
   year: 1877
+  # Through the centuries: the old creeds reprinted, not Schaff's own reading
+  era: none
   tradition: German Reformed (Mercersburg)
   category: history
   tags:
@@ -2399,6 +2403,8 @@ works:
     abbr: Creeds III
   display: 'Philip Schaff, The Creeds of Christendom, vol. 3: The Evangelical Protestant Creeds (1877)'
   year: 1877
+  # Through the centuries: the Reformation's confessions reprinted, not Schaff's own reading
+  era: none
   tradition: German Reformed (Mercersburg)
   category: history
   tags:
@@ -2799,6 +2805,8 @@ works:
     abbr: 'Sermons'
   display: 'John Wesley, Sermons on Several Occasions (1746–1760)'
   year: 1746
+  # Through the centuries: the sermons came out from 1746 to 1760; Wesley belongs with the 18th century
+  era: eighteenth
   tradition: 'Methodist (Wesleyan)'
   category: practical
   tags:
@@ -2885,6 +2893,9 @@ works:
     abbr: 'NPNF2 9'
   display: 'Hilary of Poitiers and John of Damascus, Nicene and Post-Nicene Fathers, Series II, vol. 9: Hilary of Poitiers, John of Damascus (4th and 8th centuries (tr. 1899))'
   year: 350
+  # Through the centuries: John of Damascus (8th century) is medieval
+  era:
+    npnf2_09.x3: medieval
   tradition: 'Ancient church (Greek and Latin)'
   category: fathers
   tags:
@@ -3402,6 +3413,12 @@ works:
     abbr: 'NPNF2 14'
   display: 'Henry R. Percival (ed.), Nicene and Post-Nicene Fathers, Series II, vol. 14: The Seven Ecumenical Councils (325–787 (ed. 1900))'
   year: 325
+  # Through the centuries: the councils from Constantinople III (680) on are medieval
+  era:
+    npnf2_14.x13: medieval
+    npnf2_14.x14: medieval
+    npnf2_14.x16: medieval
+    npnf2_14.x17: medieval
   tradition: 'Ancient church (ecumenical councils)'
   category: fathers
   tags:
@@ -3508,6 +3525,8 @@ works:
     abbr: 'Works 1'
   display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 1 (1834 (ed. Edward Hickman))'
   year: 1834
+  # Through the centuries: a collection (1834) of writings from 1722 to 1758
+  era: puritan
   tradition: 'Reformed (New England)'
   category: theology/monographs
   tags:
@@ -3538,6 +3557,8 @@ works:
     abbr: 'Works 2'
   display: 'Jonathan Edwards, The Works of Jonathan Edwards, vol. 2 (1834 (ed. Edward Hickman))'
   year: 1834
+  # Through the centuries: a collection (1834) of writings from 1722 to 1758
+  era: puritan
   tradition: 'Reformed (New England)'
   category: theology/monographs
   tags:

@@ -95,6 +95,12 @@ CASES: dict[str, list[str]] = {
     "proofs-catechism": ["proofs", "hc.ld1.q1", "-m", "2"],
     "proofs-chapter-1689": ["proofs", "lbcf.29", "-m", "1"],
     "proofs-none": ["proofs", "hodge.vol3.part3.ch17.s2"],
+    # how a passage was read through the centuries
+    "history": ["history", "John 6:44"],
+    "history-chapter": ["history", "Rom 9"],
+    "history-k": ["history", "Rom 9:13", "-k", "1"],
+    "history-none": ["history", "Obad 1:3"],
+    "history-bad-reference": ["history", "Hezekiah 3:1"],
     "harmony": ["harmony", "wcf1647.28.4"],
     "harmony-with-savoy": ["harmony", "lbcf.1.1", "--with", "savoy"],
     "harmony-spelling": ["harmony", "wcf1647.1.1", "--with", "1689", "--spelling"],

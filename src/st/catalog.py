@@ -46,6 +46,10 @@ class Entry:
     label: str | None = None        # Bibles: short label ('KJV')
     cite: dict = field(default_factory=dict)
     year: int | None = None
+    # Interpretation through the centuries (st.index.history) dates a work by its year; era says
+    # otherwise where the year misleads: an era's ID for the whole work ('puritan', or 'none' to
+    # leave it out), or {node ID prefix: era ID} for parts of a collection (the rest by the year)
+    era: str | dict[str, str] | None = None
     tradition: str | None = None
     category: str | None = None
     tags: list[str] = field(default_factory=list)

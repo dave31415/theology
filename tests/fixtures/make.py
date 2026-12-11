@@ -36,9 +36,26 @@ KEEP = {
     "wcf1647": ["wcf1647.1", "wcf1647.28"],
     "savoy": ["savoy.1", "savoy.29"],
     "lbcf": ["lbcf.1", "lbcf.29"],
+    # through the centuries (st history): John 6:44 and Romans 9:13 in each era. Augustine (early),
+    # Aquinas (medieval), Calvin and the Second Helvetic (Reformation), Dort (Reformed orthodox),
+    # JFB and Spurgeon (19th century), Berkhof (20th)
+    "npnf1_05": ["npnf1_05.x21.b1.x15"],
+    "npnf1_03": ["npnf1_03.x4.x2.x100"],
+    "aquinas_summa": ["aquinas_summa.x3.x7.q109.a6"],
+    "calvin_john1": ["calvin_john1.ch6.x7.v44"],
+    "helvetic2": ["helvetic2.1"],
+    "dort": ["dort.i.a10"],
+    "jfb": ["jfb.x11.x4.ch6.v44", "jfb.x11.x4.ch6.v66", "jfb.x10.x39.ch1.v3"],
+    "berkhof": ["berkhof.part4.ch7.f"],
 }
+KEEP["calvin_romans"].append("calvin_romans.ch9.x3.v13")
+KEEP["spurgeon_mtp"].append("spurgeon_mtp.v5.s239")       # Jacob and Esau (Romans 9:13)
 WHOLE = {"hc", "wcf1647", "savoy", "lbcf"}      # not cut short: their footnotes follow their text
-BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],
+# nor these sections: the references (in the Fathers, in footnotes) are further in
+WHOLE_NODES = {"npnf1_05.x21.b1.x15", "npnf1_03.x4.x2.x100", "aquinas_summa.x3.x7.q109.a6", "helvetic2.1",
+               "dort.i.a10", "jfb.x11.x4.ch6.v44", "jfb.x11.x4.ch6.v66", "jfb.x10.x39.ch1.v3",
+               "berkhof.part4.ch7.f"}
+BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [1, 4], "Matthew": [1], "John": [3, 6],
          "Romans": [1, 2, 6, 7, 8, 9], "Revelation of John": [22]}
 # People (texts/people/): Abraham's family, and everyone data/genealogy.yaml names (st index checks
 # them), with only the family links among them and their verses in these chapters (BBCCC).
@@ -72,7 +89,7 @@ def prune(node, roots: list[str], whole: bool = False) -> bool:
     if not (inside or above):
         return False
     node.children = [c for c in node.children if prune(c, roots, whole)]
-    if not whole:
+    if not whole and node.id not in WHOLE_NODES:
         node.text = trim(node.text)
     return True
 

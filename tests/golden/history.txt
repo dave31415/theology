@@ -1,0 +1,19 @@
+$ st history John 6:44
+exit status: 0
+
+## Early church (to 600)
+- *cites* `npnf1_05.x21.b1.x15` Augustine, NPNF1 5 "A Treatise on the Predestination of the Saints" Bk I "It is Believers that are Taught of God", p. 505 (John 6:44; focus 0.35, quotes it): Because “no man,” says He, “cometh to me, except the Father which sent me draw him.” And this is more plainly said afterwards.
+
+## Medieval (600–1500)
+- *cites* `aquinas_summa.x3.x7.q109.a6` Aquinas, ST "First Part of the Second Part (FS) (QQ[1]-114)" "Treatise on Grace (qq[109]-114)" Question 109 Article 6 (John 6:44; focus 0.28, quotes it): On the contrary, It is written (Jn. 6:44): "No man can come to Me except the Father, Who hath sent Me, draw him."
+
+## Reformation (1500–1600)
+- *on* `calvin_john1.ch6.x7.v44` Calvin on John 6:44 (John 6:44)
+- *cites* `helvetic2.1` 2nd Helv. ch. 1 (John 6:44; focus 0.08): For although "No one can come to Christ unless he be drawn by the Father" (John 6:44), And unless the Holy Spirit inwardly illumines him, yet we know that it is surely the will of God that his Word should be preached outwardly also.
+
+## Eighteenth and nineteenth centuries (1750–1900)
+- *on* `jfb.x11.x4.ch6.v44` JFB on John 6:44 (John 6:44)
+- *cites* `jfb.x11.x4.ch6.v66` JFB on John 6:66 (John 6:44; focus 1.00): except it were given him—plainly showing that by the Father's "drawing" (Joh 6:44) was meant an internal and efficacious operation, for in recalling the statement here He says, it must be "given to a man to come" to Christ.
+
+## Twentieth century and later (1900–)
+- *cites* `berkhof.part4.ch7.f` Berkhof, ST Pt Four ch. VII F (John 6:44; focus 0.05): Cf. John 6:44; Phil. 2:13.

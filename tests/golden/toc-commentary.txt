@@ -6,3 +6,6 @@ exit status: 0
     - `calvin_romans.ch8.x9.v28` Romans 8:28 (120w)
     - `calvin_romans.ch8.x9.v29` Romans 8:29 (120w)
     - `calvin_romans.ch8.x9.v30` Romans 8:30 (120w)
+- `calvin_romans.ch9` Chapter 9 (242w)
+  - `calvin_romans.ch9.x3` Romans 9:10-13 (240w)
+    - `calvin_romans.ch9.x3.v13` Romans 9:13 (120w)

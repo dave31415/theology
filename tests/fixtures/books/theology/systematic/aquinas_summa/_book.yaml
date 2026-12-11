@@ -1,0 +1,19 @@
+id: aquinas_summa
+author: Thomas Aquinas
+title: Summa Theologica
+year: 1265
+tradition: Roman Catholic (Thomist)
+levels:
+- Part
+- Treatise
+- Question
+- Article
+file_level: Top
+page_note: This CCEL edition (the 1920 Dominican translation) has no page numbers;
+  cite by part, question and article.
+category: theology/systematic
+short: ST
+tags:
+- catholic
+- medieval
+- thomist

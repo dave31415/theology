@@ -1,5 +1,5 @@
 $ st bible-search love -k 3 -v kjv
 exit status: 0
+- Malachi 1:2 (KJV): I have loved you, saith the Lord. Yet ye say, Wherein hast thou loved us? Was not Esau Jacob’s brother? saith the Lord: yet I loved Jacob,
 - Romans 9:13 (KJV): As it is written, Jacob have I loved, but Esau have I hated.
 - Romans 8:37 (KJV): Nay, in all these things we are more than conquerors through him that loved us.
-- Romans 8:35 (KJV): Who shall separate us from the love of Christ? shall tribulation, or distress, or persecution, or famine, or nakedness, or peril, or sword?
