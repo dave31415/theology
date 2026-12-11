@@ -530,6 +530,26 @@ def of_place(db: sqlite3.Connection, place_id: str) -> list[dict]:
     return [summary(e) for e in for_place(db, place_id)] if has_events(db) else []
 
 
+def timeline(db: sqlite3.Connection, found: list[dict], named: list[dict], missing: list[str]) -> dict:
+    """What a timeline draws (/api/events): the events found, each once; the periods named or
+    found, or else those the events begin in; the IDs not found; the chronology and credits."""
+    rows = list({e["id"]: e for e in found}.values())
+    shown = [summary(e) for e in rows if e["kind"] != "period"]
+    bands = [summary(e) for e in named + [e for e in rows if e["kind"] == "period"]]
+    dated = [e for e in shown if e["year"] is not None]
+    if not bands and dated:
+        lo, hi = min(e["year"] for e in dated), max(e["year"] for e in dated)
+        bands = [summary(p) for p in periods(db, lo, hi) if any(p["year"] <= e["year"] <= p["end_year"] for e in dated)]
+    kinds = {e["kind"] for e in rows} | {e.get("period_of", "") for e in bands}
+    return {
+        "events": shown,
+        "periods": list({b["id"]: b for b in bands}.values()),
+        "missing": missing,
+        "chronology": CHRONOLOGY,
+        "credits": [c for k, c in (("bible", CREDIT), ("church", CHURCH_CREDIT)) if k in kinds] or [CREDIT],
+    }
+
+
 def summary(e: dict) -> dict:
     """What a timeline draws of an event (the API's list)."""
     keys = ("id", "title", "kind", "year", "end_year", "about", "lo", "hi", "proposals", "weight", "seq", "date")

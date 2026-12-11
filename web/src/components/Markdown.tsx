@@ -7,6 +7,7 @@ import { linkScripture, useScriptureReady } from "../scripture";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
+const TimelineView = lazy(() => import("./TimelineView"));
 
 /** The text of a ```map block (or another `lang`), if this <pre> is one. */
 function mapBlock(node: unknown, lang = "map"): string | null {
@@ -44,9 +45,17 @@ export function Markdown({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize]}
         components={{
-          // A ```map block (study/CLAUDE.md, mapSpec.ts) is drawn as a small map, and a ```family
-          // block (familySpec.ts) as a small family tree.
+          // A ```map block (study/CLAUDE.md, mapSpec.ts) is drawn as a small map, a ```family
+          // block (familySpec.ts) as a small family tree, and a ```timeline block
+          // (timelineSpec.ts) as a small timeline.
           pre({ node, children }) {
+            const timeline = mapBlock(node, "timeline");
+            if (timeline !== null)
+              return (
+                <Suspense fallback={<p className="muted small">Loading the timeline…</p>}>
+                  <TimelineView source={timeline.trim()} compact onOpen={onPassage} />
+                </Suspense>
+              );
             const family = mapBlock(node, "family");
             if (family !== null)
               return (

@@ -1,7 +1,9 @@
 // What person and place pages share (PersonView.tsx, PlaceView.tsx): the verse list, the
-// dictionary entries, the search for people and places together, and Ask Theo.
+// dictionary entries, the events (timelines), the search for people and places together, and
+// Ask Theo.
 import { lazy, useEffect, useState, type ReactNode } from "react";
-import { searchNames, type DictionaryEntry, type FoundName, type NameMeaning, type VerseList } from "../api";
+import { searchNames, type DictionaryEntry, type FoundName, type NameMeaning, type TimelineEvent, type VerseList } from "../api";
+import { timelineBlock } from "../timelineSpec";
 
 export const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 export const FamilyView = lazy(() => import("./FamilyView"));
@@ -19,6 +21,43 @@ export function PageSection({ title, note, children }: { title: string; note?: R
       {note && <p className="muted small name-note">{note}</p>}
       {children}
     </section>
+  );
+}
+
+const EVENTS_SHOWN = 12;
+
+/** The events a person takes part in or a place sees (st.index.events), in order; any of them,
+ *  or "Show on a timeline", opens them all on a timeline in the side panel. */
+export function EventsSection({ events, title, onOpen }: { events: TimelineEvent[]; title: string; onOpen: (t: string) => void }) {
+  const [all, setAll] = useState(false);
+  const open = () => onOpen(`timeline:${timelineBlock(title, events.map((e) => e.id))}`);
+  const shown = all ? events : events.slice(0, EVENTS_SHOWN);
+  return (
+    <PageSection title="Events">
+      <ul className="name-list">
+        {shown.map((e) => (
+          <li key={e.id}>
+            <button className="link-btn" onClick={open}>
+              {e.title}
+            </button>{" "}
+            <span className="muted small">{e.date}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="small">
+        <button className="link-btn" onClick={open}>
+          Show on a timeline
+        </button>
+        {events.length > EVENTS_SHOWN && !all && (
+          <>
+            {" · "}
+            <button className="link-btn" onClick={() => setAll(true)}>
+              Show all {events.length}
+            </button>
+          </>
+        )}
+      </p>
+    </PageSection>
   );
 }
 

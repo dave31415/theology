@@ -875,3 +875,46 @@ body.resizing { cursor: col-resize; user-select: none; }
 .name-kind.place { color: var(--accent); }
 .reader-names { font-family: var(--sans); font-weight: normal; }
 .chapter-names .names-row { margin: 2px 0; line-height: 1.6; }
+
+/* Timelines (TimelineView): periods as bands, events as marks with labels in lanes */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tl-box { width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.tl-svg { display: block; touch-action: none; user-select: none; font-family: var(--sans); }
+.tl-svg:not(.compact) { cursor: grab; }
+.tl-svg:not(.compact):active { cursor: grabbing; }
+.tl-svg.compact { cursor: pointer; }
+.tl-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tl-period rect { fill: color-mix(in srgb, var(--accent) 7%, transparent); stroke: color-mix(in srgb, var(--accent) 20%, transparent); stroke-width: 1; }
+.tl-period.alt rect { fill: color-mix(in srgb, #2f6f80 9%, transparent); stroke: color-mix(in srgb, #2f6f80 22%, transparent); }
+.tl-period-label { font-size: 10.5px; fill: var(--muted); font-style: italic; }
+.tl-axis { stroke: var(--muted); stroke-width: 1; }
+.tl-tick line { stroke: var(--muted); }
+.tl-tick text { font-size: 10.5px; fill: var(--muted); }
+.tl-event { cursor: pointer; }
+.tl-mark { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.tl-event.w3 .tl-mark { fill: var(--text); }
+.tl-event.church .tl-mark { stroke: #2f6f80; }
+.tl-event.church.w3 .tl-mark { fill: #2f6f80; }
+.tl-stem { stroke: var(--border); stroke-width: 1; }
+.tl-span { fill: color-mix(in srgb, var(--text) 30%, transparent); }
+.tl-disputed { fill: url(#tl-hatch); stroke: var(--text); stroke-dasharray: 3 2; stroke-width: 1; }
+.tl-hatch-line { stroke: color-mix(in srgb, var(--text) 45%, transparent); stroke-width: 2; }
+.tl-proposal { stroke: var(--text); stroke-width: 2; }
+.tl-label { font-size: 11px; fill: var(--text); }
+.tl-svg.compact .tl-label { font-size: 10px; }
+.tl-event.w3 .tl-label { font-weight: 600; }
+.tl-event:hover .tl-label { text-decoration: underline; }
+.tl-event.focused .tl-mark, .tl-event.chosen .tl-mark { stroke: var(--accent); stroke-width: 3; }
+.tl-event.chosen .tl-label, .tl-event.focused .tl-label { fill: var(--accent); font-weight: 600; }
+.tl-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.tl-search { position: relative; margin-left: auto; }
+.tl-search input { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font: inherit; font-size: 0.875rem; width: 12em; }
+.tl-found { position: absolute; right: 0; top: 100%; z-index: 5; list-style: none; margin: 2px 0 0; padding: 6px 8px; min-width: 18em; max-height: 50vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow); }
+.tl-found li { padding: 2px 0; }
+.tl-legend { margin: 6px 0; }
+.tl-detail { margin: 8px 0; }
+.tl-proposals, .tl-sources { margin: 2px 0 4px; padding-left: 1.2em; }
+.tl-about { display: inline; margin-left: 4px; }
+.tl-about summary { display: inline; cursor: pointer; list-style: none; }
+.tl-about[open] { display: block; margin-top: 4px; }
+.tl-card .tl-box { margin-top: 4px; }

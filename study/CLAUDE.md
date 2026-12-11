@@ -279,6 +279,8 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
 | `uv run st people "Gen 25"` | The people a passage names, with their IDs (Theographic). The IDs go in a `family` block (see "Family trees"). |
 | `uv run st person NAME_OR_ID` | One person and their family: parents, spouses, children by their other parent, siblings full and half, each link with its verses and any note on a disputed reading. Lists the choices when a name is several people (ten Josephs). |
+| `uv run st events "1 Kings 12"` · `st events Moses` · `st events -- -1050..-580` · `st events 1500..1650 --kind church` | The events a passage, person, place, title or range of years covers, with their IDs and dates (disputed ones with every proposal), and the periods they fall in. The IDs go in a `timeline` block (see "Timelines"). Biblical events follow one chronology (Ussher's, as revised by Jones); church history is a short hand-written list. |
+| `uv run st event ID` | One event in full: its date and each proposal where scholars differ, its verses, people and places, and for church history the passages in the library on it (or "Not in the library"). |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 
@@ -458,6 +460,46 @@ When to draw one:
 In the text, say what the tree can't: where Scripture's genealogies skip generations (Matt. 1:8
 leaves out three kings), where the accounts differ (Matthew 1 and Luke 3 for Joseph's father) and
 where a link is an inference. `st person` gives the notes the library keeps on these. The tree
+credits Theographic itself.
+
+## Timelines
+
+Theo draws a timeline, one the reader can zoom and explore, wherever an answer contains a
+`timeline` block:
+
+```timeline
+title: The kings of Judah and Israel
+events: kingdom-divided, reign-of-hezekiah, fall-of-samaria, reign-of-josiah, fall-of-jerusalem
+periods: united-monarchy, divided-kingdom, judah-alone
+range: -1050..-580
+```
+
+- `events:` event IDs that `uv run st events …` prints. Look every one up: never guess an ID.
+- `periods:` the periods drawn as shaded bands behind them (`st events` lists the ones the events
+  fall in). Leave it out and Theo shows those the events begin in.
+- `range:` optional: the years first shown, negative for BC (`-1050..-580`) or `1050 BC..580 BC`.
+  Without it the timeline fits its events.
+- `passage: 1 Kings 12` alone draws every event that passage covers.
+- `title:` the heading. Give one.
+- Choose the events the answer is about, a handful to a few dozen; not every birth and death.
+
+Never draw a timeline in a table, a list of dates or ASCII art: the `timeline` block is the only
+way, and Theo draws it.
+
+When to draw one:
+- **When the reader asks** for a timeline, a chronology or "when did … happen".
+- **Without being asked, when sequence is the point**: the kings, the exile and return, the life
+  of Paul, the councils, the Reformation.
+- **Offer instead** when dates matter to the answer but aren't its point: end with one line, e.g.
+  "Would you like to see these on a timeline?"
+- **Never** for doctrinal questions.
+
+In the text, say what the timeline can't show: the biblical dates follow one chronology
+(Ussher's, as revised by Jones: the Exodus in 1491 BC, Solomon's death in 975 BC), and many
+scholars date differently; where it matters, name the alternatives `st event` lists ("the early
+and late dates for the Exodus, 1446 and c. 1260 BC, differ by nearly two centuries"). Church
+history events cite the library's passages on them (`st event ID`); cite those as sources, and
+where an event is "Not in the library", say so as for anything beyond the library. The timeline
 credits Theographic itself.
 
 ## People and places

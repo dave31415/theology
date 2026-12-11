@@ -5,7 +5,7 @@
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { errorText, getPersonPage, type PersonPage } from "../api";
 import { BibleContext } from "../settings";
-import { AskTheo, Dictionaries, FamilyView, MapView, Meanings, NameSearch, PageSection, VerseListView, namedIn } from "./NamePage";
+import { AskTheo, Dictionaries, FamilyView, MapView, Meanings, NameSearch, PageSection, VerseListView, namedIn, EventsSection } from "./NamePage";
 
 const pronouns = (gender: string) =>
   gender === "Female" ? { him: "her", he: "she was" } : gender === "Male" ? { him: "him", he: "he was" } : { him: "them", he: "they were" };
@@ -116,6 +116,10 @@ export default function PersonView({
             </PageSection>
           )}
 
+          {p.events.length > 0 && (
+            <EventsSection events={p.events} title={`Events in ${p.title}'s life`} onOpen={onOpen} />
+          )}
+
           {p.verse_list.listed ? (
             <VerseListView list={p.verse_list} onOpen={onOpen} />
           ) : (
@@ -127,12 +131,11 @@ export default function PersonView({
             </PageSection>
           )}
 
-          {/* Events (timelines) go here, once there are any. */}
-
           <AskTheo label={p.title} question={askAbout(p)} busy={busy} onAsk={onAsk} />
           <p className="muted small map-note">
             {p.credit}
-            {p.places.length > 0 && `. ${p.places_credit}`}.
+            {p.places.length > 0 && `. ${p.places_credit}`}
+            {p.events.length > 0 && `. ${p.events_credit}`}.
           </p>
         </>
       )}

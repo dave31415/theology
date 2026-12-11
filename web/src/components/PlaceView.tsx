@@ -6,7 +6,7 @@
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { errorText, getPlacePage, type PlacePage } from "../api";
 import { BibleContext } from "../settings";
-import { AskTheo, Dictionaries, MapView, Meanings, NameSearch, PageSection, VerseListView, namedIn } from "./NamePage";
+import { AskTheo, Dictionaries, MapView, Meanings, NameSearch, PageSection, VerseListView, namedIn, EventsSection } from "./NamePage";
 
 /** "Location certain, at Tell Balata." */
 export function whereText(p: Pick<PlacePage, "lon" | "site" | "name" | "kind" | "certainty">): string {
@@ -103,14 +103,17 @@ export default function PlaceView({
             </PageSection>
           )}
 
-          <VerseListView list={p.verse_list} onOpen={onOpen} />
+          {p.events.length > 0 && (
+            <EventsSection events={p.events} title={`Events at ${p.name}`} onOpen={onOpen} />
+          )}
 
-          {/* Events here (timelines) go here, once there are any. */}
+          <VerseListView list={p.verse_list} onOpen={onOpen} />
 
           <AskTheo label={p.name} question={`What happened at ${p.name} in the Bible, and why does it matter?`} busy={busy} onAsk={onAsk} />
           <p className="muted small map-note">
             {p.credit}
-            {p.people.length > 0 && `. ${p.people_credit}`}.
+            {p.people.length > 0 && `. ${p.people_credit}`}
+            {p.events.length > 0 && `. ${p.events_credit}`}.
           </p>
         </>
       )}

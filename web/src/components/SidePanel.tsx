@@ -10,13 +10,14 @@ import type { ChatPrefs } from "../settings";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
+const TimelineView = lazy(() => import("./TimelineView"));
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
- *  chapter, a commentary on the Bible passage, a map, a family tree, and a person's or a
- *  place's page. An empty section isn't shown. Opening something fills its own section and opens
+ *  chapter, a commentary on the Bible passage, a map, a family tree, a timeline, and a person's
+ *  or a place's page. An empty section isn't shown. Opening something fills its own section and opens
  *  it; the others collapse to their headers, except that the Bible stays open beside a
- *  commentary on it, a map, a family tree or a page. */
-type Slot = "passage" | "bible" | "commentary" | "map" | "family" | "person" | "place";
+ *  commentary on it, a map, a family tree, a timeline or a page. */
+type Slot = "passage" | "bible" | "commentary" | "map" | "family" | "timeline" | "person" | "place";
 
 export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
 
@@ -26,19 +27,21 @@ export const EMPTY_PANEL: PanelState = {
   commentary: null,
   map: null,
   family: null,
+  timeline: null,
   person: null,
   place: null,
-  open: { passage: false, bible: false, commentary: false, map: false, family: false, person: false, place: false },
+  open: { passage: false, bible: false, commentary: false, map: false, family: false, timeline: false, person: false, place: false },
 };
 
 /** Whether the panel has anything to show. */
 export const panelHasContent = (p: PanelState) => SLOTS.some((s) => p[s]);
-const SLOTS: Slot[] = ["person", "place", "family", "map", "commentary", "bible", "passage"];
+const SLOTS: Slot[] = ["person", "place", "timeline", "family", "map", "commentary", "bible", "passage"];
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
  *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
+ *  "timeline:<block>" (a ```timeline block, or a passage: the events it covers),
  *  "person:<id>" and "place:<id>" (their pages), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   // only `slot` open, and the Bible too if it was open and `keepBible`
@@ -53,6 +56,7 @@ export function openInPanel(p: PanelState, target: string): PanelState {
     return { ...p, commentary: target, open: only("commentary") };
   if (target.startsWith("map:")) return { ...p, map: target.slice(4), open: only("map") };
   if (target.startsWith("family:")) return { ...p, family: target.slice(7), open: only("family") };
+  if (target.startsWith("timeline:")) return { ...p, timeline: target.slice(9), open: only("timeline") };
   if (target.startsWith("person:")) return { ...p, person: target.slice(7), open: only("person") };
   if (target.startsWith("place:")) return { ...p, place: target.slice(6), open: only("place") };
   return { ...p, passage: target, open: only("passage", false) };
@@ -85,6 +89,7 @@ export function SidePanel({
     commentary: "",
     map: "",
     family: "",
+    timeline: "",
     person: "",
     place: "",
   });
@@ -165,6 +170,13 @@ export function SidePanel({
         "Family",
         <Suspense fallback={<p className="muted panel-body">Loading the family tree…</p>}>
           <FamilyView source={state.family ?? ""} onOpen={onOpen} onTitle={setTitle("family")} />
+        </Suspense>,
+      )}
+      {section(
+        "timeline",
+        "Timeline",
+        <Suspense fallback={<p className="muted panel-body">Loading the timeline…</p>}>
+          <TimelineView source={state.timeline ?? ""} onOpen={onOpen} onTitle={setTitle("timeline")} />
         </Suspense>,
       )}
       {section(

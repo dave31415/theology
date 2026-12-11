@@ -266,23 +266,7 @@ def events_for(ids: str = "", periods: str = "", ref: str = "", q: str = "", kin
     except sqlite3.OperationalError:
         return {"events": [], "periods": [], "missing": want + spans, "chronology": events.CHRONOLOGY,
                 "credits": [events.CREDIT]}         # an index built before the events tables
-    rows = list({e["id"]: e for e in found}.values())
-    shown = [events.summary(e) for e in rows if e["kind"] != "period"]
-    bands = [events.summary(e) for e in named + [e for e in rows if e["kind"] == "period"]]
-    dated = [e for e in shown if e["year"] is not None]
-    if not spans and dated:                     # none named: the periods the events begin in
-        lo, hi = min(e["year"] for e in dated), max(e["year"] for e in dated)
-        bands += [events.summary(p) for p in events.periods(db, lo, hi)
-                  if any(p["year"] <= e["year"] <= p["end_year"] for e in dated)]
-    kinds = {e["kind"] for e in rows} | {e.get("period_of", "") for e in bands}
-    return {
-        "events": shown,
-        "periods": list({b["id"]: b for b in bands}.values()),
-        "missing": missing + missing_spans,
-        "chronology": events.CHRONOLOGY,
-        "credits": [c for k, c in (("bible", events.CREDIT), ("church", events.CHURCH_CREDIT)) if k in kinds]
-        or [events.CREDIT],
-    }
+    return events.timeline(db, found, named, missing + missing_spans)
 
 
 @router.get("/api/event/{event_id}")
