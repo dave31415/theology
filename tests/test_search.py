@@ -87,6 +87,9 @@ def test_quoted_words_are_searched_by_keywords_without_the_embeddings(monkeypatc
     assert r["exact"] and [h["node_id"] for h in r["hits"]] == ["hc.ld1.q1"]
     inside = TestClient(app).get("/api/search", params={"q": '"faithful Saviour"', "within": "hc"}).json()
     assert inside["hits"][0]["node_id"] == "hc.ld1.q1" and inside["hits"][0]["chunk_id"]
+    left_open = TestClient(app).get("/api/search", params={"q": '"faithful Saviour', "within": "hc"}).json()
+    assert [marked(X.Excerpt(h["snippet"]["text"], h["snippet"]["marks"], "")) for h in left_open["hits"]] \
+        == [["faithful Saviour"]]
 
 
 def test_a_bible_reference_alone_goes_to_the_reader_unless_searched_for():

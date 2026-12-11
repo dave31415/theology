@@ -42,12 +42,16 @@ class Query:
         return bool(self.phrases)
 
 
+def balanced(q: str) -> str:
+    """The query with straight quotation marks, and one left open closed at the end."""
+    q = q.translate(_QUOTES)
+    return q + '"' if q.count('"') % 2 else q
+
+
 def parse(q: str) -> Query:
     """The query's quoted phrases and its other meaningful words. A quotation mark left open
     quotes to the end."""
-    q = q.translate(_QUOTES)
-    if q.count('"') % 2:
-        q += '"'
+    q = balanced(q)
     phrases = [[w.lower() for w in _WORD.findall(p)] for p in re.findall(r'"([^"]*)"', q)]
     rest = re.sub(r'"[^"]*"', " ", q)
     words = [w.lower().strip("'") for w in _WORD.findall(rest)]
@@ -98,6 +102,7 @@ def clean(text: str) -> str:
     heading marks, on one line."""
     text = re.sub(r"\[\^[^\]]*\]", "", text)
     text = re.sub(r"(?m)^\s{0,3}(?:#{1,6}|>)\s*", "", text)
+    text = re.sub(r"(?<=\w)\*+(?=\w)", " ", text)          # 'be*conformed', set without spaces
     text = re.sub(r"\*+|(?<!\w)_+|_+(?!\w)", "", text)
     return " ".join(text.split())
 
@@ -138,8 +143,10 @@ def excerpt(text: str, query: Query, words: int = WORDS) -> Excerpt:
     marked = [(toks[i].start(), toks[i].end()) for i in hits if lo <= i < hi]
     marked += [(toks[p].start(), toks[q - 1].end()) for p, q in spans if p >= lo and q <= hi]
     marks = [(s + shift, e + shift) for s, e in _merge(marked)]
-    anchor_from = max(a, lo)
-    anchor = " ".join(t.group() for t in toks[anchor_from:min(b, anchor_from + 8)])
+    def lettered(upto: int) -> list[str]:       # (numbers aren't words a page can be found by)
+        return [t.group() for t in toks[max(a, lo):upto] if re.search(r"[^\W\d_]", t.group())]
+    words_of = lettered(b)
+    anchor = " ".join((words_of if len(words_of) >= 3 else lettered(hi))[:8])
     return Excerpt(pre + text[begin:end] + post, marks, anchor)
 
 

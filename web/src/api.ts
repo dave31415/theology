@@ -145,6 +145,7 @@ export type Person = {
   today: number;
   total: number;
   cost_30d: number;
+  searches_30d?: number; // library searches (Sources page)
   waiting: boolean;
   asked?: string[];
 };
@@ -545,8 +546,9 @@ export async function interrupt(sid: string): Promise<void> {
   await fetch(`/api/sessions/${sid}/interrupt`, { method: "POST" });
 }
 
-export async function getPassage(id: string): Promise<Passage> {
-  return json(await fetch(`/api/node/${encodeURIComponent(id)}`));
+/** chunk: a search hit's, to show a long passage from where it was found. */
+export async function getPassage(id: string, chunk?: number | null): Promise<Passage> {
+  return json(await fetch(`/api/node/${encodeURIComponent(id)}${chunk ? `?chunk=${chunk}` : ""}`));
 }
 
 export async function listConversations(): Promise<ConversationSummary[]> {

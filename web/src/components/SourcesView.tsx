@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { shelvesOf } from "../librarySearch";
+import { LibrarySearch } from "./LibrarySearch";
 
 type Work = {
   id: string;
@@ -14,13 +16,17 @@ type Group = { author: string; works: Work[]; words: number; covers: string | nu
 type Shelf = { id: string; name: string; works: Work[]; groups: Group[] };
 type Library = { shelves: Shelf[]; bibles: { id: string; label: string; note: string }[] };
 
+// "Charles Hodge" -> "Hodge", for listing authors by surname
+const surname = (a: string) => a.replace(/\s*\(.*\)$/, "").split(" ").pop() ?? a;
+
 const words = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M words` : `${Math.round(n / 1000).toLocaleString()}k words`;
 
-/** Every source in the library, by shelf. Opening a work shows its outline in the Passage section.
- *  Without onOpen (the front page, signed out) it's a list to read: the titles aren't links, and it
- *  lists what any reader may see (/api/library/public). */
-export function SourcesView({ onOpen }: { onOpen?: (id: string) => void }) {
+/** Every source in the library, by shelf, under a search of the whole library (LibrarySearch).
+ *  Opening a work shows its outline in the Passage section. Without onOpen (the front page, signed
+ *  out) it's a list to read: no search, the titles aren't links, and it lists what any reader may
+ *  see (/api/library/public). onAsk turns a search into a question for Theo. */
+export function SourcesView({ onOpen, onAsk }: { onOpen?: (id: string) => void; onAsk?: (question: string) => void }) {
   const [lib, setLib] = useState<Library | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -53,9 +59,15 @@ export function SourcesView({ onOpen }: { onOpen?: (id: string) => void }) {
   if (error) return <p className="error">{error}</p>;
   if (!lib) return <p className="muted">Loading…</p>;
   const count = lib.shelves.reduce((n, s) => n + s.works.length + s.groups.reduce((m, g) => m + g.works.length, 0), 0);
+  const authors = [
+    ...new Set(lib.shelves.flatMap((s) => [...s.works.map((w) => w.author), ...s.groups.map((g) => g.author)]).filter(Boolean)),
+  ].sort((a, b) => surname(a).localeCompare(surname(b)));
   return (
     <div className="sources">
       <h1>Sources</h1>
+      {onOpen && (
+        <LibrarySearch shelves={shelvesOf(lib.shelves.map((s) => s.id))} authors={authors} onOpen={onOpen} onAsk={onAsk} />
+      )}
       <p className="muted">
         {count} works on {lib.shelves.length} shelves, and {lib.bibles.length} Bibles.
         {onOpen ? " Open a work to see its contents." : ""}

@@ -299,6 +299,29 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .sources-link { align-self: flex-start; font-size: 0.875rem; margin: 2px 2px 0; }
 .sources h1 { font: 600 1.75rem/1.2 var(--serif); margin: 8px 0 6px; }
 .sources > p { margin: 0 0 18px; }
+/* The library search (LibrarySearch.tsx) */
+.lib-search { margin: 0 0 22px; }
+.lib-search-form { display: flex; gap: 8px; }
+.lib-search-form .text-input { flex: 1; min-width: 0; }
+.lib-search-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.chip-row { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.lib-search-author { width: auto; max-width: 16em; padding: 3px 8px; font-size: 0.8125rem; }
+.lib-search-help { margin: 6px 0 0; }
+.lib-search-count { margin: 10px 0 6px; }
+.lib-work { margin: 0 0 14px; }
+.lib-work h3 { font: 600 1rem var(--serif); margin: 10px 0 4px; }
+.lib-hits { list-style: none; margin: 0 0 4px; padding: 0; }
+.lib-hit { margin: 0 0 6px; }
+.lib-hit-btn { display: block; width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid var(--border);
+  padding: 2px 0 2px 10px; color: inherit; font: inherit; cursor: pointer; }
+.lib-hit-btn:hover, .lib-hit-btn:focus-visible { border-left-color: var(--accent); }
+.lib-hit-path { display: block; font-size: 0.8125rem; color: var(--link); }
+.lib-hit-snippet { display: block; font-size: 0.875rem; line-height: 1.45; }
+.lib-hit-snippet mark, .md .found mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.lib-search-ask { margin: 12px 0 0; }
+.work-search { margin: 4px 0 12px; }
+.work-search .lib-hits { margin-top: 8px; }
+.md .found { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 4px; box-shadow: -6px 0 0 color-mix(in srgb, var(--accent) 12%, transparent), 6px 0 0 color-mix(in srgb, var(--accent) 12%, transparent); }
 .src-shelf h2 { font: 600 0.75rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
   margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
 .src-shelf ul { list-style: none; margin: 0; padding: 0; }

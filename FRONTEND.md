@@ -264,6 +264,17 @@ Other?:
     - more batches are in DESIGN.md's backlog.
   - **Sources page:** "Sources in the library", at the bottom of the sidebar, lists every work by
     shelf with coverage. Opening one shows its outline.
+  - **Library search (2026-12-10):** a box at the top of Sources (`LibrarySearch.tsx`,
+    `librarySearch.ts`; `GET /api/search`, `src/theo/search.py`) searches the whole library with
+    the agent's hybrid search (never Jev reranking; no model call, no question used), filtered by
+    shelf, author, or the reader's Bible (the Bible shelf). "Quoted phrases" go to FTS alone; a
+    Bible reference alone opens the reader. Hits are grouped by work (three, then "More from this
+    work"), with an excerpt cut by `st.excerpt` and its matches marked by offsets; a hit opens in
+    the Passage section at the match (`<node>?chunk=…&at=…`: `/api/node?chunk=` shows a long
+    passage from there, and the panel marks and scrolls to the paragraph). A work's outline has
+    "Search within this book" (`st find` for quoted words). Searches are counted per reader in
+    `app.db` `searches` (no words; the admin page's Searches column) and limited to 60 a minute.
+    Not on the signed-out front page.
   - **Dialogs:** Settings and **Feedback**. Feedback is saved
     to `improvements/feedback.md`, triaged in dev mode.
   - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.

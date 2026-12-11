@@ -127,7 +127,7 @@ def _hit(w: sqlite3.Row | None, node_id: str, path: list[str], page: str | None,
 
 def _found(db: Connection, q: str, query: X.Query, within: str, k: int) -> list[dict]:
     """Exact phrases inside one work or node, paragraph by paragraph (`st find`)."""
-    _, rows = Q.find(db, q, within, limit=k, window=20)
+    _, rows = Q.find(db, X.balanced(q), within, limit=k, window=20)
     w = Q.work(db, within.split(".")[0])
     out = []
     for node_id, page, text in rows:
