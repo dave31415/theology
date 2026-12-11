@@ -93,7 +93,7 @@ def prune(node, roots: list[str]) -> bool:
 def timeline_names() -> tuple[set[str], set[str], set[str], dict[str, list[str]]]:
     """What data/timeline.yaml names: Theographic's events, people, places, and source nodes by work."""
     tl = load_timeline()
-    named = set(tl["weights"]) | set(tl["disputed"]) | {p["event"] for p in tl["periods"] if p.get("event")}
+    named = set(tl["weights"]) | set(tl["dates"]) | set(tl["disputed"]) | {p["event"] for p in tl["periods"] if p.get("event")}
     hand = tl["bible"] + tl["church"]
     sources: dict[str, list[str]] = {}
     for e in hand:

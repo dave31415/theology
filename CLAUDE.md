@@ -104,7 +104,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   the centre (`study/CLAUDE.md`; `web/src/familySpec.ts`): a family explorer, small in the answer
   and full in the side panel (`web/src/components/FamilyView.tsx`). Credit Theographic on every tree.
 - Timelines: Theographic's events (`texts/people/Theographic_Events.json`, dated by Ussher's and
-  Jones's chronology) and `data/timeline.yaml` (disputed dates with their proposals, periods, and
+  Jones's chronology) and `data/timeline.yaml` (corrected dates, disputed dates with their proposals, periods, and
   the hand-written church-history events, each citing node IDs in the library) go into the `events`
   tables during `st index` (`src/st/index/events.py`, which checks every ID and source node); `st
   events` and `st event` look them up. The agent writes a ```` ```timeline ```` block of event

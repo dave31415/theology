@@ -130,3 +130,26 @@
 {"id": "md06df2", "friendly_id": "Wadi Rufaiyil", "lonlat": "33.880278,28.623056", "precision": {"meters": 100}}
 {"id": "mc7c3c3", "friendly_id": "Wadi Sudr", "lonlat": "32.805870,29.636250", "precision": {"meters": 100}}
 {"id": "mbba0a8", "friendly_id": "Zahr al Qais", "lonlat": "33.067000,31.213730", "precision": {"meters": 300}}
+{"id": "m904265", "friendly_id": "Adriatic and Ionian Seas", "lonlat": "19.000000,38.000000", "precision": {"meters": null}}
+{"id": "m363196", "friendly_id": "Alexandria", "lonlat": "29.896500,31.182500", "precision": {"meters": 5}}
+{"id": "mf8cbc7", "friendly_id": "Alexandria Troas", "lonlat": "26.158611,39.751944", "precision": {"meters": 5}}
+{"id": "m3c5a04", "friendly_id": "Asia", "lonlat": "28.300000,38.400000", "precision": {"meters": null}}
+{"id": "md70ac9", "friendly_id": "Athens", "lonlat": "23.726738,37.971851", "precision": {"meters": 5}}
+{"id": "m11da12", "friendly_id": "Caesarea Maritima", "lonlat": "34.891667,32.500000", "precision": {"meters": 5}}
+{"id": "mf98a4e", "friendly_id": "Cape Sideros", "lonlat": "26.311550,35.316030", "precision": {"meters": null}}
+{"id": "m259892", "friendly_id": "Cnidus", "lonlat": "27.375000,36.685833", "precision": {"meters": 5}}
+{"id": "mf93341", "friendly_id": "Crete", "lonlat": "24.893333,35.309722", "precision": {"meters": null}}
+{"id": "m297f75", "friendly_id": "Finikas", "lonlat": "24.072222,35.200000", "precision": {"meters": 250}}
+{"id": "m9e1f27", "friendly_id": "Gavdos", "lonlat": "24.083333,34.833333", "precision": {"meters": null}}
+{"id": "m3f310c", "friendly_id": "Kaloi Limenes", "lonlat": "24.800306,34.929694", "precision": {"meters": 250}}
+{"id": "mb61e8a", "friendly_id": "Lasaea", "lonlat": "24.811111,34.940556", "precision": {"meters": 75}}
+{"id": "m53a930", "friendly_id": "Loutro", "lonlat": "24.078580,35.200010", "precision": {"meters": 250}}
+{"id": "m9f6e4f", "friendly_id": "Lycia", "lonlat": "29.900000,36.733333", "precision": {"meters": null}}
+{"id": "me5a5eb", "friendly_id": "Macedonia", "lonlat": "22.540000,41.600000", "precision": {"meters": null}}
+{"id": "m2672d3", "friendly_id": "Malta", "lonlat": "14.411732,35.933464", "precision": {"meters": 250}}
+{"id": "m189d38", "friendly_id": "Myra", "lonlat": "29.985278,36.259167", "precision": {"meters": 5}}
+{"id": "me0645b", "friendly_id": "Oren", "lonlat": "26.932716,39.500667", "precision": {"meters": 250}}
+{"id": "mfccaed", "friendly_id": "Sandikli archaeological site in Sidon", "lonlat": "35.371944,33.560985", "precision": {"meters": 250}}
+{"id": "m0c0286", "friendly_id": "Sidra", "lonlat": "18.000000,31.500000", "precision": {"meters": null}}
+{"id": "mc9df1a", "friendly_id": "Tarsus", "lonlat": "34.892056,36.913028", "precision": {"meters": 250}}
+{"id": "m97d53f", "friendly_id": "Tell Ras el Ain", "lonlat": "34.930417,32.105000", "precision": {"meters": 50}}

@@ -1,5 +1,19 @@
 [
 {
+"id": "recdx9jGjxLSDKDOw",
+"fields": {
+"displayTitle": "Adramyttium",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a184f3a"
+}
+},
+{
+"id": "recnaZntafDFrVRTN",
+"fields": {
+"displayTitle": "Adria",
+"openBibleUri": "https://www.openbible.info/geo/ancient/adc77fb"
+}
+},
+{
 "id": "recgFPXlIpiBLSGVM",
 "fields": {
 "displayTitle": "Ahava",
@@ -11,6 +25,13 @@
 "fields": {
 "displayTitle": "Ai",
 "openBibleUri": "https://www.openbible.info/geo/ancient/a7e13e1"
+}
+},
+{
+"id": "recBH7NuHKP1aJEqF",
+"fields": {
+"displayTitle": "Alexandria",
+"openBibleUri": "https://www.openbible.info/geo/ancient/aee7248"
 }
 },
 {
@@ -28,6 +49,13 @@
 }
 },
 {
+"id": "recHrXj4CZl6AH9TQ",
+"fields": {
+"displayTitle": "Antipatris",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a7b2e63"
+}
+},
+{
 "id": "recL30tpeUpd8vHsg",
 "fields": {
 "displayTitle": "Appii Forum",
@@ -39,6 +67,13 @@
 "fields": {
 "displayTitle": "Ararat",
 "openBibleUri": "https://www.openbible.info/geo/ancient/ab89be9"
+}
+},
+{
+"id": "recpCMN0bRpzByjaR",
+"fields": {
+"displayTitle": "Asia",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a197f19"
 }
 },
 {
@@ -84,10 +119,45 @@
 }
 },
 {
+"id": "recKrSp5YmwkgRKv0",
+"fields": {
+"displayTitle": "Caesarea",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a58735e"
+}
+},
+{
 "id": "recRxBBePxyyV6TFO",
 "fields": {
 "displayTitle": "Canaan",
 "openBibleUri": "https://www.openbible.info/geo/ancient/a581f0c"
+}
+},
+{
+"id": "rectQcNZqgNSFBmfm",
+"fields": {
+"displayTitle": "Cilicia",
+"openBibleUri": "https://www.openbible.info/geo/ancient/ad63819"
+}
+},
+{
+"id": "recFrC0435yiaHYOu",
+"fields": {
+"displayTitle": "Clauda",
+"openBibleUri": "https://www.openbible.info/geo/ancient/aca2b0a"
+}
+},
+{
+"id": "recP4vOUr0U8xrio6",
+"fields": {
+"displayTitle": "Cnidus",
+"openBibleUri": "https://www.openbible.info/geo/ancient/ab793ce"
+}
+},
+{
+"id": "rec6yittVQwxJlpye",
+"fields": {
+"displayTitle": "Crete",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a26aa94"
 }
 },
 {
@@ -126,10 +196,24 @@
 }
 },
 {
+"id": "recBYO9ocr5Gssb47",
+"fields": {
+"displayTitle": "Ephesus",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a5feb15"
+}
+},
+{
 "id": "reckckIwfcIpRj9XJ",
 "fields": {
 "displayTitle": "Etham",
 "openBibleUri": "https://www.openbible.info/geo/ancient/a27d0e0"
+}
+},
+{
+"id": "rec9KPrYOwTjrP0jA",
+"fields": {
+"displayTitle": "Fair Havens",
+"openBibleUri": "https://www.openbible.info/geo/ancient/aae626a"
 }
 },
 {
@@ -144,6 +228,13 @@
 "fields": {
 "displayTitle": "Gomorrah",
 "openBibleUri": "https://www.openbible.info/geo/ancient/aa572e2"
+}
+},
+{
+"id": "recpmPd6JhbqhqA0Q",
+"fields": {
+"displayTitle": "Greece",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a4492a0"
 }
 },
 {
@@ -175,6 +266,13 @@
 }
 },
 {
+"id": "rec17BV2zJmVUdbIV",
+"fields": {
+"displayTitle": "Italy",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a7184a7"
+}
+},
+{
 "id": "recL1WV82pXaRBQ59",
 "fields": {
 "displayTitle": "Jerusalem",
@@ -189,10 +287,38 @@
 }
 },
 {
+"id": "recAalC2QoLT7cJKN",
+"fields": {
+"displayTitle": "Judea",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a149f13"
+}
+},
+{
+"id": "recb5itcp169E9Vsj",
+"fields": {
+"displayTitle": "Lasea",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a56788c"
+}
+},
+{
+"id": "recdFgkZ8GAyZxHL3",
+"fields": {
+"displayTitle": "Lycia",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a19fd03"
+}
+},
+{
 "id": "recbm5ZBUjTQ5uAGT",
 "fields": {
 "displayTitle": "Lystra",
 "openBibleUri": "https://www.openbible.info/geo/ancient/af0719d"
+}
+},
+{
+"id": "recly2TmP9CBHh8OQ",
+"fields": {
+"displayTitle": "Macedonia",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a69e1b8"
 }
 },
 {
@@ -207,6 +333,13 @@
 "fields": {
 "displayTitle": "Massah",
 "openBibleUri": "https://www.openbible.info/geo/ancient/a296e06"
+}
+},
+{
+"id": "recHGqci8tWKDU549",
+"fields": {
+"displayTitle": "Melita",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a57835d"
 }
 },
 {
@@ -252,6 +385,13 @@
 }
 },
 {
+"id": "rec958YxYsJUBHZJw",
+"fields": {
+"displayTitle": "Myra",
+"openBibleUri": "https://www.openbible.info/geo/ancient/aa4b3e2"
+}
+},
+{
 "id": "recsX4et9ux7g07Zg",
 "fields": {
 "displayTitle": "Negeb",
@@ -277,6 +417,20 @@
 "fields": {
 "displayTitle": "Perga",
 "openBibleUri": "https://www.openbible.info/geo/ancient/aff04b8"
+}
+},
+{
+"id": "recPxaops7Ly4tP4B",
+"fields": {
+"displayTitle": "Phenice",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a9ee958"
+}
+},
+{
+"id": "recv6STuRUsKfnjFn",
+"fields": {
+"displayTitle": "Philippi",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a49e1d0"
 }
 },
 {
@@ -343,6 +497,13 @@
 }
 },
 {
+"id": "rec87ltw24GIvuFnT",
+"fields": {
+"displayTitle": "Salmone",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a1c44ea"
+}
+},
+{
 "id": "recEP3QZ3HUmIkv4Q",
 "fields": {
 "displayTitle": "Samaria",
@@ -375,6 +536,13 @@
 "fields": {
 "displayTitle": "Shur",
 "openBibleUri": "https://www.openbible.info/geo/ancient/acdbce0"
+}
+},
+{
+"id": "recxiSg5QZWkj9Hy3",
+"fields": {
+"displayTitle": "Sidon",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a98e4d7"
 }
 },
 {
@@ -420,10 +588,31 @@
 }
 },
 {
+"id": "rec6H5AYVxAT8ixmx",
+"fields": {
+"displayTitle": "Syrtis",
+"openBibleUri": "https://www.openbible.info/geo/ancient/ad36371"
+}
+},
+{
+"id": "recyT2hLNYpIFXcAs",
+"fields": {
+"displayTitle": "Tarsus",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a666ea0"
+}
+},
+{
 "id": "rechxoZ6BVvibQbVa",
 "fields": {
 "displayTitle": "Three Taverns",
 "openBibleUri": "https://www.openbible.info/geo/ancient/afef438"
+}
+},
+{
+"id": "recOEIhMwampGbSqk",
+"fields": {
+"displayTitle": "Troas",
+"openBibleUri": "https://www.openbible.info/geo/ancient/a91c509"
 }
 }
 ]

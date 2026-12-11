@@ -77,6 +77,8 @@ def _rebuild(tmp_path, text: str):
     ("church:\n- {id: x, title: X, year: 1650, end: 1640}\n", "must come after"),
     ("disputed:\n  no-such-event:\n    proposals: [{year: -1, label: a}, {year: -2, label: b}]\n", "no event"),
     ("weights: {no-such-event: 3}\n", "no event"),
+    ("dates:\n  no-such-event: {year: 50}\n", "no event"),
+    ("dates:\n  second-missionary-journey: {year: 50, end: 47}\n", "must come after"),
     ("church:\n- {id: x, title: X, year: 1650, sources: [hc.ld99]}\n", "no node"),
     ("church:\n- {id: x, title: X, year: 1650, sources: [nowork.x1]}\n", "no work"),
     ("bible:\n- {id: x, title: X, year: -900, people: [nobody_1]}\n", "no person"),
@@ -113,3 +115,9 @@ def test_person_and_place_pages_list_their_events():
     c = TestClient(app)
     assert "exodus-from-egypt" in [e["id"] for e in c.get("/api/person/moses_2108/page").json()["events"]]
     assert "kingdom-divided" in [e["id"] for e in c.get("/api/place/shechem/page").json()["events"]]
+
+
+def test_dates_correct_theographics_within_its_chronology():
+    # Theographic ends the second journey (AD 46–49) before its parts do (to AD 50)
+    d = events.detail(_db(), "second-missionary-journey")
+    assert (d["year"], d["end_year"]) == (47, 50)

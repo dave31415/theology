@@ -49,6 +49,21 @@ weights:
   first-missionary-journey: 3
   paul-arrives-at-rome: 3
 
+# Theographic's dates corrected within its own chronology, where an event's dates contradict
+# Scripture's order or the dates of the events around it (mostly in Acts). `end` is the last year,
+# left out for a point. Each comment says why.
+dates:
+  saul-proclaims-jesus: {year: 32, end: 35}          # at once in Damascus (Acts 9:20), then Jerusalem "after three years" (Gal. 1:18), not first in 38
+  herod-kills-james: {year: 44}                      # "about that time" (Acts 12:1), just before Herod's death (12:20–23), not five years before
+  herod-imprisons-peter: {year: 44}
+  an-angel-rescues-peter-from-prison: {year: 44}
+  second-missionary-journey: {year: 47, end: 50}     # its parts run 47 (Acts 15:36) to the return in 50 (18:22); it was 46–49
+  mission-to-ephesus-1-cor-written: {year: 51, end: 53}   # three years (Acts 20:31) from the third journey's start in 50, ending with the riot (19:23–41); it was 53–55
+  mission-to-macedonia-and-greece: {year: 53, end: 54}    # after the riot, before Troas and Miletus in 54 (Acts 20:1–6); it was 54–55
+  paul-sent-to-felix: {year: 54, end: 56}            # from his arrest in 54 for "two years" until Festus in 56 (Acts 24:27); it was 56–58
+  pauls-journey-to-rome: {year: 56, end: 57}         # autumn to spring (Acts 27:9; 28:11), arriving in 57; it was 56–60
+  pauls-first-roman-imprisonment: {year: 57, end: 59}   # "two whole years" (Acts 28:30); it was 57–60
+
 # Events dated differently by different scholars: drawn as a band from the earliest proposal to
 # the latest, with each proposal listed and who holds it.
 disputed:

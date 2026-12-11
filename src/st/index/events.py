@@ -101,9 +101,10 @@ def proposal_text(p: dict) -> str:
 # ---- data/timeline.yaml --------------------------------------------------------------------------
 
 def load_timeline(path: Path = TIMELINE) -> dict:
-    """data/timeline.yaml, each part present (weights, disputed, bible, periods, church)."""
+    """data/timeline.yaml, each part present (weights, dates, disputed, bible, periods, church)."""
     data = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
-    return {"weights": data.get("weights") or {}, "disputed": data.get("disputed") or {},
+    return {"weights": data.get("weights") or {}, "dates": data.get("dates") or {},
+            "disputed": data.get("disputed") or {},
             "bible": data.get("bible") or [], "periods": data.get("periods") or [],
             "church": data.get("church") or []}
 
@@ -284,13 +285,29 @@ def _periods(tl: dict, by_id: dict[str, dict], where: str, have_theographic: boo
     return out
 
 
+def _redate(by_id: dict[str, dict], tl: dict, where: str, have_theographic: bool) -> None:
+    """Apply data/timeline.yaml's `dates`: Theographic's dates corrected within its chronology."""
+    for eid, d in tl["dates"].items():
+        if eid not in by_id:
+            if have_theographic:
+                raise ValueError(f"{where}: dates: no event {eid!r}")
+            continue
+        d = {"id": eid, **(d or {})}
+        if "year" not in d:
+            raise ValueError(f"{where}: dates: {eid}: needs a year")
+        _check_year(where, d)
+        by_id[eid]["year"], by_id[eid]["end_year"] = d["year"], d.get("end")
+
+
 def _correct(by_id: dict[str, dict], tl: dict, where: str, have_theographic: bool) -> None:
-    """Apply data/timeline.yaml's disputed dates to the events. Without Theographic's data (not
-    fetched) there is nothing of its to correct; with it, an ID that isn't an event is an error."""
+    """Apply data/timeline.yaml's corrected and disputed dates to the events. Without
+    Theographic's data (not fetched) there is nothing of its to correct; with it, an ID that isn't
+    an event is an error."""
     if have_theographic:
         for eid in tl["weights"]:
             if eid not in by_id:
                 raise ValueError(f"{where}: weights: no event {eid!r}")
+    _redate(by_id, tl, where, have_theographic)
     for eid, d in tl["disputed"].items():
         if eid not in by_id:
             if have_theographic:

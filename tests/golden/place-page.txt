@@ -13,6 +13,15 @@ People named here (in the same verses: not a claim that they were there):
 - `paul_2479` Paul, 1 verse
 - `timotheus_2863` Timotheus, 1 verse
 
+Events (`st event ID`):
+- `call-to-macedonia` Call to Macedonia — AD 47
+- `lydias-conversion` Lydia's Conversion — AD 47
+- `paul-casts-demon-out-of-soothsayer` Paul casts demon out of soothsayer — AD 47
+- `paul-and-silas-imprisoned` Paul and Silas imprisoned — AD 47
+- `philippian-jailer-converted` Philippian jailer converted — AD 47
+- `paul-and-silas-released` Paul and Silas released — AD 47
+- `mission-to-macedonia-and-greece` Mission to Macedonia and Greece — AD 53–54
+
 Verses:
 - Acts 16:12; 20:6
 - Philippians 1:1
@@ -26,3 +35,4 @@ In full:
 
 Places: OpenBible.info (CC BY 4.0)
 People: Theographic Bible Metadata (CC BY-SA 4.0)
+Events: Theographic Bible Metadata (CC BY-SA 4.0)
