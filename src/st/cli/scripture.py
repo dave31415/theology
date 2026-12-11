@@ -1,4 +1,5 @@
-"""The Bibles: verse, commentary (what is written on a passage), bible-search, bibles."""
+"""The Bibles: verse, commentary (what is written on a passage), bible-search, bibles, cited (where
+the library cites a passage), proofs (a standard's proof texts)."""
 
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ from typing import Optional
 import typer
 
 from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
+from st.index import citations
 from st.index import query as Q
 from st.index.scripture import omitted
 from st.cli.app import _db, _size, app
@@ -121,3 +123,80 @@ def bibles():
     """List the Bible versions available to `st verse`."""
     for v, _, lab, note in versions():
         typer.echo(f"- **{v}** — {lab}{' (default)' if v in DEFAULT else ''}: {note}")
+
+
+@app.command()
+def cited(ctx: typer.Context,
+          ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "John 3:16-18"'),
+          kind: Optional[str] = typer.Option(None, "--kind", help="proof (the standards' proof texts) or "
+                                                                  "text (references in prose); default both"),
+          category: Optional[str] = typer.Option(None, "--category", "-c",
+                                                 help="Comma-separated shelves, e.g. theology,standards"),
+          k: int = typer.Option(3, "--k", "-k", help="Most entries per work")):
+    """Where the library cites a passage: the standards that give it as a proof text (with the
+    words it proves), then every section that cites it in its text (with the sentence), grouped by
+    work. An exact lookup by reference (st.index.citations); whole chapters aren't indexed."""
+    try:
+        refs = parse(ref)
+        rows = citations.cited(_db(ctx), refs, kind, [c.strip() for c in category.split(",")] if category else None)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    if not rows:
+        typer.echo(f"Nothing in the library cites {ref}" + (f" as a {kind} reference." if kind else "."))
+        return
+    per: dict[str, int] = {}
+    more = 0
+    heading = None
+    for r in rows:
+        if per.get(r["work_id"], 0) >= k:
+            more += 1
+            continue
+        per[r["work_id"]] = per.get(r["work_id"], 0) + 1
+        if r["group"] != heading:
+            heading = r["group"]
+            typer.echo(f"\n## {heading}")
+        cites = ", ".join(r["refs"])
+        if r["kind"] == "proof":
+            typer.echo(f"- `{r['node_id']}` {r['cite']} [^{r['marker']}] ({cites}): “{r['clause']}”")
+        else:
+            typer.echo(f"- `{r['node_id']}` {r['cite']} ({cites}; {r['node_refs']} {'ref' if r['node_refs'] == 1 else 'refs'} in all): {r['excerpt']}")
+    if more:
+        typer.echo(f"\n[{more} more; use -k to show more per work]")
+
+
+@app.command()
+def proofs(ctx: typer.Context,
+           node: str = typer.Argument(..., help="A standard's section or question, e.g. wcf.1.1, wsc.q1"),
+           version: str = typer.Option("kjv", "--version", "-v", help="The Bible to quote: kjv, bsb, …"),
+           max_verses: int = typer.Option(12, "--max-verses", "-m", help="Most verses quoted per reference")):
+    """The proof texts of a confession's section or a catechism's question (and of those under it),
+    footnote by footnote, with the words each one proves and its verses quoted."""
+    db = _db(ctx)
+    if version not in {x for x, *_ in versions()}:
+        raise SystemExit(f"Unknown version {version!r}")
+    Q.get(db, node)
+    notes = citations.node_footnotes(db, node)
+    if not notes:
+        typer.echo(f"{node} has no proof texts.")
+        return
+    labels = {v: lab for v, _, lab, _ in versions()}
+    current = None
+    for nid, f in notes:
+        if nid != current:
+            current = nid
+            typer.echo(f"\n## {Q.cite(db, nid)} (`{nid}`)")
+        typer.echo(f"\n[^{f.marker}] “{f.clause}”" if f.marked else f"\n[^{f.marker}] (the whole section)")
+        typer.echo(f"Proof texts: {f.text}")
+        for r in f.refs:
+            rows = Q.verses(db, r, version)
+            gaps = omitted(db, r, version)
+            if not rows and not gaps:
+                typer.echo(f"- **{r}**: (not in the {labels[version]})")
+                continue
+            shown = rows[:max_verses]
+            multi = r.ch1 != r.ch2
+            body = " ".join((f"[{x['chapter']}:{x['verse']}] " if multi else f"[{x['verse']}] ") + x["text"]
+                            for x in shown)
+            cut = f" … [{len(rows) - max_verses} more verses]" if len(rows) > max_verses else ""
+            left = "".join(f" *(The {labels[version]} leaves out {c}:{n}. KJV: {t})*" for c, n, t in gaps)
+            typer.echo(f"- **{r}**: {body}{cut}{left}")

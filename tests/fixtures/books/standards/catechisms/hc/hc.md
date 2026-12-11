@@ -6,14 +6,26 @@
 
 That I with body and soul, both in life and death,[^q1a] am not my own,[^q1b] but belong unto my faithful Saviour Jesus Christ;[^q1c] who, with his precious blood, has fully satisfied for all my sins,[^q1d] and delivered me from all the power of the devil;[^q1e] and so preserves me[^q1f] that without the will of my heavenly Father, not a hair can fall from my head;[^q1g] yea, that all things must be subservient to my salvation,[^q1h] and therefore, by his Holy Spirit, He also assures me of eternal life,[^q1i] and makes me sincerely willing and ready, henceforth, to live unto him.[^q1j]
 
-[^q1a]: Rom. 14:7–8 [^q1b]: 1 Cor. 6:19 [^q1c]: 1 Cor. 3:23; Titus 2:14 [^q1d]: 1 Pet. 1:18–19; 1 John 1:7;
+[^q1a]: Rom. 14:7–8
+[^q1b]: 1 Cor. 6:19
+[^q1c]: 1 Cor. 3:23; Titus 2:14
+[^q1d]: 1 Pet. 1:18–19; 1 John 1:7; 2:2, 12
+[^q1e]: Heb. 2:14; 1 John 3:8; John 8:34–36
+[^q1f]: John 6:39; 10:28; 2 Thess. 3:3; 1 Pet. 1:5
+[^q1g]: Matt. 10:29–31; Luke 21:18
+[^q1h]: Rom. 8:28
+[^q1i]: 2 Cor. 1:20–22; 5:5; Eph. 1:13–14; Rom. 8:16
+[^q1j]: Rom. 8:14; 1 John 3:3
 
 ## Q. 2. How many things are necessary for thee to know, that thou, enjoying this comfort, mayest live and die happily? {#hc.ld1.q2}
 <!-- node {"level": "Question", "number": "Q. 2", "title": "How many things are necessary for thee to know, that thou, enjoying this comfort, mayest live and die happily?", "pages": [null, null]} -->
 
 Three;[^q2a] the first, how great my sins and miseries are;[^q2b] the second, how I may be delivered from all my sins and miseries;[^q2c] the third, how I shall express my gratitude to God for such deliverance.[^q2d]
 
-[^q2a]: Matt. 11:28–30; Luke 24:46–48; 1 Cor. 6:11; Titus 3:3–7 [^q2b]: John 9:41; 15:22 [^q2c]: John 17:3; Acts 4:12; 10:43 [^q2d]: Eph. 5:8–11; 1 Pet. 2:9–10; Rom. 6:1–2, 12–13
+[^q2a]: Matt. 11:28–30; Luke 24:46–48; 1 Cor. 6:11; Titus 3:3–7
+[^q2b]: John 9:41; 15:22
+[^q2c]: John 17:3; Acts 4:12; 10:43
+[^q2d]: Eph. 5:8–11; 1 Pet. 2:9–10; Rom. 6:1–2, 12–13
 
 # Lord’s Day 2 {#hc.ld2}
 <!-- node {"level": "Lord’s Day", "number": "Lord’s Day 2", "title": "", "pages": [null, null]} -->
@@ -37,4 +49,5 @@ Christ teaches us that briefly, Matt. 22:37-40, "Thou shalt love the Lord thy Go
 
 In no wise;[^q5a] for I am prone by nature to hate God and my neighbour.[^q5b]
 
-[^q5a]: Rom. 3:10, 20, 23; 1 John 1:8, 10 [^q5b]: Rom. 8:7; Eph. 2:3; Titus 3:3; Gen. 6:5; 8:21; Jer. 17:9; Rom. 7:23
+[^q5a]: Rom. 3:10, 20, 23; 1 John 1:8, 10
+[^q5b]: Rom. 8:7; Eph. 2:3; Titus 3:3; Gen. 6:5; 8:21; Jer. 17:9; Rom. 7:23

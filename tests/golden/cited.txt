@@ -1,0 +1,5 @@
+$ st cited Rom 8:28 -k 1
+exit status: 0
+
+## Three Forms of Unity
+- `hc.ld1.q1` HC Q. 1 (LD 1) [^q1h] (Romans 8:28): “yea, that all things must be subservient to my salvation,”

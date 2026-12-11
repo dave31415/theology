@@ -275,6 +275,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st find "phrase" -i NODE_OR_WORK_OR_all [-n 5]` | The paragraphs inside a section, or a whole work, that contain a phrase or words, each with its page and citation. Use it to search within long lectures and chapters, to check a quote, or to get the page of a sentence. |
 | `uv run st near NODE` | Parent and neighbouring sections |
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
+| `uv run st cited "Rom 8:28" [--kind proof\|text] [-c theology] [-k 3]` | **Where the library cites a verse**: the standards that give it as a proof text (with the words it proves), then every section that cites it in its text (with the sentence), grouped by work. An exact lookup; use it to see how authors use a verse, beyond the commentaries *on* it. Only verses and short ranges are indexed, not whole chapters. |
 | `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). The IDs go in a `map` block (see "Maps"). |
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
 | `uv run st people "Gen 25"` | The people a passage names, with their IDs (Theographic). The IDs go in a `family` block (see "Family trees"). |
@@ -336,8 +337,11 @@ Cite them in the usual short form, as `st cite` prints it: `WCF 11.1`, `WSC Q. 3
 
 - The standards are the church's summary of Scripture, not one author's opinion. Quote them
   exactly, and give them first when they speak directly to the question.
-- The footnotes give the proof texts, as references only. Look up a proof text with `st verse`
-  when it matters.
+- The footnotes give the proof texts, as references only. `uv run st proofs wcf.1.1` (or a
+  chapter, `wcf.1`) quotes every proof text, footnote by footnote, with the words each proves.
+- `uv run st cited REF --kind proof` lists the standards that use a verse as a proof text, for
+  questions such as "is this verse used for that doctrine?" or "what do the standards do with
+  Romans 9?" (give the verses: `"Rom 9:1-33"` is too long a range; ask a few verses at a time).
 - **Church order:** `uv run st search "terms" -c standards/church_order`; read `fog.s7` or `dpw.s5`; cite
   as `Form of Govt. "Deacons"` or `Directory "Of the Preaching of the Word"`.
   - These are **historical (1645), not PCA rules**. Say "the Westminster Directory (1645)

@@ -27,7 +27,7 @@ class IndexDb:
 
     def connect(self, hidden: frozenset[str] | set[str] = frozenset()) -> Connection:
         """Open it, read-only. `hidden` works disappear from every query: temporary views named
-        works, nodes, chunks and passages, which SQLite resolves before the tables, show only the
+        works, nodes, chunks, passages and citations, which SQLite resolves before the tables, show only the
         other works (st.licence decides who sees what; an `st` command hides its settings' ST_HIDE)."""
         if not self.path.exists():
             raise NotReady("No index yet. Run: st index")
@@ -50,5 +50,12 @@ class IndexDb:
             if db.execute(has_passages).fetchone():
                 hide_passages = f"CREATE TEMP VIEW passages AS SELECT * FROM main.passages WHERE work_id NOT IN ({ids})"
                 db.execute(hide_passages)
+            has_citations = "SELECT 1 FROM main.sqlite_master WHERE name='citations'"
+            if db.execute(has_citations).fetchone():
+                hide_citations = f"""
+                    CREATE TEMP VIEW citations AS SELECT * FROM main.citations WHERE work_id NOT IN ({ids});
+                    CREATE TEMP VIEW citation_counts AS SELECT * FROM main.citation_counts WHERE work_id NOT IN ({ids});
+                """
+                db.executescript(hide_citations)
             db.hidden = hidden
         return db

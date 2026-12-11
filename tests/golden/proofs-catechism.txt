@@ -1,0 +1,58 @@
+$ st proofs hc.ld1.q1 -m 2
+exit status: 0
+
+## HC Q. 1 (LD 1) (`hc.ld1.q1`)
+
+[^q1a] “That I with body and soul, both in life and death,”
+Proof texts: Rom. 14:7–8
+- **Romans 14:7–8**: (not in the KJV)
+
+[^q1b] “am not my own,”
+Proof texts: 1 Cor. 6:19
+- **1 Corinthians 6:19**: (not in the KJV)
+
+[^q1c] “but belong unto my faithful Saviour Jesus Christ;”
+Proof texts: 1 Cor. 3:23; Titus 2:14
+- **1 Corinthians 3:23**: (not in the KJV)
+- **Titus 2:14**: (not in the KJV)
+
+[^q1d] “who, with his precious blood, has fully satisfied for all my sins,”
+Proof texts: 1 Pet. 1:18–19; 1 John 1:7; 2:2, 12
+- **1 Peter 1:18–19**: (not in the KJV)
+- **1 John 1:7**: (not in the KJV)
+- **1 John 2:2**: (not in the KJV)
+- **1 John 2:12**: (not in the KJV)
+
+[^q1e] “and delivered me from all the power of the devil;”
+Proof texts: Heb. 2:14; 1 John 3:8; John 8:34–36
+- **Hebrews 2:14**: (not in the KJV)
+- **1 John 3:8**: (not in the KJV)
+- **John 8:34–36**: (not in the KJV)
+
+[^q1f] “and so preserves me”
+Proof texts: John 6:39; 10:28; 2 Thess. 3:3; 1 Pet. 1:5
+- **John 6:39**: (not in the KJV)
+- **John 10:28**: (not in the KJV)
+- **2 Thessalonians 3:3**: (not in the KJV)
+- **1 Peter 1:5**: (not in the KJV)
+
+[^q1g] “that without the will of my heavenly Father, not a hair can fall from my head;”
+Proof texts: Matt. 10:29–31; Luke 21:18
+- **Matthew 10:29–31**: (not in the KJV)
+- **Luke 21:18**: (not in the KJV)
+
+[^q1h] “yea, that all things must be subservient to my salvation,”
+Proof texts: Rom. 8:28
+- **Romans 8:28**: [28] And we know that all things work together for good to them that love God, to them who are the called according to his purpose.
+
+[^q1i] “and therefore, by his Holy Spirit, He also assures me of eternal life,”
+Proof texts: 2 Cor. 1:20–22; 5:5; Eph. 1:13–14; Rom. 8:16
+- **2 Corinthians 1:20–22**: (not in the KJV)
+- **2 Corinthians 5:5**: (not in the KJV)
+- **Ephesians 1:13–14**: (not in the KJV)
+- **Romans 8:16**: [16] The Spirit itself beareth witness with our spirit, that we are the children of God:
+
+[^q1j] “and makes me sincerely willing and ready, henceforth, to live unto him.”
+Proof texts: Rom. 8:14; 1 John 3:3
+- **Romans 8:14**: [14] For as many as are led by the Spirit of God, they are the sons of God.
+- **1 John 3:3**: (not in the KJV)

@@ -1,0 +1,37 @@
+$ st proofs lbcf.29 -m 1
+exit status: 0
+
+## LBCF 29.1 (`lbcf.29.1`)
+
+[^29.1] (the whole section)
+Proof texts: Rom. 6:3–5; Col. 2:12; Gal. 3:27; Mark 1:4; Acts 22:16; Rom. 6:4
+- **Romans 6:3–5**: [3] Know ye not, that so many of us as were baptized into Jesus Christ were baptized into his death? … [2 more verses]
+- **Colossians 2:12**: (not in the KJV)
+- **Galatians 3:27**: (not in the KJV)
+- **Mark 1:4**: (not in the KJV)
+- **Acts 22:16**: (not in the KJV)
+- **Romans 6:4**: [4] Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life.
+
+## LBCF 29.2 (`lbcf.29.2`)
+
+[^29.2] (the whole section)
+Proof texts: Mark 16:16; Acts 8:36–37; 2:41; 8:12; 18:8
+- **Mark 16:16**: (not in the KJV)
+- **Acts 8:36–37**: (not in the KJV)
+- **Acts 2:41**: (not in the KJV)
+- **Acts 8:12**: (not in the KJV)
+- **Acts 18:8**: (not in the KJV)
+
+## LBCF 29.3 (`lbcf.29.3`)
+
+[^29.3] (the whole section)
+Proof texts: Matt. 28:19–20; Acts 8:38
+- **Matthew 28:19–20**: (not in the KJV)
+- **Acts 8:38**: (not in the KJV)
+
+## LBCF 29.4 (`lbcf.29.4`)
+
+[^29.4] (the whole section)
+Proof texts: Matt. 3:16; John 3:23
+- **Matthew 3:16**: (not in the KJV)
+- **John 3:23**: [23] And John also was baptizing in Ænon near to Salim, because there was much water there: and they came, and were baptized.

@@ -196,7 +196,8 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
 
 
 def test_a_reference_nothing_is_written_on_falls_back_to_its_words(db):
-    assert Q.search(db, "Obadiah 1:3") == []                  # no source cites it: searched as words, none found
+    # no source cites it: searched as words, none found (outside the confessions, which list the books)
+    assert Q.search(db, "Obadiah 1:3", categories=["theology", "commentaries"]) == []
 
 
 def test_a_work_and_the_figures_for_the_sources_page(db):

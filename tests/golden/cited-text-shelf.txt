@@ -1,0 +1,5 @@
+$ st cited Isa 40:1-2 --kind text -c commentaries
+exit status: 0
+
+## Commentaries
+- `henry_nt.x4.ch8` Henry, Commentary "Romans" ch. VIII, p. 363 (Isaiah 40:1; 1 ref in all): "Comfort ye, comfort ye my people," so runs our commission, Isa. xl. 1. It is the will of God that his people should be a comforted people.

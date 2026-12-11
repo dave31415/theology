@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from st import catalog
+from st.versification import VERSES
 
 
 # id, file (under texts/bibles/), label, note — files, labels and notes come from catalog.yaml
@@ -45,31 +46,31 @@ DEFAULT = ["kjv", "asv", "bsb"]
 
 # canonical order and the abbreviations the authors use
 BOOKS: list[tuple[str, list[str]]] = [
-    ("Genesis", ["gen", "gn", "ge"]), ("Exodus", ["ex", "exod", "exo"]), ("Leviticus", ["lev", "lv"]),
+    ("Genesis", ["gen", "gn", "ge"]), ("Exodus", ["ex", "exod", "exo"]), ("Leviticus", ["lev", "lv", "levit"]),
     ("Numbers", ["num", "numb", "nu", "nm"]), ("Deuteronomy", ["deut", "dt", "deu"]),
     ("Joshua", ["josh", "jos"]), ("Judges", ["judg", "jdg", "jud"]), ("Ruth", ["ru", "rth"]),
     ("I Samuel", ["1 sam", "1 sa", "1 samuel"]), ("II Samuel", ["2 sam", "2 sa", "2 samuel"]),
     ("I Kings", ["1 kings", "1 kgs", "1 ki"]), ("II Kings", ["2 kings", "2 kgs", "2 ki"]),
-    ("I Chronicles", ["1 chron", "1 chr", "1 ch"]), ("II Chronicles", ["2 chron", "2 chr", "2 ch"]),
+    ("I Chronicles", ["1 chron", "1 chr", "1 ch", "1 paralip"]), ("II Chronicles", ["2 chron", "2 chr", "2 ch", "2 paralip"]),
     ("Ezra", ["ezr"]), ("Nehemiah", ["neh"]), ("Esther", ["esth", "est"]), ("Job", ["jb"]),
-    ("Psalms", ["ps", "psa", "psalm", "pss"]), ("Proverbs", ["prov", "pr", "prv"]),
+    ("Psalms", ["ps", "psa", "psalm", "pss", "psal"]), ("Proverbs", ["prov", "pr", "prv"]),
     ("Ecclesiastes", ["eccl", "eccles", "ecc", "qoh"]),
     ("Song of Solomon", ["song", "song of songs", "cant", "canticles", "sol", "ss"]),
-    ("Isaiah", ["isa", "is"]), ("Jeremiah", ["jer", "je"]), ("Lamentations", ["lam"]),
-    ("Ezekiel", ["ezek", "eze", "ezk"]), ("Daniel", ["dan", "dn"]), ("Hosea", ["hos"]),
-    ("Joel", ["jl"]), ("Amos", ["am"]), ("Obadiah", ["obad", "ob"]), ("Jonah", ["jon"]),
+    ("Isaiah", ["isa", "is", "isai"]), ("Jeremiah", ["jer", "je"]), ("Lamentations", ["lam"]),
+    ("Ezekiel", ["ezek", "eze", "ezk", "ezech", "ez"]), ("Daniel", ["dan", "dn"]), ("Hosea", ["hos", "osee"]),
+    ("Joel", ["jl"]), ("Amos", ["am"]), ("Obadiah", ["obad", "ob", "abdias"]), ("Jonah", ["jon"]),
     ("Micah", ["mic"]), ("Nahum", ["nah"]), ("Habakkuk", ["hab"]), ("Zephaniah", ["zeph", "zep"]),
     ("Haggai", ["hag"]), ("Zechariah", ["zech", "zec"]), ("Malachi", ["mal"]),
-    ("Matthew", ["matt", "mt", "mat"]), ("Mark", ["mk", "mar", "mrk"]), ("Luke", ["lk", "luk"]),
+    ("Matthew", ["matt", "mt", "mat", "matth"]), ("Mark", ["mk", "mar", "mrk"]), ("Luke", ["lk", "luk"]),
     ("John", ["jn", "jno", "joh"]), ("Acts", ["ac", "act"]), ("Romans", ["rom", "ro", "rm"]),
     ("I Corinthians", ["1 cor", "1 co"]), ("II Corinthians", ["2 cor", "2 co"]),
-    ("Galatians", ["gal", "ga"]), ("Ephesians", ["eph", "ephes"]), ("Philippians", ["phil", "php"]),
+    ("Galatians", ["gal", "ga"]), ("Ephesians", ["eph", "ephes"]), ("Philippians", ["phil", "php", "philip"]),
     ("Colossians", ["col"]), ("I Thessalonians", ["1 thess", "1 thes", "1 th"]),
     ("II Thessalonians", ["2 thess", "2 thes", "2 th"]), ("I Timothy", ["1 tim", "1 ti"]),
     ("II Timothy", ["2 tim", "2 ti"]), ("Titus", ["tit"]), ("Philemon", ["philem", "phm", "philemon"]),
-    ("Hebrews", ["heb"]), ("James", ["jas", "jam", "jms"]), ("I Peter", ["1 pet", "1 pe", "1 pt"]),
-    ("II Peter", ["2 pet", "2 pe", "2 pt"]), ("I John", ["1 john", "1 jn", "1 jno"]),
-    ("II John", ["2 john", "2 jn"]), ("III John", ["3 john", "3 jn"]), ("Jude", ["jud"]),
+    ("Hebrews", ["heb", "hebr"]), ("James", ["jas", "jam", "jms"]), ("I Peter", ["1 pet", "1 pe", "1 pt"]),
+    ("II Peter", ["2 pet", "2 pe", "2 pt"]), ("I John", ["1 john", "1 jn", "1 jno", "1 jo"]),
+    ("II John", ["2 john", "2 jn", "2 jo"]), ("III John", ["3 john", "3 jn", "3 jo"]), ("Jude", ["jud"]),
     ("Revelation of John", ["rev", "revelation", "apoc", "re"]),
 ]
 # short display names: "1 Corinthians", "Revelation"
@@ -265,6 +266,264 @@ def resolve(text: str) -> tuple[str, bool] | None:
     except ValueError:
         return None
     return "; ".join(map(str, refs)), guessed
+
+
+# References in prose: find_refs, for the citation index (st.index.citations). It reads the forms
+# the old books print as well as the modern ones, and keeps false references rare:
+#   - a book's name starts with a capital letter ("Job", not "job"), and it needs a chapter and a
+#     verse ("Mark 2:3", not "Mark 2"), except in a book of one chapter ("Jude 3", "Philem. 12");
+#   - the verse must exist (st.versification): "Mar. 25, 1857" is a date, not Mark 25:1857;
+#   - an abbreviation after the abbreviated title of another work is part of it ("Hist. Eccl.
+#     iii. 5" is Eusebius's Church History).
+# A whole chapter ("Romans 8") is never returned: it is only the chapter a later "ver. 5" is in.
+
+# The Online Bible's two- and three-letter abbreviations, which Jamieson-Fausset-Brown and Barnes
+# print ("Lu 3:33", "Da 9:24", "Joe 1:4"): read only before chapter:verse in figures, because as
+# words they are Latin and French ("De Civ. Dei", "La", "So", "He").
+SHORT = {"de": "Deuteronomy", "le": "Leviticus", "da": "Daniel", "ho": "Hosea", "ec": "Ecclesiastes",
+         "so": "Song of Solomon", "la": "Lamentations", "ne": "Nehemiah", "es": "Esther", "na": "Nahum",
+         "he": "Hebrews", "lu": "Luke", "mr": "Mark", "joe": "Joel"}
+# The Vulgate's names for the books of Samuel and Kings, as Aquinas cites them ("3 Kings 8:27").
+VULGATE_BOOKS = {"1 kings": "I Samuel", "2 kings": "II Samuel", "3 kings": "I Kings", "4 kings": "II Kings",
+                 "1 kgs": "I Samuel", "2 kgs": "II Samuel", "3 kgs": "I Kings", "4 kgs": "II Kings"}
+_NOT_AFTER = re.compile(r"\b(?:Hist|Civ|Lib|Hom|Serm|Tract|Comm|Quaest|Expos|Orat|Op|Ep|Epist)\.\s?$")
+_NUMERAL = r"(?:[1234]|I{1,3}|First|Second|Third|1st|2nd|3rd|FIRST|SECOND)"
+_ROMAN = r"(?:[ivxlc]{1,7}|[IVXLC]{1,7})"
+_NAME = r"(?:[A-Z][a-z]{1,14}|[A-Z]{3,14})(?:\s+(?:of|OF)\s+[A-Z][A-Za-z]+)?"
+
+
+def _range(g: str) -> str:
+    """The end of a range, after a verse: '–30' (group g2) or '–2:1' (g2 the chapter, g3 the verse)."""
+    return rf"(?:\s?[-–—]\s?(?P<{g}2>\d{{1,3}})(?:(?::|\.(?=\d))(?P<{g}3>\d{{1,3}}))?)?"
+
+
+_HEAD = re.compile(
+    rf"""(?<![\w.])(?P<book>(?:{_NUMERAL}\.?\s?)?{_NAME})\b(?P<dot>\.)?\s?(?:(?:Chapter|chap\.|ch\.)\s)?
+    (?:(?P<ch>\d{{1,3}})(?P<sep>\s?:\s?|\.\s?|,\s)(?P<v>\d{{1,3}})[ab]?{_range('v')}
+      |(?P<rch>{_ROMAN})(?:\.\s?|,\s?|:\s?)(?P<rv>\d{{1,3}})[ab]?{_range('rv')}
+      |(?:(?:v|ver|vs)\.\s?)?(?P<one>\d{{1,3}}|{_ROMAN}(?=\.))
+    )(?!\d|\s?:\d)""", re.X)
+# What may follow a reference and keep its book: another chapter and verse ("; 4:15–16",
+# "; x. 9", "; cf. 4:8", and in the comma style "; 12, 12"), another verse (", 18", " and 18",
+# and in the comma style ". 6"), or the end of a list ("&c.", "etc.", "ff.").
+_ALSO = r"(?:(?:and|AND|cf\.|comp\.|compare|see|also)\s)?"
+_NEXT_CHAPTER = re.compile(rf"(?:\s?[;,]\s?{_ALSO}|\s(?:and|AND)\s)(?:(?P<ch>\d{{1,3}})(?P<sep>\s?:\s?)|(?P<rch>{_ROMAN})\.\s?)"
+                           rf"(?P<v>\d{{1,3}})[ab]?{_range('v')}(?![\d:])")
+_NEXT_CHAPTER_COMMA = re.compile(rf"\s?;\s?(?P<ch>\d{{1,3}}),\s(?P<v>\d{{1,3}})[ab]?{_range('v')}(?![\d:])")
+_NEXT_VERSE = re.compile(rf"(?:\s?,\s?(?:and\s)?|\s(?:and|&)\s)(?P<v>\d{{1,3}})[ab]?{_range('v')}"
+                         r"(?![\d:]|\s?[.:]\s?\d|\.?\s[A-Z][a-z])")
+_NEXT_VERSE_COMMA = re.compile(rf"\.\s(?P<v>\d{{1,3}}){_range('v')}(?![\d:]|,\s\d|\.?\s[A-Z][a-z])")
+_SKIP = re.compile(r"\s?(?:ff?\.|seqq?\.|sqq\.|,?\s?(?:&c|etc)\.)")
+# A verse, or chapter and verse, given alone: "ver. 5", "v. 12", "vv. 3–5", "verses 19–23" (in the
+# chapter of the reference before it, unless it follows another abbreviation: "Mish. Shekal. v. 1"); "ch. x. 5", "chap. 3:4", "Ib. vi. 46", and "(18:11)" in
+# parentheses (in its book).
+_ALONE = re.compile(
+    rf"""(?<![\w.])(?<![A-Za-z]\.\s)(?<![A-Za-z]\.\s\s)(?:(?:[Vv]er|[Vv]ers|[Vv]s|[Vv]v|[Vv])\.\s?|[Vv]erses?\s)(?P<v>\d{{1,3}}){_range('v')}(?![\d:]|\.\d)
+       |(?:(?<![\w.])(?:[Cc]h|[Cc]hap|[Cc]hapter|c|Ib|Ibid)\.?\s{{1,3}}|(?<=\())
+        (?:(?P<ch>\d{{1,3}})\s?:\s?|(?P<rch>{_ROMAN})[.,]\s?)(?P<cv>\d{{1,3}}){_range('cv')}(?![\d:])""", re.X)
+
+
+def roman(s: str) -> int | None:
+    """'viii' → 8, 'XC' → 90; None if it isn't a Roman numeral."""
+    values = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+    total, prev = 0, 0
+    for ch in reversed(s.lower()):
+        if ch not in values:
+            return None
+        v = values[ch]
+        total += -v if v < prev else v
+        prev = max(prev, v)
+    return total or None
+
+
+_ORD = {name: i for i, (name, _) in enumerate(BOOKS)}
+
+
+def exists(book: str, ch: int, v: int | None = None) -> bool:
+    """Whether the chapter (and verse) is in the book, in the English numbering."""
+    chapters = VERSES[_ORD[book]]
+    return 1 <= ch <= len(chapters) and (v is None or 1 <= v <= chapters[ch - 1])
+
+
+def verse_count(r: Ref) -> int:
+    """How many verses a reference spans (a whole chapter: all its verses)."""
+    chapters = VERSES[_ORD[r.book]]
+    v1 = r.v1 or 1
+    v2 = r.v2 if r.v2 is not None else chapters[min(r.ch2, len(chapters)) - 1]
+    if r.ch1 == r.ch2:
+        return max(v2 - v1 + 1, 1)
+    return chapters[r.ch1 - 1] - v1 + 1 + sum(chapters[c - 1] for c in range(r.ch1 + 1, r.ch2)) + v2
+
+
+def hebrew_psalm(ch: int, v: int) -> tuple[int, int]:
+    """A Psalm numbered as in the Septuagint and Vulgate → the English (Hebrew) numbering: the
+    inverse of lxx_psalm. Verses are kept (where a title is counted as a verse they may be off)."""
+    if ch <= 8 or ch >= 148:
+        return ch, v
+    if ch == 9:
+        return (9, v) if v <= 21 else (10, v - 21)
+    if ch == 113:
+        return (114, v) if v <= 8 else (115, v - 8)
+    if ch in (114, 115):
+        return 116, v if ch == 114 else v + 9
+    if ch == 146:
+        return 147, v
+    if ch == 147:
+        return 147, v + 11
+    return ch + 1, v
+
+
+@dataclass
+class _Reading:
+    """How one text cites: its numbering ('vulgate': Aquinas)."""
+    vulgate: bool
+
+    def ref(self, book: str, ch: int, v: int, a: str | None, b: str | None) -> Ref | None:
+        """book ch:v with the end of its range, if any ('–30': a = '30'; '–2:1': a = '2', b = '1');
+        None if it doesn't exist. A range that runs backwards ('3:16–8') is read as its first verse."""
+        if self.vulgate and book == "Psalms":
+            ch, v = hebrew_psalm(ch, v)
+            if a and b:
+                a, b = (str(x) for x in hebrew_psalm(int(a), int(b)))
+        if not exists(book, ch, v):
+            return None
+        if a and b:
+            c2, v2 = int(a), int(b)
+            if c2 > ch and exists(book, c2, v2):
+                return Ref(book, ch, v, c2, v2)
+            return Ref(book, ch, v, ch, v)
+        if a and v < int(a) and exists(book, ch, int(a)):
+            return Ref(book, ch, v, ch, int(a))
+        return Ref(book, ch, v, ch, v)
+
+    def book(self, name: str, colon: bool) -> str | None:
+        k = _key(name)
+        if self.vulgate and k in VULGATE_BOOKS:
+            return VULGATE_BOOKS[k]
+        return _book_named(k) or (SHORT.get(k) if colon else None)
+
+
+@lru_cache(maxsize=4096)
+def _book_named(key: str) -> str | None:
+    if key in _ALIASES:
+        return _ALIASES[key]
+    hits = {v for a, v in _ALIASES.items() if a.startswith(key) and len(key) >= 4}   # 'Malach.', 'Deuteron.'
+    return hits.pop() if len(hits) == 1 else None
+
+
+def _chain(text: str, end: int, book: str, ch: int | None, comma: bool, how: _Reading, out: list) -> int:
+    """The references after one that keep its book (and chapter): appended to out. Returns where
+    the chain ends."""
+    while True:
+        m = (_NEXT_CHAPTER_COMMA.match(text, end) if comma else None) or _NEXT_CHAPTER.match(text, end)
+        if m and m.groupdict().get("rch") and not re.match(r"\s?[;,]", m.group(0)):
+            m = None                               # 'ver. 5 and v. 12': not chapter v
+        if m:
+            c = int(m.group("ch")) if m.group("ch") else roman(m.group("rch") or "")
+            r = how.ref(book, c, int(m.group("v")), m.group("v2"), m.group("v3")) if c else None
+            if r:
+                out.append((m.start("ch") if m.group("ch") else m.start("rch"), m.end(), r))
+                ch, end = r.ch2, m.end()
+                continue
+        m = _NEXT_VERSE.match(text, end) or (_NEXT_VERSE_COMMA.match(text, end) if comma else None)
+        if m and ch:
+            r = how.ref(book, ch, int(m.group("v")), m.group("v2"), m.group("v3"))
+            if r:
+                out.append((m.start("v"), m.end(), r))
+                ch, end = r.ch2, m.end()
+                continue
+        m = _SKIP.match(text, end)
+        if m:
+            end = m.end()
+            continue
+        return end
+
+
+def _alone(c: re.Match, last: tuple[str, int | None], within: str | None, verses_alone: bool,
+           how: _Reading) -> Ref | None:
+    """The reference a verse alone ('ver. 5') or chapter and verse alone ('ch. x. 5') makes, with
+    the book and chapter in force."""
+    if c.group("v"):
+        if not (last[1] and verses_alone):
+            return None
+        return how.ref(last[0], last[1], int(c.group("v")), c.group("v2"), c.group("v3"))
+    ch = int(c.group("ch")) if c.group("ch") else roman(c.group("rch"))
+    return how.ref(within or last[0], ch, int(c.group("cv")), c.group("cv2"), c.group("cv3")) if ch else None
+
+
+def _headed(m: re.Match, book: str, how: _Reading) -> tuple[Ref | None, int | None]:
+    """What a book's name with numbers makes: (a reference, None), or (None, the chapter) for a
+    chapter alone, or (None, None) for neither."""
+    if m.group("one"):                         # a chapter alone, or a verse of a one-chapter book
+        n = int(m.group("one")) if m.group("one").isdigit() else roman(m.group("one"))
+        if n and book in ONE_CHAPTER and m.group("one").isdigit() and exists(book, 1, n):
+            return Ref(book, 1, n, 1, n), None
+        return None, (n if n and exists(book, n) else None)
+    if m.group("rch") in ("v", "V") and book in ONE_CHAPTER:         # 'Philem. v. 12': verse 12
+        return how.ref(book, 1, int(m.group("rv")), m.group("rv2"), m.group("rv3")), None
+    if m.group("ch"):
+        if m.group("sep") == ", " and not m.group("dot"):
+            return None, None                  # 'Romans 9, 10' is two chapters; 'Rom. 9, 10' a verse
+        return how.ref(book, int(m.group("ch")), int(m.group("v")), m.group("v2"), m.group("v3")), None
+    ch = roman(m.group("rch"))
+    return (how.ref(book, ch, int(m.group("rv")), m.group("rv2"), m.group("rv3")) if ch else None), None
+
+
+def _paragraph(plain: str, pos: int, stop: int, within: str | None, verses_alone: bool,
+               how: _Reading) -> list[tuple[int, int, Ref]]:
+    """The references in one paragraph, plain[pos:stop]."""
+    start = pos
+    last: tuple[str, int | None] | None = (within, None) if within else None    # book and chapter in force
+    found: list[tuple[int, int, Ref]] = []
+    while pos < stop:
+        m = _HEAD.search(plain, pos, stop)
+        c = _ALONE.search(plain, pos, m.start() if m else stop) if last else None
+        if c and last:
+            r = _alone(c, last, within, verses_alone, how)
+            pos = c.end()
+            if r:
+                found.append((c.start(), c.end(), r))
+                pos = _chain(plain, c.end(), r.book, r.ch2, False, how, found)
+                last = (r.book, found[-1][2].ch2)
+            continue
+        if not m:
+            break
+        book = how.book(m.group("book"), bool(m.group("ch")) and ":" in m.group("sep"))
+        if not book or _NOT_AFTER.search(plain, max(start, m.start() - 12), m.start()):
+            pos = m.start() + 1
+            continue
+        r, chapter = _headed(m, book, how)
+        if chapter:
+            last = (book, chapter)
+            pos = _chain(plain, m.end(), book, None, False, how, found)    # 'Col. 3 and 4:1-6'
+        elif not r:
+            pos = m.start() + 1
+        else:
+            found.append((m.start(), m.end(), r))
+            pos = _chain(plain, m.end(), book, r.ch2, bool(m.group("ch")) and m.group("sep") == ", ", how, found)
+            last = (book, found[-1][2].ch2)
+    return found
+
+
+def find_refs(text: str, within: str | None = None, verses_alone: bool = True,
+              numbering: str = "english") -> list[tuple[int, int, Ref]]:
+    """Every reference to verses in `text`, as (start, end, Ref), in order: 'Rom. 8:28', 'Rom.
+    viii. 28', 'Eph. 6, 21' (the comma style), 'John 3:16, 18; 4:24', 'Dan. viii. 17; x. 9, 15',
+    'Lu 3:33', 'Jude 3'. A verse given alone ('ver. 5', 'v. 12') is in the chapter of the reference
+    before it in the same paragraph, and a chapter and verse alone ('ch. x. 5', '(18:11)') in its book.
+
+    within: the book the text is on (a commentary's): a chapter and verse alone are in it.
+    verses_alone: False where a verse alone is one of the passage the text is on (a commentary's
+    or a sermon's: 'ver. 5'), not of the reference before it. It is False when `within` is given.
+    numbering: 'vulgate' for a text that numbers the Psalms and names Samuel and Kings as the
+    Vulgate does (Aquinas: 'Ps. 118:105', '3 Kings 8:27'); the references returned are in the
+    English numbering. Markdown emphasis is ignored."""
+    plain = text.replace("*", " ").replace("_", " ")
+    how = _Reading(numbering == "vulgate")
+    out: list[tuple[int, int, Ref]] = []
+    for para in re.finditer(r"(?:[^\n]|\n(?!\s*\n))+", plain):
+        out += _paragraph(plain, para.start(), para.end(), within, verses_alone and not within, how)
+    return out
 
 
 def _vpl_rows(vid: str, path: Path):

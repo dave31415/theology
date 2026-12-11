@@ -85,6 +85,16 @@ CASES: dict[str, list[str]] = {
     "commentary-no-sermons": ["commentary", "Rom 8:28", "--no-sermons"],
     "commentary-none": ["commentary", "Gen 1:1"],
     "commentary-bad-reference": ["commentary", "Hezekiah 3:1"],
+    # where the library cites a passage, and the standards' proof texts
+    "cited": ["cited", "Rom 8:28", "-k", "1"],
+    "cited-proof": ["cited", "Rom 1:20", "--kind", "proof"],
+    "cited-text-shelf": ["cited", "Isa 40:1-2", "--kind", "text", "-c", "commentaries"],
+    "cited-none": ["cited", "Obad 1:3"],
+    "cited-bad-reference": ["cited", "Hezekiah 3:1"],
+    "proofs": ["proofs", "wcf1647.1.1"],
+    "proofs-catechism": ["proofs", "hc.ld1.q1", "-m", "2"],
+    "proofs-chapter-1689": ["proofs", "lbcf.29", "-m", "1"],
+    "proofs-none": ["proofs", "hodge.vol3.part3.ch17.s2"],
     # places and people
     "places": ["places", "Luke 24"],
     "places-verses": ["places", "Acts 16:6-12"],

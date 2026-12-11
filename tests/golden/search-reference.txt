@@ -12,3 +12,6 @@ exit status: 0
 - `calvin_romans.ch8.x9` (Section, 480w) — Calvin on Romans 8:28–30
   Chapter 8 › Romans 8:28-30
   > «Romans 8:28»-30 28. And we know that all things work together for good to them that love God, to them who are …
+- `hc.ld1.q1` (Question, 163w) — HC Q. 1 (LD 1)
+  Lord’s Day 1 › Q. 1. What is thy only comfort in life and death?
+  > … 5 [^q1g]: Matt. 10:29–31; Luke 21:18 [^q1h]: «Rom. 8:28» [^q1i]: 2 Cor. 1:20–22; 5:5; Eph. 1:13 …

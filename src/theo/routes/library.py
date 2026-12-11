@@ -11,9 +11,9 @@ from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import people, places
+from st.index import citations, people, places
 from st.index import query as Q
-from st.index.scripture import chapter, outline
+from st.index.scripture import chapter, omitted, outline
 from st.render import node_markdown
 from theo.scripture import lookup
 from theo.accounts import User
@@ -104,6 +104,54 @@ def commentary(ref: str, user: User = Depends(current_user), index_db: IndexDb =
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the passages table
+
+
+@router.get("/api/cited")
+def cited(ref: str, kind: str | None = None, category: str = "", user: User = Depends(current_user),
+          index_db: IndexDb = Depends(app_index_db)):
+    """Where the library cites a passage (st.index.citations.cited): kind=proof for the standards
+    that give it as a proof text (the Bible reader's "In the standards"), kind=text for the
+    references in prose; both if left out. Works this reader may not see are left out."""
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if kind not in (None, "proof", "text"):
+        raise HTTPException(400, "kind is proof or text")
+    try:
+        db = index_db.connect(hidden_for(user))
+        return citations.cited(db, refs, kind, [c for c in category.split(",") if c] or None)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return []                                  # an index built before the citations table
+
+
+@router.get("/api/proofs/{node_id}")
+def proofs(node_id: str, version: str = "kjv", user: User = Depends(current_user),
+           index_db: IndexDb = Depends(app_index_db)):
+    """The proof texts of a standard's node and the nodes under it, footnote by footnote, with
+    their verses in `version` (a verse the BSB leaves out is given from the KJV, marked)."""
+    if version not in {v for v, *_ in versions()}:
+        raise HTTPException(400, f"Unknown version: {version}")
+    try:
+        db = index_db.connect(hidden_for(user))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    if not Q.node(db, node_id) and not Q.work(db, node_id):
+        raise HTTPException(404, f"No such passage: {node_id}")
+    out = []
+    for nid, f in citations.node_footnotes(db, node_id):
+        refs = []
+        for r in f.refs:
+            verses = [{"chapter": v["chapter"], "verse": v["verse"], "text": v["text"], "omitted": False}
+                      for v in Q.verses(db, r, version)]
+            verses += [{"chapter": c, "verse": n, "text": t, "omitted": True} for c, n, t in omitted(db, r, version)]
+            verses.sort(key=lambda v: (v["chapter"], v["verse"]))
+            refs.append({"ref": str(r), "verses": verses})
+        out.append({"node_id": nid, "marker": f.marker, "text": f.text, "clause": f.clause,
+                    "marked": f.marked, "refs": refs})
+    return {"node_id": node_id, "version": version, "footnotes": out}
 
 
 @router.get("/api/places")

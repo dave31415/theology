@@ -76,6 +76,22 @@ def differing_tables(old: Path, new: Path) -> list[str]:
             for t in sorted({*before, *now}) if before.get(t) != now.get(t)]
 
 
+def citations_by_work(old: Path, new: Path) -> list[str]:
+    """The works whose number of citations (st.index.citations) changed, so that a change in the
+    reference finder shows up work by work, as a drop or a rise."""
+    def counts(db_file: Path) -> dict[str, int]:
+        db = sqlite3.connect(f"file:{db_file}?mode=ro", uri=True)
+        try:
+            return dict(db.execute("SELECT work_id, COUNT(*) FROM citations GROUP BY work_id"))
+        except sqlite3.Error:                 # an index built before the citations table
+            return {}
+        finally:
+            db.close()
+    before, now = counts(old), counts(new)
+    return [f"citations of {w}: {before.get(w, 0)} before, {now.get(w, 0)} now"
+            for w in sorted({*before, *now}) if before.get(w, 0) != now.get(w, 0)]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--books", action="store_true", help="Compare data/books/ only; skip the index")
@@ -89,6 +105,7 @@ def main() -> int:
             print("Building the index…", flush=True)
             run_st(data, "index", "--no-vectors")
             problems += differing_tables(DATA / "theology.db", data / "theology.db")
+            problems += citations_by_work(DATA / "theology.db", data / "theology.db")
     for p in problems[:60]:
         print(p)
     if len(problems) > 60:

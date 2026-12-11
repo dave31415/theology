@@ -31,9 +31,15 @@ KEEP = {
     "calvin_romans": ["calvin_romans.ch8.x9"],                  # commentary sections on verses
     "henry_nt": ["henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
     "spurgeon_mtp": ["spurgeon_mtp.v3.s159"],                   # a sermon on Romans 8:28
+    # proof texts and the confession harmony: chapters 1 and 28 (baptism) of the 1647 Westminster
+    # Confession, and their counterparts in Savoy and the 1689 (the PCA's text is copyrighted)
+    "wcf1647": ["wcf1647.1", "wcf1647.28"],
+    "savoy": ["savoy.1", "savoy.29"],
+    "lbcf": ["lbcf.1", "lbcf.29"],
 }
+WHOLE = {"hc", "wcf1647", "savoy", "lbcf"}      # not cut short: their footnotes follow their text
 BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],
-         "Romans": [7, 8, 9], "Revelation of John": [22]}
+         "Romans": [1, 2, 6, 7, 8, 9], "Revelation of John": [22]}
 # People (texts/people/): Abraham's family, and everyone data/genealogy.yaml names (st index checks
 # them), with only the family links among them and their verses in these chapters (BBCCC).
 PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782", "isaac_616",
@@ -59,14 +65,15 @@ def trim(text: str) -> str:
     return "\n\n".join(out)
 
 
-def prune(node, roots: list[str]) -> bool:
+def prune(node, roots: list[str], whole: bool = False) -> bool:
     """Keep `node` if it is inside one of `roots` or above one; trim what is kept."""
     inside = any(node.id == r or node.id.startswith(r + ".") for r in roots)
     above = any(r.startswith(node.id + ".") for r in roots)
     if not (inside or above):
         return False
-    node.children = [c for c in node.children if prune(c, roots)]
-    node.text = trim(node.text)
+    node.children = [c for c in node.children if prune(c, roots, whole)]
+    if not whole:
+        node.text = trim(node.text)
     return True
 
 
@@ -76,7 +83,7 @@ def main() -> None:
     shutil.rmtree(books, ignore_errors=True)
     for wid, roots in KEEP.items():
         work = read_work(wid, settings.books_dir)
-        work.root.children = [c for c in work.root.children if prune(c, roots)]
+        work.root.children = [c for c in work.root.children if prune(c, roots, wid in WHOLE)]
         write_work(work, books)
     src = json.loads((settings.texts / catalog.bible_file("kjv")).read_text())
     bible = {"translation": src.get("translation", "KJV"), "books": []}
