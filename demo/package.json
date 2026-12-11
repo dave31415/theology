@@ -1,0 +1,8 @@
+{
+  "name": "theo-feature-demos",
+  "private": true,
+  "type": "module",
+  "description": "Watchable demos of the feature branches: drives Chrome through each feature with captions.",
+  "scripts": { "demo": "node run.mjs" },
+  "dependencies": { "playwright-core": "^1.49.0" }
+}
