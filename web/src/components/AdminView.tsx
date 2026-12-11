@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import {
   changePerson,
   changeSummary,
+  changeIntro,
+  getAllIntros,
   errorText,
   getAdminSettings,
   getAllFeedback,
@@ -22,6 +24,7 @@ import {
   type AnswerReport,
   type PublicPage,
   type SavedSummary,
+  type SavedIntro,
   type AuthEvent,
   type Person,
   type SignupSettings,
@@ -204,6 +207,7 @@ export function AdminView({
       <FeedbackSection />
 
       <SummariesSection />
+      <IntrosSection />
 
       <PublicSection onOpenAll={onOpenLinks} />
 
@@ -459,6 +463,67 @@ function SummariesSection() {
           Show all {items.length}
         </button>
       )}
+    </section>
+  );
+}
+
+/** The books' introductions, written ahead of time with `theo intros write`: read them, withdraw
+ *  one (Hide), or write it again now. Those the check flagged (a verse range not in the book) are
+ *  marked. */
+function IntrosSection() {
+  const [d, setD] = useState<{ intros: SavedIntro[]; writing: string[]; missing: string[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => {
+    getAllIntros()
+      .then(setD)
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+  const act = async (r: SavedIntro, change: { hidden?: boolean; again?: boolean }) => {
+    if (change.again && !window.confirm(`Write the introduction to ${r.title} again now? (One call, about 6 cents.)`)) return;
+    try {
+      await changeIntro(r.book, change);
+      load();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  if (!d) return error ? <p className="error">{error}</p> : null;
+  return (
+    <section className="admin-section">
+      <h2>Book introductions</h2>
+      <p className="muted small">
+        The introduction at the start of each book in the Bible reader, written ahead of time (
+        <code>theo intros write BOOK…</code> or <code>--all</code>). Hide withdraws one; Write again writes it afresh
+        now. {d.intros.length} of 66 written
+        {d.writing.length > 0 && <>; writing {d.writing.join(", ")}</>}.
+      </p>
+      {error && <p className="error">{error}</p>}
+      {d.intros.map((r) => (
+        <div key={r.book} className={`admin-card ${r.hidden ? "feedback-card done" : ""}`}>
+          <details>
+            <summary className="admin-card-head">
+              <strong>{r.title}</strong>
+              {r.hidden && <span className="chip warn"> Hidden</span>}
+              {r.problems.length > 0 && <span className="chip warn"> Check: {r.problems.join("; ")}</span>}
+              <span className="muted small">
+                {" "}
+                · {ago(r.created)} · from {[...new Set(r.sources.map((x) => x.name))].join(", ")}
+              </span>
+            </summary>
+            <div className="summary-preview">{r.text}</div>
+          </details>
+          <div className="admin-actions">
+            <button className="link-btn small" onClick={() => act(r, { hidden: !r.hidden })}>
+              {r.hidden ? "Show again" : "Hide"}
+            </button>
+            <button className="link-btn small" onClick={() => act(r, { again: true })} disabled={d.writing.includes(r.title)}>
+              {d.writing.includes(r.title) ? "Writing…" : "Write again"}
+            </button>
+          </div>
+        </div>
+      ))}
+      {d.missing.length > 0 && <p className="muted small">Not written yet: {d.missing.join(", ")}.</p>}
     </section>
   );
 }

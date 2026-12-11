@@ -96,7 +96,8 @@ SQL_HOMES = ("st/index/", "st/cite.py",
              "theo/store/", "theo/accounts/", "theo/feedback.py", "theo/public.py",
              "theo/llm/costs.py", "theo/llm/llmcache.py",
              "theo/chat/usage.py", "theo/chat/summarize.py", "theo/chat/search.py",
-             "theo/scripture/summaries.py", "theo/scripture/explain.py", "theo/search.py")
+             "theo/scripture/summaries.py", "theo/scripture/explain.py", "theo/scripture/intros.py",
+             "theo/search.py")
 
 
 def test_sql_is_written_only_in_the_modules_that_own_the_tables():

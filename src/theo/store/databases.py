@@ -1,6 +1,7 @@
 """Theo's three databases, each a Database with its own class: AppDb(data_dir).
 
-    app.db         accounts, costs, feedback, public pages, the summaries and explanations kept
+    app.db         accounts, costs, feedback, public pages, the summaries, explanations and book
+                   introductions kept
     usage.db       what each answer was sent and what it used
     llm_cache.db   the API response cache
 

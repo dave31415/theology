@@ -595,6 +595,12 @@ body.resizing { cursor: col-resize; user-select: none; }
 .reader-scroll > * { max-width: 40em; margin-left: auto; margin-right: auto; }
 .reader-chapter { padding-bottom: 12px; }
 .reader-book { font: 600 1.75rem var(--serif); text-align: center; margin: 36px 0 6px; color: var(--accent); }
+/* A book's introduction, at its start in the reader (BookIntro.tsx) */
+.book-intro { margin: 10px auto 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-family: var(--sans); }
+.book-intro-head { display: flex; justify-content: space-between; width: 100%; padding: 8px 12px; background: none; border: 0; font: 600 0.9375rem var(--sans); color: inherit; cursor: pointer; text-align: left; }
+.book-intro-body { padding: 0 14px 10px; font-size: 0.9375rem; }
+.book-intro-body .md ul, .summary-view .md ul { padding-left: 1.2em; }
+.intro-sources { margin: 6px 0 0; padding-left: 1.2em; }
 .reader-ch-title { font: 600 1.25rem var(--serif); margin: 22px 0 10px; display: flex; align-items: baseline; gap: 12px; }
 .reader-notes { font-family: var(--sans); font-weight: normal; margin-left: auto; }
 .reader-scroll .verse { font-size: 1.0625rem; line-height: 1.7; cursor: pointer; scroll-margin-top: 48px; }

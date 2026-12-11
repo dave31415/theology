@@ -25,10 +25,12 @@ function mapBlock(node: unknown, lang = "map"): string | null {
 
 /** What a link opens in the side panel, if anything: a passage (`#node:ID` in live answers,
  *  `…data/books/<file>#ID` in saved conversations), a Bible reference ("bible:Rom. 8:28"), or a
- *  person's or place's page (`#person:barnabas_1722`, `#place:antioch-1`). */
+ *  person's or place's page (`#person:barnabas_1722`, `#place:antioch-1`); or elsewhere: the Bible
+ *  reader at a passage (`#read:Romans 1:18–3:20`, in a book's introduction) or a book's
+ *  introduction (`#intro:Romans`). */
 export function passageId(href: string | undefined): string | null {
   if (!href) return null;
-  const named = href.match(/#(?:user-content-)?(bible|person|place):(.+)$/);
+  const named = href.match(/#(?:user-content-)?(bible|person|place|read|intro):(.+)$/);
   if (named) return `${named[1]}:${decodeURIComponent(named[2])}`;
   const live = href.match(/#(?:user-content-)?node:(.+)$/);
   if (live) return decodeURIComponent(live[1]);
@@ -96,7 +98,7 @@ export function Markdown({
                 <a
                   href={`#node:${id}`}
                   className={
-                    id.startsWith("bible:")
+                    /^(bible|read):/.test(id)
                       ? "passage-link bible-link"
                       : /^(person|place):/.test(id)
                         ? "passage-link name-link"

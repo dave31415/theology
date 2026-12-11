@@ -3,22 +3,29 @@ disabling, password resets) and the sign-up question. Every endpoint is the owne
 
 from __future__ import annotations
 
+import asyncio
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from theo import accounts, public
 from theo import search as library_search
 from theo.llm import costs
-from theo.scripture import summaries
+from st.bible import BOOKS
+from st.index.database import IndexDb
+from theo.scripture import intros, summaries
+from theo.scripture.summaries import Job
 from theo.accounts import AccountError, User
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
-from theo.routes.auth import app_db, app_state, owner_only
+from theo.routes.auth import app_db, app_index_db, app_state, owner_only
 from theo.routes.chat import _title
 from theo.state import AppState
 from theo.store import AppDb
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(owner_only)])
+log = logging.getLogger("theo.admin")
 
 
 def _titles(app: AppDb, user_id: int, most: int = 5) -> list[str]:
@@ -168,6 +175,51 @@ def summary_change(req: SummaryChange, app: AppDb = Depends(app_db)):
     if not found:
         raise HTTPException(404, "No such summary.")
     return {"ok": True}
+
+
+@router.get("/intros")
+def intros_list(state: AppState = Depends(app_state), app: AppDb = Depends(app_db)):
+    """The books' introductions written so far (with any the check flagged), the books being
+    written now, and those without one."""
+    kept = intros.all_saved(app)
+    writing = [k[1] for k in state.jobs.by_key if k[0] == "intro"]
+    have = {r["book"] for r in kept} | set(writing)
+    return {"intros": kept, "writing": [intros.title(b) for b in writing],
+            "missing": [intros.title(b) for b, _ in BOOKS if b not in have]}
+
+
+class IntroChange(BaseModel):
+    book: str = Field(max_length=40)
+    hidden: bool | None = None            # withdraw it from readers, or bring it back
+    again: bool = False                   # write it again now (one call, about 6 cents)
+
+
+@router.post("/intros")
+async def intro_change(req: IntroChange, state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
+                       index_db: IndexDb = Depends(app_index_db)):
+    book = intros.book_of(req.book)
+    if not book:
+        raise HTTPException(400, f"Not a book of the Bible: {req.book!r}")
+    if not req.again:
+        if not intros.set_hidden(app, book, bool(req.hidden)):
+            raise HTTPException(404, "No such introduction.")
+        return {"ok": True}
+    key = ("intro", book)
+    if state.jobs.running(key):
+        return {"ok": True, "writing": True}
+    job = state.jobs.by_key[key] = Job(key, None)
+
+    async def write() -> None:                  # on its own: leaving the page doesn't stop it
+        try:
+            await intros.write(app, index_db.connect(intros.withheld()), book)
+        except Exception as e:
+            job.error = f"{type(e).__name__}: {e}"
+            log.exception("writing the introduction to %s failed", book)
+        finally:
+            job.done = True
+            state.jobs.by_key.pop(key, None)
+    asyncio.get_running_loop().create_task(write())
+    return {"ok": True, "writing": True}
 
 
 @router.get("/public")

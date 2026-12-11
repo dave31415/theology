@@ -16,7 +16,12 @@ from st.index import schema
 import re
 import sqlite3
 
+from pathlib import Path
+
+import yaml
+
 from st import bible
+from st.paths import ROOT
 
 
 KINDS = {"commentaries": "commentary", "sermons": "sermon"}
@@ -182,3 +187,179 @@ def on(db: sqlite3.Connection, refs, kinds: tuple[str, ...] = ("commentary", "se
         keep.append(row)
     keep.sort(key=lambda x: (x["kind"] != "commentary", x["year"] or 0, x["work_id"], x["start"], x["width"]))
     return keep
+
+
+# ---- a book's introductions: what the commentators and dictionaries say about a book as a whole
+
+# The hand-kept list for where the rule below fails (a commentary the passage index doesn't know).
+BOOK_INTROS = ROOT / "data" / "book_intros.yaml"
+INTRO_HEADING = re.compile(r"\b(argument|introduct(?:ion|ory)|preface|prefatory)\b", re.I)
+# Front matter about the edition, not the book: the translator's, an editor's, title pages.
+NOT_INTRO = re.compile(r"translator|editor|dedicat|facsimile|title page|table of|contents|index|epigram|chapter", re.I)
+
+
+# An introduction is this long; a longer part before chapter 1 is commentary (Calvin's "Preface
+# to the Law" in his Harmony) and a shorter one a heading ("Lecture eighty first").
+MIN_WORDS, MAX_WORDS = 30, 10_000
+MANY_BOOKS = 4                          # Calvin's Harmony of the Law covers four
+
+
+def _anothers(heading: str) -> bool:
+    """A preface by someone other than the author ("Gallars' Preface to the Reader"), not his own
+    ("Calvin's Preface", "The Author's Preface")."""
+    m = re.match(r"^(?:the\s+)?(.+?)'s?\s", heading, re.I)
+    return m is not None and not re.search(r"\b(calvin|author)\b", m.group(1), re.I)
+
+
+def _hand_listed(book: str, path: Path = BOOK_INTROS) -> list[str]:
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return list((data.get(book) or {}).get("add") or [])
+
+
+def _book_head(db: sqlite3.Connection, work_id: str, nid: str, book: str) -> str | None:
+    """The book's own heading above the node `nid` in a commentary, the highest if several name it
+    ("Commentary on Micah" › "Commentary on Micah" › "Micah 1:1"); None if none does."""
+    sql = "SELECT id, parent_id, heading FROM nodes WHERE id=?"
+    head = None
+    row = db.execute(sql, (nid,)).fetchone()
+    parent = row["parent_id"] if row else None
+    while parent and parent != work_id:
+        row = db.execute(sql, (parent,)).fetchone()
+        if row is None:
+            break
+        h = row["heading"] or ""
+        if not re.search(r"\d", h) and _book(h) == book:
+            head = row["id"]
+        parent = row["parent_id"]
+    return head
+
+
+def book_intros(db: sqlite3.Connection, book: str, listed: Path = BOOK_INTROS) -> list[str]:
+    """The commentaries' introductions to a Bible book (st.bible.BOOKS name), in library order:
+    in each commentary on the book, what comes before its first chapter. In a work on many books
+    (Henry, JFB, Wesley, Barnes), everything between the book's own heading and its chapter 1; in
+    a work on this book alone (Calvin, Smith), the top-level parts before it headed Argument,
+    Introduction or Preface, but not a translator's or an editor's preface, or one by another
+    hand. Plus the nodes data/book_intros.yaml lists for the book, where this rule fails. A
+    connection that hides works leaves theirs out."""
+    order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
+    sql = ("SELECT p.work_id, n.id, n.seq FROM passages p JOIN nodes n ON n.id = p.node_id "
+           "WHERE p.book_ord=? AND p.kind='commentary' ORDER BY p.work_id, n.seq")
+    first: dict[str, tuple[str, int]] = {}
+    for work_id, nid, seq in db.execute(sql, (order[book],)):
+        first.setdefault(work_id, (nid, seq))
+    out: list[str] = []
+    books_sql = "SELECT count(DISTINCT book_ord) FROM passages WHERE work_id=? AND kind='commentary'"
+    before_sql = "SELECT id, parent_id, heading, total_words FROM nodes WHERE work_id=? AND seq<? ORDER BY seq"
+    for work_id, (nid, seq) in first.items():
+        head = _book_head(db, work_id, nid, book)
+        if head is None and db.execute(books_sql, (work_id,)).fetchone()[0] > MANY_BOOKS:
+            continue                    # a work on many books, whose headings don't name this one
+        for row in db.execute(before_sql, (work_id, seq)):
+            h = row["heading"] or ""
+            if not MIN_WORDS <= row["total_words"] <= MAX_WORDS or NOT_INTRO.search(h):
+                continue
+            if head is not None:
+                if row["parent_id"] == head:
+                    out.append(row["id"])
+            elif row["parent_id"] == work_id and INTRO_HEADING.search(h) and not _anothers(h):
+                out.append(row["id"])
+    have_sql = "SELECT id FROM nodes WHERE id=?"
+    out += [n for n in _hand_listed(book, listed) if n not in out and db.execute(have_sql, (n,)).fetchone()]
+    return out
+
+
+# The Bible dictionaries whose entries on a book introduce it.
+DICTIONARIES = ("smith_dict", "easton")
+BOOK_WORDS = re.compile(r"\b(books?|epistles?|gospel|prophecy|song|songs|lamentations)\b", re.I)
+ORDINALS = {"first": 1, "second": 2, "third": 3}
+# Headings that don't start with the book's last word, and others that name a book without
+# saying "book" or "epistle"
+DICTIONARY_NAMES = {"Song of Solomon": ("solomon", "solomons"), "Revelation of John": ("revelation",)}
+DICTIONARY_ALSO = {"Acts": ("of the apostles",), "Revelation of John": ("of st. john",),
+                   "Lamentations": ("of jeremiah",)}
+
+
+def dictionary_entries(db: sqlite3.Connection, book: str) -> list[str]:
+    """The Bible dictionaries' entries on a book of the Bible (Smith's, then Easton's): "Romans,
+    Epistle to the", "Kings, First and Second Books of" (for both books of Kings), "John, Gospel of"
+    (not "John, First Epistle of"), "Revelation of St. John"; else the one headed with the book's
+    name alone ("Genesis", "Psalms")."""
+    display = bible.DISPLAY[book]                                  # "1 Corinthians", "Psalm"
+    m = re.match(r"^([123]) (.+)$", display)
+    number, name = (int(m.group(1)), m.group(2)) if m else (None, book)
+    keys = DICTIONARY_NAMES.get(book) or (name.split()[-1].lower(),)
+    also = DICTIONARY_ALSO.get(book, ())
+    out = []
+    sql = "SELECT id, heading FROM nodes WHERE work_id=? AND depth=2 ORDER BY seq"
+    for work_id in DICTIONARIES:
+        booky, plain = [], []
+        for nid, heading in db.execute(sql, (work_id,)):
+            h = (heading or "").strip()
+            first, _, rest = h.partition(",") if "," in h else h.partition(" ")
+            if first.lower() not in keys:
+                continue
+            rest = rest.strip()
+            if h.lower() in (name.lower(), book.lower()):
+                plain.append(nid)
+                continue
+            if re.search(r"apocryph", rest, re.I) or not (BOOK_WORDS.search(rest) or rest.lower() in also):
+                continue
+            said = {n for w, n in ORDINALS.items() if re.search(rf"\b{w}\b", rest, re.I)}
+            if said and number not in said:
+                continue
+            if not said and number is not None and not re.search(r"\b(books|epistles)\b", rest, re.I):
+                continue                    # "John, Gospel of" isn't 1 John
+            booky.append(nid)
+        out += booky or plain[:1]
+    return out
+
+
+# A commentator's heading for a section of the book, on a line of its own at the section's start:
+# JFB's "Ro 3:21-26. God's Justifying Righteousness through Faith in Jesus Christ…"
+SECTION_HEAD = re.compile(r"^(?:[1-3] ?)?([A-Z][a-z]+)\.? (\d+:\d+(?:[-–]\d+(?::\d+)?)?)\.\s+(.{3,400}?)\s*$", re.M)
+
+
+def _abbreviates(abbr: str, book: str) -> bool:
+    """Whether `abbr` could be the book's abbreviation: its letters in order, from the first
+    ("Mt", "Mr", "Php" for Philippians, "Re" for Revelation)."""
+    name = iter(re.sub(r"^(I+|[1-3]) ", "", book).lower())
+    a = abbr.lower()
+    return a[:1] == re.sub(r"^(I+|[1-3]) ", "", book).lower()[:1] and all(c in name for c in a)
+
+
+def book_node(db: sqlite3.Connection, book: str, work_id: str) -> str | None:
+    """The node of a commentary on many books that holds this one ("Romans" in JFB), or None."""
+    order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
+    sql = ("SELECT p.node_id FROM passages p JOIN nodes n ON n.id = p.node_id "
+           "WHERE p.work_id=? AND p.book_ord=? AND p.kind='commentary' ORDER BY n.seq LIMIT 1")
+    row = db.execute(sql, (work_id, order[book])).fetchone()
+    return _book_head(db, work_id, row[0], book) if row else None
+
+
+def sections(db: sqlite3.Connection, book: str, work_id: str = "jfb") -> list[tuple[str, str]]:
+    """A commentator's own division of a book into sections, in order: (passage, its heading),
+    from the headings he puts at the start of each section (JFB has them for most books: "Ro
+    1:1-17. Introduction."). [] if the work isn't on the book or is hidden."""
+    head = book_node(db, book, work_id)
+    if head is None:
+        return []
+    out: list[tuple[str, str]] = []
+    text_sql = "SELECT text FROM nodes WHERE id > ? AND id < ? ORDER BY seq"
+    for (text,) in db.execute(text_sql, (head + ".", head + "/")):
+        for m in SECTION_HEAD.finditer(text or ""):
+            # the book's abbreviation ("Ro", "Da", "Re"), which st.bible may not know
+            if not _abbreviates(m.group(1), book):
+                continue
+            try:
+                refs = bible.parse(f"{bible.DISPLAY[book]} {m.group(2)}")
+            except ValueError:
+                continue
+            title = m.group(3).strip()
+            if len(title) > 100:
+                title = title[:100].rsplit(" ", 1)[0] + "…"
+            if len(refs) == 1 and str(refs[0]) not in {s for s, _ in out}:
+                out.append((str(refs[0]), title))
+    return out

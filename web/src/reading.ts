@@ -75,3 +75,32 @@ export function savePlace(user: string, p: Place) {
     /* private window: the place just isn't remembered */
   }
 }
+
+/** Whether a book's introduction is open in the reader, per account and book: open on the first
+ *  visit to the book, then closed unless the reader opened it again. */
+const introKey = (user: string) => `theo.reader.intros:${user}`;
+
+function introStates(user: string): Record<string, boolean> {
+  try {
+    const v = JSON.parse(localStorage.getItem(introKey(user)) ?? "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Open or not this time; a first visit is remembered as closed for next time. */
+export function introOpen(user: string, book: string): boolean {
+  const all = introStates(user);
+  if (book in all) return all[book] === true;
+  saveIntroOpen(user, book, false);
+  return true;
+}
+
+export function saveIntroOpen(user: string, book: string, open: boolean) {
+  try {
+    localStorage.setItem(introKey(user), JSON.stringify({ ...introStates(user), [book]: open }));
+  } catch {
+    /* private window: not remembered */
+  }
+}

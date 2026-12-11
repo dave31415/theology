@@ -242,6 +242,22 @@ Other?:
       `DISABLE_PROMPT_CACHING`), as for lookups and conversation titles. The admin page's
       Settings limit new ones per reader a day; its Commentary summaries section lists them,
       with Hide and Write again.
+    - **Book introductions (2026-12-10):** a card at the start of each book in the reader
+      (`BookIntro.tsx`), open on the first visit to the book and closed after that unless reopened
+      (`reading.ts`, per browser and account): author and date, first readers and setting, an
+      outline whose ranges are `read:` links, themes, key passages, "Christ in the book", and
+      where the sources differ on authorship or date. The book picker's "or the introduction" and
+      `intro:<book>` links open it in the side panel's Commentary section (`IntroView`). Written
+      ahead of time by the owner, never on a reader's click: `theo intros write BOOK…|--all
+      [--again]` (`theo/scripture/intros.py`) sends the library's introductions to the book
+      (`st intros`: what comes before each commentary's chapter 1, plus `data/book_intros.yaml`;
+      Smith's and Easton's entries; 25,000 words at most; no work whose licence keeps it from the
+      model or that isn't shown to everyone) to `config.NOTES_MODEL` in one call, with JFB's
+      sections of the book for the Structure, so the 66 are divided alike. Every range in
+      Structure and Key passages is checked against the book; a failure is written again once,
+      then kept flagged. Kept in `app.db` (`book_intros`, under `intros.VERSION`); about 6 cents
+      a book (cost kind `intro`). `GET /api/intro?book=`; the admin page's Book introductions
+      section has Hide and Write again.
     - **Ask Theo on chosen verses (2026-12-02)** gives a quick explanation in the side panel's
       Commentary section (`explain:{ref,question,n}`, `ExplainView` in `SummaryView.tsx`), not a
       full answer: `theo/scripture/explain.py` sends the verses and the commentary on exactly them

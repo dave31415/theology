@@ -7,10 +7,14 @@ from dataclasses import replace
 import typer
 import uvicorn
 
+from st.bible import BOOKS
 from st.index.database import IndexDb
 from theo.paths import SOURCE, WEB_DIST
+import asyncio
+
 from theo import accounts, bookqueue
 from theo.llm import costs, llmcache
+from theo.scripture import intros
 from theo.chat import usage
 from theo import settings as theo_settings
 from theo.api import create_app
@@ -221,3 +225,52 @@ def book_queue(ctx: typer.Context):
     app_db = AppDb(_settings(ctx).data)
     path, n, new, todo = bookqueue.run(app_db)
     typer.echo(f"{path}: {todo} works to consider, from {n} sections ({new} new).")
+
+
+intros_app = typer.Typer(no_args_is_help=True, help="Introductions to the books of the Bible (data/app.db).")
+app.add_typer(intros_app, name="intros")
+
+
+@intros_app.command("write")
+def intros_write(ctx: typer.Context,
+                 books: list[str] = typer.Argument(None, help='Books, e.g. Romans "1 Cor" Psalms'),
+                 every: bool = typer.Option(False, "--all", help="All 66 books"),
+                 again: bool = typer.Option(False, "--again", help="Write again those already written")):
+    """Write books' introductions ahead of time, for the Bible reader (one call each, about 5–10
+    cents; cost kind `intro`). Books already written are left alone unless --again."""
+    if every == bool(books):
+        raise typer.BadParameter("Name the books, or give --all (not both).")
+    names = [name for name, _ in BOOKS] if every else []
+    for b in books or []:
+        name = intros.book_of(b)
+        if not name:
+            raise typer.BadParameter(f"Not a book of the Bible: {b!r}")
+        names.append(name)
+    app_db = AppDb(_settings(ctx).data)
+    todo = [n for n in dict.fromkeys(names) if again or not intros.saved(app_db, n, hidden_too=True)]
+    if not todo:
+        typer.echo("All written already (--again to write them again).")
+        return
+    db = IndexDb(_settings(ctx).index_db).connect(intros.withheld())
+
+    def done(book: str, r: dict | str) -> None:
+        if isinstance(r, str):
+            typer.echo(f"{intros.title(book)}: failed ({r})")
+        else:
+            names = ", ".join(dict.fromkeys(s["name"] for s in r["sources"]))
+            flag = f" · CHECK: {'; '.join(r['problems'])}" if r["problems"] else ""
+            typer.echo(f"{intros.title(book)}: written, {len(r['text'].split())} words, from {names}{flag}")
+    typer.echo(f"Writing {len(todo)} introductions…")
+    failed = asyncio.run(intros.write_many(app_db, db, todo, done=done))
+    if failed:
+        raise typer.Exit(1)
+
+
+@intros_app.command("list")
+def intros_list(ctx: typer.Context):
+    """The introductions written so far, with any the check flagged or the owner hid."""
+    kept = intros.all_saved(AppDb(_settings(ctx).data))
+    for r in kept:
+        typer.echo(f"- {r['title']} · {r['created'][:10]} · {len(r['text'].split())} words"
+                   + (" · hidden" if r["hidden"] else "") + (f" · CHECK: {'; '.join(r['problems'])}" if r["problems"] else ""))
+    typer.echo(f"{len(kept)} of 66 written.")

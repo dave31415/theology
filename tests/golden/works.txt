@@ -22,6 +22,8 @@ exit status: 0
   This CCEL edition has no page numbers; cite by division.  [reformed,reformation]
 - **henry_nt** — Matthew Henry, *Commentary on the Whole Bible, vol. 6: Acts to Revelation* (1714); English Presbyterian (Nonconformist)
   Print pages from CCEL page breaks.  [reformed,puritan,presbyterian]
+- **jfb** — Robert Jamieson, A. R. Fausset and David Brown, *Commentary Critical and Explanatory on the Whole Bible* (1871); Reformed (Scottish)
+  This CCEL edition has no page numbers; cite by passage.  [reformed,scottish,19th-century]
 
 ## reference
 - **smith_dict** — William Smith, *Smith's Bible Dictionary* (1863); Anglican
