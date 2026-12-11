@@ -57,7 +57,8 @@ PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782"
           "israel_682", "esau_1216", "jacob_683", "joseph_1715", "mary_1938", "heli_1484",
           "jesus_905", "james_719", "joses_1721", "simon_2747", "jude_1756", "joseph_1710",
           "barnabas_1722", "paul_2479", "timotheus_2863",       # Barnabas's page; those named at Philippi
-          "moses_2108", "aaron_1"}                              # the Exodus (st event)
+          "moses_2108", "aaron_1",                              # the Exodus (st event)
+          "god_1324", "adam_78", "eve_1231", "holy_spirit_7400"}  # names dropped; God not a parent
 PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013",
                    "44004", "44013", "44016", "50001", "02012", "11012"}
 PEOPLE_FIELDS = ("personLookup", "displayTitle", "name", "alsoCalled", "gender", "verses", "father",

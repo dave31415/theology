@@ -11,8 +11,28 @@
 #   note: "..."       shown with the link: an inference, an ambiguity or a competing reading.
 # An entry for a link that doesn't exist adds it. Give a note saying why the change is right.
 # Don't settle a disputed reading here: keep the link the data has and say what the views are.
+#
+# `names:` drops other names (Theographic's alsoCalled) that aren't names: words the data took
+# from a phrase. Each must be one the person has, so a typo can't pass unnoticed.
+
+names:
+  god_1324:   # from "the LORD of hosts", "the first and the last", "the Holy One", "the God of
+              # their fathers", "the dayspring from on high" (Luke 1:78, of Christ); "father"
+              # repeats "Father"
+    drop: [hosts, host, last, Holy, Fathers, father, dayspring]
+  holy_spirit_7400:
+    drop: [Spirits]   # "the seven Spirits" (Rev. 1:4) are disputed; not a name of the Spirit as such
 
 links:
+  # God made Adam and Eve: he is not their parent in a family tree. Luke 3:38 ends Christ's
+  # genealogy "Adam, which was the son of God", of Adam's creation, not his descent.
+  - parent: [god_1324, adam_78]
+    remove: true
+    note: Created by God (Gen. 2:7), not born; "the son of God" in Luke 3:38 speaks of his creation.
+  - parent: [god_1324, eve_1231]
+    remove: true
+    note: Made by God from Adam (Gen. 2:21–22), not born of him.
+
   # Abraham and Sarah
   - parent: [terah_2841, sarah_2473]
     refs: [Gen 20:12]

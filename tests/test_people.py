@@ -69,6 +69,21 @@ def test_a_correction_naming_no_one_is_an_error(tmp_path):
         people.build(sqlite3.connect(":memory:"), load().texts / "people", corrections=bad)
 
 
+def test_names_that_arent_names_are_dropped(tmp_path):
+    fix = tmp_path / "genealogy.yaml"
+    fix.write_text("names:\n  abraham_58:\n    drop: [Abram]\n")
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    people.build(db, load().texts / "people", corrections=fix)
+    assert "Abram" not in people.get(db, "abraham_58")["aka"]
+    fix.write_text("names:\n  abraham_58:\n    drop: [Abe]\n")        # not one of his names
+    with pytest.raises(ValueError, match="Abe"):
+        people.build(sqlite3.connect(":memory:"), load().texts / "people", corrections=fix)
+    fix.write_text("names:\n  nobody_1:\n    drop: [x]\n")
+    with pytest.raises(ValueError, match="nobody_1"):
+        people.build(sqlite3.connect(":memory:"), load().texts / "people", corrections=fix)
+
+
 def test_people_named_in_a_passage():
     found = people.in_passage(IndexDb(load().index_db).connect(), parse("Gen 25:1-2"))
     assert [p["id"] for p in found][:2] == ["abraham_58", "keturah_1782"]

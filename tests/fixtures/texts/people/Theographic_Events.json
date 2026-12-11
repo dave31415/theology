@@ -8,7 +8,9 @@
 "duration": "7D",
 "verses": [],
 "participants": [
-"recgkFqZovgbr3pAi"
+"reccZB8SVU5bEMcgo",
+"recgkFqZovgbr3pAi",
+"reco82mzy0XTzaOgv"
 ],
 "sortKey": -4002.98998999
 }
@@ -21,7 +23,11 @@
 "startDate": "-4003",
 "duration": "1D",
 "verses": [],
-"participants": [],
+"participants": [
+"recyYgUiSETdWFgEP",
+"recXhV7rg0zIf4OIB",
+"reccZB8SVU5bEMcgo"
+],
 "locations": [
 "recLIUK6VRKNjnGo6"
 ],
@@ -515,7 +521,8 @@
 "duration": "1D",
 "verses": [],
 "participants": [
-"reccdFYIq50NyxNej"
+"reccdFYIq50NyxNej",
+"reccZB8SVU5bEMcgo"
 ],
 "sortKey": -1919.98987999
 }
@@ -609,7 +616,8 @@
 "duration": "1D",
 "verses": [],
 "participants": [
-"reccdFYIq50NyxNej"
+"reccdFYIq50NyxNej",
+"reccZB8SVU5bEMcgo"
 ],
 "locations": [
 "recEwQ7ucCWe9yVvi",
@@ -939,7 +947,8 @@
 "duration": "1D",
 "verses": [],
 "participants": [
-"recjNRR60PAuFtjha"
+"recjNRR60PAuFtjha",
+"reccZB8SVU5bEMcgo"
 ],
 "locations": [
 "rec5Yu6987dc60uKz"
@@ -1346,7 +1355,10 @@
 "startDate": "0030-05-02",
 "duration": "1D",
 "verses": [],
-"participants": [],
+"participants": [
+"reccZB8SVU5bEMcgo",
+"reco82mzy0XTzaOgv"
+],
 "locations": [
 "recL1WV82pXaRBQ59"
 ],
@@ -1384,7 +1396,9 @@
 "recFD9EfY5CprPpeo",
 "recX2zzPjZAV231H9"
 ],
-"participants": [],
+"participants": [
+"reco82mzy0XTzaOgv"
+],
 "locations": [
 "recL1WV82pXaRBQ59"
 ],
@@ -1409,7 +1423,10 @@
 "rec0BEfMRNa3Wha3a",
 "recRfTZyKl9wMxM3w"
 ],
-"participants": [],
+"participants": [
+"reco82mzy0XTzaOgv",
+"reccZB8SVU5bEMcgo"
+],
 "locations": [
 "recL1WV82pXaRBQ59"
 ],
@@ -1449,6 +1466,7 @@
 "duration": "1D",
 "verses": [],
 "participants": [
+"reco82mzy0XTzaOgv",
 "recgkzNX07a7kGFYL"
 ],
 "locations": [
@@ -1471,6 +1489,7 @@
 "recY88IFipSDXRPHt"
 ],
 "participants": [
+"reco82mzy0XTzaOgv",
 "recgkzNX07a7kGFYL",
 "recUA9Fc2yoNk8c5d"
 ],
@@ -1789,7 +1808,8 @@
 ],
 "participants": [
 "recIRlDcRDv2MBfxW",
-"recgkzNX07a7kGFYL"
+"recgkzNX07a7kGFYL",
+"reco82mzy0XTzaOgv"
 ],
 "locations": [
 "recOEIhMwampGbSqk",
@@ -2157,7 +2177,9 @@
 "startDate": "-535",
 "duration": "1D",
 "verses": [],
-"participants": [],
+"participants": [
+"reccZB8SVU5bEMcgo"
+],
 "locations": [
 "recpqKANUDcRgN4HU"
 ],

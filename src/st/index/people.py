@@ -63,6 +63,25 @@ def load_corrections(path: Path = CORRECTIONS) -> list[dict]:
     return out
 
 
+def load_name_drops(path: Path = CORRECTIONS) -> dict[str, list[str]]:
+    """data/genealogy.yaml's `names:`: person ID -> the other names (Theographic's alsoCalled) to
+    drop, words the data took for names ("hosts" from "the LORD of hosts")."""
+    if not path.exists():
+        return {}
+    names = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("names") or {}
+    return {pid: list(e.get("drop", [])) for pid, e in names.items()}
+
+
+def _drop_names(pid: str, aka: str, drops: dict[str, list[str]], corrections: Path) -> str:
+    if pid not in drops:
+        return aka
+    have = [a.strip() for a in aka.split(",") if a.strip()]
+    missing = [d for d in drops[pid] if d not in have]
+    if missing:
+        raise ValueError(f"{corrections.name}: {pid} isn't also called {', '.join(missing)}")
+    return ",".join(a for a in have if a not in drops[pid])
+
+
 def _ref_texts(refs: list[str]) -> list[str]:
     return [str(r) for ref in refs for r in parse(ref)]
 
@@ -133,6 +152,10 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
         return 0
     refs = _verse_refs(verses_file)
     records = json.loads(people_file.read_text(encoding="utf-8"))
+    drops = load_name_drops(corrections)
+    unknown = set(drops) - {r["fields"]["personLookup"] for r in records}
+    if unknown:
+        raise ValueError(f"{corrections.name}: no person {', '.join(sorted(unknown))} (in names:)")
     verses: dict[str, list[tuple[int, int, int]]] = {}
     for r in records:
         f = r["fields"]
@@ -141,7 +164,8 @@ def build(db: sqlite3.Connection, folder: Path, corrections: Path = CORRECTIONS)
         insert_people = "INSERT INTO people VALUES (?,?,?,?,?,?)"
         db.execute(insert_people, (
             pid, f.get("name", ""), f.get("displayTitle") or f.get("name", ""),
-            f.get("alsoCalled") or "", f.get("gender") or "", len(verses[pid])))
+            _drop_names(pid, f.get("alsoCalled") or "", drops, corrections),
+            f.get("gender") or "", len(verses[pid])))
         insert_person_verses = "INSERT INTO person_verses VALUES (?,?,?,?)"
         db.executemany(insert_person_verses, [(pid, *v) for v in verses[pid]])
     links = _data_links(records)
