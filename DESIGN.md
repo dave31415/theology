@@ -765,6 +765,9 @@ theology/                         # dev mode runs here
   sources with a licence we can use (public-domain 19th-century survey maps such as the Palestine
   Exploration Fund's; openly licensed modern relief or historical overlays), and how they would
   sit in `MapView`: an inset or overlay at high zoom over the existing basemap.
+- **A log viewer in Admin** (added 2026-12-11). Theo's log (`deploy/logs.sh` follows it from the
+  owner's machine) readable on the admin page: recent lines, filtered by level, by chat or by
+  text, with each answer's lines together. Perhaps its own tab, perhaps under Activity.
 - **Sign-in and sign-up from the US only** (added 2026-12-11; to discuss). Theo is for people in
   the US, but anyone anywhere reaches its sign-in and sign-up pages. In early December strangers
   in Indonesia and Belgium tried (wrong answers to the sign-up question; repeated sign-ins with no
