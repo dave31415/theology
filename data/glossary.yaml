@@ -1,0 +1,2267 @@
+# The glossary: theological and biblical terms with definitions quoted from the library
+# (st.index.glossary; shown in answers, the side panel and on the Glossary page).
+#
+# Each definition is an exact quotation from a node: `st index` checks that the words are there
+# (as `st find` compares text: page markers, curly quotes, case, spacing and italics ignored) and
+# fails, listing every problem, if one isn't. A quotation may leave words out with "…". Keep each
+# to a sentence or two (8–100 words) that actually defines the term; a person checks that.
+#
+#   id         lower case, hyphens: what `st term` and #term: links use
+#   term       the name shown
+#   aka        other forms answers may use (plurals, adjectives, other names); no two terms share one
+#   group      theology, bible, church or latin (Latin and Greek terms)
+#   underline  false for everyday words with a theological sense (grace, faith): answers don't
+#              underline them, but they are on the Glossary page and in #term: links
+#   short      the work whose definition the hover card shows (default: the first)
+#   defs       node and quote; the first is the main one
+#   related    other term IDs
+#
+# Only works every reader may see are quoted (not Grudem, the 2024 Bavinck or the PCA's
+# Westminster texts, nor the 1647 texts that stand in for them).
+terms:
+
+# ---------------------------------------------------------------- God and his decrees
+
+- id: attributes-of-god
+  term: Attributes of God
+  aka: [divine attributes, attributes, perfections of God]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch5.a
+    quote: >-
+      They may be defined as the perfections which are predicated of the Divine Being in
+      Scripture, or are visibly exercised by Him in His works of creation, providence, and
+      redemption.
+  related: [aseity, immutability, simplicity, omnipresence, omniscience, omnipotence, eternity-of-god]
+
+- id: aseity
+  term: Aseity
+  aka: [self-existence, aseitas, self-existent]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch6.a
+    quote: >-
+      The idea of God's self-existence was generally expressed by the term aseitas, meaning
+      self-originated, but Reformed theologians quite generally substituted for it the word
+      independentia (independence), as expressing, not merely that God is independent in His
+      Being, but also that He is independent in everything else
+  - node: strong.part4.ch1.t5.divsecond.p1
+    quote: >-
+      By self-existence we mean (a) That God is “causa sui,” having the ground of his
+      existence in himself.
+  related: [attributes-of-god, immutability]
+
+- id: immutability
+  term: Immutability
+  aka: [immutable, unchangeableness]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch6.b
+    quote: >-
+      It is that perfection of God by which He is devoid of all change, not only in His Being,
+      but also in His perfections, and in His purposes and promises.
+  related: [attributes-of-god, aseity]
+
+- id: simplicity
+  term: Simplicity of God
+  aka: [divine simplicity, simplicity]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch6.d
+    quote: >-
+      When we speak of the simplicity of God, we use the term to describe the state or quality
+      of being simple, the condition of being free from division into parts, and therefore from
+      compositeness.
+  related: [attributes-of-god]
+
+- id: eternity-of-god
+  term: Eternity of God
+  aka: [God's eternity, divine eternity]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch6.c
+    quote: >-
+      His eternity may be defined as that perfection of God whereby He is elevated above all
+      temporal limits and all succession of moments, and possesses the whole of His existence in
+      one indivisible present.
+  related: [attributes-of-god, immutability]
+
+- id: omnipresence
+  term: Omnipresence
+  aka: [omnipresent, immensity]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch6.c
+    quote: >-
+      It may be defined as that perfection of the Divine Being by which He transcends all
+      spatial limitations, and yet is present in every point of space with His whole Being.
+  - node: strong.part6.ch1.sec2.t3.p2
+    quote: Omnipresence is the presence of the whole of God in every place.
+  related: [attributes-of-god, omniscience, omnipotence]
+
+- id: omniscience
+  term: Omniscience
+  aka: [omniscient, knowledge of God]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch7.b
+    quote: >-
+      The knowledge of God may be defined as that perfection of God whereby He, in an entirely
+      unique manner, knows Himself and all things possible and actual in one eternal and most
+      simple act.
+  related: [attributes-of-god, middle-knowledge, omnipresence]
+
+- id: omnipotence
+  term: Omnipotence
+  aka: [omnipotent, almighty power]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch7.d
+    quote: >-
+      The sovereignty of God finds expression, not only in the divine will, but also in the
+      omnipotence of God or the power to execute His will. Power in God may be called the
+      effective energy of His nature, or that perfection of His Being by which He is the
+      absolute and highest causality.
+  related: [attributes-of-god, omniscience]
+
+- id: middle-knowledge
+  term: Middle knowledge
+  aka: [scientia media]
+  group: latin
+  defs:
+  - node: berkhof.part1.d1.ch7.b
+    quote: >-
+      Jesuit, Lutheran, and Arminian theologians suggested the so-called scientia media as a
+      solution of the problem. The name is indicative of the fact that it occupies a middle
+      ground between the necessary and the free knowledge of God.
+  related: [omniscience, arminianism]
+
+- id: mercy
+  term: Mercy
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part1.d1.ch7.c
+    quote: >-
+      It may be defined as the goodness or love of God shown to those who are in misery or
+      distress, irrespective of their deserts.
+  related: [grace]
+
+- id: grace
+  term: Grace
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part1.d1.ch7.c
+    quote: >-
+      In general it can be said, however, that grace is the free bestowal of kindness on one who
+      has no claim to it.
+  - node: easton.g.grace
+    quote: >-
+      (2.) Favour, kindness, friendship (Gen. 6:8; 18:3; 19:19; 2 Tim. 1:9). (3.) God’s
+      forgiving mercy (Rom. 11:6; Eph. 2:5).
+  related: [mercy, common-grace, means-of-grace]
+
+- id: trinity
+  term: Trinity
+  aka: [the Trinity, triune, Godhead]
+  group: theology
+  defs:
+  - node: easton.t.trinity
+    quote: >-
+      A word not found in Scripture, but used to express the doctrine of the unity of God as
+      subsisting in three distinct Persons.
+  - node: berkhof.part1.d1.ch8.b
+    quote: >-
+      The Trinity is a mystery, not merely in the Biblical sense that it is a truth, which was
+      formerly hidden but is now revealed; but in the sense that man cannot comprehend it and
+      make it intelligible.
+  related: [eternal-generation, spiration, consubstantial, sabellianism, arianism, filioque]
+
+- id: eternal-generation
+  term: Eternal generation
+  aka: [generation of the Son, eternally begotten]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch8.c
+    quote: >-
+      It is that eternal and necessary act of the first person in the Trinity, whereby He,
+      within the divine Being, is the ground of a second personal subsistence like His own, and
+      puts this second person in possession of the whole divine essence, without any division,
+      alienation, or change.
+  related: [trinity, spiration, consubstantial]
+
+- id: spiration
+  term: Spiration
+  aka: [procession of the Spirit, procession of the Holy Spirit]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch8.c
+    quote: >-
+      Spiration may be defined as that eternal and necessary act of the first and second
+      persons in the Trinity whereby they, within the divine Being, become the ground of the
+      personal subsistence of the Holy Spirit, and put the third person in possession of the
+      whole divine essence, without any division, alienation or change.
+  related: [trinity, eternal-generation, filioque]
+
+- id: filioque
+  term: Filioque
+  group: latin
+  defs:
+  - node: berkhof.part1.d1.ch8.c
+    quote: >-
+      And the long drawn dispute about the question, whether the Holy Spirit proceeded from the
+      Father alone or also from the Son, was finally settled by the Synod of Toledo in 589 by
+      adding the word "Filioque" to the Latin version of the Constantinopolitan Creed
+  related: [spiration, trinity]
+
+- id: consubstantial
+  term: Consubstantial
+  aka: [homoousios, homoousion, consubstantiality, of one substance]
+  group: latin
+  defs:
+  - node: berkhof.part1.d1.ch8.c
+    quote: >-
+      The early trinitarian controversies led to the conclusion that the Holy Spirit, as well as
+      the Son, is of the same essence as the Father, and is therefore consubstantial with Him.
+  related: [trinity, arianism, eternal-generation]
+
+- id: decree
+  term: Decrees of God
+  aka: [decree of God, decrees, divine decree, eternal decree]
+  group: theology
+  defs:
+  - node: boyce.ch13
+    quote: >-
+      The decrees of God may be defined as that just, wise, and holy purpose or plan by which
+      eternally, and within himself, he determines all things whatsoever that come to pass.
+  - node: strong.part4.ch3.t1
+    quote: >-
+      By the decrees of God we mean that eternal plan by which God has rendered certain all the
+      events of the universe, past, present, and future.
+  related: [predestination, providence, infralapsarianism, supralapsarianism]
+
+- id: predestination
+  term: Predestination
+  aka: [predestinate, predestined, foreordination, foreordained]
+  group: theology
+  defs:
+  - node: schaff_creeds1.ch7.n1.x7
+    quote: >-
+      Predestination, according to Calvin, is the eternal and unchangeable decree of God by which
+      he foreordained, for his own glory and the display of his attributes of mercy and justice,
+      a part of the human race, without any merit of their own, to eternal salvation, and another
+      part, in just punishment of their sin, to eternal damnation.
+  - node: easton.p.predestination
+    quote: >-
+      This word is properly used only with reference to God’s plan or purpose of salvation.
+  related: [election, reprobation, decree, infralapsarianism, supralapsarianism]
+
+- id: election
+  term: Election
+  aka: [unconditional election, the elect]
+  group: theology
+  defs:
+  - node: berkhof.part1.d2.ch2.d
+    quote: >-
+      It may be defined as that eternal act of God whereby He, in His sovereign good pleasure,
+      and on account of no foreseen merit in them, chooses a certain number of men to be the
+      recipients of special grace and of eternal salvation.
+  - node: strong.part6.ch2.sec1.t1
+    quote: >-
+      Election is that eternal act of God, by which in his sovereign pleasure, and on account of
+      no foreseen merit in them, he chooses certain out of the number of sinful men to be the
+      recipients of the special grace of his Spirit, and so to be made voluntary partakers of
+      Christ's salvation.
+  related: [predestination, reprobation, effectual-calling, limited-atonement]
+
+- id: reprobation
+  term: Reprobation
+  aka: [reprobate, preterition]
+  group: theology
+  defs:
+  - node: berkhof.part1.d2.ch2.d
+    quote: >-
+      Reprobation may be defined as that eternal decree of God whereby He has determined to pass
+      some men by with the operations of His special grace, and to punish them for their sins,
+      to the manifestation of His justice.
+  related: [election, predestination]
+
+- id: infralapsarianism
+  term: Infralapsarianism
+  aka: [infralapsarian, infralapsarians, sublapsarianism, sublapsarian, sublapsarians]
+  group: theology
+  short: strong
+  defs:
+  - node: berkhof.part1.d2.ch2.e
+    quote: >-
+      Supralapsarians include the decree to create and to permit the fall in the decree of
+      predestination, while Infralapsarians refer it to the decree of God in general, and exclude
+      it from the special decree of predestination.
+  - node: strong.part6.ch2.sec1
+    quote: >-
+      Sublapsarian designates that form of doctrine which holds that the decree of individual
+      salvation is subsequent to the decree to permit the Fall.
+  related: [supralapsarianism, decree, predestination, election]
+
+- id: supralapsarianism
+  term: Supralapsarianism
+  aka: [supralapsarian, supralapsarians]
+  group: theology
+  defs:
+  - node: berkhof.part1.d2.ch2.e
+    quote: >-
+      Supralapsarians include the decree to create and to permit the fall in the decree of
+      predestination, while Infralapsarians refer it to the decree of God in general, and exclude
+      it from the special decree of predestination.
+  - node: berkhof.part1.d2.ch2.e
+    quote: >-
+      Supralapsarians proceed on the assumption that in planning the rational mind passes from
+      the end to the means in a retrograde movement, so that what is first in design is last in
+      accomplishment.
+  related: [infralapsarianism, decree, predestination]
+
+- id: creation
+  term: Creation
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part1.d2.ch3.c
+    quote: >-
+      Creation in the strict sense of the word may be defined as that free act of God whereby He,
+      according to His sovereign; will and for His own glory, in the beginning brought forth the
+      whole visible and invisible; universe, without the use of preexistent material, and thus
+      gave it an existence, distinct from His own and yet always dependent on Him.
+  related: [providence]
+
+- id: providence
+  term: Providence
+  aka: [providential]
+  group: theology
+  defs:
+  - node: berkhof.part1.d2.ch6.a
+    quote: >-
+      Providence may be defined as that continued exercise of the divine energy whereby the
+      Creator preserves all His creatures, is operative in all that comes to pass in the world,
+      and directs all things to their appointed end.
+  - node: strong.part4.ch4.sec3.t1
+    quote: >-
+      Providence is that continuous agency of God by which he makes all the events of the
+      physical and moral universe fulfill the original design with which he created it.
+  - node: easton.p.providence
+    quote: >-
+      Literally means foresight, but is generally used to denote God’s preserving and governing
+      all things by means of second causes
+  related: [concurrence, decree, creation]
+
+- id: concurrence
+  term: Concurrence
+  aka: [concursus, divine concurrence]
+  group: theology
+  defs:
+  - node: berkhof.part1.d2.ch6.c
+    quote: >-
+      Concurrence may be defined as the co-operation of the divine power with all subordinate
+      powers, according to the pre-established laws of their operation, causing them to act and
+      to act precisely as they do.
+  related: [providence]
+
+- id: theodicy
+  term: Theodicy
+  group: theology
+  defs:
+  - node: strong.part4.ch3.t3.p3
+    quote: >-
+      A complete theodicy (Θεός, God, and δική, justice) would be a vindication of the justice of
+      God in permitting the natural and moral evil that exists under his government.
+  related: [providence, decree]
+
+- id: general-revelation
+  term: General revelation
+  aka: [natural revelation]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch2.c
+    quote: >-
+      General revelation is rooted in creation, is addressed to man as man, and more particularly
+      to human reason, and finds its purpose in the realization of the end of his creation, to
+      know God and thus enjoy communion with Him.
+  related: [special-revelation, theism]
+
+- id: special-revelation
+  term: Special revelation
+  aka: [supernatural revelation]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch2.c
+    quote: >-
+      Special revelation is rooted in the redemptive plan of God, is addressed to man as sinner,
+      can be properly understood and appropriated only by faith, and serves the purpose of
+      securing the end for which man was created in spite of the disturbance wrought by sin.
+  related: [general-revelation, inspiration]
+
+- id: inspiration
+  term: Inspiration
+  aka: [inspired, theopneustic, verbal inspiration]
+  group: theology
+  defs:
+  - node: hodge.vol1.intro.ch1.s4
+    quote: >-
+      Inspiration, in the Scriptural sense, is the supernatural guidance of the Spirit, which
+      renders its subjects infallible in the communicating truth to others.
+  - node: easton.i.inspiration
+    quote: >-
+      That extraordinary or supernatural divine influence vouchsafed to those who wrote the Holy
+      Scriptures, rendering their writings infallible.
+  - node: strong.part3.ch3.t1
+    quote: >-
+      Inspiration is that influence of the Spirit of God upon the minds of the Scripture writers
+      which made their writings the record of a progressive divine revelation
+  related: [special-revelation, canon]
+
+- id: theism
+  term: Theism
+  aka: [theist, theistic]
+  group: theology
+  defs:
+  - node: hodge.vol1.part1.ch2
+    quote: >-
+      Theism is the doctrine of an extra-mundane, personal God, the creator, preserver, and
+      governor of the world.
+  related: [deism, pantheism]
+
+- id: deism
+  term: Deism
+  aka: [deist, deists, deistic]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch1.c
+    quote: >-
+      Deism removed God from the world, and stressed His transcendence at the expense of His
+      immanence.
+  - node: strong.part4.ch4.sec2.t3.p1
+    quote: Deism is the exaggeration of the truth of God's transcendence.
+  related: [theism, pantheism, providence]
+
+- id: pantheism
+  term: Pantheism
+  aka: [pantheist, pantheistic]
+  group: theology
+  defs:
+  - node: strong.part2.ch3.t3
+    quote: >-
+      Pantheism is that method of thought which conceives of the universe as the development of
+      one intelligent and voluntary, yet impersonal, substance, which reaches consciousness only
+      in man.
+  related: [theism, deism]
+
+# ---------------------------------------------------------------- Man and sin
+
+- id: image-of-god
+  term: Image of God
+  aka: [imago Dei]
+  group: theology
+  defs:
+  - node: berkhof.part2.d1.ch3.b
+    quote: >-
+      The image of God in which man was created certainly includes what is generally called
+      "original righteousness," or more specifically, true knowledge, righteousness, and
+      holiness.
+  - node: berkhof.part2.d1.ch3.b
+    quote: >-
+      But the image of God is not to be restricted to the original knowledge, righteousness, and
+      holiness which was lost by sin, but also includes elements which belong to the natural
+      constitution of man.
+  related: [covenant-of-works, original-sin]
+
+- id: dichotomy
+  term: Dichotomy
+  aka: [dichotomist, dichotomic]
+  group: theology
+  defs:
+  - node: berkhof.part2.d1.ch2.1
+    quote: >-
+      It is customary, especially in Christian circles, to conceive of man as consisting of two.
+      and only two, distinct parts, namely, body and soul. … This view is technically called
+      dichotomy.
+  related: [trichotomy, traducianism, creationism]
+
+- id: trichotomy
+  term: Trichotomy
+  aka: [trichotomist, trichotomic]
+  group: theology
+  defs:
+  - node: berkhof.part2.d1.ch2.1
+    quote: >-
+      Alongside of it, however, another made its appearance, to the effect that human nature
+      consists of three parts, body, soul, and spirit. It is designated by the term trichotomy.
+  related: [dichotomy]
+
+- id: traducianism
+  term: Traducianism
+  aka: [traducian, traducianist]
+  group: theology
+  defs:
+  - node: berkhof.part2.d1.ch2.b
+    quote: >-
+      According to Traducianism the souls of men are propagated along with the bodies by
+      generation, and are therefore transmitted to the children by the parents.
+  related: [creationism, original-sin]
+
+- id: creationism
+  term: Creationism (of the soul)
+  aka: [creationism, creationist]
+  group: theology
+  underline: false        # today it usually means something else: the origin of the world
+  defs:
+  - node: berkhof.part2.d1.ch2.b
+    quote: >-
+      The theory of creationism holds that God creates a new soul at the birth of every
+      individual.
+  related: [traducianism]
+
+- id: sin
+  term: Sin
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part2.d2.ch2.b
+    quote: >-
+      In conclusion it may be said that sin may be defined as lack of conformity to the moral law
+      of God, either in act, disposition, or state.
+  - node: easton.s.sin
+    quote: >-
+      Is “any want of conformity unto or transgression of the law of God” (1 John 3:4; Rom.
+      4:15), in the inward state and habit of the soul, as well as in the outward conduct of the
+      life, whether by omission or commission
+  related: [original-sin, total-depravity]
+
+- id: original-sin
+  term: Original sin
+  group: theology
+  defs:
+  - node: strong.part5.ch3.sec5
+    quote: >-
+      By original sin we mean that participation in the common sin of the race with which God
+      charges us, in virtue of our descent from Adam, its first father and head.
+  - node: hodge.vol2.part3.ch1.s7
+    quote: >-
+      Original sin is not a mere physical deterioration of our nature, but entire moral
+      depravity.
+  related: [imputation, federal-headship, total-depravity, pelagianism]
+
+- id: total-depravity
+  term: Total depravity
+  aka: [total inability, depravity, inability]
+  group: theology
+  defs:
+  - node: berkhof.part2.d2.ch4.a
+    quote: >-
+      When we speak of man's corruption as total inability, we mean two things: (1) that the
+      unrenewed sinner cannot do any act, however insignificant, which fundamentally meets with
+      God's approval and answers to the demands of God's holy law; and (2) that he cannot change
+      his fundamental preference for sin and self to love for God, nor even make an approach to
+      such a change.
+  related: [original-sin, regeneration, pelagianism]
+
+- id: imputation
+  term: Imputation
+  aka: [impute, imputed, imputes, imputing]
+  group: theology
+  defs:
+  - node: easton.i.imputation
+    quote: >-
+      Is used to designate any action or word or thing as reckoned to a person. Thus in
+      doctrinal language (1) the sin of Adam is imputed to all his descendants, i.e., it is
+      reckoned as theirs, and they are dealt with therefore as guilty; (2) the righteousness of
+      Christ is imputed to them that believe in him
+  - node: hodge.vol2.part2.ch8.s9
+    quote: >-
+      In the juridical and theological sense of the word, to impute is to attribute anything to a
+      person or persons, upon adequate grounds, as the judicial or meritorious reason of reward or
+      punishment, i.e., of the bestowment of good or the infliction of evil.
+  related: [federal-headship, original-sin, justification]
+
+- id: federal-headship
+  term: Federal headship
+  aka: [federal head, representative head, federal theology]
+  group: theology
+  defs:
+  - node: berkhof.part2.d2.ch3.c
+    quote: >-
+      This implies that Adam stood in a twofold relationship to his descendants, namely, that of
+      the natural head of all mankind, and that of the representative head of the entire human
+      race in the covenant of works.
+  - node: berkhof.part2.d2.ch4.a
+    quote: >-
+      The guilt of Adam's sin, committed by him as the federal head of the human race, is imputed
+      to all his descendants.
+  related: [covenant-of-works, imputation, original-sin]
+
+- id: pelagianism
+  term: Pelagianism
+  aka: [Pelagian, Pelagians, Pelagius]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch6.h
+    quote: >-
+      According to the Pelagians man's freedom and personal responsibility implies that he is at
+      all times just as able to desist from sin as to commit sin.
+  - node: hodge.vol2.part2.ch8.s4
+    quote: >-
+      The radical principle of the Pelagian theory is, that ability limits obligation.
+  related: [semi-pelagianism, original-sin, arminianism]
+
+- id: semi-pelagianism
+  term: Semi-Pelagianism
+  aka: [Semi-Pelagian, Semi-Pelagians]
+  group: theology
+  defs:
+  - node: easton.s.sin
+    quote: >-
+      Pelagians deny original sin, and regard man as by nature morally and spiritually well;
+      semi-Pelagians regard him as morally sick; Augustinians, or, as they are also called,
+      Calvinists, regard man as described above, spiritually dead
+  - node: hodge.vol2.part2.ch8.s6
+    quote: >-
+      They cannot, as the Semi-Pelagians taught, begin the work of turning unto God, and
+      therefore need preventing grace
+  related: [pelagianism, arminianism, synergism]
+
+- id: arminianism
+  term: Arminianism
+  aka: [Arminian, Arminians, Remonstrants]
+  group: theology
+  defs:
+  - node: berkhof.part3.d3.ch6.b
+    quote: >-
+      The Dutch Arminians maintained that Christ died for the purpose of making salvation
+      possible for all men without exception, though they will not all be saved.
+  - node: strong.part5.ch3.sec5.t1.p2
+    quote: >-
+      Arminianism holds to inherited sin, in the sense of infirmity and evil tendency, but not to
+      inherited guilt.
+  related: [semi-pelagianism, synergism, limited-atonement, middle-knowledge]
+
+- id: synergism
+  term: Synergism
+  aka: [synergistic]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch6.f
+    quote: >-
+      A modification of this view is that of the Semi-Pelagian and Arminian, who regard it as,
+      at least in part, an act of man, co-operating with divine influences applied through the
+      truth. This is the synergistic theory of regeneration.
+  related: [regeneration, arminianism, semi-pelagianism]
+
+- id: antinomianism
+  term: Antinomianism
+  aka: [antinomian, antinomians]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch2.a
+    quote: >-
+      On the other hand Antinomianism, which is sometimes said to be favored by hyper-Calvinism,
+      holds that the imputation of our sins to Christ made Him personally a sinner, and that the
+      application of His righteousness to us makes us personally righteous, so that God sees no
+      sin in us any more …
+  related: [justification, sanctification]
+
+# ---------------------------------------------------------------- The covenants
+
+- id: covenant
+  term: Covenant
+  aka: [covenants, berith]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.c.covenant
+    quote: >-
+      A contract or agreement between two parties. In the Old Testament the Hebrew word berith
+      is always thus translated.
+  related: [covenant-of-works, covenant-of-grace, covenant-of-redemption]
+
+- id: covenant-of-works
+  term: Covenant of works
+  aka: [covenant of life, covenant of nature, Adamic covenant]
+  group: theology
+  defs:
+  - node: hodge.vol2.part2.ch6
+    quote: >-
+      God having created man after his own image in knowledge, righteousness, and holiness,
+      entered into a covenant of life with him, upon condition of perfect obedience, forbidding
+      him to eat of the tree of knowledge of good and evil upon the pain of death.
+  - node: berkhof.part2.d1.ch4
+    quote: >-
+      That life was rooted in a covenant, just as the Christian life is today, and that covenant
+      is variously known as the covenant of nature, the covenant of life, the Edenic covenant,
+      and the covenant of works.
+  related: [covenant-of-grace, federal-headship, covenant]
+
+- id: covenant-of-grace
+  term: Covenant of grace
+  group: theology
+  defs:
+  - node: berkhof.part2.d3.ch3.b
+    quote: >-
+      The covenant of grace may be defined as that gracious agreement between the offended God
+      and the offending but elect sinner, in which God promises salvation through faith in
+      Christ, and the sinner accepts this believingly, promising a life of faith and obedience.
+  related: [covenant-of-works, covenant-of-redemption, covenant]
+
+- id: covenant-of-redemption
+  term: Covenant of redemption
+  aka: [pactum salutis, counsel of peace]
+  group: theology
+  defs:
+  - node: berkhof.part2.d3.ch2.e
+    quote: >-
+      The covenant of redemption may be defined as the agreement between the Father, giving the
+      Son as Head and Redeemer of the elect, and the Son, voluntarily taking the place of those
+      whom the Father had given Him.
+  related: [covenant-of-grace, election]
+
+# ---------------------------------------------------------------- Christ
+
+- id: incarnation
+  term: Incarnation
+  aka: [incarnate]
+  group: theology
+  defs:
+  - node: easton.i.incarnation
+    quote: >-
+      That act of grace whereby Christ took our human nature into union with his Divine Person,
+      became man.
+  related: [hypostatic-union, communicatio-idiomatum, kenosis, state-of-humiliation]
+
+- id: hypostatic-union
+  term: Hypostatic union
+  aka: [hypostatical union, personal union, two natures]
+  group: theology
+  defs:
+  - node: easton.i.incarnation
+    quote: >-
+      A Divine Person was united to a human nature (Acts 20:28; Rom. 8:32; 1 Cor. 2:8; Heb.
+      2:11-14; 1 Tim. 3:16; Gal. 4:4, etc.). The union is hypostatical, i.e., is personal; the two
+      natures are not mixed or confounded, and it is perpetual.
+  related: [incarnation, communicatio-idiomatum, nestorianism, eutychianism]
+
+- id: communicatio-idiomatum
+  term: Communicatio idiomatum
+  aka: [communication of properties, communication of attributes]
+  group: latin
+  defs:
+  - node: berkhof.part3.d1.ch3.c
+    quote: >-
+      A communicatio idiomatum, or communication of properties. This means that the properties of
+      both, the human and the divine natures, are now the properties of the person, and are
+      therefore ascribed to the person.
+  related: [hypostatic-union, incarnation]
+
+- id: kenosis
+  term: Kenosis
+  aka: [kenotic, kenoticism, Kenoticists]
+  group: latin
+  defs:
+  - node: berkhof.part3.d1.ch3.f
+    quote: >-
+      The term "kenosis" is used in a two-fold sense in theology. Originally it was used by
+      Lutheran theologians to denote the self-limitation, not of the Logos, but of the God-man,
+      whereby He, in the interest of His humiliation, laid aside the actual use of His divine
+      attributes.
+  - node: berkhof.part3.d1.ch1.c
+    quote: >-
+      The term kenosis is derived from Phil. 2:7, which teaches that Christ "emptied (ekenosen)
+      Himself, taking the form of a servant."
+  related: [state-of-humiliation, incarnation]
+
+- id: state-of-humiliation
+  term: State of humiliation
+  aka: [humiliation of Christ, Christ's humiliation]
+  group: theology
+  defs:
+  - node: berkhof.part3.d2.ch1.b
+    quote: >-
+      On the basis of the passage in Philippians it may be said that the essential and central
+      element in the state of humiliation is found in the fact that He who was the Lord of all
+      the earth, the supreme Lawgiver, placed Himself under the law, in order to discharge its
+      federal and penal obligations in behalf of His people.
+  related: [state-of-exaltation, kenosis, passive-obedience]
+
+- id: state-of-exaltation
+  term: State of exaltation
+  aka: [exaltation of Christ, Christ's exaltation]
+  group: theology
+  defs:
+  - node: berkhof.part3.d2.ch2.a
+    quote: >-
+      The state of exaltation must be regarded as the judicial result of the state of
+      humiliation. In His capacity as Mediator Christ met the demands of the law in its federal
+      and penal aspects, paying the penalty of sin and meriting everlasting life.
+  related: [state-of-humiliation]
+
+- id: threefold-office
+  term: Threefold office of Christ
+  aka: [threefold office, munus triplex, offices of Christ, prophet, priest, and king]
+  group: theology
+  defs:
+  - node: berkhof.part3.d3.ch1.a
+    quote: >-
+      The fact that Christ was anointed to a threefold office finds its explanation in the fact
+      that man was originally intended for this threefold office and work. As created by God, he
+      was prophet, priest, and king
+  - node: easton.c.christ
+    quote: >-
+      It denotes that he was anointed or consecrated to his great redemptive work as Prophet,
+      Priest, and King of his people.
+  related: [messiah, mediator]
+
+- id: mediator
+  term: Mediator
+  aka: [mediatorial]
+  group: theology
+  defs:
+  - node: easton.m.mediator
+    quote: >-
+      One who intervenes between two persons who are at variance, with a view to reconcile them.
+  related: [threefold-office, atonement]
+
+- id: active-obedience
+  term: Active obedience
+  aka: [active obedience of Christ]
+  group: theology
+  defs:
+  - node: berkhof.part3.d3.ch4.a
+    quote: >-
+      The active obedience of Christ. Christ as Mediator entered the federal relation in which
+      Adam stood in the state of integrity, in order to merit eternal life for the sinner.
+  related: [passive-obedience, justification, imputation]
+
+- id: passive-obedience
+  term: Passive obedience
+  aka: [passive obedience of Christ]
+  group: theology
+  defs:
+  - node: berkhof.part3.d3.ch4.a
+    quote: >-
+      His passive obedience consisted in His paying the penalty of sin by His sufferings and
+      death, and thus discharging the debt of all His people.
+  related: [active-obedience, atonement, substitution]
+
+- id: atonement
+  term: Atonement
+  aka: [atone, atoning, at-one-ment]
+  group: theology
+  defs:
+  - node: strong.part6.ch1.sec4.t2.p1.6th
+    quote: >-
+      The atonement is therefore a satisfaction of the ethical demand of the divine nature, by
+      the substitution of Christ's penal sufferings for the punishment of the guilty.
+  - node: hodge.vol2.part3.ch6.s3
+    quote: >-
+      While the verb to atone thus means to expiate and to reconcile by expiation, the
+      substantive means, either the reconciliation itself, or the means by which it is effected.
+  - node: easton.a.atonement
+    quote: >-
+      The meaning of the word is simply at-one-ment, i.e., the state of being at one or being
+      reconciled
+  related: [propitiation, expiation, substitution, limited-atonement, redemption]
+
+- id: propitiation
+  term: Propitiation
+  aka: [propitiate, propitiated, propitiatory, propitious]
+  group: theology
+  defs:
+  - node: easton.p.propitiation
+    quote: >-
+      That by which God is rendered propitious, i.e., by which it becomes consistent with his
+      character and government to pardon and bless the sinner. The propitiation does not procure
+      his love or make him loving; it only renders it consistent for him to execise his love
+      towards sinners.
+  - node: hodge.vol2.part3.ch6.s3
+    quote: >-
+      Guilt is expiated, in the Scriptural representation, covered, by satisfaction, i.e., by
+      vicarious punishment. God is thereby rendered propitious, i.e., it is now consistent with
+      his nature to pardon and bless the sinner.
+  related: [expiation, atonement, mercy-seat, hilasterion]
+
+- id: expiation
+  term: Expiation
+  aka: [expiate, expiated, expiatory]
+  group: theology
+  defs:
+  - node: easton.e.expiation
+    quote: >-
+      Guilt is said to be expiated when it is visited with punishment falling on a substitute.
+      Expiation is made for our sins when they are punished not in ourselves but in another who
+      consents to stand in our room.
+  - node: hodge.vol2.part3.ch6.s3
+    quote: >-
+      Expiation and propitiation are correlative terms. The sinner, or his guilt is expiated;
+  related: [propitiation, atonement, substitution]
+
+- id: substitution
+  term: Substitution
+  aka: [vicarious, vicarious atonement, vicarious suffering, penal substitution, substitutionary atonement]
+  group: theology
+  defs:
+  - node: hodge.vol2.part3.ch6.s3
+    quote: >-
+      Vicarious suffering is suffering endured by one person in the stead of another, i.e., in his
+      place.
+  related: [atonement, expiation, passive-obedience]
+
+- id: redemption
+  term: Redemption
+  aka: [redeem, redeemed]
+  group: theology
+  defs:
+  - node: hodge.vol2.part3.ch6.s3
+    quote: >-
+      Redemption sometimes means simple deliverance; but properly, and always in its application
+      to the work of Christ, it means deliverance by purchase.
+  - node: easton.r.redemption
+    quote: >-
+      The purchase back of something that had been lost, by the payment of a ransom.
+  related: [ransom, atonement]
+
+- id: ransom
+  term: Ransom
+  group: theology
+  defs:
+  - node: easton.r.ransom
+    quote: >-
+      The price or payment made for our redemption, as when it is said that the Son of man “gave
+      his life a ransom for many”
+  related: [redemption]
+
+- id: limited-atonement
+  term: Limited atonement
+  aka: [particular redemption, definite atonement, particular atonement]
+  group: theology
+  defs:
+  - node: berkhof.part3.d3.ch6.b
+    quote: >-
+      The Reformed position is that Christ died for the purpose of actually and certainly saving
+      the elect, and the elect only. This is equivalent to saying that He died for the purpose of
+      saving only those to whom He actually applies the benefits of His redemptive work.
+  related: [atonement, election, arminianism]
+
+# ---------------------------------------------------------------- The application of redemption
+
+- id: ordo-salutis
+  term: Ordo salutis
+  aka: [order of salvation]
+  group: latin
+  defs:
+  - node: berkhof.part4.ch1.b
+    quote: >-
+      The ordo salutis describes the process by which the work of salvation, wrought in Christ,
+      is subjectively realized in the hearts and lives of sinners.
+  related: [effectual-calling, regeneration, justification, sanctification]
+
+- id: common-grace
+  term: Common grace
+  group: theology
+  defs:
+  - node: berkhof.part4.ch3.d
+    quote: >-
+      Common grace, on the other hand, is natural; and while some of its forms may be closely
+      connected with saving grace, it does not remove sin nor set man free, but merely restrains
+      the outward manifestations of sin and promotes outward morality and decency, good order in
+      society and civic righteousness, the development of science and art, and so on.
+  related: [grace, civil-righteousness]
+
+- id: civil-righteousness
+  term: Civil righteousness
+  aka: [justitia civilis]
+  group: latin
+  defs:
+  - node: berkhof.part4.ch3.f
+    quote: >-
+      Common grace enables man to perform what is generally called justitia civilis, that is,
+      that which is right in civil or natural affairs, in distinction from that which is right in
+      religious matters
+  related: [common-grace]
+
+- id: mystical-union
+  term: Mystical union
+  aka: [union with Christ]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch4.a
+    quote: >-
+      This union may be defined as that intimate, vital, and spiritual union between Christ and
+      His people, in virtue of which He is the source of their life and strength, of their
+      blessedness and salvation.
+  related: [ordo-salutis, regeneration]
+
+- id: external-calling
+  term: External calling
+  aka: [external call, general call, gospel call, vocatio verbalis]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch5.b
+    quote: >-
+      In soteriology only the vocatio verbalis comes into consideration; and this may be defined
+      as that gracious act of God whereby He invites sinners to accept the salvation that is
+      offered in Christ Jesus.
+  related: [effectual-calling]
+
+- id: effectual-calling
+  term: Effectual calling
+  aka: [effectual call, internal calling, inward call]
+  group: theology
+  defs:
+  - node: hodge.vol3.part3.ch15.s3
+    quote: >-
+      Effectual calling is the work of God’s almighty power and grace, whereby (out of his free
+      and especial love to his elect, and from nothing in them moving Him thereunto) He doth in
+      his accepted time invite and draw them to Jesus Christ by his Word and Spirit
+  related: [external-calling, regeneration, election]
+
+- id: regeneration
+  term: Regeneration
+  aka: [regenerate, regenerated, new birth, born again, palingenesia]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch6.c
+    quote: >-
+      In the strictest sense of the word we may say: Regeneration is that act of God by which the
+      principle of the new life is implanted in man, and the governing disposition of the soul is
+      made holy.
+  - node: hodge.vol2.part2.ch8.s13
+    quote: >-
+      By regeneration is meant both in Scripture and in the language of the Church, the renewing
+      of the Holy Ghost; the change of heart or of nature effected by the power of the Spirit, by
+      which the soul passes from a state of spiritual death into a state of spiritual life.
+  - node: easton.r.regeneration
+    quote: >-
+      This word literally means a “new birth.” The Greek word so rendered (palingenesia) is used
+      by classical writers with reference to the changes produced by the return of spring.
+  related: [effectual-calling, conversion, synergism, ordo-salutis]
+
+- id: conversion
+  term: Conversion
+  aka: [converted]
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part4.ch7.b
+    quote: >-
+      (a) Active conversion is that act of God whereby He causes the regenerated sinner, in His
+      conscious life, to turn to Him in repentance and faith. (b) Passive conversion is the
+      resulting conscious act of the regenerated sinner whereby he, through the grace of God,
+      turns to God in repentance and faith.
+  - node: strong.part6.ch2.sec2.t3
+    quote: >-
+      Conversion is that voluntary change in the mind of the sinner, in which he turns, on the
+      one hand, from sin, and on the other hand, to Christ.
+  related: [regeneration, repentance, faith]
+
+- id: repentance
+  term: Repentance
+  aka: [repent, metanoia]
+  group: theology
+  underline: false
+  defs:
+  - node: strong.part6.ch2.sec2.t3.p1
+    quote: >-
+      Repentance is that voluntary change in the mind of the sinner in which he turns from sin.
+  - node: hodge.vol3.part3.ch16.s1
+    quote: >-
+      Repentance is the turning of the soul from sin unto God, and unless this be produced by the
+      believing apprehension of the truth it is not even a rational act.
+  - node: easton.r.repentance
+    quote: >-
+      Metanoeo, meaning to change one’s mind and purpose, as the result of after knowledge. This
+      verb, with (3) the cognate noun metanoia, is used of true repentance
+  related: [conversion, faith]
+
+- id: faith
+  term: Faith
+  aka: [saving faith]
+  group: theology
+  underline: false
+  defs:
+  - node: berkhof.part4.ch8.f
+    quote: >-
+      Saving faith may be defined as a certain conviction, wrought in the heart by the Holy
+      Spirit, as to the truth of the gospel, and a hearty reliance (trust) on the promises of God
+      in Christ.
+  - node: easton.f.faith
+    quote: >-
+      Faith is in general the persuasion of the mind that a certain statement is true (Phil.
+      1:27; 2 Thess. 2:13). Its primary idea is trust.
+  related: [justification, conversion, repentance]
+
+- id: justification
+  term: Justification
+  aka: [justified, justify, justifies, justifying]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch9.c
+    quote: >-
+      Justification is a judicial act of God, in which He declares, on the basis of the
+      righteousness of Jesus Christ, that all the claims of the law are satisfied with respect to
+      the sinner.
+  - node: strong.part6.ch2.sec2.t4.p1
+    quote: >-
+      By justification we mean that judicial act of God by which, on account of Christ, to whom
+      the sinner is united by faith, he declares that sinner to be no longer exposed to the
+      penalty of the law, but to be restored to his favor.
+  - node: easton.j.justification
+    quote: >-
+      A forensic term, opposed to condemnation. As regards its nature, it is the judicial act of
+      God, by which he pardons all the sins of those who believe in Christ, and accounts,
+      accepts, and treats them as righteous in the eye of the law
+  - node: hodge.vol2.part2.ch8.s9
+    quote: >-
+      Justification is not a subjective change in the moral state of the sinner; it is not mere
+      pardon; it is not simply pardon and restoration to favour, as when a rebel is forgiven and
+      restored to the enjoyment of his civil rights.
+  related: [imputation, faith, adoption, sanctification, active-obedience]
+
+- id: adoption
+  term: Adoption
+  aka: [adopted]
+  group: theology
+  short: boyce
+  defs:
+  - node: berkhof.part4.ch9.d
+    quote: >-
+      This adoption is a legal act, whereby God places the sinner in the status of a child, but
+      does not change him inwardly any more than parents by the mere act of adoption change the
+      inner life of an adopted child.
+  - node: boyce.ch36
+    quote: >-
+      Adoption is that privilege, bestowed upon those who are united with Christ, and justified
+      by faith, by which they are admitted into the family of God, adopted as his children, and
+      made joint heirs with his own Son.
+  - node: easton.a.adoption
+    quote: >-
+      The giving to any one the name and place and privileges of a son who is not a son by birth.
+  related: [justification, sanctification]
+
+- id: sanctification
+  term: Sanctification
+  aka: [sanctified, sanctify, sanctifying]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch10.c
+    quote: >-
+      Sanctification may be defined as that gracious and continuous operation of the Holy
+      Spirit, by which He delivers the justified sinner from the pollution of sin, renews his
+      whole nature in the image of God, and enables him to perform good works.
+  - node: strong.part6.ch2.sec3.t1.p1
+    quote: >-
+      Sanctification is that continuous operation of the Holy Spirit, by which the holy
+      disposition imparted in regeneration is maintained and strengthened.
+  - node: watson_divinity.n6.n5
+    quote: >-
+      The word sanctification signifies to consecrate and set apart to a holy use: thus they are
+      sanctified persons who are separated from the world, and set apart for God's service.
+  related: [justification, perseverance, regeneration, antinomianism]
+
+- id: perseverance
+  term: Perseverance of the saints
+  aka: [perseverance, final perseverance]
+  group: theology
+  defs:
+  - node: berkhof.part4.ch11.b
+    quote: >-
+      Perseverance may be defined as that continuous operation of the Holy Spirit in the
+      believer, by which the work of divine grace that is begun in the heart, is continued and
+      brought to completion.
+  related: [sanctification, election]
+
+# ---------------------------------------------------------------- The person of Christ: errors
+
+- id: arianism
+  term: Arianism
+  aka: [Arian, Arians, Arius]
+  group: theology
+  defs:
+  - node: strong.part4.ch2.t3.p2.b
+    quote: >-
+      Arius (of Alexandria; condemned by Council of Nice, 325) held that the Father is the only
+      divine being absolutely without beginning; the Son and the Holy Spirit, through whom God
+      creates and recreates, having been themselves created out of nothing before the world was
+  - node: hodge.vol1.part1.ch6.s3
+    quote: >-
+      It was not long, therefore, before Arius, another presbyter of Alexandria, openly maintained
+      that the Son was not eternal, but was posterior to the Father; that He was created not from
+      the substance of God
+  related: [consubstantial, trinity, socinianism]
+
+- id: sabellianism
+  term: Sabellianism
+  aka: [Sabellian, Sabellians, Sabellius, modalism, modalist]
+  group: theology
+  defs:
+  - node: strong.part4.ch2.t3.p2.a
+    quote: >-
+      Sabellius (of Ptolemais in Pentapolis, 250) held that Father, Son, and Holy Spirit are mere
+      developments or revelations to creatures, in time, of the otherwise concealed Godhead
+  related: [trinity, arianism]
+
+- id: socinianism
+  term: Socinianism
+  aka: [Socinian, Socinians]
+  group: theology
+  defs:
+  - node: berkhof.part1.d1.ch8.1
+    quote: >-
+      The Socinians of the days of the Reformation moved along Arian lines, but even went beyond
+      Arius, by making Christ merely a man and the Holy Spirit but a power or influence.
+  related: [arianism, pelagianism]
+
+- id: nestorianism
+  term: Nestorianism
+  aka: [Nestorian, Nestorians, Nestorius]
+  group: theology
+  defs:
+  - node: hodge.vol2.part3.ch3.s5
+    quote: >-
+      Nestorianism is the designation adopted in church history, for the doctrine which either
+      affirms, or implies a twofold personality in our Lord.
+  related: [eutychianism, hypostatic-union]
+
+- id: eutychianism
+  term: Eutychianism
+  aka: [Eutychian, Eutychians, Eutyches, monophysitism, Monophysite, Monophysites]
+  group: theology
+  defs:
+  - node: strong.part6.ch1.sec2.t1
+    quote: >-
+      Hence the Eutychians were often called Monophysites, because they virtually reduced the two
+      natures to one.
+  related: [nestorianism, hypostatic-union]
+
+# ---------------------------------------------------------------- The church and the sacraments
+
+- id: church
+  term: Church
+  aka: [ecclesia]
+  group: church
+  underline: false
+  defs:
+  - node: easton.c.church
+    quote: >-
+      In the New Testament it is the translation of the Greek word ecclesia, which is synonymous
+      with the Hebrew kahal of the Old Testament, both words meaning simply an assembly, the
+      character of which can only be known from the connection in which the word is found.
+  related: [invisible-church]
+
+- id: invisible-church
+  term: Invisible church
+  aka: [visible church, church invisible, church visible, visible and invisible church]
+  group: church
+  defs:
+  - node: berkhof.part5.d1.ch2.a
+    quote: >-
+      The one as well as the other is essentially the communio sanctorum, but the invisible
+      Church is the Church as God sees it, a Church which contains only believers, while the
+      visible Church is the Church as man sees it, consisting of those who profess Jesus Christ
+      with their children and therefore adjudged to be the community of the saints.
+  related: [church]
+
+- id: means-of-grace
+  term: Means of grace
+  aka: [ordinary means of grace]
+  group: church
+  defs:
+  - node: berkhof.part5.d2.ch1.a
+    quote: >-
+      Strictly speaking, only the Word and the sacraments can be regarded as means of grace, that
+      is, as objective channels which Christ has instituted in the Church, and to which He
+      ordinarily binds Himself in the communication of His grace.
+  related: [sacrament, grace]
+
+- id: sacrament
+  term: Sacrament
+  aka: [sacraments, sacramental]
+  group: church
+  defs:
+  - node: berkhof.part5.d2.ch3.b
+    quote: >-
+      A sacrament is a holy ordinance instituted by Christ, in which by sensible signs the grace
+      of God in Christ, and the benefits of the covenant of grace, are represented, sealed, and
+      applied to believers, and these, in turn, give expression to their faith and allegiance to
+      God.
+  related: [baptism, lords-supper, means-of-grace, ex-opere-operato]
+
+- id: baptism
+  term: Baptism
+  aka: [baptize, baptized]
+  group: church
+  underline: false
+  defs:
+  - node: hodge.vol2.part2.ch8.s13
+    quote: >-
+      Baptism is an ordinance instituted by Christ, to signify and seal the purification of the
+      soul, by the sprinkling of his blood, and its regeneration by the Holy Ghost.
+  - node: easton.b.baptism_christian
+    quote: >-
+      An ordinance immediately instituted by Christ (Matt. 28:19, 20), and designed to be
+      observed in the church, like that of the Supper, “till he come.”
+  related: [sacrament, lords-supper]
+
+- id: lords-supper
+  term: Lord’s Supper
+  aka: [Lord's Supper, eucharist, holy communion, communion, the Lord's table]
+  group: church
+  underline: false
+  defs:
+  - node: strong.part7.ch2.t2
+    quote: >-
+      The Lord's Supper is that outward rite in which the assembled church eats bread broken and
+      drinks wine poured forth by its appointed representative, in token of its constant
+      dependence on the once crucified, now risen Savior, as source of its spiritual life
+  - node: easton.l.lords_supper
+    quote: >-
+      (1 Cor. 11:20), called also “the Lord’s table” (10:21), “communion,” “cup of blessing”
+      (10:16), and “breaking of bread” (Acts 2:42). In the early Church it was called also
+      “eucharist,” or giving of thanks
+  related: [sacrament, transubstantiation, consubstantiation, spiritual-presence]
+
+- id: transubstantiation
+  term: Transubstantiation
+  group: church
+  defs:
+  - node: strong.part7.ch2.t2.p4.a
+    quote: >-
+      The Romanist view,—that the bread and wine are changed by priestly consecration into the
+      very body and blood of Christ; that this consecration is a new offering of Christ's
+      sacrifice; and that, by a physical partaking of the elements, the communicant receives
+      saving grace from God.
+  related: [consubstantiation, spiritual-presence, lords-supper, ex-opere-operato]
+
+- id: consubstantiation
+  term: Consubstantiation
+  group: church
+  defs:
+  - node: berkhof.part5.d2.ch5.f
+    quote: >-
+      Luther rejected the doctrine of transubstantiation and substituted for it the related
+      doctrine of consubstantiation. According to him bread and wine remain what they are, but
+      there is in the Lord's Supper nevertheless a mysterious and miraculous real presence of
+      the whole person of Christ, body and blood, in, under, and along with, the elements.
+  related: [transubstantiation, spiritual-presence, lords-supper]
+
+- id: spiritual-presence
+  term: Spiritual presence
+  aka: [real spiritual presence]
+  group: church
+  defs:
+  - node: berkhof.part5.d2.ch5.f
+    quote: >-
+      He believes that Christ, though not bodily and locally present in the Supper, is yet
+      present and enjoyed in His entire person, both body and blood.
+  related: [lords-supper, consubstantiation, transubstantiation]
+
+- id: ex-opere-operato
+  term: Ex opere operato
+  group: latin
+  defs:
+  - node: berkhof.part5.d2.ch5.g
+    quote: >-
+      As far as the Lord's Supper as a sacrament is concerned, the Roman Catholic Church teaches
+      that it works ex opere operato which means, "in virtue of the sacramental act itself, and
+      not in virtue of the acts or disposition of the recipient, or of the worthiness of the
+      minister (ex opere operantis)."
+  related: [sacrament, transubstantiation]
+
+- id: bishop
+  term: Bishop
+  aka: [bishops, overseer, episkopos, presbyter, presbyters]
+  group: church
+  defs:
+  - node: easton.b.bishop
+    quote: >-
+      The term bishop is never once used to denote a different office from that of elder or
+      presbyter. These different names are simply titles of the same office, “bishop” designating
+      the function, namely, that of oversight, and “presbyter” the dignity appertaining to the
+      office.
+  related: [elder, deacon]
+
+- id: elder
+  term: Elder
+  aka: [elders, ruling elder, ruling elders]
+  group: church
+  underline: false
+  defs:
+  - node: easton.e.elder
+    quote: >-
+      A name frequently used in the Old Testament as denoting a person clothed with authority,
+      and entitled to respect and reverence (Gen. 50:7).
+  related: [bishop, deacon]
+
+- id: deacon
+  term: Deacon
+  aka: [deacons, diaconate]
+  group: church
+  underline: false
+  defs:
+  - node: easton.d.deacon
+    quote: >-
+      Anglicized form of the Greek word diaconos, meaning a “runner,” “messenger,” “servant.”
+  related: [elder, bishop]
+
+- id: sabbath
+  term: Sabbath
+  aka: [Christian Sabbath, Lord's Day, Lord’s Day]
+  group: church
+  underline: false
+  defs:
+  - node: easton.s.sabbath
+    quote: >-
+      (Heb. verb shabbath, meaning “to rest from labour”), the day of rest.
+  - node: hodge.vol3.part3.ch19.s8
+    quote: >-
+      It is however to be remembered that the specific object of the Christian Sabbath is the
+      commemoration of the resurrection of Jesus Christ from the dead.
+  related: []
+
+- id: saint
+  term: Saint
+  aka: [saints]
+  group: church
+  underline: false
+  defs:
+  - node: easton.s.saint
+    quote: >-
+      One separated from the world and consecrated to God; one holy by profession and by
+      covenant; a believer in Christ
+  related: [sanctification]
+
+- id: apostle
+  term: Apostle
+  aka: [apostles, apostolic]
+  group: church
+  underline: false
+  defs:
+  - node: easton.a.apostle
+    quote: >-
+      A person sent by another; a messenger; envoy. This word is once used as a descriptive
+      designation of Jesus Christ, the Sent of the Father (Heb. 3:1; John 20:21).
+  related: []
+
+# ---------------------------------------------------------------- The last things
+
+- id: millennium
+  term: Millennium
+  aka: [millennial, thousand years, millenarians, chiliasm]
+  group: theology
+  defs:
+  - node: easton.m.millennium
+    quote: >-
+      A thousand years; the name given to the era mentioned in Rev. 20:1-7. Some maintain that
+      Christ will personally appear on earth for the purpose of establishing his kingdom at the
+      beginning of this millennium. Those holding this view are usually called “millenarians.”
+  related: [premillennialism, postmillennialism, amillennialism]
+
+- id: premillennialism
+  term: Premillennialism
+  aka: [premillennial, premillennialist, premillennialists, premillenarian, premillenarians]
+  group: theology
+  defs:
+  - node: berkhof.part6.d3.ch2
+    quote: >-
+      Some of those who expect a millennium in the future hold that the Lord will return before
+      the millennium, and are therefore called Premillennialists; while others believe that His
+      second coming will follow after the millennium, and are therefore known as
+      Postmillennialists.
+  related: [millennium, postmillennialism, amillennialism]
+
+- id: postmillennialism
+  term: Postmillennialism
+  aka: [postmillennial, postmillennialist, postmillennialists]
+  group: theology
+  defs:
+  - node: berkhof.part6.d3.ch2
+    quote: >-
+      Some of those who expect a millennium in the future hold that the Lord will return before
+      the millennium, and are therefore called Premillennialists; while others believe that His
+      second coming will follow after the millennium, and are therefore known as
+      Postmillennialists.
+  related: [millennium, premillennialism, amillennialism]
+
+- id: amillennialism
+  term: Amillennialism
+  aka: [amillennial, amillennialist, amillennialists]
+  group: theology
+  defs:
+  - node: berkhof.part6.d3.ch2
+    quote: >-
+      There are large numbers, however, who do not believe that the Bible warrants the
+      expectation of a millennium, and it has become customary of late to speak of them as
+      Amillennialists.
+  related: [millennium, premillennialism, postmillennialism]
+
+- id: antichrist
+  term: Antichrist
+  aka: [antichrists]
+  group: bible
+  defs:
+  - node: easton.a.antichrist
+    quote: >-
+      Against Christ, or an opposition Christ, a rival Christ. The word is used only by the
+      apostle John.
+  related: [millennium]
+
+- id: sheol
+  term: Sheol
+  group: bible
+  defs:
+  - node: easton.s.sheol
+    quote: >-
+      (Heb., “the all-demanding world” = Gr. Hades, “the unknown region”), the invisible world of
+      departed souls.
+  related: [hades, gehenna, paradise]
+
+- id: hades
+  term: Hades
+  group: bible
+  defs:
+  - node: easton.h.hades
+    quote: >-
+      That which is out of sight, a Greek word used to denote the state or place of the dead. All
+      the dead alike go into this place.
+  related: [sheol, gehenna, paradise]
+
+- id: gehenna
+  term: Gehenna
+  group: bible
+  defs:
+  - node: easton.g.gehenna
+    quote: >-
+      (originally Ge bene Hinnom; i.e., “the valley of the sons of Hinnom”), a deep, narrow glen
+      to the south of Jerusalem, where the idolatrous Jews offered their children in sacrifice
+      to Molech
+  related: [sheol, hades]
+
+- id: paradise
+  term: Paradise
+  group: bible
+  underline: false
+  defs:
+  - node: easton.p.paradise
+    quote: >-
+      A Persian word (pardes), properly meaning a “pleasure-ground” or “park” or “king’s garden.”
+      (See EDEN.) It came in course of time to be used as a name for the world of happiness and
+      rest hereafter
+  related: [sheol, hades]
+
+# ---------------------------------------------------------------- Latin and Greek words
+
+- id: hilasterion
+  term: Hilasterion
+  group: latin
+  defs:
+  - node: easton.e.expiation
+    quote: >-
+      The cover or lid of the ark is termed in the LXX. hilasterion, that which covered or shut
+      out the claims and demands of the law against the sins of God’s people
+  related: [mercy-seat, propitiation]
+
+- id: paraclete
+  term: Paraclete
+  aka: [parakletos, paracletos, Comforter]
+  group: latin
+  defs:
+  - node: easton.c.comforter
+    quote: >-
+      It means properly “one who is summoned to the side of another” to help him in a court of
+      justice by defending him, “one who is summoned to plead a cause.”
+  - node: easton.a.advocate
+    quote: >-
+      (Gr. parakletos), one who pleads another’s cause, who helps another by defending or
+      comforting him. It is a name given by Christ three times to the Holy Ghost
+  related: []
+
+- id: anathema
+  term: Anathema
+  group: latin
+  defs:
+  - node: easton.a.anathema
+    quote: >-
+      In the LXX. the form anathema is generally used as the rendering of the Hebrew word herem,
+      derived from a verb which means (1) to consecrate or devote; and (2) to exterminate. … and
+      hence generally it meant a thing accursed.
+  related: []
+
+# ---------------------------------------------------------------- The Bible's world
+
+- id: messiah
+  term: Messiah
+  aka: [Messias, mashiah]
+  group: bible
+  defs:
+  - node: easton.m.messiah
+    quote: >-
+      (Heb. mashiah), in all the thirty-nine instances of its occurring in the Old Testament, is
+      rendered by the LXX. “Christos.” It means anointed.
+  related: [threefold-office]
+
+- id: gospel
+  term: Gospel
+  group: bible
+  underline: false
+  defs:
+  - node: easton.g.gospel
+    quote: >-
+      A word of Anglo-Saxon origin, and meaning “God’s spell”, i.e., word of God, or rather,
+      according to others, “good spell”, i.e., good news. It is the rendering of the Greek
+      evangelion, i.e., “good message.”
+  related: []
+
+- id: canon
+  term: Canon
+  aka: [canonical]
+  group: bible
+  defs:
+  - node: easton.c.canon
+    quote: >-
+      It came to be applied to the Scriptures, to denote that they contained the authoritative
+      rule of faith and practice, the standard of doctrine and duty.
+  related: [apocrypha, inspiration]
+
+- id: apocrypha
+  term: Apocrypha
+  aka: [apocryphal]
+  group: bible
+  defs:
+  - node: easton.a.apocrypha
+    quote: >-
+      Hidden, spurious, the name given to certain ancient books which found a place in the LXX.
+      and Latin Vulgate versions of the Old Testament, and were appended to all the great
+      translations made from them in the sixteenth century, but which have no claim to be
+      regarded as in any sense parts of the inspired Word.
+  related: [canon, septuagint]
+
+- id: septuagint
+  term: Septuagint
+  aka: [LXX]
+  group: bible
+  defs:
+  - node: smith_dict.b.bible
+    quote: >-
+      we have a translation of the Hebrew into Greek, called the Septuagint, made nearly three
+      hundred years before Christ.
+  - node: easton.a.alexandria
+    quote: >-
+      This is called the Septuagint version, from the tradition that seventy learned men were
+      engaged in executing it.
+  related: [apocrypha]
+
+- id: pentateuch
+  term: Pentateuch
+  group: bible
+  defs:
+  - node: easton.p.pentateuch
+    quote: >-
+      The five-fold volume, consisting of the first five books of the Old Testament.
+  related: []
+
+- id: talmud
+  term: Talmud
+  group: bible
+  defs:
+  - node: smith_dict.t.talmud
+    quote: >-
+      (i.e. doctrine, from the Hebrew word “to learn”) is a large collection of writings,
+      containing a full account of the civil and religious laws of the Jews.
+  related: [pharisees, scribes]
+
+- id: tabernacle
+  term: Tabernacle
+  aka: [tent of meeting]
+  group: bible
+  defs:
+  - node: smith_dict.t.tabernacle
+    quote: >-
+      The tabernacle was the tent of Jehovah, called by the same name as the tents of the people
+      in the midst of which it stood. It was also called the sanctuary and the tabernacle of the
+      congregation.
+  related: [ark-of-the-covenant, holy-of-holies, mercy-seat, shewbread, laver]
+
+- id: ark-of-the-covenant
+  term: Ark of the covenant
+  aka: [ark of the testimony]
+  group: bible
+  defs:
+  - node: smith_dict.a.ark_of_the_covenant
+    quote: >-
+      It appears to have been an oblong chest of shittim (acacia) wood, 2 1/2 cubits long by 1
+      1/2 broad and deep. Within and without gold was overlaid on the wood, and on the upper side
+      or lid, which was edged round about with gold, the mercy-seat was placed.
+  related: [mercy-seat, tabernacle, holy-of-holies]
+
+- id: mercy-seat
+  term: Mercy seat
+  aka: [mercy-seat, kapporeth, propitiatorium]
+  group: bible
+  defs:
+  - node: easton.m.mercy_seat
+    quote: >-
+      (Heb. kapporeth, a “covering;” LXX. and N.T., hilasterion; Vulg., propitiatorium), the
+      covering or lid of the ark of the covenant (q.v.).
+  related: [ark-of-the-covenant, hilasterion, propitiation, day-of-atonement]
+
+- id: holy-of-holies
+  term: Holy of holies
+  aka: [most holy place]
+  group: bible
+  defs:
+  - node: easton.h.holy_of_holies
+    quote: >-
+      The second or interior portion of the tabernacle. It was left in total darkness. No one was
+      permitted to enter it except the high priest, and that only once a year.
+  related: [tabernacle, ark-of-the-covenant, day-of-atonement]
+
+- id: shewbread
+  term: Shewbread
+  aka: [shew-bread, showbread, bread of the presence]
+  group: bible
+  defs:
+  - node: smith_dict.s.shewbread
+    quote: >-
+      Shew-bread was unleavened bread placed upon a table which stood in the sanctuary together
+      with the seven-branched candlestick and the altar of incense.
+  related: [tabernacle]
+
+- id: laver
+  term: Laver
+  group: bible
+  defs:
+  - node: easton.l.laver
+    quote: >-
+      the sacred wash-bowl of the tabernacle and temple (Ex. 30:18, 28; 31:9; 35:16; 38:8; 39:39;
+      40:7, 11, 30, etc.), a basin for the water used by the priests in their ablutions.
+  related: [tabernacle]
+
+- id: ephod
+  term: Ephod
+  group: bible
+  defs:
+  - node: easton.e.ephod
+    quote: >-
+      Something girt, a sacred vestment worn originally by the high priest (Ex. 28:4), afterwards
+      by the ordinary priest (1 Sam. 22:18), and characteristic of his office (1 Sam. 2:18, 28;
+      14:3).
+  related: [urim-and-thummim, levites]
+
+- id: urim-and-thummim
+  term: Urim and Thummim
+  group: bible
+  defs:
+  - node: easton.t.thummim
+    quote: >-
+      What the “Urim and Thummim” were cannot be determined with any certainty. All we certainly
+      know is that they were a certain divinely-given means by which God imparted, through the
+      high priest, direction and counsel to Israel when these were needed.
+  - node: smith_dict.u.urim_and_thummim
+    quote: >-
+      The inquiry what those Urim and Thummim themselves were seems likely to wait as long for a
+      final and satisfying answer. On every side we meet with confessions of ignorance.
+  related: [ephod]
+
+- id: levites
+  term: Levites
+  aka: [Levite]
+  group: bible
+  defs:
+  - node: easton.l.levite
+    quote: >-
+      This name is, however, generally used as the title of that portion of the tribe which was
+      set apart for the subordinate offices of the sanctuary service (1 Kings 8:4; Ezra 2:70), as
+      assistants to the priests.
+  related: [tithe]
+
+- id: burnt-offering
+  term: Burnt offering
+  aka: [burnt offerings, burnt-offering, whole burnt offering, olah]
+  group: bible
+  defs:
+  - node: easton.b.burnt_offering
+    quote: >-
+      Hebrew olah; i.e., “ascending,” the whole being consumed by fire, and regarded as ascending
+      to God while being consumed.
+  related: [altar]
+
+- id: altar
+  term: Altar
+  aka: [altars]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.a.altar
+    quote: >-
+      (Heb. mizbe’ah, from a word meaning “to slay”), any structure of earth (Ex. 20:24) or
+      unwrought stone (20:25) on which sacrifices were offered.
+  related: [burnt-offering]
+
+- id: day-of-atonement
+  term: Day of Atonement
+  aka: [Yom Kippur]
+  group: bible
+  defs:
+  - node: easton.a.atonement_day_of
+    quote: >-
+      The great annual day of humiliation and expiation for the sins of the nation, “the fast”
+      (Acts 27:9), and the only one commanded in the law of Moses.
+  related: [scapegoat, holy-of-holies, mercy-seat]
+
+- id: scapegoat
+  term: Scapegoat
+  aka: [scape-goat, Azazel]
+  group: bible
+  defs:
+  - node: easton.s.scapegoat
+    quote: >-
+      the name given to the goat which was taken away into the wilderness on the day of
+      Atonement (16:20-22). The priest made atonement over the scapegoat, laying Israel’s guilt
+      upon it, and then sent it away
+  related: [day-of-atonement]
+
+- id: passover
+  term: Passover
+  group: bible
+  defs:
+  - node: easton.p.passover
+    quote: >-
+      The name given to the chief of the three great historical annual festivals of the Jews. It
+      was kept in remembrance of the Lord’s passing over the houses of the Israelites (Ex. 12:13)
+      when the first born of all the Egyptians were destroyed.
+  related: [pentecost, feast-of-tabernacles]
+
+- id: pentecost
+  term: Pentecost
+  group: bible
+  defs:
+  - node: easton.p.pentecost
+    quote: >-
+      I.e., “fiftieth”, found only in the New Testament (Acts 2:1; 20:16; 1 Cor. 16:8). The
+      festival so named is first spoken of in Ex. 23:16 as “the feast of harvest,”
+  related: [passover, first-fruits]
+
+- id: feast-of-tabernacles
+  term: Feast of Tabernacles
+  aka: [feast of booths, feast of ingathering, Sukkot]
+  group: bible
+  defs:
+  - node: easton.t.tabernacles_feast_of
+    quote: >-
+      The third of the great annual festivals of the Jews (Lev. 23:33-43). It is also called the
+      “feast of ingathering” (Ex. 23:16; Deut. 16:13).
+  related: [passover, pentecost]
+
+- id: first-fruits
+  term: First-fruits
+  aka: [firstfruits, first fruits]
+  group: bible
+  defs:
+  - node: easton.f.first_fruits
+    quote: >-
+      The first-fruits of the ground were offered unto God just as the first-born of man and
+      animals.
+  related: [pentecost, tithe]
+
+- id: tithe
+  term: Tithe
+  aka: [tithes, tithing]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.t.tithe
+    quote: >-
+      A tenth of the produce of the earth consecrated and set apart for special purposes. The
+      dedication of a tenth to God was recognized as a duty before the time of Moses.
+  related: [first-fruits, levites]
+
+- id: jubilee
+  term: Jubilee
+  aka: [year of jubilee]
+  group: bible
+  defs:
+  - node: easton.j.jubilee
+    quote: >-
+      A joyful shout or clangour of trumpets, the name of the great semi-centennial festival of
+      the Hebrews. It lasted for a year.
+  related: []
+
+- id: nazarite
+  term: Nazarite
+  aka: [Nazirite, Nazarites, Nazirites]
+  group: bible
+  defs:
+  - node: easton.n.nazarite
+    quote: >-
+      (Heb. form Nazirite), the name of such Israelites as took on them the vow prescribed in Num.
+      6:2-21. The word denotes generally one who is separated from others and consecrated to God.
+  related: []
+
+- id: circumcision
+  term: Circumcision
+  group: bible
+  underline: false
+  defs:
+  - node: easton.c.circumcision
+    quote: >-
+      Cutting around. This rite, practised before, as some think, by divers races, was appointed
+      by God to be the special badge of his chosen people, an abiding sign of their consecration
+      to him.
+  related: [covenant]
+
+- id: cherubim
+  term: Cherubim
+  aka: [cherub, cherubs]
+  group: bible
+  defs:
+  - node: easton.c.cherub
+    quote: >-
+      Plural cherubim, the name of certain symbolical figures frequently mentioned in Scripture.
+  related: [seraphim, ark-of-the-covenant]
+
+- id: seraphim
+  term: Seraphim
+  aka: [seraph, seraphs]
+  group: bible
+  defs:
+  - node: easton.s.seraphim
+    quote: >-
+      Mentioned in Isa. 6:2, 3, 6, 7. This word means fiery ones, in allusion, as is supposed, to
+      their burning love.
+  related: [cherubim]
+
+- id: teraphim
+  term: Teraphim
+  group: bible
+  defs:
+  - node: easton.t.teraphim
+    quote: >-
+      Givers of prosperity, idols in human shape, large or small, analogous to the images of
+      ancestors which were revered by the Romans.
+  related: []
+
+- id: high-place
+  term: High place
+  aka: [high places]
+  group: bible
+  defs:
+  - node: easton.h.high_place
+    quote: >-
+      An eminence, natural or artificial, where worship by sacrifice or offerings was made (1
+      Kings 13:32; 2 Kings 17:29).
+  related: [altar]
+
+- id: shekinah
+  term: Shekinah
+  aka: [Shechinah]
+  group: bible
+  defs:
+  - node: easton.s.shechinah
+    quote: >-
+      A Chaldee word meaning resting-place, not found in Scripture, but used by the later Jews to
+      designate the visible symbol of God’s presence in the tabernacle, and afterwards in
+      Solomon’s temple.
+  related: [tabernacle, holy-of-holies]
+
+- id: sanhedrin
+  term: Sanhedrin
+  aka: [Sanhedrim, synedrion]
+  group: bible
+  defs:
+  - node: easton.s.sanhedrim
+    quote: >-
+      More correctly Sanhedrin (Gr. synedrion), meaning “a sitting together,” or a “council.” This
+      word (rendered “council,” A.V.) is frequently used in the New Testament (Matt. 5:22; 26:59;
+      Mark 15:1, etc.) to denote the supreme judicial and administrative council of the Jews
+  related: [pharisees, sadducees, scribes]
+
+- id: pharisees
+  term: Pharisees
+  aka: [Pharisee, Pharisaic]
+  group: bible
+  defs:
+  - node: easton.p.pharisees
+    quote: >-
+      Separatists (Heb. persahin, from parash, “to separate”). They were probably the successors
+      of the Assideans (i.e., the “pious”), a party that originated in the time of Antiochus
+      Epiphanes in revolt against his heathenizing policy.
+  related: [sadducees, scribes, sanhedrin, essenes]
+
+- id: sadducees
+  term: Sadducees
+  aka: [Sadducee]
+  group: bible
+  defs:
+  - node: easton.s.sadducees
+    quote: >-
+      The only reference to them in the Gospels of Mark (12:18-27) and Luke (20:27-38) is their
+      attempting to ridicule the doctrine of the resurrection, which they denied, as they also
+      denied the existence of angels.
+  - node: easton.s.sadducees
+    quote: >-
+      The origin of this Jewish sect cannot definitely be traced. It was probably the outcome of
+      the influence of Grecian customs and philosophy during the period of Greek domination.
+  related: [pharisees, sanhedrin]
+
+- id: scribes
+  term: Scribes
+  aka: [scribe]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.s.scribes
+    quote: >-
+      It is evident that in New Testament times the scribes belonged to the sect of the
+      Pharisees, who supplemented the ancient written law by their traditions (Matt. 23)
+  - node: easton.s.scribes
+    quote: >-
+      They were in the time of our Lord the public teachers of the people, and frequently came
+      into collision with him.
+  related: [pharisees, talmud]
+
+- id: essenes
+  term: Essenes
+  aka: [Essene]
+  group: bible
+  defs:
+  - node: easton.e.essenes
+    quote: >-
+      A Jewish mystical sect somewhat resembling the Pharisees. They affected great purity. They
+      originated about B.C. 100, and disappeared from history after the destruction of Jerusalem.
+  related: [pharisees, sadducees]
+
+- id: herodians
+  term: Herodians
+  group: bible
+  defs:
+  - node: easton.h.herodians
+    quote: >-
+      A Jewish political party who sympathized with (Mark 3:6; 12:13; Matt, 22:16; Luke 20:20)
+      the Herodian rulers in their general policy of government, and in the social customs which
+      they introduced from Rome.
+  related: [pharisees, sadducees, zealots]
+
+- id: zealots
+  term: Zealots
+  aka: [Zealot]
+  group: bible
+  defs:
+  - node: easton.z.zealots
+    quote: >-
+      A sect of Jews which originated with Judas the Gaulonite (Acts 5:37). They refused to pay
+      tribute to the Romans, on the ground that this was a violation of the principle that God was
+      the only king of Israel.
+  related: [herodians]
+
+- id: publican
+  term: Publican
+  aka: [publicans, tax collector, tax collectors]
+  group: bible
+  defs:
+  - node: easton.p.publican
+    quote: >-
+      One who farmed the taxes (e.g., Zacchaeus, Luke 19:2) to be levied from a town or district,
+      and thus undertook to pay to the supreme government a certain amount.
+  related: []
+
+- id: samaritans
+  term: Samaritans
+  aka: [Samaritan]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.s.samaritans
+    quote: >-
+      The name given to the new and mixed inhabitants whom Esarhaddon (B.C. 677), the king of
+      Assyria, brought from Babylon and other places and settled in the cities of Samaria
+  related: []
+
+- id: proselyte
+  term: Proselyte
+  aka: [proselytes]
+  group: bible
+  defs:
+  - node: easton.p.proselyte
+    quote: >-
+      Is used in the LXX. for “stranger” (1 Chr. 22:2), i.e., a comer to Palestine; a sojourner
+      in the land (Ex. 12:48; 20:10; 22:21), and in the New Testament for a convert to Judaism.
+  related: [gentiles]
+
+- id: gentiles
+  term: Gentiles
+  aka: [Gentile, goyim]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.g.gentiles
+    quote: >-
+      (Heb., usually in plural, goyim), meaning in general all nations except the Jews.
+  related: [proselyte, dispersion]
+
+- id: dispersion
+  term: Dispersion
+  aka: [diaspora]
+  group: bible
+  defs:
+  - node: easton.d.dispersion
+    quote: >-
+      (Gr. diaspora, “scattered,” James 1:1; 1 Pet. 1:1) of the Jews. At various times, and from
+      the operation of divers causes, the Jews were separated and scattered into foreign
+      countries
+  related: [gentiles]
+
+- id: phylacteries
+  term: Phylacteries
+  aka: [phylactery, tephillin]
+  group: bible
+  defs:
+  - node: easton.p.phylacteries
+    quote: >-
+      (Gr. phulakteria; i.e., “defences” or “protections”), called by modern Jews tephillin (i.e.,
+      “prayers”) are mentioned only in Matt. 23:5.
+  related: [pharisees]
+
+- id: corban
+  term: Corban
+  group: bible
+  defs:
+  - node: easton.c.corban
+    quote: >-
+      It means a gift or offering consecrated to God. Anything over which this word was once
+      pronounced was irrevocably dedicated to the temple.
+  related: [pharisees]
+
+- id: rabbi
+  term: Rabbi
+  aka: [rabbis, rabboni]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.r.rabbi
+    quote: >-
+      My master, a title of dignity given by the Jews to their doctors of the law and their
+      distinguished teachers.
+  related: [scribes]
+
+- id: selah
+  term: Selah
+  group: bible
+  defs:
+  - node: easton.s.selah
+    quote: >-
+      A word frequently found in the Book of Psalms, and also in Hab. 3:9, 13, about seventy-four
+      times in all in Scripture. Its meaning is doubtful. Some interpret it as meaning “silence”
+      or “pause;”
+  related: []
+
+- id: hosanna
+  term: Hosanna
+  group: bible
+  defs:
+  - node: easton.h.hosanna
+    quote: >-
+      Save now! or Save, we beseech, (Matt. 21:9). This was a customary form of acclamation at
+      the feast of Tabernacles.
+  related: [hallelujah]
+
+- id: hallelujah
+  term: Hallelujah
+  aka: [alleluia]
+  group: bible
+  defs:
+  - node: easton.h.hallelujah
+    quote: >-
+      Praise ye Jehovah, frequently rendered “Praise ye the LORD,” stands at the beginning of ten
+      of the psalms
+  related: [hosanna, hallel]
+
+- id: hallel
+  term: Hallel
+  group: bible
+  defs:
+  - node: easton.h.hallel
+    quote: >-
+      Praise, the name given to the group of Psalms 113-118, which are preeminently psalms of
+      praise.
+  related: [hallelujah, passover]
+
+- id: amen
+  term: Amen
+  group: bible
+  underline: false
+  defs:
+  - node: easton.a.amen
+    quote: >-
+      This Hebrew word means firm, and hence also faithful (Rev. 3:14).
+  related: []
+
+- id: maranatha
+  term: Maranatha
+  group: bible
+  defs:
+  - node: easton.m.maranatha
+    quote: >-
+      (1 Cor. 16:22) consists of two Aramean words, Maran’athah, meaning, “our Lord comes,” or is
+      “coming.”
+  related: [anathema]
+
+- id: mammon
+  term: Mammon
+  group: bible
+  defs:
+  - node: easton.m.mammon
+    quote: >-
+      A Chaldee or Syriac word meaning “wealth” or “riches” (Luke 16:9-11); also, by
+      personification, the god of riches (Matt. 6:24; Luke 16:9-11).
+  related: []
+
+- id: belial
+  term: Belial
+  group: bible
+  defs:
+  - node: easton.b.belial
+    quote: >-
+      Worthlessness, frequently used in the Old Testament as a proper name. It is first used in
+      Deut. 13:13. In the New Testament it is found only in 2 Cor. 6:15, where it is used as a
+      name of Satan
+  related: []
+
+- id: golgotha
+  term: Golgotha
+  aka: [Calvary]
+  group: bible
+  defs:
+  - node: easton.g.golgotha
+    quote: >-
+      The common name of the spot where Jesus was crucified. It is interpreted by the evangelists
+      as meaning “the place of a skull”
+  related: []
+
+- id: talent
+  term: Talent
+  aka: [talents]
+  group: bible
+  underline: false
+  defs:
+  - node: easton.t.talent
+    quote: >-
+      Of silver contained 3,000 shekels (Ex. 38:25, 26), and was equal to 94 3/7 lbs.
+      avoirdupois.
+  related: [shekel]
+
+- id: shekel
+  term: Shekel
+  aka: [shekels]
+  group: bible
+  defs:
+  - node: easton.s.shekel
+    quote: >-
+      Weight, the common standard both of weight and value among the Hebrews. It is estimated at
+      220 English grains, or a little more than half an ounce avoirdupois.
+  related: [talent]

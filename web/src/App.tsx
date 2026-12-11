@@ -26,6 +26,9 @@ import { Sidebar } from "./components/Sidebar";
 import { BibleContext, chatPrefs, SourcesContext, useSettings } from "./settings";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SourcesView } from "./components/SourcesView";
+import { GlossaryPage } from "./components/GlossaryView";
+import { TermsContext } from "./components/Markdown";
+import { loadGlossary } from "./glossary";
 import { BibleReader } from "./components/BibleReader";
 import { questionAbout } from "./reading";
 import { AdminView } from "./components/AdminView";
@@ -46,6 +49,7 @@ type View =
   | { kind: "chat" }
   | { kind: "saved"; name: string; markdown: string; session: string | null }
   | { kind: "sources" }
+  | { kind: "glossary" }
   | { kind: "bible" }
   | { kind: "admin" }
   | { kind: "links" } // every public link (the owner's, from the admin page)
@@ -125,6 +129,7 @@ export default function App() {
   useEffect(refreshHistory, [refreshHistory]);
   useEffect(() => {
     loadBooks(); // book names for linking Scripture references
+    loadGlossary(); // terms to underline in answers
   }, []);
 
   // Leaving or reloading the page while Theo is answering would lose the answer: ask first.
@@ -405,6 +410,7 @@ export default function App() {
   return (
     <SourcesContext.Provider value={settings.sources}>
     <BibleContext.Provider value={settings.answer.bible}>
+    <TermsContext.Provider value={settings.terms}>
       <div
         className={`app ${panelHasContent(panel) ? "with-panel" : ""} ${sidebarCollapsed ? "side-collapsed" : ""}`}
         style={{ "--pane": panelColumn(panelWidth) } as CSSProperties}
@@ -432,6 +438,7 @@ export default function App() {
             setFeedbackOpen(true);
           }}
           onOpenSources={() => openPage({ kind: "sources" })}
+          onOpenGlossary={() => openPage({ kind: "glossary" })}
           onOpenBible={() => openPage({ kind: "bible" })}
           onOpenAbout={() => openPage({ kind: "about" })}
           onOpenAdmin={() => {
@@ -453,6 +460,8 @@ export default function App() {
                 ? "Saved conversation"
                 : view.kind === "sources"
                   ? "Sources"
+                  : view.kind === "glossary"
+                    ? "Glossary"
                   : view.kind === "bible"
                     ? "Bible"
                     : view.kind === "admin"
@@ -463,7 +472,7 @@ export default function App() {
                         ? "About"
                         : "Theo"}
             </span>
-            {(view.kind === "sources" || view.kind === "bible" || view.kind === "admin" || view.kind === "about") && returnTo && (
+            {(view.kind === "sources" || view.kind === "glossary" || view.kind === "bible" || view.kind === "admin" || view.kind === "about") && returnTo && (
               <button className="btn" onClick={() => setView(returnTo)}>
                 {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
               </button>
@@ -512,6 +521,12 @@ export default function App() {
             <section className="chat">
               <div className="turns saved">
                 <PublicLinksView />
+              </div>
+            </section>
+          ) : view.kind === "glossary" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <GlossaryPage onOpen={openItem} />
               </div>
             </section>
           ) : view.kind === "sources" ? (
@@ -575,6 +590,7 @@ export default function App() {
           }
         />
       </div>
+    </TermsContext.Provider>
     </BibleContext.Provider>
     </SourcesContext.Provider>
   );

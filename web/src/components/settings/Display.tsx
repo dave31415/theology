@@ -46,6 +46,16 @@ export function Display({ settings, onSettings }: { settings: Settings; onSettin
         <legend>Sources list under each answer</legend>
         {radios("sources", SOURCES, settings.sources, (sources) => onSettings({ sources }))}
       </fieldset>
+      <fieldset>
+        <legend>Glossary</legend>
+        <label className="choice">
+          <input type="checkbox" checked={settings.terms} onChange={(e) => onSettings({ terms: e.target.checked })} />
+          <span>
+            Underline terms with a definition{" "}
+            <span className="muted small">(point at one to read it in the words of the library's authors)</span>
+          </span>
+        </label>
+      </fieldset>
       {me.role === "owner" && (
         <fieldset>
           <legend>Details</legend>

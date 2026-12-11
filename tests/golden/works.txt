@@ -14,6 +14,8 @@ exit status: 0
 ## theology/systematic
 - **hodge** — Charles Hodge, *Systematic Theology* (1871); Old Princeton (Reformed)
   Print-edition page numbers (Scribner, 1871–73), from the CCEL page index; accurate to about ±1 page.  [reformed,presbyterian,old-princeton,19th-century]
+- **berkhof** — Louis Berkhof, *Systematic Theology* (1938); Dutch Reformed
+  This edition (CCEL) has no page numbers; cite by Part, chapter and lettered section.  [reformed,dutch-reformed,20th-century]
 
 ## commentaries
 - **calvin_romans** — John Calvin, *Commentary on Romans* (1540); Reformed

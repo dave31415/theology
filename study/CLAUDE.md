@@ -244,6 +244,12 @@ question, say so and don't stretch.
 6. **Quote sparingly and only verbatim:** one or two sentences, copied exactly from `st read`
    or `st find` output.
 7. **Note where traditions differ** when it matters. Don't take sides.
+   **Technical terms.** When a term needs defining for the reader (*infralapsarian*, *federal
+   headship*, *ephod*), define it in an author's words: `uv run st term NAME` gives the library's
+   definitions, already checked against the books, with their citations. Theo underlines the first
+   use of each glossary term in an answer by itself, with its definition a hover away, so don't
+   define every term; do define the one the answer turns on. To point at a term Theo doesn't
+   underline (a form it doesn't recognise), link it to its ID: `[the supralapsarian view](#term:supralapsarianism)`.
 8. **Be brief by default.** Give 1–3 paragraphs with citations, noting where the authors divide.
    Begin with the answer itself: no title, and no `#` heading repeating the question.
    End with a **Sources** list. Make it by running `uv run st sources <node-id> <node-id> …`
@@ -281,6 +287,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st person NAME_OR_ID` | One person and their family: parents, spouses, children by their other parent, siblings full and half, each link with its verses and any note on a disputed reading. Lists the choices when a name is several people (ten Josephs). |
 | `uv run st events "1 Kings 12"` · `st events Moses` · `st events -- -1050..-580` · `st events 1500..1650 --kind church` | The events a passage, person, place, title or range of years covers, with their IDs and dates (disputed ones with every proposal), and the periods they fall in. The IDs go in a `timeline` block (see "Timelines"). Biblical events follow one chronology (Ussher's, as revised by Jones); church history is a short hand-written list. |
 | `uv run st event ID` | One event in full: its date and each proposal where scholars differ, its verses, people and places, and for church history the passages in the library on it (or "Not in the library"). |
+| `uv run st term NAME` · `uv run st term` (lists all) | A theological or biblical term defined in the library's own words (the glossary): every definition, quoted with its citation and node, and related terms. A name, another form ("infralapsarian") or the ID. |
 | `uv run st cite NODE` | Short inline citation |
 | `uv run st sources NODE NODE …` | Bulleted Sources list with author, book, headings and pages |
 

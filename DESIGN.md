@@ -355,6 +355,14 @@ Embeddings should be added only if the evaluation set (§11.6) shows that keywor
 
 Extract Scripture references from all texts and index them. This enables questions like "Which authors discuss Romans 5:12, and how do they interpret it?" Reformed systematic theology argues heavily from proof texts, so this is a high-value feature.
 
+
+**The glossary** (`data/glossary.yaml`, 2026-12-10) is built into the index too, as `glossary` and
+`glossary_defs` (`src/st/index/sql/glossary.sql`, `src/st/index/glossary.py`): about 175
+theological and biblical terms, each with other forms it goes by, a group, whether answers
+underline it, and definitions that are quotations from nodes. `st index` checks every quotation
+against its node, compared as `st find` compares text ("…" may leave words out), and fails listing
+every problem. Only works every reader may see are quoted (no Grudem, 2024 Bavinck or PCA
+Westminster text). `st term` reads it; so do `/api/glossary` and the client's underlining.
 ---
 
 ## 8. Topic map (loci)
@@ -434,6 +442,7 @@ cd study && claude          # or: st study
 | `st read <node> [--max-words 3000]` | The node's text with its children's text if it fits. Otherwise its own text, the outline of its children and a note such as "14,200 words — read a child". |
 | `st near <node>` | Parent, previous sibling and next sibling |
 | `st topic <locus>` | Each work's nodes for a topic |
+| `st term <name>` | A term's definitions from the glossary (`data/glossary.yaml`), each quoted with its citation and node, and related terms |
 | `st verify <answer.md>` | Checks every quote and citation against the stored text (§9.5) |
 | `st log-improvement …` | Appends a structured entry to the improvement log (§11) |
 

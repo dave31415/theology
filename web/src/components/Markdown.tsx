@@ -1,9 +1,14 @@
-import { lazy, Suspense } from "react";
+import { createContext, lazy, Suspense, useContext } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { linkScripture, useScriptureReady } from "../scripture";
+import { markTerms, termId, useGlossary } from "../glossary";
+import { TermLink } from "./TermCard";
+
+/** Whether answers underline glossary terms (Settings › Display). */
+export const TermsContext = createContext(true);
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
@@ -34,11 +39,17 @@ export function passageId(href: string | undefined): string | null {
 export function Markdown({
   text,
   onPassage,
+  terms = false,
 }: {
   text: string;
   onPassage: (id: string) => void;
+  /** Underline the first use of each glossary term (an answer's own text, not its Sources). */
+  terms?: boolean;
 }) {
   useScriptureReady(); // re-render once the book names have loaded
+  useGlossary(); // and once the glossary has
+  const underline = useContext(TermsContext) && terms;
+  const linked = linkScripture(text);
   return (
     <div className="md">
       <ReactMarkdown
@@ -72,6 +83,13 @@ export function Markdown({
             );
           },
           a({ href, children }) {
+            const term = termId(href); // a glossary term: marked here, or linked by the agent
+            if (term)
+              return (
+                <TermLink id={term} onOpen={onPassage}>
+                  {children}
+                </TermLink>
+              );
             const id = passageId(href);
             if (id)
               return (
@@ -101,7 +119,7 @@ export function Markdown({
           },
         }}
       >
-        {linkScripture(text)}
+        {underline ? markTerms(linked) : linked}
       </ReactMarkdown>
     </div>
   );

@@ -65,6 +65,7 @@ export type Settings = {
   answer: AnswerPrefs;
   length: Length; // display: the agent always writes the regular answer
   sources: SourcesMode; // display only; the agent always cites
+  terms: boolean; // underline words the glossary defines
   profile: Profile;
 };
 
@@ -84,6 +85,7 @@ export const DEFAULTS: Settings = {
   answer: { shelves: [], bible: "kjv" },
   length: "regular",
   sources: "collapsed",
+  terms: true,
   profile: { audience: "christian", tradition: "", lens: "reformed" },
 };
 
@@ -121,7 +123,7 @@ function load(): Settings {
 }
 
 /** The settings kept in the browser; the rest belong to the account. */
-const DISPLAY = ["theme", "fontSize", "details", "length", "sources"] as const;
+const DISPLAY = ["theme", "fontSize", "details", "length", "sources", "terms"] as const;
 
 /** This browser's display settings with the account's answer settings: the account's own if
  *  saved; else, for an account from before they moved to the server (adopt), what this browser

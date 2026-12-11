@@ -46,6 +46,8 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
         elif wid == "places":
             typer.echo(f"places: {s['rows']:,} places in the Bible" if s["rows"] else
                        "places: none (st fetch downloads them)")
+        elif wid == "glossary":
+            typer.echo(f"glossary: {s['rows']:,} terms, every quotation found")
         elif wid == "people":
             typer.echo(f"people: {s['rows']:,} people in the Bible" if s["rows"] else
                        "people: none (st fetch downloads them)")

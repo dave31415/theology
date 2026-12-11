@@ -998,3 +998,30 @@ body.resizing { cursor: col-resize; user-select: none; }
 .tl-about summary { display: inline; cursor: pointer; list-style: none; }
 .tl-about[open] { display: block; margin-top: 4px; }
 .tl-card .tl-box { margin-top: 4px; }
+
+/* Glossary: terms underlined in answers, their hover cards, the Glossary page and the panel's term */
+.term-wrap { position: relative; }
+.md a.term-link { color: inherit; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: help; }
+.md a.term-link:hover, .md a.term-link[aria-expanded="true"] { text-decoration-color: var(--accent); }
+.term-card {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; display: block;
+  width: min(22rem, 80vw); padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+  font: 400 0.875rem/1.45 var(--sans); color: var(--text); text-align: left; white-space: normal;
+}
+.term-card-name { display: block; font-family: var(--serif); margin-bottom: 4px; }
+.term-card-quote { display: block; font-family: var(--serif); }
+.term-card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px; }
+.term-more { white-space: nowrap; }
+.glossary h1 { font: 600 1.75rem/1.2 var(--serif); margin: 8px 0 6px; }
+.glossary-filter { width: 100%; max-width: 24rem; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; }
+.glossary-group ul { list-style: none; padding: 0; }
+.glossary-item { margin: 0 0 10px; }
+.glossary-term { font-weight: 600; }
+.glossary-short { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.term-title { font-family: var(--serif); margin: 4px 0 2px; }
+.term-def { margin: 12px 0; }
+.term-def blockquote { margin: 0 0 4px; padding: .1em 1em; border-left: 3px solid var(--accent); font-family: var(--serif); }
+.term-def figcaption { font-size: 0.8125rem; padding-left: 1em; }
+.term-related { margin: 14px 0; }
+.term-note { margin-top: 14px; }

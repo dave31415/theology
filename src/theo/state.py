@@ -33,6 +33,8 @@ class AppState:
     # data folder -> when the search over saved conversations was last brought up to date
     # (time.monotonic(); theo.routes.chat)
     conversations_searched: dict[Path, float] = field(default_factory=dict)
+    # (index build, hidden works) -> the glossary's term list (theo.routes.library)
+    glossary_cache: dict[tuple[str, frozenset[str]], dict] = field(default_factory=dict)
     # data folder -> each of Theo's databases in it (theo.store), made once: a Database remembers
     # that its tables are ready. The tests move the folder.
     _app_dbs: dict[Path, AppDb] = field(default_factory=dict)
