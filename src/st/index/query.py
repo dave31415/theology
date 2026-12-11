@@ -305,7 +305,9 @@ def bible_search(db: sqlite3.Connection, q: str, versions: list[str], k: int = 1
 _QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "—": "-", "–": "-"})
 
 
-def _norm(s: str) -> str:
+def normalise(s: str) -> str:
+    """Text as `st find` compares it: page markers gone, curly quotes and dashes plain, lower case,
+    single spaces (the glossary's quotations are checked the same way)."""
     return " ".join(strip_markers(s).translate(_QUOTES).lower().split())
 
 
@@ -315,7 +317,7 @@ def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: in
     "Quoted phrases" must appear exactly (case, spacing and curly quotes ignored);
     other words must all appear in the paragraph. Words match as prefixes ('predestinat'),
     unless whole_words ('Paris' without 'parish'). Returns (total, [(node_id, page, excerpt)])."""
-    phrases = [_norm(p) for p in re.findall(r'"([^"]+)"', q)]
+    phrases = [normalise(p) for p in re.findall(r'"([^"]+)"', q)]
     words = [w for w in re.findall(r"[\w']+", re.sub(r'"[^"]*"', " ", q).translate(_QUOTES).lower()) if len(w) > 1]
     end = r"(?!\w)" if whole_words else ""
     pats = [re.compile(r"(?<!\w)" + re.escape(w) + end) for w in words]
@@ -338,7 +340,7 @@ def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: in
             start_page = page
             if markers:
                 page = markers[-1]
-            n = _norm(para)
+            n = normalise(para)
             if not n or not all(p in n for p in phrases) or not all(p.search(n) for p in pats):
                 continue
             total += 1

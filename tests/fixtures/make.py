@@ -31,6 +31,9 @@ KEEP = {
     "calvin_romans": ["calvin_romans.ch8.x9"],                  # commentary sections on verses
     "henry_nt": ["henry_nt.x4.ch8.v26-28", "henry_nt.x4.ch8.v29-30"],   # commentary by chapter
     "spurgeon_mtp": ["spurgeon_mtp.v3.s159"],                   # a sermon on Romans 8:28
+    # the glossary's (tests/fixtures/glossary.yaml): a systematic, a dictionary
+    "berkhof": ["berkhof.part1.d2.ch2.e", "berkhof.part1.d2.ch2.d"],
+    "easton": ["easton.e.ephod", "easton.t.thummim"],
 }
 BIBLE = {"Genesis": [1], "Psalms": [23], "Malachi": [4], "Matthew": [1], "John": [3],
          "Romans": [7, 8, 9], "Revelation of John": [22]}

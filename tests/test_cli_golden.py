@@ -67,6 +67,13 @@ CASES: dict[str, list[str]] = {
     "cite-unknown": ["cite", "no.such.node"],
     "sources": ["sources", "hc.ld1.q1", "hodge.vol3.part3.ch17.s2", "calvin_romans.ch8.x9.v28",
                 "henry_nt.x4.ch8.v29-30", "spurgeon_mtp.v3.s159", "wsc1647.q33", "creeds.apostles"],
+    # the glossary (tests/fixtures/glossary.yaml)
+    "term": ["term", "infralapsarianism"],
+    "term-alias": ["term", "Infralapsarian"],
+    "term-ephod": ["term", "ephod"],
+    "term-list": ["term"],
+    "term-close": ["term", "lapsar"],
+    "term-unknown": ["term", "zzzzqqq"],
     # the Bible
     "verse": ["verse", "Rom 8:28", "-v", "kjv"],
     "verse-default-versions": ["verse", "John 3:16"],

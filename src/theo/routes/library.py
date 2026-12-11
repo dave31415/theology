@@ -11,7 +11,7 @@ from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import people, places
+from st.index import glossary, people, places
 from st.index import query as Q
 from st.index.scripture import chapter, outline
 from st.render import node_markdown
@@ -162,6 +162,43 @@ def person(want: str, index_db: IndexDb = Depends(app_index_db)):
         raise HTTPException(404, f"No person {want!r}")
     f["credit"] = people.CREDIT
     return f
+
+
+@router.get("/api/glossary")
+def glossary_terms(user: User = Depends(current_user), state: AppState = Depends(app_state),
+                   index_db: IndexDb = Depends(app_index_db)):
+    """Every glossary term this reader can see a definition of, with its other names, whether
+    answers underline it and its short definition: small enough for the client to load once
+    (st.index.glossary.terms). Kept per index build and set of hidden works
+    (theo.state.AppState.glossary_cache)."""
+    try:
+        db = index_db.connect(hidden_for(user))
+        key = (Q.build_id(db), hidden_for(user))
+        cache = state.glossary_cache
+        if key not in cache:
+            for old in [k for k in cache if k[0] != key[0]]:
+                del cache[old]                          # lists from an earlier index are stale
+            cache[key] = {"terms": glossary.terms(db), "groups": glossary.GROUPS}
+        return cache[key]
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return {"terms": [], "groups": glossary.GROUPS}     # an index built before the glossary
+
+
+@router.get("/api/glossary/{term_id}")
+def glossary_entry(term_id: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """One term: every definition this reader can see, each with its citation and node, and its
+    related terms."""
+    try:
+        t = glossary.entry(index_db.connect(hidden_for(user)), term_id)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        t = None
+    if not t:
+        raise HTTPException(404, f"No glossary term {term_id!r}")
+    return t
 
 
 @router.get("/api/place/{place_id}")

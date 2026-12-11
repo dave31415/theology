@@ -1,4 +1,4 @@
-"""Finding and reading the books: topic, works, search, toc, read, find, near, sources, cite."""
+"""Finding and reading the books: topic, works, search, toc, read, find, near, sources, cite, term."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import typer
 from st import catalog, licence, topic_cache
 from st import rerank as R
 from st import topics as T
+from st.index import glossary as G
 from st.index import query as Q
 from st.index import vectors as V
 from st.render import node_markdown
@@ -254,3 +255,35 @@ def cite(ctx: typer.Context, node: str):
     db = _db(ctx)
     Q.get(db, node)
     typer.echo(Q.cite(db, node))
+
+
+@app.command()
+def term(ctx: typer.Context,
+         name: Optional[str] = typer.Argument(None, help="A term, one of its other forms, or its ID: 'infralapsarian' (omit to list them)")):
+    """A theological or biblical term defined in the library's own words (the glossary,
+    data/glossary.yaml): every definition, with its citation and node, and related terms. Quote
+    one to define a term in an answer, or link the term as [term](#term:ID)."""
+    db = _db(ctx)
+    if not name:
+        terms = G.terms(db)
+        for grp, label in G.GROUPS.items():
+            here = [t for t in terms if t["group"] == grp]
+            if here:
+                typer.echo(f"\n## {label}\n" + ", ".join(f"{t['term']} (`{t['id']}`)" for t in here))
+        return
+    t = G.resolve(db, name)
+    if not t:
+        found = G.search(db, name)
+        if not found:
+            raise SystemExit(f"No glossary term {name!r}. Try `st search`, or `st term` for the list.")
+        typer.echo(f"No glossary term is called {name!r}. Close:")
+        for f in found:
+            typer.echo(f"- `{f['id']}` {f['term']}")
+        return
+    aka = f"; also {', '.join(t['aka'])}" if t["aka"] else ""
+    typer.echo(f"# {t['term']} (`{t['id']}`; {t['group_name']}{aka})\n")
+    for d in t["defs"]:
+        typer.echo(f"- {d['cite']} — `{d['node']}`")
+        typer.echo(f"  > “{d['quote']}”\n")
+    if t["related"]:
+        typer.echo("Related: " + ", ".join(f"{r['term']} (`{r['id']}`)" for r in t["related"]))
