@@ -1,7 +1,9 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
-// across books, and what the library has on the passage (commentaries and sermons).
+// across books, and what the library has on the passage (the standards that use it as a proof text,
+// commentaries and sermons).
 import { useContext, useEffect, useRef, useState } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
+import { proofTarget } from "../proofs";
 
 export type Chapter = {
   ref: string;
@@ -16,6 +18,51 @@ export type Chapter = {
 };
 
 type OnPassage = { id: string; kind: "commentary" | "sermon"; author: string; work: string; span: string; cite: string; words: number };
+
+type InStandard = { node_id: string; work_id: string; cite: string; clause: string | null; marker: string; group: string; refs: string[] };
+
+/** The confessions and catechisms that give a verse of the passage as a proof text, the
+ *  Westminster Standards first (/api/cited?kind=proof). Not shown when none does. */
+export function InTheStandards({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+  const [items, setItems] = useState<InStandard[]>([]);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setItems([]);
+    setAll(false);
+    fetch(`/api/cited?kind=proof&ref=${encodeURIComponent(passage)}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d: InStandard[]) => live && setItems(d))
+      .catch(() => live && setItems([]));
+    return () => {
+      live = false;
+    };
+  }, [passage]);
+  if (!items.length) return null;
+  const MOST = 8;
+  const westminster = items.filter((i) => i.group === "Westminster Standards");
+  const shown = all || items.length <= MOST ? items : westminster.length ? westminster.slice(0, MOST) : items.slice(0, MOST);
+  return (
+    <>
+      <div className="on-passage-kind">In the standards</div>
+      <ul className="in-standards">
+        {shown.map((i) => (
+          <li key={i.node_id}>
+            <button className="link-btn" onClick={() => onOpen(proofTarget(i.node_id, i.marker))} title={`Proves: ${i.refs.join(", ")}`}>
+              <strong>{i.cite}</strong>
+            </button>
+            {i.clause && <span className="muted">: “{i.clause}”</span>}
+          </li>
+        ))}
+      </ul>
+      {shown.length < items.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          and {items.length - shown.length} more
+        </button>
+      )}
+    </>
+  );
+}
 
 /** What the library has on the shown passage (the highlighted verses, or else the chapter). */
 export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
@@ -48,6 +95,7 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
   return (
     <div className="on-passage">
       <div className="on-passage-head">On {passage}</div>
+      <InTheStandards passage={passage} onOpen={onOpen} />
       {items.length === 0 && <p className="muted small">No commentary or sermon in the library is on this passage yet.</p>}
       {comm.length > 0 && (
         <>

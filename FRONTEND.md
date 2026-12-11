@@ -206,7 +206,17 @@ Other?:
       before the reader goes there. It stays mounted
       once opened and remembers its place per browser and account (`reading.ts`); "Open in the reader" in the
       side panel opens it at a passage (`read:<ref>` links);
-    - "On this passage" lists the commentaries and sermons on the verses.
+    - "On this passage" lists the commentaries and sermons on the verses, and first, **In the
+      standards (2026-12-10)**: the confessions and catechisms that give one of the verses as a
+      proof text (`/api/cited?kind=proof`, `st.index.citations`), the Westminster Standards first,
+      each with the clause its footnote supports; more than 8 shows the Westminster ones and "and
+      N more". Choosing one opens the section with that clause marked (`<node>#fn=<marker>`,
+      `proofs.ts`).
+    - **Proof texts in the confession reader (2026-12-10):** in a standard opened in the Passage
+      section, each footnote marker is a button (`ProofTexts.tsx`, Markdown's `footnotes`) that
+      opens its proof texts under the paragraph, quoted in the reader's Bible with "Open in the
+      reader" (`/api/proofs/<node>`); "Show all proof texts" opens every one. The 1689's
+      footnotes, which have no marker, get one at the end of their paragraph.
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
       is written until it's clicked; then `theo/scripture/summaries.py` gathers the chapter's commentary
       sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to

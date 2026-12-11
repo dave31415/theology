@@ -4,6 +4,8 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { linkScripture, useScriptureReady } from "../scripture";
+import { footnoteLabel, labelKey } from "../proofs";
+import { labelsIn, markClause, ProofPanel, type FootnoteView } from "./ProofTexts";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
@@ -32,9 +34,12 @@ export function passageId(href: string | undefined): string | null {
 export function Markdown({
   text,
   onPassage,
+  footnotes,
 }: {
   text: string;
   onPassage: (id: string) => void;
+  /** A standard's proof texts: its footnote markers become buttons (ProofTexts.tsx). */
+  footnotes?: FootnoteView;
 }) {
   useScriptureReady(); // re-render once the book names have loaded
   return (
@@ -61,7 +66,36 @@ export function Markdown({
               </Suspense>
             );
           },
+          p({ node, children }) {
+            if (!footnotes) return <p>{children}</p>;
+            const keys = labelsIn(node);
+            const hl = footnotes.highlight && keys.includes(footnotes.highlight) ? footnotes.highlight : null;
+            const open = keys.filter((k) => footnotes.open.has(k) && footnotes.byKey.has(k));
+            return (
+              <>
+                <p>{hl ? markClause(node, children, hl) : children}</p>
+                {open.map((k) => (
+                  <ProofPanel key={k} note={footnotes.byKey.get(k)!} onOpen={footnotes.onOpen} />
+                ))}
+              </>
+            );
+          },
           a({ href, children }) {
+            const label = footnotes ? footnoteLabel(href) : null;
+            if (footnotes && label && footnotes.byKey.has(labelKey(label))) {
+              const key = labelKey(label);
+              const note = footnotes.byKey.get(key)!;
+              return (
+                <button
+                  className={`fn-btn ${footnotes.open.has(key) ? "open" : ""}`}
+                  aria-expanded={footnotes.open.has(key)}
+                  title={`Proof texts: ${note.text}`}
+                  onClick={() => footnotes.toggle(key)}
+                >
+                  {note.marker}
+                </button>
+              );
+            }
             const id = passageId(href);
             if (id)
               return (

@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getPassage, type Passage } from "../api";
 import { readable } from "../passage";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
 import { ExplainView, SummaryView } from "./SummaryView";
-import type { ChatPrefs } from "../settings";
+import { BibleContext, type ChatPrefs } from "../settings";
+import { labelKey, markUnmarked, parseTarget } from "../proofs";
+import { useProofs, type FootnoteView } from "./ProofTexts";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
@@ -156,10 +158,37 @@ export function SidePanel({
   );
 }
 
-function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) => void; onTitle: (t: string) => void }) {
+function PassageView({ id: target, onOpen, onTitle }: { id: string; onOpen: (t: string) => void; onTitle: (t: string) => void }) {
+  const { id, marker } = parseTarget(target); // "wcf.1.1#fn=1.1a": one footnote's clause marked
   const [passage, setPassage] = useState<Passage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  const bible = useContext(BibleContext);
+  const proofs = useProofs(id, bible, Boolean(passage && /\[\^[^\]]+\]:/.test(passage.markdown)));
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  useEffect(() => setOpen(new Set(marker ? [labelKey(marker)] : [])), [target, marker]);
+  const footnotes: FootnoteView | undefined = useMemo(() => {
+    if (!proofs) return undefined;
+    const byKey = new Map(proofs.footnotes.map((f) => [labelKey(f.marker), f]));
+    return {
+      open,
+      byKey,
+      highlight: marker ? labelKey(marker) : null,
+      onOpen,
+      toggle: (k: string) =>
+        setOpen((s) => {
+          const n = new Set(s);
+          if (n.has(k)) n.delete(k);
+          else n.add(k);
+          return n;
+        }),
+    };
+  }, [proofs, open, marker, onOpen]);
+  const allOpen = Boolean(proofs && proofs.footnotes.every((f) => open.has(labelKey(f.marker))));
+  // the marked clause is scrolled to once the proof texts have loaded
+  useEffect(() => {
+    if (proofs && marker) body.current?.querySelector(".proof-clause")?.scrollIntoView({ block: "center" });
+  }, [proofs, marker]);
 
   useEffect(() => {
     if (!id) return;
@@ -204,7 +233,20 @@ function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) 
           <p className="cite">
             Cite as <strong>{passage.cite}</strong>
           </p>
-          <Markdown text={readable(passage.markdown)} onPassage={onOpen} />
+          {proofs && (
+            <button
+              className="link-btn small proofs-toggle"
+              aria-pressed={allOpen}
+              onClick={() => setOpen(allOpen ? new Set() : new Set(proofs.footnotes.map((f) => labelKey(f.marker))))}
+            >
+              {allOpen ? "Hide the proof texts" : "Show all proof texts"}
+            </button>
+          )}
+          <Markdown
+            text={proofs ? markUnmarked(readable(passage.markdown)) : readable(passage.markdown)}
+            onPassage={onOpen}
+            footnotes={footnotes}
+          />
           {(passage.prev || passage.next) && (
             <nav className="passage-nav" aria-label="Previous and next">
               {passage.prev ? (
