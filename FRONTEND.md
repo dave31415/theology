@@ -165,7 +165,7 @@ Other?:
     "Other instructions" box was removed for this; "Other" in About you adds nothing.)
     - Which answer length shows first.
   - **Display** (`settings/Display.tsx`): theme, text size, the Sources list (collapsed, expanded or
-    hidden) and, for the owner, technical details. None of it reaches the agent.
+    hidden), underlining glossary terms and, for the owner, technical details. None of it reaches the agent.
 - **Answer lengths (done):** the research is what costs, so the agent always writes the regular
   answer.
   - **Terse** is a one-paragraph summary of it by a small model (`src/theo/chat/summarize.py`, Haiku):
@@ -264,6 +264,15 @@ Other?:
     - more batches are in DESIGN.md's backlog.
   - **Sources page:** "Sources in the library", at the bottom of the sidebar, lists every work by
     shelf with coverage. Opening one shows its outline.
+  - **Glossary (2026-12-10):** the first use of each glossary term in an answer's own text is
+    underlined (`web/src/glossary.ts` marks it in the Markdown after `scripture.ts`, as a
+    `#term:<id>` link; not in code, links, headings or block quotations; `underline: false` terms,
+    everyday words like *grace*, are never marked). Pointing at it, focusing it or tapping it shows
+    a card with the short definition and its citation (`TermCard.tsx`); More opens the term in the
+    side panel's Glossary section (`GlossaryView.tsx`: every definition with a link to read it in
+    context, related terms, Ask Theo about this). The Glossary page, under Sources in the sidebar,
+    lists every term A–Z by group with a filter. The agent may link a term itself with
+    `#term:<id>` (`st term`). Public pages show none of it: they render `#term:` links as text.
   - **Dialogs:** Settings and **Feedback**. Feedback is saved
     to `improvements/feedback.md`, triaged in dev mode.
   - **Look:** logo and icons, a charcoal dark theme, and text size that scales all text.

@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-10",
     items: [
+      "A glossary: technical words in answers (like \"infralapsarian\" or \"propitiation\") are underlined. Point at one, or tap it on a phone, to see its definition in the words of Berkhof, Hodge or the Bible dictionaries, and choose More for every definition the library has and related terms. The Glossary page, beside Sources in the menu, lists them all. You can turn the underlining off in Settings › Display.",
       "Family trees in answers: ask Theo for someone's family (\"Show me Abraham's family tree\") and the answer includes one you can explore. Choose anyone to see their parents, wives or husbands, children (grouped by their mother) and brothers and sisters, and keep going from there; Back retraces your steps. The ⓘ beside each person shows where Scripture says so, and notes where a link is disputed or inferred, such as Joseph's father in Matthew and Luke. In the larger family tree beside the conversation you can also search for anyone in the Bible.",
       "Maps can mark places with a star, square, triangle or diamond, with a key saying what each means. Ask, for example, \"Map Jesus' journeys, with a star wherever he performed a miracle.\"",
     ],

@@ -18,7 +18,7 @@ export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: 
           {s.main && (
             <details className="section" open>
               <summary>Answer</summary>
-              <Markdown text={s.main} onPassage={onPassage} />
+              <Markdown text={s.main} onPassage={onPassage} terms />
             </details>
           )}
           {s.beyond && (
@@ -37,7 +37,7 @@ export function AnswerView({ text, onPassage }: { text: string; onPassage: (id: 
           )}
         </>
       ) : (
-        s.main && <Markdown text={s.main} onPassage={onPassage} />
+        s.main && <Markdown text={s.main} onPassage={onPassage} terms />
       )}
       {s.tail && <Markdown text={s.tail} onPassage={onPassage} />}
     </>

@@ -9,6 +9,7 @@ export function Sidebar({
   current,
   onOpenSettings,
   onOpenSources,
+  onOpenGlossary,
   onOpenBible,
   onOpenAdmin,
   onOpenAbout,
@@ -27,6 +28,7 @@ export function Sidebar({
   current: string | null;
   onOpenSettings: () => void;
   onOpenSources: () => void;
+  onOpenGlossary: () => void;
   onOpenBible: () => void;
   onOpenAdmin: () => void;
   onOpenAbout: () => void;
@@ -118,6 +120,9 @@ export function Sidebar({
           )}
           <button className="link-btn sources-link" onClick={onOpenSources}>
             Sources in the library
+          </button>
+          <button className="link-btn sources-link" onClick={onOpenGlossary}>
+            Glossary
           </button>
           <button className="link-btn sources-link" onClick={onOpenAbout}>
             About Theo
