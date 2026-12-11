@@ -238,7 +238,7 @@ def events_for(ids: str = "", periods: str = "", ref: str = "", q: str = "", kin
     """The events for a timeline in an answer (st.index.events): those with the given IDs
     (comma-separated, in that order), those a passage covers, those between the years `from` and
     `to` (negative for BC), or those a search `q` finds (a title, a person or a place); and the
-    periods named (or, without any, those the events fall in). `missing` lists the IDs not found."""
+    periods named (or, without any, those the events begin in). `missing` lists the IDs not found."""
     want = [i.strip() for i in ids.split(",") if i.strip()]
     spans = [i.strip() for i in periods.split(",") if i.strip()]
     if not (want or spans or ref.strip() or q.strip() or (from_ is not None and to is not None)):
@@ -269,6 +269,11 @@ def events_for(ids: str = "", periods: str = "", ref: str = "", q: str = "", kin
     rows = list({e["id"]: e for e in found}.values())
     shown = [events.summary(e) for e in rows if e["kind"] != "period"]
     bands = [events.summary(e) for e in named + [e for e in rows if e["kind"] == "period"]]
+    dated = [e for e in shown if e["year"] is not None]
+    if not spans and dated:                     # none named: the periods the events begin in
+        lo, hi = min(e["year"] for e in dated), max(e["year"] for e in dated)
+        bands += [events.summary(p) for p in events.periods(db, lo, hi)
+                  if any(p["year"] <= e["year"] <= p["end_year"] for e in dated)]
     kinds = {e["kind"] for e in rows} | {e.get("period_of", "") for e in bands}
     return {
         "events": shown,
