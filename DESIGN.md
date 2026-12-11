@@ -734,6 +734,19 @@ theology/                         # dev mode runs here
   --check` could require the field for every work that isn't public domain.
 - **Analyze and decide on safeguards in code concerning dealing with copyrighted text** (added
   2026-12-08; see `theo-fair-use.md`).
+- **A time slider for routes on maps** (added 2026-12-10). When a map's route is ordered in time
+  (a journey, the Exodus, a campaign), give it a slider (with a play button) that draws the route
+  stage by stage, so the reader can trace how it happened over time: the places reached so far are
+  shown, the rest faded, and the current stage's place and verses are named. The order of a
+  `route:` line already gives the sequence. Dates or verses per stage, if added to the `map` block,
+  could label each step. Once timelines are built, the slider could share their events.
+- **Higher-resolution maps of key areas and cities** (added 2026-12-10). Look into detailed maps
+  for places where answers need more than the regional relief: Jerusalem above all (the walls,
+  temple mount, pools and gates, ideally in the Old Testament, Second Temple and New Testament
+  periods), and perhaps the Sea of Galilee, Judea and Samaria, and Rome or Athens for Acts. Find
+  sources with a licence we can use (public-domain 19th-century survey maps such as the Palestine
+  Exploration Fund's; openly licensed modern relief or historical overlays), and how they would
+  sit in `MapView`: an inset or overlay at high zoom over the existing basemap.
 
 *Backlog: ideas from the Theo work (2026-11-29/30)*
 
