@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 DEST=/opt/theo/deploy/data
 # The vectors must belong to this index build, or the server's search falls back to keywords only
 # (`st index --no-vectors` makes a new build without them).
-uv run --quiet python -c "import sys; from st.index import vectors; sys.exit(0 if vectors.available() else 1)" || {
+uv run --quiet python -c "import sys; from st.index import vectors; from st.settings import load; sys.exit(0 if vectors.available(load().index_db) else 1)" || {
   echo "The vectors are out of date with the index: run \`uv run st index\` first." >&2; exit 1; }
 ssh "$SERVER" "sudo mkdir -p $DEST && sudo chown \$(id -u) $DEST"
 rsync -avz --progress data/theology.db "$SERVER:$DEST/"
