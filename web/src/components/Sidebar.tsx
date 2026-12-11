@@ -115,7 +115,12 @@ export function Sidebar({
           </button>
           {me.auth && me.role === "owner" && (
             <button className="btn wide" onClick={onOpenAdmin}>
-              Admin{me.waiting ? <span className="badge" aria-label={`${me.waiting} waiting for approval`}>{me.waiting}</span> : null}
+              Admin
+              {me.attention?.total ? (
+                <span className="badge" aria-label={`${me.attention.total} need${me.attention.total === 1 ? "s" : ""} your attention`}>
+                  {me.attention.total}
+                </span>
+              ) : null}
             </button>
           )}
           {/* the owner's invitations and usage are on the admin page (none without sign-in) */}

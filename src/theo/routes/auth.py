@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from st.index.database import IndexDb
 from st import licence
-from theo import accounts
+from theo import accounts, attention
 from theo.llm import costs
 from theo import settings as theo_settings
 from theo import state as theo_state
@@ -87,7 +87,8 @@ def _me(app: AppDb, user: User, auth: bool) -> dict:
     me = {"username": user.username, "name": user.name, "role": user.role,
           "quota": accounts.allowance(app, user), "auth": auth}
     if user.is_owner and auth:
-        me["waiting"] = sum(p["waiting"] for p in accounts.people(app))    # for the Admin button
+        needs = attention.counts(app)                    # the Admin button's count, the reminder
+        me["attention"], me["waiting"] = needs, needs["waiting"]
     # answer settings: the account's, or None (then adopt_browser: take the browser's, once)
     me["prefs"] = accounts.prefs(app, user.id)
     if me["prefs"] is None:

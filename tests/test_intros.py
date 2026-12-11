@@ -103,16 +103,13 @@ def test_written_checked_and_kept(fake_model):
         run(intros.write(app_db(), db, "Genesis"))           # no introduction to it in the library
 
 
-def test_the_owner_hides_one_or_has_it_written_again(fake_model):
+def test_a_hidden_introduction_isnt_shown(fake_model):
     c = TestClient(app)
     intros.keep(app_db(), "Romans", GOOD, [], [])
-    listed = c.get("/api/admin/intros").json()
-    assert [r["title"] for r in listed["intros"]] == ["Romans"] and "Genesis" in listed["missing"]
-    assert c.post("/api/admin/intros", json={"book": "Romans", "hidden": True}).status_code == 200
+    assert c.get("/api/intro", params={"book": "Romans"}).status_code == 200
+    assert intros.set_hidden(app_db(), "Romans", True)
     assert c.get("/api/intro", params={"book": "Romans"}).status_code == 404
-    assert c.post("/api/admin/intros", json={"book": "Genesis", "hidden": True}).status_code == 404
-    assert c.post("/api/admin/intros", json={"book": "Hezekiah", "again": True}).status_code == 400
-    assert c.post("/api/admin/intros", json={"book": "Romans", "again": True}).json()["writing"] is True
+    assert not intros.set_hidden(app_db(), "Genesis", True)
 
 
 def test_theo_intros_write(fake_model):

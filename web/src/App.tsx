@@ -31,7 +31,8 @@ import { TermsContext } from "./components/Markdown";
 import { loadGlossary } from "./glossary";
 import { BibleReader } from "./components/BibleReader";
 import { questionAbout } from "./reading";
-import { AdminView } from "./components/AdminView";
+import { AdminView } from "./components/admin/AdminView";
+import { AdminReminder } from "./components/admin/Reminder";
 import { PublicLinksView } from "./components/PublicLinksView";
 import { AboutView } from "./components/AboutView";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -511,7 +512,6 @@ export default function App() {
               <div className="turns saved">
                 <AdminView
                   onInvite={() => setInviteOpen(true)}
-                  onUsage={() => setUsageOpen(true)}
                   onChanged={refreshMe}
                   onOpenLinks={() => setView({ kind: "links" })}
                 />
@@ -568,6 +568,14 @@ export default function App() {
             onAskDeep={(ref, q) => askFromReader(questionAbout(ref, q))}
             onAsk={askFromReader}
             resizer={<PanelResizer width={panelWidth} onChange={resizePanel} />}
+          />
+        )}
+        {me.auth && me.role === "owner" && (
+          <AdminReminder
+            attention={me.attention}
+            hidden={view.kind === "admin"}
+            onOpen={() => openPage({ kind: "admin" })}
+            onRefresh={refreshMe}
           />
         )}
         <SettingsDialog open={settingsOpen} settings={settings} onSettings={setSettings} onClose={() => setSettingsOpen(false)} />

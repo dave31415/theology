@@ -82,6 +82,8 @@ export type Me = {
   quota: Quota;
   auth: boolean;
   waiting?: number;
+  /** The owner's only: what needs them on the admin page (src/theo/attention.py). */
+  attention?: Attention;
   /** The account's answer settings; null until first saved (then adopt_browser: an account from
    *  before they moved to the server takes this browser's, once). */
   prefs?: AccountPrefs | null;
@@ -206,6 +208,21 @@ export type AnswerReport = { days: number; counts: Record<string, number>; unsav
 
 export async function getAnswerReport(days = 7): Promise<AnswerReport> {
   return json(await fetch(`/api/admin/answers?days=${days}`));
+}
+
+/** What needs the owner: people waiting for approval, feedback not yet handled, and answers that
+ *  went wrong, sign-in problems and sign-ups since they last looked (src/theo/attention.py). */
+export type Attention = { waiting: number; feedback: number; answers: number; signins: number; signups: number; total: number };
+export type Seen = "answers" | "signins" | "signups";
+export type AttentionReport = Attention & { seen: Record<Seen, string> };
+
+export async function getAttention(): Promise<AttentionReport> {
+  return json(await fetch("/api/admin/attention"));
+}
+
+/** The owner has looked at these: only newer ones count from now on. */
+export async function markSeen(what: Seen): Promise<AttentionReport> {
+  return json(await post("/api/admin/seen", { what }));
 }
 
 export async function getAuthEvents(days = 30): Promise<{ days: number; events: AuthEvent[] }> {
@@ -408,25 +425,6 @@ export async function streamExplanation(
   return streamEvents(`/api/explain`, { ref, question, prefs }, onEvent);
 }
 
-export type SavedSummary = {
-  book: string;
-  chapter: number;
-  text: string;
-  sources: SummarySource[];
-  model: string;
-  created: string;
-  hidden: boolean;
-  name: string | null;
-};
-
-export async function getAllSummaries(): Promise<{ summaries: SavedSummary[] }> {
-  return json(await fetch("/api/admin/summaries"));
-}
-
-export async function changeSummary(book: string, chapter: number, change: { hidden?: boolean; again?: boolean }) {
-  await json(await post("/api/admin/summaries", { book, chapter, ...change }));
-}
-
 /** One source of a book's introduction: a commentator's introduction, a dictionary entry, or JFB's
  *  sections of the book ("outline"), each a node to open. */
 export type IntroSource = {
@@ -451,16 +449,6 @@ export async function getIntro(book: string): Promise<BookIntroduction | null> {
   const r = await fetch(`/api/intro?book=${encodeURIComponent(book)}`);
   if (r.status === 404) return null;
   return json(r);
-}
-
-export type SavedIntro = BookIntroduction & { problems: string[]; hidden: boolean };
-
-export async function getAllIntros(): Promise<{ intros: SavedIntro[]; writing: string[]; missing: string[] }> {
-  return json(await fetch("/api/admin/intros"));
-}
-
-export async function changeIntro(book: string, change: { hidden?: boolean; again?: boolean }) {
-  await json(await post("/api/admin/intros", { book, ...change }));
 }
 
 /** How long an answer's stream may be silent before it counts as a dead connection: the server
