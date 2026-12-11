@@ -29,6 +29,7 @@ from markdown_it import MarkdownIt
 from st.bible import parse as parse_refs
 from st.conversation import parse
 from st.index import events as E
+from theo import pictures
 
 from theo.store import AppDb
 
@@ -308,10 +309,49 @@ def long_date(iso: str) -> str:
     return f"{d.day} {d:%B %Y}"
 
 
-def page(p: dict, site: str, db: sqlite3.Connection | None = None) -> str:
+_HELD = re.compile(r"<p>THEOPICTURE(\d+)</p>")
+_PICTURE_HEIGHT = {"map": 460, "family": 420, "timeline": 380}       # until the frame says its own
+
+
+def _answer_html(markdown: str, key: str, start: int, db: sqlite3.Connection | None, draw: bool) -> str:
+    """An answer as HTML. With `draw`, each picture is a frame that draws it (/pub/<key>/picture/<n>,
+    numbered from `start` across the page: theo.pictures.blocks), its text kept for a visitor
+    without JavaScript; without, each is its line of text."""
+    markdown = _plain_links(markdown)
+    if not draw:
+        return _md.render(pictures_as_text(markdown, db))
+    held: list[tuple[str, str]] = []
+
+    def hold(m: re.Match) -> str:
+        held.append((m.group(1), pictures_as_text(m.group(0), db)))
+        return f"\n\nTHEOPICTURE{len(held) - 1}\n\n"
+    out = _md.render(re.sub(r"^```(map|family|timeline)[ \t]*\n.*?^```[ \t]*$", hold, markdown, flags=re.S | re.M))
+
+    def frame(m: re.Match) -> str:
+        i = int(m.group(1))
+        kind, text = held[i]
+        label = {"map": "Map", "family": "Family tree", "timeline": "Timeline"}[kind]
+        return (f'<figure class="picture {kind}"><iframe src="/pub/{html.escape(key)}/picture/{start + i}" '
+                f'title="{label}" loading="lazy" style="height:{_PICTURE_HEIGHT[kind]}px"></iframe>'
+                f'<noscript>{_md.render(text)}</noscript></figure>')
+    return _HELD.sub(frame, out)
+
+
+# The frames tell the page how tall they are (web/src/pictures.tsx), so none has a scroll bar.
+_FRAME_SCRIPT = """<script>
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.theoPicture === undefined) return;
+  for (const f of document.querySelectorAll("figure.picture iframe"))
+    if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + "px";
+});
+</script>"""
+
+
+def page(p: dict, site: str, db: sqlite3.Connection | None = None, draw: bool = False) -> str:
     """The public page for a snapshot: standalone HTML, styled to match Theo. A page whose
     conversation was deleted says so, and nothing more. db: the index (as a visitor sees it), for
-    the events a timeline lists."""
+    the events a timeline lists. draw: draw the maps, family trees and timelines (in frames; the
+    web client must be built), else each is a line of text."""
     e = html.escape
     url = f"{site}/pub/{p['key']}" if site else f"/pub/{p['key']}"
     home = site or "/"
@@ -324,11 +364,13 @@ def page(p: dict, site: str, db: sqlite3.Connection | None = None) -> str:
         q = p["question"]
         turns = turns_of(p)
         parts = []
+        n = 0                                         # pictures so far, numbered across the page
         for i, t in enumerate(turns):
             if i:                                     # a follow-up: its question, then its answer
                 parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
-            parts.append(f'<div class="answer">\n{_md.render(_for_visitors(t["answer"], db))}</div>')
-        body = "\n".join(parts)
+            parts.append(f'<div class="answer">\n{_answer_html(t["answer"], p["key"], n, db, draw)}</div>')
+            n += len(pictures.blocks([t["answer"]]))
+        body = "\n".join(parts) + (_FRAME_SCRIPT if draw and n else "")
         description, when = _description(turns[0]["answer"]), f"Answered by Theo on {long_date(p['created'])}."
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -336,6 +378,7 @@ def page(p: dict, site: str, db: sqlite3.Connection | None = None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
 <title>{e(q)} · Theo</title>
 <meta name="description" content="{e(description)}">
 <meta property="og:type" content="article">
@@ -370,6 +413,8 @@ footer {{ margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bor
 footer p {{ margin: .4rem 0; }}
 footer .about {{ margin-top: 1.5rem; color: var(--accent); font-size: 16px; }}
 footer .visit {{ font-size: 19px; margin-top: .9rem; }}
+figure.picture {{ margin: 1.25rem 0; }}
+figure.picture iframe {{ display: block; width: 100%; border: 0; }}
 </style>
 </head>
 <body>

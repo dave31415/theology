@@ -339,6 +339,16 @@ Other?:
     "Search within this book" (`st find` for quoted words). Searches are counted per reader in
     `app.db` `searches` (no words; the admin page's Searches column) and limited to 60 a minute.
     Not on the signed-out front page.
+  - **Pictures on public pages (2026-12-11):** a public page draws its maps, family trees and
+    timelines, each in a frame (`/pub/<key>/picture/<n>`, `src/theo/routes/public.py`) running
+    `web/src/pictures.tsx`, a second Vite entry (found through `dist/.vite/manifest.json`) that
+    renders MapView, FamilyView or TimelineView in shared mode (`components/Shared.tsx`: no search
+    boxes, and what would open in the side panel shown as text). The frame's requests go to
+    `/api/public/<key>/…` (`scoped.ts`), which answer only what the page's pictures show
+    (`src/theo/pictures.py`: the places a map names or its passage names, the family of the person
+    a tree is about and of each relative, the events a timeline names or its passage covers, and
+    their places); anything else is refused (403). The frame tells the page its height. Without a
+    built client, or without JavaScript, each picture is its line of text.
   - **Glossary (2026-12-10):** the first use of each glossary term in an answer's own text is
     underlined (`web/src/glossary.ts` marks it in the Markdown after `scripture.ts`, as a
     `#term:<id>` link; not in code, links, headings or block quotations; `underline: false` terms,

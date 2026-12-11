@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getFamily, searchPeople, type BiblePerson, type Family, type Relative } from "../api";
 import { familyBlock, familyTitle, parseFamilySpec } from "../familySpec";
+import { Opener, useShared } from "./Shared";
 
 type Rel = "parents" | "spouses" | "children" | "siblings";
 
@@ -57,6 +58,7 @@ export default function FamilyView({
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   const cache = useRef(new Map<string, Family>());
+  const shared = useShared();
 
   useEffect(() => onTitle?.(title), [title, onTitle]);
   useEffect(() => {
@@ -141,9 +143,7 @@ export default function FamilyView({
             {shown.who.link.refs.map((ref, i) => (
               <span key={ref}>
                 {i > 0 && "; "}
-                <button className="link-btn" onClick={() => onOpen(`bible:${ref.replace("–", "-")}`)}>
-                  {ref}
-                </button>
+                <Opener onClick={() => onOpen(`bible:${ref.replace("–", "-")}`)}>{ref}</Opener>
               </span>
             ))}
             {!shown.who.link.given && <span className="muted"> (a guide to where it's said, not proof)</span>}.
@@ -199,9 +199,11 @@ export default function FamilyView({
           <strong>{family.title}</strong>
           {akas(family).length > 0 && <span className="muted small"> also {akas(family).join(", ")}</span>}
           <span className="muted small"> · named in {family.verses} verse{family.verses === 1 ? "" : "s"}</span>{" "}
-          <button className="link-btn small" onClick={() => onOpen(`person:${family.id}`)} title={`${family.title}'s page`}>
-            Open page
-          </button>
+          {!shared && (
+            <button className="link-btn small" onClick={() => onOpen(`person:${family.id}`)} title={`${family.title}'s page`}>
+              Open page
+            </button>
+          )}
         </div>
         {family.spouses.length > 0 && (
           <>
@@ -289,6 +291,11 @@ export default function FamilyView({
 
 /** Find someone by name or other name, to show their family. */
 function PersonSearch({ onPick }: { onPick: (id: string) => void }) {
+  if (useShared()) return null;                     // a public page can't look people up
+  return <PersonSearchBox onPick={onPick} />;
+}
+
+function PersonSearchBox({ onPick }: { onPick: (id: string) => void }) {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<BiblePerson[]>([]);
   useEffect(() => {

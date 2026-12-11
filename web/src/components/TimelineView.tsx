@@ -15,6 +15,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { errorText, getEvent, getEvents, type EventDetail, type TimelineData, type TimelineEvent } from "../api";
 import { readTarget } from "./NamePage";
+import { Opener, useShared } from "./Shared";
 import { fromAxis, packLanes, parseTimelineSpec, ticks, timelineTitle, toAxis, yearText } from "../timelineSpec";
 
 const MapView = lazy(() => import("./MapView"));
@@ -416,6 +417,11 @@ export default function TimelineView({
 
 /** A search for any event, by title, person, place, passage or years ("1500..1650"). */
 function EventSearch({ onPick }: { onPick: (e: TimelineEvent) => void }) {
+  if (useShared()) return null;                     // a public page can't look events up
+  return <EventSearchBox onPick={onPick} />;
+}
+
+function EventSearchBox({ onPick }: { onPick: (e: TimelineEvent) => void }) {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<TimelineEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -514,9 +520,7 @@ function EventDetails({ id, onClose, onOpen }: { id: string; onClose: () => void
               {g.refs.slice(0, 8).map((r, j) => (
                 <span key={r}>
                   {j > 0 && ", "}
-                  <button className="link-btn" onClick={() => onOpen(readTarget(g.book.replace(/^Psalms$/, "Psalm"), r))}>
-                    {r}
-                  </button>
+                  <Opener onClick={() => onOpen(readTarget(g.book.replace(/^Psalms$/, "Psalm"), r))}>{r}</Opener>
                 </span>
               ))}
               {g.refs.length > 8 && " …"}
@@ -530,9 +534,7 @@ function EventDetails({ id, onClose, onOpen }: { id: string; onClose: () => void
           {d.people.map((p, i) => (
             <span key={p.id}>
               {i > 0 && ", "}
-              <button className="link-btn" onClick={() => onOpen(`person:${p.id}`)}>
-                {p.title}
-              </button>
+              <Opener onClick={() => onOpen(`person:${p.id}`)}>{p.title}</Opener>
             </span>
           ))}
         </p>
@@ -544,9 +546,7 @@ function EventDetails({ id, onClose, onOpen }: { id: string; onClose: () => void
             {d.places.map((p, i) => (
               <span key={p.id}>
                 {i > 0 && ", "}
-                <button className="link-btn" onClick={() => onOpen(`place:${p.id}`)}>
-                  {p.name}
-                </button>
+                <Opener onClick={() => onOpen(`place:${p.id}`)}>{p.name}</Opener>
               </span>
             ))}
           </p>
@@ -564,9 +564,7 @@ function EventDetails({ id, onClose, onOpen }: { id: string; onClose: () => void
             <ul className="tl-sources">
               {d.sources.map((s) => (
                 <li key={s.id}>
-                  <button className="link-btn" onClick={() => onOpen(s.id)}>
-                    {s.cite}
-                  </button>
+                  <Opener onClick={() => onOpen(s.id)}>{s.cite}</Opener>
                 </li>
               ))}
             </ul>

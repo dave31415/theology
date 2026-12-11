@@ -18,6 +18,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getPlace, getPlaces, type MapPlace, type PlaceDetail } from "../api";
 import { mapTitle, parseMapSpec, symbolSvg, type MapSpec, type MapSymbol } from "../mapSpec";
+import { useShared } from "./Shared";
 
 /** The area basemap.py builds the base map for: Spain to the Indus, Sheba to the Black Sea. */
 const BOUNDS = L.latLngBounds([12, -10], [48, 70]);
@@ -63,6 +64,7 @@ export default function MapView({
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
+  const shared = useShared();
   const openLarge = () => onOpen(`map:${source}`);
   const openLargeRef = useRef(openLarge);
   openLargeRef.current = openLarge;
@@ -296,9 +298,11 @@ export default function MapView({
           <p className="small">
             Named in {detail.refs.length} verse{detail.refs.length === 1 ? "" : "s"}
             {detail.dictionary.length > 0 && `; in ${detail.dictionary.map((d) => d.name).join(", ")}`}.{" "}
-            <button className="link-btn" onClick={() => onOpen(`place:${detail.id}`)}>
-              Open the place page
-            </button>
+            {!shared && (
+              <button className="link-btn" onClick={() => onOpen(`place:${detail.id}`)}>
+                Open the place page
+              </button>
+            )}
           </p>
         </div>
       )}

@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-11",
     items: [
+      "Shared pages now show the maps, family trees and timelines from the answers, so anyone you send a link to can explore them.",
       "Shared pages and exported documents now list a timeline's events with their dates, instead of showing its code.",
       "Search your past conversations: the box at the top of Past conversations finds any question or answer by its words, and opens the conversation at that place. Filters let you search only your questions, or only between two dates.",
       "Export an answer or a whole conversation: under any answer, Export saves it as a document, with its sources listed, or as a PDF ready to print, maps and family trees included.",
