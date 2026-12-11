@@ -39,15 +39,35 @@ async function waitFor(url, seconds = 90) {
   throw new Error(`Theo didn't start at ${url}`);
 }
 
+const servers = new Set();
+function stopServers() {
+  for (const s of servers) { try { process.kill(-s.pid, "SIGKILL"); } catch {} }
+  servers.clear();
+}
+// Stopped part-way (Ctrl-C), or finished: never leave a Theo running on a demo port.
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { stopServers(); process.exit(130); });
+process.on("exit", stopServers);
+
+const LIMIT_MS = 10 * 60 * 1000; // a demo that takes longer than this is stuck: move on
+
+async function portBusy(url) {
+  try { await fetch(url); return true; } catch { return false; }
+}
+
 async function runOne(f, browser) {
   console.log(`\n▶ ${f.title}  (${f.worktree}, port ${f.port})`);
   if (process.env.DEMO_NO_BUILD !== "1") {
     console.log("  building the web app…");
     execSync("npm run build --silent", { cwd: join(f.worktree, "web"), stdio: "ignore" });
   }
+  if (await portBusy(`${f.url}api/me`)) {
+    console.log(`  ✗ something is already running on port ${f.port}: skipped (stop it and try again)`);
+    return;
+  }
   const server = spawn("uv", ["run", "theo", "serve", "--no-auth", "--port", String(f.port)], {
     cwd: f.worktree, stdio: "ignore", detached: true,
   });
+  servers.add(server);
   try {
     await waitFor(`${f.url}api/me`);
     const context = await browser.newContext({
@@ -61,7 +81,11 @@ async function runOne(f, browser) {
     const demo = new Demo(page, f);
     const scenario = (await import(join(HERE, "scenarios", `${f.id}.mjs`))).default;
     try {
-      await scenario(demo);
+      let timer;
+      await Promise.race([
+        scenario(demo),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("it took over 10 minutes")), LIMIT_MS); }),
+      ]).finally(() => clearTimeout(timer));
     } catch (e) {
       console.log(`  ✗ the demo stopped early: ${e.message.split("\n")[0]}`);
       await demo.say(`(The demo stopped early here: ${e.message.split("\n")[0]})`, { ms: 4000 }).catch(() => {});
@@ -76,7 +100,8 @@ async function runOne(f, browser) {
       console.log(`  video: ${out}`);
     }
   } finally {
-    try { process.kill(-server.pid); } catch {}
+    try { process.kill(-server.pid, "SIGKILL"); } catch {}
+    servers.delete(server);
   }
 }
 
