@@ -65,6 +65,16 @@ CREATE TABLE IF NOT EXISTS summaries (
   PRIMARY KEY (book, chapter)
 );
 
+-- Introductions to the books of the Bible (theo.scripture.intros), written ahead of time by the
+-- owner; version: intros.VERSION when written (raised when the prompt changes). problems: what
+-- the check found wrong (JSON list), kept so the admin page can flag it.
+CREATE TABLE IF NOT EXISTS book_intros (
+  book TEXT NOT NULL, version INTEGER NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,
+  model TEXT NOT NULL, created TEXT NOT NULL, problems TEXT NOT NULL DEFAULT '[]',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (book, version)
+);
+
 -- Explanations of verses (theo.scripture.explain)
 CREATE TABLE IF NOT EXISTS explanations (
   ref TEXT NOT NULL, variant TEXT NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,

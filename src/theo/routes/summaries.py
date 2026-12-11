@@ -1,4 +1,6 @@
-"""The Bible reader's AI summaries of the commentaries on a chapter (theo.scripture.summaries)."""
+"""The Bible reader's AI writing: summaries of the commentaries on a chapter
+(theo.scripture.summaries), quick explanations of verses (explain), and the books' introductions
+(intros), which are only read here: the owner writes them ahead of time."""
 
 from __future__ import annotations
 
@@ -12,7 +14,7 @@ from st.bible import parse
 from st.index.database import IndexDb
 from st.errors import NotReady
 from theo import accounts
-from theo.scripture import explain, summaries
+from theo.scripture import explain, intros, summaries
 from theo.accounts import User
 from theo.reader.prefs import Prefs
 from theo.routes.auth import app_db, app_index_db, app_state, current_user, hidden_for
@@ -42,6 +44,19 @@ def summary(ref: str, state: AppState = Depends(app_state), app: AppDb = Depends
         return {"status": "saved", **s}
     return {"status": "writing" if ("summary", book, chapter) in state.jobs.by_key else "none", "book": book,
             "chapter": chapter}
+
+
+@router.get("/api/intro")
+def intro(book: str, app: AppDb = Depends(app_db)):
+    """The book's introduction ('Romans', '1 Cor', 'Psalm'), or 404 if none is written (or it was
+    withdrawn): readers never have one written."""
+    name = intros.book_of(book)
+    if not name:
+        raise HTTPException(400, f"Not a book of the Bible: {book!r}")
+    r = intros.saved(app, name)
+    if not r:
+        raise HTTPException(404, f"No introduction to {intros.title(name)} yet.")
+    return {k: r[k] for k in ("book", "title", "text", "sources", "model", "created")}
 
 
 class Ask(BaseModel):

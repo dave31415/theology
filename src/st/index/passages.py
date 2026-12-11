@@ -330,15 +330,20 @@ def _abbreviates(abbr: str, book: str) -> bool:
     return a[:1] == re.sub(r"^(I+|[1-3]) ", "", book).lower()[:1] and all(c in name for c in a)
 
 
-def sections(db: sqlite3.Connection, book: str, work_id: str = "jfb") -> list[tuple[str, str]]:
-    """A commentator's own division of a book into sections, in order: (passage, its heading),
-    from the headings he puts at the start of each section (JFB has them for every book: "Ro
-    1:1-17. Introduction."). [] if the work isn't on the book or is hidden."""
+def book_node(db: sqlite3.Connection, book: str, work_id: str) -> str | None:
+    """The node of a commentary on many books that holds this one ("Romans" in JFB), or None."""
     order = {name: i + 1 for i, (name, _) in enumerate(bible.BOOKS)}
     sql = ("SELECT p.node_id FROM passages p JOIN nodes n ON n.id = p.node_id "
            "WHERE p.work_id=? AND p.book_ord=? AND p.kind='commentary' ORDER BY n.seq LIMIT 1")
     row = db.execute(sql, (work_id, order[book])).fetchone()
-    head = _book_head(db, work_id, row[0], book) if row else None
+    return _book_head(db, work_id, row[0], book) if row else None
+
+
+def sections(db: sqlite3.Connection, book: str, work_id: str = "jfb") -> list[tuple[str, str]]:
+    """A commentator's own division of a book into sections, in order: (passage, its heading),
+    from the headings he puts at the start of each section (JFB has them for most books: "Ro
+    1:1-17. Introduction."). [] if the work isn't on the book or is hidden."""
+    head = book_node(db, book, work_id)
     if head is None:
         return []
     out: list[tuple[str, str]] = []

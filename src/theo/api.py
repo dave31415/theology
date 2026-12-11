@@ -5,6 +5,7 @@
   GET  /api/bible?ref=&version=            the chapter a reference falls in, for the Bible reader
   GET  /api/bible/books                    book names and abbreviations, for linking references
   GET  /api/commentary?ref=                commentary sections and sermons on a passage
+  GET  /api/intro?book=                    a book's introduction, if one is written (theo.scripture.intros)
   GET  /api/library                        every work by shelf, with coverage, and the Bibles
   POST /api/feedback                       {"kind", "text", "context"?} -> improvements/feedback.md
   POST /api/sessions/{id}/messages         {"text"} -> streamed NDJSON events (see theo.chat.session)

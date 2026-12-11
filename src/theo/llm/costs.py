@@ -33,7 +33,7 @@ PRICES: dict[str, tuple[float, float, float]] = {
 }
 KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answers",
          "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
-         "explain": "Quick explanations", "other": "Other"}
+         "explain": "Quick explanations", "intro": "Book introductions", "other": "Other"}
 
 
 def price(model: str) -> tuple[float, float, float] | None:

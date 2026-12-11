@@ -371,8 +371,9 @@ def passage_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[
 def book_introductions(db: sqlite3.Connection, book: str) -> dict:
     """What the library says about a Bible book as a whole (a st.bible.BOOKS name): the
     commentaries' introductions to it (passages.book_intros), the Bible dictionaries' entries on
-    it, and JFB's division of it into sections ([(passage, heading)]). Each introduction and entry
-    as a record with its work, author, heading, citation and size."""
+    it, and JFB's division of it into sections ([(passage, heading)]) with JFB's node for the book
+    (None if it has no sections). Each introduction and entry as a record with its work, author,
+    heading, citation and size."""
     def record(nid: str) -> dict:
         n = get(db, nid)
         w = work(db, n["work_id"])
@@ -381,4 +382,5 @@ def book_introductions(db: sqlite3.Connection, book: str) -> dict:
                 "words": n["total_words"]}
     return {"intros": [record(n) for n in passages.book_intros(db, book)],
             "dictionary": [record(n) for n in passages.dictionary_entries(db, book)],
-            "sections": passages.sections(db, book)}
+            "sections": (found := passages.sections(db, book)),
+            "sections_node": passages.book_node(db, book, "jfb") if found else None}
