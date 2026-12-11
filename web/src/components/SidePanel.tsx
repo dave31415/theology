@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { getPassage, type Passage } from "../api";
 import { readable } from "../passage";
+import { parseTarget, plainWords } from "../librarySearch";
+import { WorkSearch } from "./LibrarySearch";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
 import { ExplainView, SummaryView } from "./SummaryView";
@@ -156,10 +158,21 @@ export function SidePanel({
   );
 }
 
-function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) => void; onTitle: (t: string) => void }) {
+/** The block of the passage holding these words (a search hit's sentence), smallest first. */
+function findBlock(root: HTMLElement, words: string): HTMLElement | null {
+  const want = plainWords(words);
+  if (!want) return null;
+  const blocks = root.querySelectorAll<HTMLElement>(".md p, .md li, .md blockquote, .md td, .md h2, .md h3, .md h4");
+  for (const b of Array.from(blocks)) if (plainWords(b.textContent ?? "").includes(want)) return b;
+  return null;
+}
+
+function PassageView({ id: target, onOpen, onTitle }: { id: string; onOpen: (t: string) => void; onTitle: (t: string) => void }) {
   const [passage, setPassage] = useState<Passage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  // A search hit opens its passage where it was found: "<node>?chunk=…&at=<words>".
+  const { id, chunk, at } = parseTarget(target);
 
   useEffect(() => {
     if (!id) return;
@@ -167,7 +180,7 @@ function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) 
     setPassage(null);
     setError(null);
     onTitle("");
-    getPassage(id)
+    getPassage(id, chunk)
       .then((p) => {
         if (!live) return;
         setPassage(p);
@@ -179,8 +192,18 @@ function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) 
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [target]);
 
+  // Once a search hit's passage is shown: its sentence's paragraph, marked and scrolled to.
+  useEffect(() => {
+    const el = passage && at && body.current ? findBlock(body.current, at) : null;
+    if (!el) return;
+    el.classList.add("found");
+    el.scrollIntoView({ block: "center" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passage]);
+
+  const isWork = passage && passage.path.length === 1 && passage.path[0].id === passage.id;
   return (
     <div className="panel-body" ref={body}>
       {error && <p className="error">{error}</p>}
@@ -204,6 +227,7 @@ function PassageView({ id, onOpen, onTitle }: { id: string; onOpen: (t: string) 
           <p className="cite">
             Cite as <strong>{passage.cite}</strong>
           </p>
+          {isWork && <WorkSearch key={passage.id} work={passage.id} onOpen={onOpen} />}
           <Markdown text={readable(passage.markdown)} onPassage={onOpen} />
           {(passage.prev || passage.next) && (
             <nav className="passage-nav" aria-label="Previous and next">

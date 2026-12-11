@@ -247,34 +247,43 @@ def _allowed_nodes(db: sqlite3.Connection, works, within, include_apparatus, cat
 def hybrid_search(db: Q.Connection, q: str, works: list[str] | None = None, within: str | None = None,
                   k_per_work: int = 3, include_apparatus: bool = False,
                   categories: list[str] | None = None, tags: list[str] | None = None,
-                  depth: int = 30) -> list[Q.Hit]:
+                  depth: int = 30, keywords: str | None = None, most_works: int | None = None) -> list[Q.Hit]:
     """Like query.search, but fusing BM25 with vector similarity. Reference queries
-    ('Rom 5:12') go to query.search alone, since their matching is exact."""
+    ('Rom 5:12') go to query.search alone, since their matching is exact. Theo's library search
+    passes `keywords`, the words for the BM25 half when not the query itself (it leaves out the
+    words that match nearly everything, which take most of a search's time), and `most_works`:
+    the hits of only that many works, those with the best hits, are made."""
     if Q._refs(q):
         return Q.search(db, q, works, within, k_per_work, include_apparatus, categories, tags)
     wids, allowed = _allowed_nodes(db, works, within, include_apparatus, categories, tags)
     if wids is not None and not wids:
         return []
-    bm = Q.search(db, q, works, within, depth, include_apparatus, categories, tags)
+    bm_query = keywords or q
+    bm_rows: list[sqlite3.Row] = []
+    match = ""
+    if not Q._refs(bm_query):                  # (keywords that read as a reference: vectors alone)
+        bm_rows, match = Q.matched(db, bm_query, works, within, depth, include_apparatus, categories, tags)
     vec = search(db.path, q, wids, depth, allowed)
     score: dict[str, float] = {}
     best_chunk: dict[str, int] = {}
-    by_id = {h.node_id: h for h in bm}
-    for lst in (_ranks([h.node_id for h in bm], [h.work_id for h in bm]),
+    by_id = {r["node_id"]: r for r in bm_rows}
+    for lst in (_ranks([r["node_id"] for r in bm_rows], [r["work_id"] for r in bm_rows]),
                 _ranks([v[0] for v in vec], [v[1] for v in vec])):
         for n, r in lst.items():
             score[n] = score.get(n, 0) + 1 / (RRF_K + r)
     for n, _, _, cid in vec:
         best_chunk.setdefault(n, cid)
-    work_of = {h.node_id: h.work_id for h in bm} | {v[0]: v[1] for v in vec}
+    work_of = {r["node_id"]: r["work_id"] for r in bm_rows} | {v[0]: v[1] for v in vec}
     per: dict[str, int] = {}
     hits = []
     for n in sorted(score, key=lambda x: -score[x]):
         w = work_of[n]
         if per.get(w, 0) >= k_per_work:
             continue
+        if most_works is not None and w not in per and len(per) >= most_works:
+            continue
         per[w] = per.get(w, 0) + 1
-        h = by_id.get(n) or _hit_from_chunk(db, n, best_chunk[n])
+        h = Q.hit(db, by_id[n], match) if n in by_id else _hit_from_chunk(db, n, best_chunk[n])
         h.score = score[n]
         hits.append(h)
     return hits
@@ -299,4 +308,4 @@ def _hit_from_chunk(db: sqlite3.Connection, node_id: str, chunk_id: int) -> Q.Hi
     snip = " ".join(words[:40]) + (" …" if len(words) > 40 else "")
     return Q.Hit(node_id=node_id, work_id=node["work_id"], heading=node["heading"],
                  path=Q.path_str(db, node_id), level=node["level"], words=node["total_words"],
-                 page=page, snippet=snip, score=0.0, cite=Q.cite(db, node_id, page))
+                 page=page, snippet=snip, score=0.0, cite=Q.cite(db, node_id, page), chunk=chunk_id)

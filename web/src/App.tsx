@@ -517,7 +517,7 @@ export default function App() {
           ) : view.kind === "sources" ? (
             <section className="chat">
               <div className="turns saved">
-                <SourcesView onOpen={openItem} />
+                <SourcesView onOpen={openItem} onAsk={busy ? undefined : askFromReader} />
               </div>
             </section>
           ) : (

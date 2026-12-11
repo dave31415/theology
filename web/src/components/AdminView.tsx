@@ -146,6 +146,7 @@ export function AdminView({
                   <th className="num">Today</th>
                   <th className="num">All</th>
                   <th className="num">30 days</th>
+                  <th className="num" title="Library searches in the last 30 days">Searches</th>
                   <th>Last seen</th>
                   <th>Daily limit</th>
                   <th />
@@ -164,6 +165,7 @@ export function AdminView({
                     <td className="num">{p.today}</td>
                     <td className="num">{p.total}</td>
                     <td className="num">{money(p.cost_30d)}</td>
+                    <td className="num">{p.searches_30d ?? 0}</td>
                     <td className="small">{ago(p.last_seen)}</td>
                     <td>{p.role === "owner" ? <span className="muted">none</span> : <LimitInput person={p} onSave={act} />}</td>
                     <td className="admin-row-actions">

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from theo import accounts, public
+from theo import search as library_search
 from theo.llm import costs
 from theo.scripture import summaries
 from theo.accounts import AccountError, User
@@ -39,12 +40,14 @@ def right_now(state: AppState = Depends(app_state), app: AppDb = Depends(app_db)
 
 @router.get("/people")
 def people(app: AppDb = Depends(app_db)):
-    """Every account: status, questions today and in all, cost over 30 days, last seen. Those
-    waiting for approval come with what they have been asking."""
+    """Every account: status, questions today and in all, cost and library searches over 30
+    days, last seen. Those waiting for approval come with what they have been asking."""
     spent = {u["user_id"]: u["cost"] for u in costs.report(app, 30)["users"]}
+    searched = library_search.counts(app, 30)
     out = []
     for p in accounts.people(app):
-        p = p | {"cost_30d": spent.get(p["id"], 0.0), "disabled": bool(p["disabled"]),
+        p = p | {"cost_30d": spent.get(p["id"], 0.0), "searches_30d": searched.get(p["id"], 0),
+                 "disabled": bool(p["disabled"]),
                  "default_limit": accounts.daily_limit(app, accounts.User(p["id"], "", "", p["role"]))}
         if p["status"] == "trial":
             p["asked"] = _titles(app, p["id"])

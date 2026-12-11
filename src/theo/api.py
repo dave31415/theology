@@ -12,7 +12,8 @@
   POST /api/sessions/{id}/deeper           {"question"} -> a thorough answer, as a follow-up
   POST /api/summarize                      {"text", "conversation", "question"} -> a terse version (kept)
   POST /api/sessions/{id}/refresh          {"turn", "question"} -> that turn again, without the cache
-  GET  /api/node/{node_id}                 a passage for the side panel
+  GET  /api/node/{node_id}?chunk=          a passage for the side panel (from a search hit's chunk)
+  GET  /api/search?q=&shelf=&author=&work=&within=   the Sources page's library search (theo.search)
   GET  /api/conversations                  saved conversations, newest first
   GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.chat.saved)
 

@@ -28,6 +28,7 @@ class Hit:
     snippet: str
     score: float
     cite: str
+    chunk: int | None = None         # the chunk that matched best (none for a passage *on* a text)
 
 
 def _fts_query(q: str) -> str:
@@ -161,7 +162,29 @@ def _hit(db: Connection, r: sqlite3.Row, match: str) -> Hit:
                path=path_str(db, r["node_id"]), level=node["level"],
                words=node["total_words"], page=r["page"],
                snippet=" ".join(snip.split()), score=r["score"],
-               cite=cite(db, r["node_id"], r["page"]))
+               cite=cite(db, r["node_id"], r["page"]), chunk=r["chunk"])
+
+
+def matched(db: Connection, q: str, works: list[str] | None = None, within: str | None = None,
+            k_per_work: int = 3, include_apparatus: bool = False, categories: list[str] | None = None,
+            tags: list[str] | None = None) -> tuple[list[sqlite3.Row], str]:
+    """search()'s ranking of a query that isn't a Bible reference, before any hit is made (making
+    one cites it and cuts its excerpt, the slow part): the best chunk of each node, at most
+    k_per_work per work, best first; and the FTS query, for hit()."""
+    match = _fts_query(q)
+    where, args = _filters(works, within, include_apparatus, categories, tags)
+    per_work: dict[str, int] = {}
+    rows = []
+    for r in _matches(db, match, where, args, set()):
+        if per_work.get(r["work_id"], 0) < k_per_work:
+            per_work[r["work_id"]] = per_work.get(r["work_id"], 0) + 1
+            rows.append(r)
+    return rows, match
+
+
+def hit(db: Connection, row: sqlite3.Row, match: str) -> Hit:
+    """The Hit for a row of matched()."""
+    return _hit(db, row, match)
 
 
 def search(db: Connection, q: str, works: list[str] | None = None, within: str | None = None,
@@ -213,6 +236,18 @@ def chunk(db: sqlite3.Connection, chunk_id: int) -> tuple[str, str]:
     sql = "SELECT f.path_titles, c.text FROM chunks c JOIN chunks_fts f ON f.rowid = c.id WHERE c.id = ?"
     row = db.execute(sql, (chunk_id,)).fetchone()
     return row[0], row[1]
+
+
+def chunks_of(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
+    """A node's chunks (id, text, page), in order."""
+    sql = "SELECT id, text, page FROM chunks WHERE node_id=? ORDER BY ord"
+    return db.execute(sql, (node_id,)).fetchall()
+
+
+def chunk_row(db: sqlite3.Connection, chunk_id: int) -> sqlite3.Row | None:
+    """One chunk (id, node_id, text, page), or None (or hidden from this connection)."""
+    sql = "SELECT id, node_id, text, page FROM chunks WHERE id=?"
+    return db.execute(sql, (chunk_id,)).fetchone()
 
 
 def children(db: sqlite3.Connection, node_id: str) -> list[sqlite3.Row]:
