@@ -625,7 +625,7 @@ church:
   year: 1871
   end: 1873
   weight: 1
-  sources: [hodge.vol1]
+  sources: [hodge.vol1.intro.ch1.s1]
   note: "Old Princeton's summary of Reformed theology."
 - id: orthodox-presbyterian-church
   title: Orthodox Presbyterian Church founded
