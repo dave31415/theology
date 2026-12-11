@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import typer
 import uvicorn
@@ -264,6 +266,31 @@ def intros_write(ctx: typer.Context,
     failed = asyncio.run(intros.write_many(app_db, db, todo, done=done))
     if failed:
         raise typer.Exit(1)
+
+
+@intros_app.command("export")
+def intros_export(ctx: typer.Context, file: Path = typer.Argument(..., help="The JSON file to write")):
+    """Write every introduction to a file, to copy to another Theo (deploy/push-intros.sh)."""
+    data = intros.export(AppDb(_settings(ctx).data))
+    file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    typer.echo(f"{file}: {len(data['intros'])} introductions.")
+
+
+@intros_app.command("import")
+def intros_import(ctx: typer.Context, file: Path = typer.Argument(..., help="A file from theo intros export"),
+                  overwrite: bool = typer.Option(False, "--replace", help="Replace books already written here")):
+    """Add the introductions in a file from `theo intros export`. Books already written here are
+    left alone unless --replace."""
+    try:
+        done = intros.import_(AppDb(_settings(ctx).data), json.loads(file.read_text(encoding="utf-8")), overwrite)
+    except ValueError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1)
+    for k, books in done.items():
+        if books:
+            typer.echo(f"{k.capitalize()}: {len(books)} ({', '.join(intros.title(b) for b in books)})")
+    if done["skipped"]:
+        typer.echo("(--replace to replace those already written here)")
 
 
 @intros_app.command("list")

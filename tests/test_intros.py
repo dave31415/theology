@@ -125,6 +125,29 @@ def test_theo_intros_write(fake_model):
     assert "Romans" in CliRunner().invoke(theo_cli, ["intros", "list"], obj=settings).output
 
 
+def test_copied_to_another_theo_by_export_and_import(fake_model, tmp_path, monkeypatch):
+    settings = replace(theo_settings.load(), data=data_dir())
+    intros.keep(app_db(), "Romans", GOOD, [{"name": "Calvin"}], ["a problem"])
+    intros.set_hidden(app_db(), "Romans", True)
+    file = tmp_path / "intros.json"
+    assert "1 introductions" in CliRunner().invoke(theo_cli, ["intros", "export", str(file)], obj=settings).output
+    configure(monkeypatch, data=tmp_path / "server")                 # another Theo, with none written
+    server = replace(theo_settings.load(), data=data_dir())
+    r = CliRunner().invoke(theo_cli, ["intros", "import", str(file)], obj=server)
+    assert "Added: 1 (Romans)" in r.output and r.exit_code == 0
+    got = intros.saved(app_db(), "Romans", hidden_too=True)
+    assert got["hidden"] and got["problems"] == ["a problem"] and got["sources"] == [{"name": "Calvin"}]
+    assert intros.export(app_db())["intros"][0]["text"] == GOOD          # stored as written, not linked
+    intros.keep(app_db(), "Romans", "Written on the server.", [], [])
+    r = CliRunner().invoke(theo_cli, ["intros", "import", str(file)], obj=server)
+    assert "Skipped: 1" in r.output and intros.export(app_db())["intros"][0]["text"] == "Written on the server."
+    r = CliRunner().invoke(theo_cli, ["intros", "import", str(file), "--replace"], obj=server)
+    assert "Replaced: 1" in r.output and intros.export(app_db())["intros"][0]["text"] == GOOD
+    file.write_text('{"version": -1, "intros": []}')
+    r = CliRunner().invoke(theo_cli, ["intros", "import", str(file)], obj=server)
+    assert r.exit_code == 1 and "version" in r.output
+
+
 def run(coro):
     import asyncio
     return asyncio.run(coro)

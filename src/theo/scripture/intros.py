@@ -330,3 +330,40 @@ def set_hidden(app: AppDb, book: str, hidden: bool) -> bool:
     with app.connect() as db:
         sql = "UPDATE book_intros SET hidden=? WHERE book=? AND version=?"
         return bool(db.execute(sql, (int(hidden), book, VERSION)).rowcount)
+
+
+# ---- copying them to another Theo (deploy/push-intros.sh)
+
+FIELDS = ("book", "text", "sources", "model", "created", "problems", "hidden")
+
+
+def export(app: AppDb) -> dict:
+    """Every introduction under this VERSION as it is stored (text unlinked), to copy to another
+    Theo's data/app.db with import_(): {"version", "intros": [...]}."""
+    with app.connect() as db:
+        sql = "SELECT * FROM book_intros WHERE version=?"
+        rows = db.execute(sql, (VERSION,)).fetchall()
+    return {"version": VERSION, "intros": [{k: row[k] for k in FIELDS} for row in rows]}
+
+
+def import_(app: AppDb, data: dict, replace: bool = False) -> dict[str, list[str]]:
+    """Add export()'s introductions to this app.db. A book already written here is left as it is
+    unless replace. Refuses another VERSION's (written by another prompt). Returns the books
+    added, replaced and skipped."""
+    if data.get("version") != VERSION:
+        raise ValueError(f"These introductions are version {data.get('version')}; this Theo's are {VERSION}.")
+    done: dict[str, list[str]] = {"added": [], "replaced": [], "skipped": []}
+    with app.connect() as db:
+        for r in data["intros"]:
+            if r["book"] not in dict(bible.BOOKS):
+                raise ValueError(f"Not a book of the Bible: {r['book']!r}")
+            sql = "SELECT 1 FROM book_intros WHERE book=? AND version=?"
+            there = db.execute(sql, (r["book"], VERSION)).fetchone() is not None
+            if there and not replace:
+                done["skipped"].append(r["book"])
+                continue
+            sql = "INSERT OR REPLACE INTO book_intros VALUES (?,?,?,?,?,?,?,?)"
+            db.execute(sql, (r["book"], VERSION, r["text"], r["sources"], r["model"], r["created"],
+                             r["problems"], int(r["hidden"])))
+            done["replaced" if there else "added"].append(r["book"])
+    return done
