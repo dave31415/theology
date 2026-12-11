@@ -765,6 +765,19 @@ theology/                         # dev mode runs here
   sources with a licence we can use (public-domain 19th-century survey maps such as the Palestine
   Exploration Fund's; openly licensed modern relief or historical overlays), and how they would
   sit in `MapView`: an inset or overlay at high zoom over the existing basemap.
+- **Sign-in and sign-up from the US only** (added 2026-12-11; to discuss). Theo is for people in
+  the US, but anyone anywhere reaches its sign-in and sign-up pages. In early December strangers
+  in Indonesia and Belgium tried (wrong answers to the sign-up question; repeated sign-ins with no
+  account, one blocked after 10 failures). None got in. Proposed: look up each sign-in and sign-up
+  address's country (DB-IP's free country database, CC BY 4.0, updated monthly) and refuse those
+  outside the US, saying so and recording it in Sign-ups and sign-in problems. Leave shared pages
+  open everywhere (read-only; a link may be passed to someone abroad), and leave readers already
+  signed in alone (travel), perhaps with an allow-list of accounts. Alternatives: block the whole
+  site in Caddy (a GeoIP plugin and a custom build), or put Cloudflare in front with country rules.
+  An address's country can be hidden with a VPN, so the sign-up question and approval stay the gate.
+  Also: the sign-in error could say "No account yet? Sign up, or ask the person who sent you the
+  link" (two strangers kept signing in without having signed up), without saying whether an
+  account exists.
 
 *Backlog: ideas from the Theo work (2026-11-29/30)*
 
