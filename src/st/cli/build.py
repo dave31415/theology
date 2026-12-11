@@ -43,6 +43,10 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
             typer.echo(f"bibles: {s['verses']:,} verses")
         elif wid == "passages":
             typer.echo(f"passages: {s['rows']:,} commentary sections and sermons indexed by passage")
+        elif wid == "citations":
+            typer.echo(f"citations: {s['rows']:,} places where a verse is cited (st cited)")
+        elif wid == "harmony":
+            typer.echo(f"harmony: {s['groups']:,} sections of the standards set side by side (st harmony)")
         elif wid == "places":
             typer.echo(f"places: {s['rows']:,} places in the Bible" if s["rows"] else
                        "places: none (st fetch downloads them)")
