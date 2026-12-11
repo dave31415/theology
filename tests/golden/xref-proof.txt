@@ -1,0 +1,9 @@
+$ st xref Rom 1:20 -k 4
+exit status: 0
+Cross-references for Romans 1:20, by readers' votes (from OpenBible.info):
+- **Romans 1:19** (58 votes): Because that which may be known of God is manifest in them; for God hath shewed it unto them. *Also proof texts together: WCF 1.1 [^1.1.1]*
+- **Isaiah 40:26** (45 votes): (not in this Bible)
+- **Psalm 19:1–6** (44 votes): (not in this Bible) *Also proof texts together: WCF 1.1 [^1.1.1]*
+- **Psalm 8:3** (42 votes): (not in this Bible)
+
+[6 more; use -k to show more]

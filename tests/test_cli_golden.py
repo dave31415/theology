@@ -101,6 +101,12 @@ CASES: dict[str, list[str]] = {
     "harmony-catechism": ["harmony", "wsc1647.q1"],
     "harmony-none": ["harmony", "hc.ld1.q1"],
     "harmony-bad-with": ["harmony", "wcf1647.1.1", "--with", "nonsense"],
+    # cross-references
+    "xref": ["xref", "John 3:16"],
+    "xref-verses": ["xref", "Rom 8:28-30", "-k", "6"],
+    "xref-proof": ["xref", "Rom 1:20", "-k", "4"],
+    "xref-chapter": ["xref", "Psalm 23"],
+    "xref-bad-reference": ["xref", "Hezekiah 3:1"],
     # places and people
     "places": ["places", "Luke 24"],
     "places-verses": ["places", "Acts 16:6-12"],

@@ -1,0 +1,3 @@
+$ st xref Psalm 23
+exit status: 1
+Psalm 23 is a whole chapter, not verses

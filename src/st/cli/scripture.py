@@ -1,6 +1,6 @@
 """The Bibles: verse, commentary (what is written on a passage), bible-search, bibles, cited (where
 the library cites a passage), proofs (a standard's proof texts), harmony (a standard beside its 1647
-text, Savoy and the 1689)."""
+text, Savoy and the 1689), xref (the passages most linked to a verse)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Optional
 import typer
 
 from st.bible import DEFAULT, DISPLAY, LXX, lxx_psalm, parse, versions
-from st.index import citations, harmony
+from st.index import citations, crossrefs, harmony
 from st.index import query as Q
 from st.index.scripture import omitted
 from st.cli.app import _db, _size, app
@@ -201,6 +201,43 @@ def proofs(ctx: typer.Context,
             cut = f" … [{len(rows) - max_verses} more verses]" if len(rows) > max_verses else ""
             left = "".join(f" *(The {labels[version]} leaves out {c}:{n}. KJV: {t})*" for c, n, t in gaps)
             typer.echo(f"- **{r}**: {body}{cut}{left}")
+
+
+@app.command()
+def xref(ctx: typer.Context,
+         ref: str = typer.Argument(..., help='A verse or verses, e.g. "John 1:1", "Rom 8:28-30"'),
+         k: int = typer.Option(10, "--k", "-k", help="How many to list"),
+         version: str = typer.Option("kjv", "--version", "-v", help="The Bible to quote: kjv, bsb, …")):
+    """The passages most often linked to a verse (OpenBible.info's cross-references, mostly the
+    Treasury of Scripture Knowledge), ranked by readers' votes, each quoted. Several verses: their
+    links merged, votes added up. Marked where a Westminster standard gives both as proof texts
+    under one footnote. A suggestion to read and judge, not an argument."""
+    db = _db(ctx)
+    if version not in {x for x, *_ in versions()}:
+        raise SystemExit(f"Unknown version {version!r}")
+    try:
+        refs = parse(ref)
+        rows = crossrefs.of(db, refs)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    if not rows:
+        typer.echo(f"No cross-references for {ref}.")
+        return
+    typer.echo(f"Cross-references for {'; '.join(str(r) for r in refs)}, by readers' votes (from OpenBible.info):")
+    for r in rows[:k]:
+        text, n = crossrefs.quoted(db, (r["book_ord"], r["start"], r["stop"]), version, most=3)
+        text = text if len(text) <= 160 else text[:157].rsplit(" ", 1)[0] + " …"
+        notes = [f"{r['votes']} {'vote' if r['votes'] == 1 else 'votes'}"]
+        if r["reverse"]:
+            notes.append("linked the other way")
+        if len(refs) > 1 or len(r["from"]) > 1 or r["from"][0] != str(refs[0]):
+            notes.append("from " + ", ".join(r["from"]))
+        line = f"- **{r['ref']}** ({'; '.join(notes)}): {text or '(not in this Bible)'}"
+        if r["proof"]:
+            line += " *Also proof texts together: " + ", ".join(f"{p['cite']} [^{p['marker']}]" for p in r["proof"]) + "*"
+        typer.echo(line)
+    if len(rows) > k:
+        typer.echo(f"\n[{len(rows) - k} more; use -k to show more]")
 
 
 @app.command("harmony")

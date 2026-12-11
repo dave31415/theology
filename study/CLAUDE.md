@@ -372,9 +372,13 @@ Public-domain Bibles are available as an extra source, listed by `uv run st bibl
 |---|---|
 | `uv run st verse "Rom. 5:12-21" [-v kjv,rv,geneva,sblgnt,lxx… or all]` | Look up a passage (default KJV, ASV and BSB). Accepts the authors' abbreviations ("Jno.", "1 Cor.", "Ps. 23.1"). |
 | `uv run st bible-search "words" [-v kjv] [-k 10]` | Find a verse from its wording, e.g. an allusion given without a reference |
+| `uv run st xref "John 1:1" [-k 10]` | **The passages most linked to a verse** (OpenBible.info's cross-references, mostly the Treasury of Scripture Knowledge), ranked by readers' votes and quoted, marked where a Westminster standard gives both as proof texts under one footnote. Several verses ("Rom 8:28-30") are merged. |
 
 - When an author cites a verse by reference only, or the verse is central to the question, look
   it up. Don't quote Scripture from memory.
+- For a question on a passage, `st xref` finds related texts. A cross-reference is a suggestion,
+  not an argument: read each one you use and judge whether it bears on the point (many links
+  share only a word). Credit OpenBible.info when an answer leans on its list.
 - Each author read a particular Bible:
   - Hodge and Boyce, the **KJV**;
   - Strong, the **Revised Version** (`rv`), noting the KJV as "A. V.";

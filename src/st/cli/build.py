@@ -53,6 +53,9 @@ def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no
         elif wid == "people":
             typer.echo(f"people: {s['rows']:,} people in the Bible" if s["rows"] else
                        "people: none (st fetch downloads them)")
+        elif wid == "crossrefs":
+            typer.echo(f"crossrefs: {s['rows']:,} cross-references (st xref)" if s["rows"] else
+                       "crossrefs: none (st fetch downloads them)")
         else:
             typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:

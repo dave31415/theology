@@ -47,6 +47,10 @@ PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782"
           "israel_682", "esau_1216", "jacob_683", "joseph_1715", "mary_1938", "heli_1484",
           "jesus_905", "james_719", "joses_1721", "simon_2747", "jude_1756", "joseph_1710"}
 PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013"}
+# Cross-references (texts/crossrefs/): the links between verses of the BIBLE chapters, and a few
+# from them to verses outside them (not quoted, then)
+CROSSREF_OSIS = {"Genesis": "Gen", "Psalms": "Ps", "Malachi": "Mal", "Matthew": "Matt", "John": "John",
+                 "Romans": "Rom", "Revelation of John": "Rev"}
 PEOPLE_FIELDS = ("personLookup", "displayTitle", "name", "alsoCalled", "gender", "verses", "father",
                  "mother", "partners", "siblings", "halfSiblingsSameFather", "halfSiblingsSameMother")
 
@@ -95,6 +99,23 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(bible, ensure_ascii=False, indent=0))
     people(settings.texts)
+    crossrefs(settings.texts)
+
+
+def crossrefs(texts: Path) -> None:
+    """The cross-references among the BIBLE chapters, with their header line; and each fixture
+    verse's links outside them with 30 votes or more."""
+    chapters = {f"{CROSSREF_OSIS[b]}.{c}" for b, cs in BIBLE.items() for c in cs}
+    inside = lambda ref: ref.rsplit(".", 1)[0] in chapters    # noqa: E731
+    lines = (texts / "crossrefs" / "OpenBible_Cross-References.tsv").read_text(encoding="utf-8").splitlines()
+    keep = [lines[0]]
+    for line in lines[1:]:
+        f, t, votes = line.split("\t")
+        if inside(f) and (all(inside(x) for x in t.split("-")) or int(votes) >= 30):
+            keep.append(line)
+    dest = HERE / "texts" / "crossrefs"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "OpenBible_Cross-References.tsv").write_text("\n".join(keep) + "\n", encoding="utf-8")
 
 
 def people(texts: Path) -> None:

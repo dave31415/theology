@@ -1,0 +1,15 @@
+$ st xref John 3:16
+exit status: 0
+Cross-references for John 3:16, by readers' votes (from OpenBible.info):
+- **Romans 5:8** (1003 votes): (not in this Bible)
+- **1 John 4:9–10** (713 votes): (not in this Bible)
+- **Romans 8:32** (519 votes): He that spared not his own Son, but delivered him up for us all, how shall he not with him also freely give us all things?
+- **John 11:25–26** (472 votes): (not in this Bible)
+- **John 6:40** (411 votes): (not in this Bible)
+- **John 3:36** (387 votes): He that believeth on the Son hath everlasting life: and he that believeth not the Son shall not see life; but the wrath of God abideth on him.
+- **1 John 4:19** (358 votes): (not in this Bible)
+- **John 10:28** (327 votes): (not in this Bible)
+- **1 Timothy 1:15–16** (294 votes): (not in this Bible)
+- **Romans 5:10** (269 votes): (not in this Bible)
+
+[17 more; use -k to show more]

@@ -368,3 +368,24 @@ def counts(db: sqlite3.Connection, node_ids: list[str]) -> dict[str, int]:
         sql = f"SELECT node_id, refs FROM citation_counts WHERE node_id IN ({','.join('?' * len(part))})"
         out.update({nid: n for nid, n in db.execute(sql, part)})
     return out
+
+
+def proof_footnotes(db: sqlite3.Connection, refs: list[Ref], tag: str = "westminster") -> list[dict]:
+    """The proof-text footnotes of the standards tagged `tag` (the Westminster Standards) that
+    give a verse of `refs`, each with every passage it gives: {node_id, marker, spans: [(book_ord,
+    start, stop)]}. A 1647 text's footnote is left out where the PCA text's is there too. For
+    marking two passages the divines cited together (st.index.crossrefs)."""
+    found: dict[tuple[str, str], list[tuple[int, int, int]]] = {}
+    for r in refs:
+        o, lo, hi = _bounds(r)
+        sql = ("SELECT c.node_id, c.marker, MIN(c.pos) AS pos FROM citations c "
+               "JOIN works w ON w.id = c.work_id JOIN nodes n ON n.id = c.node_id "
+               "WHERE c.kind = 'proof' AND c.book_ord = ? AND c.start <= ? AND c.stop >= ? "
+               "AND (',' || w.tags || ',') LIKE ? GROUP BY c.node_id, c.marker ORDER BY c.work_id, n.seq, pos")
+        for nid, marker, _ in db.execute(sql, (o, hi, lo, f"%,{tag},%")):
+            found.setdefault((nid, marker), [])
+    for (nid, marker), spans in found.items():
+        sql = "SELECT book_ord, start, stop FROM citations WHERE kind = 'proof' AND node_id = ? AND marker = ?"
+        spans += [tuple(x) for x in db.execute(sql, (nid, marker))]
+    return [{"node_id": nid, "marker": marker, "spans": spans} for (nid, marker), spans in found.items()
+            if not (_pca(nid) and (_pca(nid), marker) in found)]

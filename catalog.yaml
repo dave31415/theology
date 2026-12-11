@@ -4386,3 +4386,17 @@ support_files:
   url: https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/LICENSE
   sha256: 7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297
   note: CC BY-SA 4.0 licence of the Theographic Bible Metadata
+# Cross-references (st.index.crossrefs): OpenBible.info's cross-reference data, CC BY 4.0 (credit
+# "OpenBible.info" wherever they are shown). Mostly the Treasury of Scripture Knowledge, each link
+# with readers' votes; the file is regenerated as votes come in, so a fresh download differs from
+# this checksum (st fetch warns; the data's header line gives its date). Corrections and additions
+# are in data/crossrefs.yaml.
+- path: crossrefs/OpenBible_Cross-References.tsv
+  url: https://a.openbible.info/data/cross-references.zip
+  zip_member: cross_references.txt
+  sha256: c197915cdf9bed531d84ea602fce46ff7c1ac7cb01155b0ec701d26fb15636dc
+  note: About 345,000 links from a verse to a verse or passage, with readers' votes (OpenBible.info, CC BY 4.0; data of 2026-12-07)
+- path: crossrefs/OpenBible_LICENSE.txt
+  url: https://creativecommons.org/licenses/by/4.0/legalcode.txt
+  sha256: 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411
+  note: CC BY 4.0, the licence OpenBible.info's cross-references page gives for its data

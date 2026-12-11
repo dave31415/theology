@@ -1,0 +1,6 @@
+# The fixture's corrections to the cross-references (data/crossrefs.yaml's form), for the tests.
+drop:
+- [John 3:16, John 3:15]       # and John 3:15 -> John 3:16, the other way round
+add:
+- {from: Mal 4:2, to: Matt 1:21, votes: 25}
+- {from: Rom 8:28, to: Rom 9:11}
