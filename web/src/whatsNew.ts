@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-11",
     items: [
+      "Shared pages and exported documents now list a timeline's events with their dates, instead of showing its code.",
       "Search your past conversations: the box at the top of Past conversations finds any question or answer by its words, and opens the conversation at that place. Filters let you search only your questions, or only between two dates.",
       "Export an answer or a whole conversation: under any answer, Export saves it as a document, with its sources listed, or as a PDF ready to print, maps and family trees included.",
       "Search the library yourself: the box at the top of Sources finds passages in every book by meaning or by exact words (put a phrase in quotes), and opens them at the place. Narrow it to a shelf or an author, or choose Bible to search the verses of your Bible. A work's contents have their own box, to search within that book. Searching doesn't use up any of your questions.",

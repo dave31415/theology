@@ -119,11 +119,12 @@ def _settings_line(settings: list | None) -> str:
 
 def document(turns: list[dict], *, title: str, settings: list | None, read: dict[str, str],
              cite: Callable[[str], str] | None, whole: bool, pictures: bool, site: str = "",
-             extended: str | None = None) -> str:
+             extended: str | None = None, db: sqlite3.Connection | None = None) -> str:
     """The export as Markdown. turns: public.thread()'s (all of them if `whole`, else the one);
     extended: the question whose Go deeper version is shown. settings: those the last answer was
     given with ([[name, value], ...]). read: node ID -> its source line, for the passages read.
-    pictures: keep map and family blocks (the print page draws them), else a line of text each."""
+    pictures: keep map, family and timeline blocks (the print page draws them), else a line of text
+    each (db, the index: a timeline's events listed with their dates)."""
     host = re.sub(r"^https?://", "", site).rstrip("/")
     when = public.long_date(turns[-1]["time"]) if turns[-1].get("time") else ""
     about = ", ".join(x for x in (f"({host})" if host else "", when) if x)
@@ -140,7 +141,7 @@ def document(turns: list[dict], *, title: str, settings: list | None, read: dict
         texts.append(answer)
         body, cited = take_sources(plain_links(answer, cite))
         if not pictures:
-            body = re.sub(r"\n{3,}", "\n\n", public.pictures_as_text(body))
+            body = re.sub(r"\n{3,}", "\n\n", public.pictures_as_text(body, db))
         if whole:
             out += _question_heading(t["question"], "##")
         out += [demote(body, 3 if whole else 2).strip(), ""]
@@ -196,5 +197,5 @@ def export(turns: list[dict], question: str | None, *, conversation_title: str |
     read = source_lines(db, [n for t in chosen for n in t["read"]])
     cite = (lambda nid: Q.cite(db, nid)) if db else None
     text = document(chosen, title=title, settings=used, read=read, cite=cite, whole=whole, pictures=pictures,
-                    site=site, extended=turns[i]["question"] if extended else None)
+                    site=site, extended=turns[i]["question"] if extended else None, db=db)
     return filename(title, today), text

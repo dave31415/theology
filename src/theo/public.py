@@ -26,7 +26,9 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
+from st.bible import parse as parse_refs
 from st.conversation import parse
+from st.index import events as E
 
 from theo.store import AppDb
 
@@ -249,8 +251,37 @@ def _family_as_text(m: re.Match) -> str:
     return f"*Family tree: {title}. Shown as a family tree in Theo.*\n"
 
 
-def pictures_as_text(markdown: str) -> str:
-    """The maps and family trees the app draws, each as a line saying what it shows."""
+_TIMELINE_BLOCK = re.compile(r"^```timeline[ \t]*\n(.*?)^```[ \t]*$", re.S | re.M)
+_TIMELINE_KEY = re.compile(r"^(title|events?|periods?|range|years|passage)\s*:\s*(.*)$", re.I)
+
+
+def _timeline_as_text(m: re.Match, db: sqlite3.Connection | None) -> str:
+    """A ```timeline block (web/src/timelineSpec.ts), which the app draws, as a line naming it and,
+    when the index is at hand, a list of its events with their dates."""
+    keys: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        k = _TIMELINE_KEY.match(line.strip())
+        if k:
+            keys[k.group(1).lower().rstrip("s")] = k.group(2).strip()
+    passage = keys.get("passage") or ("" if keys else m.group(1).strip())   # no keys: a passage
+    title = keys.get("title") or (f"Events in {passage}" if passage else "")
+    found: list[dict] = []
+    if db is not None and E.has_events(db):
+        if passage:
+            found = E.for_refs(db, parse_refs(passage)) if parse_refs(passage) else []
+        else:
+            found = E.by_ids(db, [x.strip() for x in keys.get("event", "").split(",") if x.strip()])[0]
+    head = f"*Timeline{': ' + title if title else ''}. Shown as a timeline in Theo.*\n"
+    if not found:
+        return head
+    dated = sorted((e for e in found if e["year"] is not None), key=lambda e: (e["year"], e["seq"]))   # as drawn
+    return head + "\n" + "".join(f"- {e['title']}, {E.date_text(e)}\n" for e in dated)
+
+
+def pictures_as_text(markdown: str, db: sqlite3.Connection | None = None) -> str:
+    """The maps, family trees and timelines the app draws, each as a line saying what it shows (a
+    timeline also lists its events and their dates, given the index, db)."""
+    markdown = _TIMELINE_BLOCK.sub(lambda m: _timeline_as_text(m, db), markdown)
     return _FAMILY_BLOCK.sub(_family_as_text, _MAP_BLOCK.sub(_map_as_text, markdown))
 
 
@@ -262,8 +293,8 @@ def has_family(markdown: str) -> bool:
     return bool(_FAMILY_BLOCK.search(markdown))
 
 
-def _for_visitors(markdown: str) -> str:
-    return pictures_as_text(_plain_links(markdown))
+def _for_visitors(markdown: str, db: sqlite3.Connection | None = None) -> str:
+    return pictures_as_text(_plain_links(markdown), db)
 
 
 def _description(answer: str, n: int = 200) -> str:
@@ -277,9 +308,10 @@ def long_date(iso: str) -> str:
     return f"{d.day} {d:%B %Y}"
 
 
-def page(p: dict, site: str) -> str:
+def page(p: dict, site: str, db: sqlite3.Connection | None = None) -> str:
     """The public page for a snapshot: standalone HTML, styled to match Theo. A page whose
-    conversation was deleted says so, and nothing more."""
+    conversation was deleted says so, and nothing more. db: the index (as a visitor sees it), for
+    the events a timeline lists."""
     e = html.escape
     url = f"{site}/pub/{p['key']}" if site else f"/pub/{p['key']}"
     home = site or "/"
@@ -295,7 +327,7 @@ def page(p: dict, site: str) -> str:
         for i, t in enumerate(turns):
             if i:                                     # a follow-up: its question, then its answer
                 parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
-            parts.append(f'<div class="answer">\n{_md.render(_for_visitors(t["answer"]))}</div>')
+            parts.append(f'<div class="answer">\n{_md.render(_for_visitors(t["answer"], db))}</div>')
         body = "\n".join(parts)
         description, when = _description(turns[0]["answer"]), f"Answered by Theo on {long_date(p['created'])}."
     return f"""<!DOCTYPE html>

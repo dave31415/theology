@@ -110,10 +110,21 @@ def featured(app: AppDb = Depends(app_db)):
 
 
 @router.get("/pub/{key}", include_in_schema=False)
-def page(key: str, request: Request, app: AppDb = Depends(app_db)):
-    """The public page: no sign-in. Rendered from the snapshot, so it never changes."""
+def page(key: str, request: Request, app: AppDb = Depends(app_db),
+         index_db: IndexDb = Depends(app_index_db)):
+    """The public page: no sign-in. Rendered from the snapshot, so it never changes (but for the
+    events a timeline lists, read from the index as a visitor sees it, when it is there)."""
     p = public.get(app, key, count=True)
     if not p:
         return HTMLResponse(NOT_FOUND, status_code=404, headers={"X-Robots-Tag": "noindex"})
-    return HTMLResponse(public.page(p, _site(app, request)), status_code=410 if p.get("deleted") else 200,
+    try:
+        db = index_db.connect(frozenset(licence.hidden(False)))
+    except (NotReady, OSError):
+        db = None                                   # no index: a timeline is named, not listed
+    try:
+        text = public.page(p, _site(app, request), db)
+    finally:
+        if db is not None:
+            db.close()
+    return HTMLResponse(text, status_code=410 if p.get("deleted") else 200,
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})

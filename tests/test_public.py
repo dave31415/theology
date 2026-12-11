@@ -127,3 +127,16 @@ def test_a_map_in_an_answer_is_a_line_of_text_on_the_public_page():
     t = public._for_visitors(md)
     assert "```" not in t
     assert "*Map: The second journey (Antioch → Derbe; Red Sea). Shown as a map in Theo.*" in t
+
+
+def test_a_timeline_is_a_line_and_its_events_with_their_dates():
+    from tests.theo_app import index_db
+    md = ("The kingdom split.\n\n```timeline\ntitle: The kings\nevents: kingdom-divided, fall-of-samaria, "
+          "nonesuch\nrange: -1000..-700\n```\n")
+    t = public._for_visitors(md, index_db().connect())
+    assert "```" not in t and "events:" not in t
+    assert "*Timeline: The kings. Shown as a timeline in Theo.*" in t
+    assert "- The kingdom divided, 975 BC\n- Fall of Samaria, 721 BC\n" in t
+    assert public._for_visitors(md).count("Timeline: The kings") == 1          # no index: named only
+    t = public._for_visitors("```timeline\n1 Kings 12\n```\n", index_db().connect())   # a passage
+    assert "*Timeline: Events in 1 Kings 12." in t and "- The kingdom divided, 975 BC" in t
