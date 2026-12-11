@@ -5,7 +5,7 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
-    date: "2026-12-10",
+    date: "2026-12-11",
     items: [
       "Search your past conversations: the box at the top of Past conversations finds any question or answer by its words, and opens the conversation at that place. Filters let you search only your questions, or only between two dates.",
       "Export an answer or a whole conversation: under any answer, Export saves it as a document, with its sources listed, or as a PDF ready to print, maps and family trees included.",
@@ -14,6 +14,11 @@ export const whatsNew: WhatsNew[] = [
       "Anyone or anywhere in the Bible has a page: choose a name in an answer, a family tree, a map or the Bible reader's new \"People and places\" list to see who they were, their entries in the Bible dictionaries, their family, the places named alongside them (or the people named at a place), and every verse that names them. Pages are free and immediate; \"Ask Theo about…\" at the foot asks a full question.",
       "A glossary: technical words in answers (like \"infralapsarian\" or \"propitiation\") are underlined. Point at one, or tap it on a phone, to see its definition in the words of Berkhof, Hodge or the Bible dictionaries, and choose More for every definition the library has and related terms. The Glossary page, beside Sources in the menu, lists them all. You can turn the underlining off in Settings › Display.",
       "Books of the Bible now open with a short introduction in the reader: who wrote the book and when, its first readers, an outline you can jump around in, its themes and key passages, and how it points to Christ, drawn from the commentators' own introductions, with their names on each point. It opens the first time you reach a book; tap its heading to open or close it. The first ten books have one so far (Genesis, Exodus, Psalms, Isaiah, Daniel, Matthew, John, Romans, Hebrews and Revelation). You can also choose a book in the reader's book list and then \"or the introduction\" to read it beside the text.",
+    ],
+  },
+  {
+    date: "2026-12-10",
+    items: [
       "Family trees in answers: ask Theo for someone's family (\"Show me Abraham's family tree\") and the answer includes one you can explore. Choose anyone to see their parents, wives or husbands, children (grouped by their mother) and brothers and sisters, and keep going from there; Back retraces your steps. The ⓘ beside each person shows where Scripture says so, and notes where a link is disputed or inferred, such as Joseph's father in Matthew and Luke. In the larger family tree beside the conversation you can also search for anyone in the Bible.",
       "Maps can mark places with a star, square, triangle or diamond, with a key saying what each means. Ask, for example, \"Map Jesus' journeys, with a star wherever he performed a miracle.\"",
     ],
