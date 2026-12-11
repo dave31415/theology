@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-10",
     items: [
+      "Books of the Bible now open with a short introduction in the reader: who wrote the book and when, its first readers, an outline you can jump around in, its themes and key passages, and how it points to Christ, drawn from the commentators' own introductions, with their names on each point. It opens the first time you reach a book; tap its heading to open or close it. The first ten books have one so far (Genesis, Exodus, Psalms, Isaiah, Daniel, Matthew, John, Romans, Hebrews and Revelation). You can also choose a book in the reader's book list and then \"or the introduction\" to read it beside the text.",
       "Family trees in answers: ask Theo for someone's family (\"Show me Abraham's family tree\") and the answer includes one you can explore. Choose anyone to see their parents, wives or husbands, children (grouped by their mother) and brothers and sisters, and keep going from there; Back retraces your steps. The ⓘ beside each person shows where Scripture says so, and notes where a link is disputed or inferred, such as Joseph's father in Matthew and Luke. In the larger family tree beside the conversation you can also search for anyone in the Bible.",
       "Maps can mark places with a star, square, triangle or diamond, with a key saying what each means. Ask, for example, \"Map Jesus' journeys, with a star wherever he performed a miracle.\"",
     ],

@@ -192,3 +192,22 @@ describe("layout", () => {
     expect(panelColumn(480)).toContain("480px");
   });
 });
+
+describe("book introductions", () => {
+  it("leaves an introduction's reader links alone", () => {
+    const md = "- [1:18–3:20](#read:Romans%201%3A18%E2%80%933%3A20) · All under sin";
+    expect(linkScripture(md)).toBe(md);
+  });
+  it("reads read: and intro: links", async () => {
+    const { passageId } = await import("../components/Markdown");
+    expect(passageId("#read:Romans%201%3A18%E2%80%933%3A20")).toBe("read:Romans 1:18–3:20");
+    expect(passageId("#user-content-intro:Romans")).toBe("intro:Romans");
+    expect(passageId("#node:calvin_romans.x4")).toBe("calvin_romans.x4");
+  });
+  it("opens an introduction in the commentary section", async () => {
+    const { EMPTY_PANEL, openInPanel } = await import("../components/SidePanel");
+    const p = openInPanel(EMPTY_PANEL, "intro:Romans");
+    expect(p.commentary).toBe("intro:Romans");
+    expect(p.open.commentary).toBe(true);
+  });
+});

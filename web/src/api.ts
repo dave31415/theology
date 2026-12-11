@@ -426,6 +426,42 @@ export async function changeSummary(book: string, chapter: number, change: { hid
   await json(await post("/api/admin/summaries", { book, chapter, ...change }));
 }
 
+/** One source of a book's introduction: a commentator's introduction, a dictionary entry, or JFB's
+ *  sections of the book ("outline"), each a node to open. */
+export type IntroSource = {
+  id: string;
+  author: string;
+  name: string;
+  work: string;
+  heading: string;
+  kind: "intro" | "dictionary" | "outline";
+};
+export type BookIntroduction = {
+  book: string;
+  title: string;
+  text: string; // Markdown; its ranges are #read: links
+  sources: IntroSource[];
+  model: string;
+  created: string;
+};
+
+/** A book's introduction ("Romans", "1 Corinthians", "Psalm"), or null if none is written yet. */
+export async function getIntro(book: string): Promise<BookIntroduction | null> {
+  const r = await fetch(`/api/intro?book=${encodeURIComponent(book)}`);
+  if (r.status === 404) return null;
+  return json(r);
+}
+
+export type SavedIntro = BookIntroduction & { problems: string[]; hidden: boolean };
+
+export async function getAllIntros(): Promise<{ intros: SavedIntro[]; writing: string[]; missing: string[] }> {
+  return json(await fetch("/api/admin/intros"));
+}
+
+export async function changeIntro(book: string, change: { hidden?: boolean; again?: boolean }) {
+  await json(await post("/api/admin/intros", { book, ...change }));
+}
+
 /** How long an answer's stream may be silent before it counts as a dead connection: the server
  *  sends a blank line every 15 seconds while it works (theo.routes.chat.HEARTBEAT). */
 export const SILENT_MS = 45_000;

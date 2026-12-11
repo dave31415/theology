@@ -4,6 +4,7 @@ import { readable } from "../passage";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
 import { ExplainView, SummaryView } from "./SummaryView";
+import { IntroView } from "./BookIntro";
 import type { ChatPrefs } from "../settings";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
@@ -28,7 +29,8 @@ export const EMPTY_PANEL: PanelState = {
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
- *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
+ *  "explain:{…}" (a quick explanation of verses, also there), "intro:<book>" (a book's
+ *  introduction, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
  *  or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
@@ -40,7 +42,7 @@ export function openInPanel(p: PanelState, target: string): PanelState {
   });
   if (target.startsWith("bible:")) return { ...p, bible: target.slice(6), open: only("bible") };
   if (target.startsWith("commentary:")) return { ...p, commentary: target.slice(11), open: only("commentary") };
-  if (target.startsWith("summary:") || target.startsWith("explain:"))
+  if (target.startsWith("summary:") || target.startsWith("explain:") || target.startsWith("intro:"))
     return { ...p, commentary: target, open: only("commentary") };
   if (target.startsWith("map:")) return { ...p, map: target.slice(4), open: only("map") };
   if (target.startsWith("family:")) return { ...p, family: target.slice(7), open: only("family") };
@@ -132,6 +134,8 @@ export function SidePanel({
             onTitle={setTitle("commentary")}
             onAskDeep={onAskDeep}
           />
+        ) : state.commentary?.startsWith("intro:") ? (
+          <IntroView book={state.commentary.slice(6)} onOpen={onOpen} onTitle={setTitle("commentary")} />
         ) : state.commentary?.startsWith("summary:") ? (
           <SummaryView reference={state.commentary.slice(8)} onOpen={onOpen} onTitle={setTitle("commentary")} />
         ) : (

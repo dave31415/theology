@@ -7,6 +7,7 @@ import { BIBLES, BibleContext, type Bible } from "../settings";
 import { useMe } from "./Auth";
 import { OnThisPassage, versesOf, type Chapter } from "./BibleView";
 import { explainTarget } from "./SummaryView";
+import { BookIntro } from "./BookIntro";
 import {
   BOOK_GROUPS,
   formatPicked,
@@ -346,6 +347,10 @@ export function BibleReader({
             return e;
           }}
           onClose={() => setPicker(false)}
+          onIntro={(book) => {
+            setPicker(false);
+            onOpen(`intro:${book}`);
+          }}
         />
       )}
       {note && (
@@ -384,7 +389,12 @@ export function BibleReader({
           const open = notes.has(ck);
           return (
             <article key={ck} className="reader-chapter">
-              {c.chapter === 1 && <div className="reader-book">{c.book}</div>}
+              {c.chapter === 1 && (
+                <>
+                  <div className="reader-book">{c.book === "Psalm" ? "Psalms" : c.book}</div>
+                  <BookIntro book={c.book} onOpen={onOpen} />
+                </>
+              )}
               <h2 className="reader-ch-title">
                 {c.book} {c.chapter}
                 <button
@@ -485,6 +495,7 @@ function Picker({
   initial,
   onGo,
   onClose,
+  onIntro,
 }: {
   outline: OutlineBook[];
   where: Where | null;
@@ -492,6 +503,7 @@ function Picker({
   initial: string; // the box filled in ("Not it?": what was typed before)
   onGo: (ref: string, meant?: Meant) => Promise<string | null>;
   onClose: () => void;
+  onIntro: (book: string) => void; // the book's introduction, in the side panel
 }) {
   const [looking, setLooking] = useState(false);
   const [book, setBook] = useState<OutlineBook | null>(null);
@@ -625,7 +637,12 @@ function Picker({
         ))}
       {book && ch === null && (
         <>
-          <div className="picker-group-label">Chapter</div>
+          <div className="picker-group-label">
+            Chapter{" "}
+            <button className="link-btn small" onClick={() => onIntro(book.name)}>
+              or the introduction
+            </button>
+          </div>
           {grid(
             book.verses.length,
             (i) => where?.book === book.name && where.ch === i,

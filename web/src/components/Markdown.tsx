@@ -18,9 +18,13 @@ function mapBlock(node: unknown, lang = "map"): string | null {
 }
 
 /** What a link opens in the side panel, if anything: a passage (`#node:ID` in live answers,
- *  `…data/books/<file>#ID` in saved conversations), or a Bible reference ("bible:Rom. 8:28"). */
+ *  `…data/books/<file>#ID` in saved conversations), or a Bible reference ("bible:Rom. 8:28"); or
+ *  elsewhere: the Bible reader at a passage (`#read:Romans 1:18–3:20`, in a book's introduction)
+ *  or a book's introduction (`#intro:Romans`). */
 export function passageId(href: string | undefined): string | null {
   if (!href) return null;
+  const other = href.match(/#(?:user-content-)?(read|intro):(.+)$/);
+  if (other) return `${other[1]}:${decodeURIComponent(other[2])}`;
   const bible = href.match(/#(?:user-content-)?bible:(.+)$/);
   if (bible) return "bible:" + decodeURIComponent(bible[1]);
   const live = href.match(/#(?:user-content-)?node:(.+)$/);
@@ -67,7 +71,7 @@ export function Markdown({
               return (
                 <a
                   href={`#node:${id}`}
-                  className={id.startsWith("bible:") ? "passage-link bible-link" : "passage-link"}
+                  className={/^(bible|read):/.test(id) ? "passage-link bible-link" : "passage-link"}
                   onClick={(e) => {
                     e.preventDefault();
                     onPassage(id);
