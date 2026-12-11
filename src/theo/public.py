@@ -47,20 +47,35 @@ def transcript(claude_home: Path, session_id: str) -> Path | None:
 
 
 def thread(claude_home: Path, session_id: str) -> list[dict]:
-    """The chat's answered questions in order: [{question, answer, deeper (or None)}]."""
+    """The chat's answered questions in order: [{question, answer, deeper (or None), read (the
+    passages both read, as node IDs), time (when it was asked), turn (its place among the
+    transcript's turns, for conversation.settings_used)}]."""
     path = transcript(claude_home, session_id)
     if not path:
         return []
     out: list[dict] = []
-    for t in parse(path)[1]:
+    for n, t in enumerate(parse(path)[1]):
         answer = "\n\n".join(t["answer"]).strip()
         if not answer:
             continue                                  # stopped, or failed
         if t["q"].startswith(DEEPER) and out:
             out[-1]["deeper"] = answer
+            out[-1]["read"] += [r for r in t["read"] if r not in out[-1]["read"]]
         else:
-            out.append({"question": t["q"].strip(), "answer": answer, "deeper": None})
+            out.append({"question": t["q"].strip(), "answer": answer, "deeper": None, "read": list(t["read"]),
+                        "time": t["time"], "turn": n})
     return out
+
+
+def find(turns: list[dict], question: str) -> int | None:
+    """Where the answer to `question` is in thread()'s turns: its latest asking."""
+    return next((i for i in range(len(turns) - 1, -1, -1) if turns[i]["question"] == question.strip()), None)
+
+
+def version(turn: dict, extended: bool = False) -> str:
+    """The answer as shown: Go deeper's version if `extended` and it has one, else the Regular
+    (a Terse summary is shown, but the Regular answer is what goes out)."""
+    return turn["deeper"] if extended and turn["deeper"] else turn["answer"]
 
 
 def choose(claude_home: Path, session_id: str, question: str, earlier: bool = True,
@@ -68,13 +83,11 @@ def choose(claude_home: Path, session_id: str, question: str, earlier: bool = Tr
     """The turns to publish for the answer to `question` (its latest asking): those before it too,
     unless not `earlier`; Go deeper's version of that answer if `extended`. None if not found."""
     turns = thread(claude_home, session_id)
-    i = next((i for i in range(len(turns) - 1, -1, -1) if turns[i]["question"] == question.strip()), None)
+    i = find(turns, question)
     if i is None:
         return None
-    last = turns[i]
     chosen = [{"question": t["question"], "answer": t["answer"]} for t in (turns[:i] if earlier else [])]
-    chosen.append({"question": last["question"],
-                   "answer": last["deeper"] if extended and last["deeper"] else last["answer"]})
+    chosen.append({"question": turns[i]["question"], "answer": version(turns[i], extended)})
     return chosen
 
 
@@ -236,8 +249,21 @@ def _family_as_text(m: re.Match) -> str:
     return f"*Family tree: {title}. Shown as a family tree in Theo.*\n"
 
 
+def pictures_as_text(markdown: str) -> str:
+    """The maps and family trees the app draws, each as a line saying what it shows."""
+    return _FAMILY_BLOCK.sub(_family_as_text, _MAP_BLOCK.sub(_map_as_text, markdown))
+
+
+def has_map(markdown: str) -> bool:
+    return bool(_MAP_BLOCK.search(markdown))
+
+
+def has_family(markdown: str) -> bool:
+    return bool(_FAMILY_BLOCK.search(markdown))
+
+
 def _for_visitors(markdown: str) -> str:
-    return _FAMILY_BLOCK.sub(_family_as_text, _MAP_BLOCK.sub(_map_as_text, _plain_links(markdown)))
+    return pictures_as_text(_plain_links(markdown))
 
 
 def _description(answer: str, n: int = 200) -> str:
@@ -246,7 +272,7 @@ def _description(answer: str, n: int = 200) -> str:
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
 
 
-def _date(iso: str) -> str:
+def long_date(iso: str) -> str:
     d = datetime.fromisoformat(iso)
     return f"{d.day} {d:%B %Y}"
 
@@ -261,7 +287,7 @@ def page(p: dict, site: str) -> str:
         q = "This conversation was deleted"
         body = ('<p>The person who asked these questions has deleted the conversation, so its answers '
                 'are no longer shown here.</p>')
-        description, when = "A conversation on Theo that has since been deleted.", f"Deleted on {_date(p['deleted'])}."
+        description, when = "A conversation on Theo that has since been deleted.", f"Deleted on {long_date(p['deleted'])}."
     else:
         q = p["question"]
         turns = turns_of(p)
@@ -271,7 +297,7 @@ def page(p: dict, site: str) -> str:
                 parts.append(f'<h2 class="q">{e(t["question"])}</h2>')
             parts.append(f'<div class="answer">\n{_md.render(_for_visitors(t["answer"]))}</div>')
         body = "\n".join(parts)
-        description, when = _description(turns[0]["answer"]), f"Answered by Theo on {_date(p['created'])}."
+        description, when = _description(turns[0]["answer"]), f"Answered by Theo on {long_date(p['created'])}."
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -247,6 +247,22 @@ Other?:
     (markdown-it, the model's HTML shown as text; links into the side panel become plain text),
     with no name, link-preview tags, and `noindex` (DESIGN.md backlog). Its maker or the owner can
     unpublish it; the admin page lists them with how often each was opened.
+  - **Export (2026-12-10):** "Export" beside "Create public link" under each answer
+    (`ExportMenu.tsx`, also in reopened conversations) offers the answer or the whole
+    conversation as Markdown (a download: `GET /api/export/<session>?question=&extended=&whole=`,
+    `routes/export.py`) or as a PDF. Like public links it is built on the server from the
+    transcript (`theo/chat/export.py`, sharing `public.thread`, `find`, `version` and the picture
+    lines), for the chat's own reader only, with the version shown (Go deeper's for Extended; the
+    Regular answer for Terse). The document: the question (or the conversation's title), a line
+    with the date and the fixed answer settings (what answers centre on, the Bible; nothing
+    personal), the answer with links into the app made plain (a passage keeps its short citation),
+    its Sources and the other passages read (numbered once at the end for a whole conversation),
+    and a footer with the Bible and the map and family-tree credits. In Markdown a map or family
+    tree is a line of text. The PDF is the print page `/export/<session>?…`, a page of the web app
+    (`PrintView.tsx`, chosen in `main.tsx`) so the maps and family trees are drawn by `MapView` and
+    `FamilyView`: it fetches the document with its blocks kept (`format=print`), shows it in the
+    light theme without the app around it, waits for the pictures to load, then opens the
+    browser's print dialog ("Save as PDF"); page numbers through CSS `@page`. No PDF library.
   - **Saved conversations look like live ones (2026-12-08):** opening one from Past
     conversations shows each question as the chat did (`theo/chat/saved.py`, `web/src/saved.ts`, the
     same `TurnView`): the answer with its Sources linked, the Terse / Regular / Extended tabs (Go

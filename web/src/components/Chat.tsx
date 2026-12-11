@@ -7,6 +7,7 @@ import { about, clock, upTo, useTypicalTimes } from "../typical";
 import type { Cached, ReadPassage, Timing } from "../api";
 import { AnswerView, SavedConversation } from "./AnswerView";
 import { PublicLink } from "./PublicLink";
+import { ExportMenu } from "./ExportMenu";
 import { Markdown } from "./Markdown";
 import { turnTarget, wordRanges } from "../conversationSearch";
 
@@ -161,7 +162,7 @@ function Waiting({ since, deeper }: { since: number; deeper: boolean }) {
   );
 }
 
-function TurnView({
+export function TurnView({
   turn,
   details,
   busy,
@@ -238,12 +239,20 @@ function TurnView({
                           conversation={turn.conversation ?? null} />
         )}
         {!turn.streaming && !turn.error && turn.text && turn.conversation && (
-          <PublicLink
-            conversation={turn.conversation}
-            question={turn.question}
-            extended={turn.view === "extended"}
-            terse={turn.view === "terse"}
-          />
+          <div className="answer-share">
+            <PublicLink
+              conversation={turn.conversation}
+              question={turn.question}
+              extended={turn.view === "extended"}
+              terse={turn.view === "terse"}
+            />
+            <ExportMenu
+              conversation={turn.conversation}
+              question={turn.question}
+              extended={turn.view === "extended"}
+              terse={turn.view === "terse"}
+            />
+          </div>
         )}
         {!turn.streaming && turn.read.length > 0 && (
           <details className="read">
