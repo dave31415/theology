@@ -1,5 +1,6 @@
-import type { ConversationSummary } from "../api";
+import type { ConversationHit, ConversationSummary } from "../api";
 import { signOut, useMe } from "./Auth";
+import { ConversationSearch } from "./ConversationSearch";
 
 export function Sidebar({
   open,
@@ -17,6 +18,7 @@ export function Sidebar({
   onOpenWhatsNew,
   onNewChat,
   onOpenConversation,
+  onOpenHit,
   onClose,
 }: {
   open: boolean;
@@ -35,6 +37,8 @@ export function Sidebar({
   onOpenWhatsNew: () => void;
   onNewChat: () => void;
   onOpenConversation: (name: string) => void;
+  /** A search result: the conversation, opened at the question that matched. */
+  onOpenHit: (hit: ConversationHit) => void;
   onClose: () => void;
 }) {
   const me = useMe();
@@ -83,21 +87,23 @@ export function Sidebar({
           Read the Bible
         </button>
         <h2 className="side-h">Past conversations</h2>
-        <ul className="history">
-          {conversations.length === 0 && <li className="muted small">None yet</li>}
-          {conversations.map((c) => (
-            <li key={c.name}>
-              <button
-                className={`history-item ${c.name === current ? "active" : ""}`}
-                onClick={() => onOpenConversation(c.name)}
-                title={c.title}
-              >
-                <span className="h-title">{c.title}</span>
-                <span className="h-date">{c.date}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ConversationSearch current={current} onOpen={onOpenHit}>
+          <ul className="history">
+            {conversations.length === 0 && <li className="muted small">None yet</li>}
+            {conversations.map((c) => (
+              <li key={c.name}>
+                <button
+                  className={`history-item ${c.name === current ? "active" : ""}`}
+                  onClick={() => onOpenConversation(c.name)}
+                  title={c.title}
+                >
+                  <span className="h-title">{c.title}</span>
+                  <span className="h-date">{c.date}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </ConversationSearch>
         <div className="settings">
           <button className="btn wide" onClick={onOpenSettings}>
             Settings

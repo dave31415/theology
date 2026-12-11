@@ -95,7 +95,7 @@ def test_theo_uses_only_the_library_s_public_names():
 SQL_HOMES = ("st/index/", "st/cite.py",
              "theo/store/", "theo/accounts/", "theo/feedback.py", "theo/public.py",
              "theo/llm/costs.py", "theo/llm/llmcache.py",
-             "theo/chat/usage.py", "theo/chat/summarize.py",
+             "theo/chat/usage.py", "theo/chat/summarize.py", "theo/chat/search.py",
              "theo/scripture/summaries.py", "theo/scripture/explain.py")
 
 

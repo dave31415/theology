@@ -553,6 +553,29 @@ export async function listConversations(): Promise<ConversationSummary[]> {
   return json(await fetch("/api/conversations"));
 }
 
+/** One question in the reader's saved conversations that matches a search (src/theo/chat/search.py):
+ *  turn is its place in the conversation; the snippet has \u0002 and \u0003 around each matched
+ *  word; marks are the words matched. */
+export type ConversationHit = {
+  name: string;
+  title: string;
+  date: string;
+  turn: number;
+  question: string;
+  snippet: string;
+  marks: string[];
+};
+
+export type ConversationFilters = { questionsOnly: boolean; from: string; to: string };
+
+export async function searchConversations(q: string, f: ConversationFilters, signal?: AbortSignal): Promise<ConversationHit[]> {
+  const p = new URLSearchParams({ q });
+  if (f.questionsOnly) p.set("questions_only", "true");
+  if (f.from) p.set("from", f.from);
+  if (f.to) p.set("to", f.to);
+  return json(await fetch(`/api/conversations/search?${p}`, { signal }));
+}
+
 /** Delete one of the reader's saved conversations, everywhere it is kept. Its public links stay,
  *  saying it was deleted. */
 export async function deleteConversation(name: string): Promise<void> {

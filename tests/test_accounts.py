@@ -407,7 +407,7 @@ def test_the_front_pages_sources_list_needs_no_sign_in_and_is_a_readers():
 
 def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     """theo.chat.forget: the file and its session entries, Claude Code's files, its owner record, the
-    answer log, the response cache; its public links stay but say it was deleted. The question
+    answer log, the response cache, the search over past conversations; its public links stay but say it was deleted. The question
     still counts against the reader's limit."""
     import json
 
@@ -443,6 +443,9 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     key = public.publish(app_db(), [{"question": "What is union with Christ?", "answer": "It is…"}], user.id, "s-union")
     public.set_featured(app_db(), key, True)
 
+    found = lambda c: [h["name"] for h in c.get("/api/conversations/search", params={"q": "union"}).json()]
+    state.conversations_searched.clear()
+    assert found(anna) == ["2026-12-08-union.md"] and found(ben) == []
     assert ben.delete("/api/conversations/2026-12-08-union.md").status_code == 404     # not his
     assert anna.delete("/api/conversations/.sessions.json").status_code == 404
     live = state.sessions.new(*dbs(), index_db(), "s-union", user=user)
@@ -468,4 +471,5 @@ def test_deleting_a_conversation_removes_it_everywhere(monkeypatch, tmp_path):
     assert page.status_code == 410 and "deleted the conversation" in page.text and "union" not in page.text.lower()
     assert public.featured(app_db()) == [] and not public.set_featured(app_db(), key, True)
     assert [c["name"] for c in anna.get("/api/conversations").json()] == ["2026-12-08-other.md"]
+    assert found(anna) == []                                                            # nor in the search
     assert anna.delete("/api/conversations/2026-12-08-union.md").status_code == 404    # already gone

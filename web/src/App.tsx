@@ -13,9 +13,10 @@ import {
   summarize,
   sendMessage,
   type AgentEvent,
+  type ConversationHit,
   type ConversationSummary,
 } from "./api";
-import { Chat, type Turn, type Version } from "./components/Chat";
+import { Chat, type ChatFocus, type Turn, type Version } from "./components/Chat";
 import { loadBooks } from "./scripture";
 import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
@@ -374,7 +375,10 @@ export default function App() {
     ask(text);
   };
 
-  const openConversation = async (name: string) => {
+  /** The question a search result opened a conversation at, and the words to highlight there. */
+  const [focus, setFocus] = useState<ChatFocus | null>(null);
+
+  const openConversation = async (name: string, at: { turn: number; marks: string[] } | null = null) => {
     if (busy) {
       if (!window.confirm("Theo is still answering. Stop the answer and open this conversation?")) return;
       stop();
@@ -391,6 +395,7 @@ export default function App() {
       setNotice(null);
       setReconnecting(false);
       setView({ kind: "saved", name: c.name, markdown: c.turns ? "" : c.markdown, session: resume });
+      setFocus(at ? { ...at, n: (focus?.n ?? 0) + 1 } : null);
     } catch (err) {
       setNotice(errorText(err));
     }
@@ -434,7 +439,8 @@ export default function App() {
             openPage({ kind: "admin" });
           }}
           onNewChat={newChat}
-          onOpenConversation={openConversation}
+          onOpenConversation={(name) => openConversation(name)}
+          onOpenHit={(hit: ConversationHit) => openConversation(hit.name, { turn: hit.turn, marks: hit.marks })}
           onClose={() => setSidebarOpen(false)}
         />
         <main className="main">
@@ -531,6 +537,7 @@ export default function App() {
               currentSession={busy || resumed.current.has(session.current ?? "") ? null : session.current}
               earlier={view.kind === "saved" && view.markdown ? view.markdown : undefined}
               continuing={view.kind === "saved"}
+              focus={view.kind === "saved" ? focus : null}
               savedSession={view.kind === "saved" ? view.session : null}
               canContinue={view.kind === "chat" || view.session !== null}
             />

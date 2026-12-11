@@ -5,7 +5,8 @@ and .settings.json; Claude Code's transcript and per-session files (claude/proje
 session-env/<id>, …), which "continue this conversation" resumes from; who it belonged to
 (app.db chats); the answer log's copy of its questions and what they read (usage.db); its
 answers in the response cache (theo.llm.llmcache, those tagged with the conversation); and the Terse
-versions kept of its answers (theo.chat.summarize). Its public links stay, so a shared link doesn't
+versions kept of its answers (theo.chat.summarize); its questions and answers in the search over
+past conversations (theo.chat.search). Its public links stay, so a shared link doesn't
 just break, but say the conversation was deleted and hold none of it (theo.public.mark_deleted).
 
 Kept, holding no words: the cost and timing logs (theo.llm.costs) and the questions counted against
@@ -21,7 +22,7 @@ from pathlib import Path
 
 from theo import accounts, public
 from theo.llm import llmcache
-from theo.chat import usage
+from theo.chat import search, usage
 from theo.chat import summarize as summarizer
 from theo.store import AppDb, CacheDb, UsageDb
 
@@ -59,6 +60,7 @@ def delete(app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, path: Path, sess
     if path.is_file():
         path.unlink()
         removed["file"] = 1
+    removed["search"] = search.forget(app_db, path.name)
     if session_id:
         _drop_key(sessions_file, session_id)
         _drop_key(settings_file, session_id)
