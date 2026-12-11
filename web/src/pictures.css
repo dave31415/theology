@@ -1,0 +1,7 @@
+/* A public page's picture frame (pictures.tsx): the picture alone, its height its own (the page
+   sizes the frame to it), so nothing in it may depend on the frame's height. */
+html, body.picture-frame, #picture { height: auto; }
+#picture { display: flow-root; }   /* its children's margins inside it, so measured with it */
+body.picture-frame { background: transparent; }
+.picture-frame .map-box { height: 380px; }
+.picture-frame .tl-found { max-height: 300px; }

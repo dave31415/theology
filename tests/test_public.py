@@ -140,3 +140,72 @@ def test_a_timeline_is_a_line_and_its_events_with_their_dates():
     assert public._for_visitors(md).count("Timeline: The kings") == 1          # no index: named only
     t = public._for_visitors("```timeline\n1 Kings 12\n```\n", index_db().connect())   # a passage
     assert "*Timeline: Events in 1 Kings 12." in t and "- The kingdom divided, 975 BC" in t
+
+
+PICTURES = """Paul went on.
+
+```map
+title: The journey
+route: antioch-1, lystra
+```
+
+Abraham's family:
+
+```family
+root: abraham_58
+```
+
+And the kings:
+
+```timeline
+events: kingdom-divided
+```
+"""
+
+
+def _picture_page(monkeypatch, tmp_path):
+    """A public page with a map, a family tree and a timeline, and the web client 'built'."""
+    from theo.routes import public as routes
+    monkeypatch.setattr(routes, "_assets", lambda: ("/assets/pictures.js", ["/assets/styles.css"]))
+    return public.publish(app_db(), [{"question": "Show me", "answer": PICTURES}], None, None)
+
+
+def test_a_public_page_draws_its_pictures_in_frames(monkeypatch, tmp_path):
+    key = _picture_page(monkeypatch, tmp_path)
+    c = TestClient(app)
+    t = c.get(f"/pub/{key}").text
+    for n, kind in enumerate(("map", "family", "timeline")):
+        assert f'<figure class="picture {kind}"><iframe src="/pub/{key}/picture/{n}"' in t
+    assert "<noscript><p><em>Map: The journey (Antioch → Lystra)" in t           # the text, without JavaScript
+    assert "THEOPICTURE" not in t and "```" not in t
+    f = c.get(f"/pub/{key}/picture/1").text
+    assert 'data-kind="family"' in f and 'src="/assets/pictures.js"' in f and 'href="/assets/styles.css"' in f
+    assert c.get(f"/pub/{key}/picture/3").status_code == 404
+
+
+def test_without_the_web_client_a_picture_is_its_text(monkeypatch, tmp_path):
+    from theo.routes import public as routes
+    monkeypatch.setattr(routes, "_assets", lambda: None)
+    key = public.publish(app_db(), [{"question": "Show me", "answer": PICTURES}], None, None)
+    t = TestClient(app).get(f"/pub/{key}").text
+    assert "<iframe" not in t and "<em>Map: The journey (Antioch → Lystra). Shown as a map in Theo.</em>" in t
+
+
+def test_a_picture_sees_only_what_its_page_shows(monkeypatch, tmp_path):
+    key = _picture_page(monkeypatch, tmp_path)
+    c = TestClient(app)                      # signed out: no other part of the library answers
+    api = f"/api/public/{key}"
+    r = c.get(f"{api}/places", params={"ids": "antioch-1,lystra"}).json()
+    assert [p["id"] for p in r["places"]] == ["antioch-1", "lystra"]
+    assert c.get(f"{api}/places", params={"ids": "jerusalem"}).status_code == 403
+    assert c.get(f"{api}/places", params={"ref": "Acts 16"}).status_code == 403
+    assert c.get(f"{api}/place/lystra").json()["id"] == "lystra"
+    assert c.get(f"{api}/place/egypt").status_code == 403
+    assert c.get(f"{api}/person/abraham_58").json()["id"] == "abraham_58"
+    assert c.get(f"{api}/person/isaac_616").status_code == 200                # one step out
+    assert c.get(f"{api}/person/jacob_683").status_code == 403                # two
+    assert [e["id"] for e in c.get(f"{api}/events", params={"ids": "kingdom-divided"}).json()["events"]] == ["kingdom-divided"]
+    assert c.get(f"{api}/events", params={"ids": "exodus-from-egypt"}).status_code == 403
+    assert c.get(f"{api}/event/kingdom-divided").status_code == 200
+    assert c.get(f"{api}/place/shechem").status_code == 200                   # the event's place
+    assert c.get("/api/public/zzzzzzzz/places", params={"ids": "lystra"}).status_code == 404

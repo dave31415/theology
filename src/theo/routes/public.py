@@ -5,17 +5,24 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
+import html
+import json
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pydantic import BaseModel, Field
 
 from st import licence
 from st.index.database import IndexDb
+from theo.paths import WEB_DIST
 from st.errors import NotReady
-from theo import accounts, public
+from theo import accounts, pictures, public
 from theo.accounts import User
 from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user
 from theo.settings import Settings
 from theo.state import AppState
 from theo.routes.chat import _mine
+from theo.routes import library
 from theo.routes.library import library_data
 from theo.store import AppDb
 
@@ -122,9 +129,130 @@ def page(key: str, request: Request, app: AppDb = Depends(app_db),
     except (NotReady, OSError):
         db = None                                   # no index: a timeline is named, not listed
     try:
-        text = public.page(p, _site(app, request), db)
+        text = public.page(p, _site(app, request), db, draw=_assets() is not None)
     finally:
         if db is not None:
             db.close()
     return HTMLResponse(text, status_code=410 if p.get("deleted") else 200,
                         headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})
+
+
+# ---- the pictures on a public page (theo.pictures): drawn in frames by web/src/pictures.tsx
+
+VISITOR = User(-1, "visitor", "Visitor", "visitor")      # sees what a signed-in friend sees
+
+
+def _assets() -> tuple[str, list[str]] | None:
+    """The built pictures script and its styles (web/dist/.vite/manifest.json); None if the web
+    client isn't built, and then a public page shows each picture as text."""
+    try:
+        manifest = json.loads((WEB_DIST / ".vite" / "manifest.json").read_text(encoding="utf-8"))
+        entry = manifest["src/pictures.tsx"]
+    except (OSError, KeyError, ValueError):
+        return None
+    css: list[str] = []
+    seen: set[str] = set()
+
+    def styles(name: str) -> None:                  # an entry's styles and those of what it imports
+        if name in seen or name not in manifest:
+            return
+        seen.add(name)
+        for i in manifest[name].get("imports", []):
+            styles(i)
+        css.extend("/" + c for c in manifest[name].get("css", []) if "/" + c not in css)
+    styles("src/pictures.tsx")
+    return "/" + entry["file"], css
+
+
+def _page_pictures(app: AppDb, key: str) -> list[tuple[str, str]]:
+    p = public.get(app, key)
+    if not p or p.get("deleted"):
+        raise HTTPException(404, "No such page.")
+    return pictures.blocks([t["answer"] for t in public.turns_of(p)])
+
+
+@contextmanager
+def _visitor_db(index_db: IndexDb) -> Iterator[sqlite3.Connection]:
+    try:
+        db = index_db.connect(frozenset(licence.hidden(False)))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.get("/pub/{key}/picture/{n}", include_in_schema=False)
+def picture(key: str, n: int, app: AppDb = Depends(app_db)):
+    """One picture of a public page, drawn by the app's own component, to show in a frame."""
+    found = _page_pictures(app, key)
+    assets = _assets()
+    if not 0 <= n < len(found) or not assets:
+        raise HTTPException(404, "No such picture.")
+    kind, text = found[n]
+    js, css = assets
+    e = html.escape
+    links = "".join(f'<link rel="stylesheet" href="{e(c)}">' for c in css)
+    return HTMLResponse(f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">{links}
+<script type="module" src="{e(js)}"></script></head>
+<body class="picture-frame"><div id="picture" data-key="{e(key)}" data-kind="{e(kind)}" data-source="{e(text)}"></div></body></html>
+""", headers={"X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=300"})
+
+
+def _refuse() -> HTTPException:
+    return HTTPException(403, "Not shown on this page.")
+
+
+@router.get("/api/public/{key}/places")
+def picture_places(key: str, ref: str = "", ids: str = "", app: AppDb = Depends(app_db),
+                   index_db: IndexDb = Depends(app_index_db)):
+    """A public page's map: only the places its maps name, and the passages they name."""
+    with _visitor_db(index_db) as db:
+        ok = pictures.allowed(db, _page_pictures(app, key))
+    if any(i.lower() not in ok.places for i in pictures.ids(ids)) or (ref.strip() and ref.strip() not in ok.place_passages):
+        raise _refuse()
+    return library.places_in(ref=ref, ids=ids, index_db=index_db)
+
+
+@router.get("/api/public/{key}/place/{place_id}")
+def picture_place(key: str, place_id: str, app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
+    with _visitor_db(index_db) as db:
+        ok = pictures.allowed(db, _page_pictures(app, key))
+    if place_id.lower() not in ok.places:
+        raise _refuse()
+    return library.place(place_id, VISITOR, index_db)
+
+
+@router.get("/api/public/{key}/person/{want}")
+def picture_person(key: str, want: str, app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
+    """A public page's family tree: the person it is about and their relatives, one step out."""
+    with _visitor_db(index_db) as db:
+        ok = pictures.allowed(db, _page_pictures(app, key))
+    if want.lower() not in ok.people:
+        raise _refuse()
+    return library.person(want, index_db)
+
+
+@router.get("/api/public/{key}/events")
+def picture_events(key: str, ids: str = "", periods: str = "", ref: str = "", app: AppDb = Depends(app_db),
+                   index_db: IndexDb = Depends(app_index_db)):
+    """A public page's timeline: the events and periods its timelines name, and their passages
+    (no search, no years: those would look up anything)."""
+    with _visitor_db(index_db) as db:
+        ok = pictures.allowed(db, _page_pictures(app, key))
+    if (any(i.lower() not in ok.events for i in pictures.ids(ids) + pictures.ids(periods))
+            or (ref.strip() and ref.strip() not in ok.event_passages)):
+        raise _refuse()
+    return library.events_for(ids=ids, periods=periods, ref=ref, q="", kind="", from_=None, to=None, index_db=index_db)
+
+
+@router.get("/api/public/{key}/event/{event_id}")
+def picture_event(key: str, event_id: str, app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
+    with _visitor_db(index_db) as db:
+        ok = pictures.allowed(db, _page_pictures(app, key))
+    if event_id.lower() not in ok.events:
+        raise _refuse()
+    return library.event(event_id, VISITOR, index_db)
