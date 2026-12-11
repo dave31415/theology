@@ -212,6 +212,15 @@ Other?:
       each with the clause its footnote supports; more than 8 shows the Westminster ones and "and
       N more". Choosing one opens the section with that clause marked (`<node>#fn=<marker>`,
       `proofs.ts`).
+    - **Cross-references (2026-12-10):** for verses (not a whole chapter), "On this passage" ends
+      with their cross-references (`CrossRefs.tsx`, `crossrefs.ts`, `/api/crossrefs`, which
+      quotes each in the reader's Bible in the same request): the first up to ten links with at
+      least 5 votes (never fewer than three), Show more for the rest, each with ▸ to open it
+      (`bible:<ref>`), its words cut to about 140 characters (tap or hover for the whole), and
+      "also proof texts together in WCF 8.2" where a Westminster footnote gives both. Several
+      verses are merged on the server (votes added up, links within them left out). In Read the
+      Bible, Cross-references beside the chosen verses opens them in the Commentary section
+      (`xrefs:<ref>`). Credit: "Cross-references from OpenBible.info".
     - **Proof texts in the confession reader (2026-12-10):** in a standard opened in the Passage
       section, each footnote marker is a button (`ProofTexts.tsx`, Markdown's `footnotes`) that
       opens its proof texts under the paragraph, quoted in the reader's Bible with "Open in the

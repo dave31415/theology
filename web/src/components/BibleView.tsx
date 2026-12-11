@@ -1,9 +1,11 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
 // across books, and what the library has on the passage (the standards that use it as a proof text,
-// commentaries and sermons).
+// commentaries and sermons, and for verses their cross-references).
 import { useContext, useEffect, useRef, useState } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { proofTarget } from "../proofs";
+import { hasVerses } from "../crossrefs";
+import { CrossRefs } from "./CrossRefs";
 
 export type Chapter = {
   ref: string;
@@ -64,8 +66,9 @@ export function InTheStandards({ passage, onOpen }: { passage: string; onOpen: (
   );
 }
 
-/** What the library has on the shown passage (the highlighted verses, or else the chapter). */
-export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+/** What the library has on the shown passage (the highlighted verses, or else the chapter), and
+ *  for verses, their cross-references (quoted in `version`, else the reader's Bible). */
+export function OnThisPassage({ passage, version, onOpen }: { passage: string; version?: string; onOpen: (t: string) => void }) {
   const [items, setItems] = useState<OnPassage[] | null>(null);
   const [all, setAll] = useState(false);
   useEffect(() => {
@@ -118,6 +121,7 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
           )}
         </>
       )}
+      {hasVerses(passage) && <CrossRefs passage={passage} version={version} onOpen={onOpen} />}
     </div>
   );
 }
@@ -271,6 +275,7 @@ export function BibleView({
                 ? `${data.book} ${data.chapter}:${data.highlight[0]}${data.highlight.length > 1 ? `–${data.highlight[data.highlight.length - 1]}` : ""}`
                 : `${data.book} ${data.chapter}`
             }
+            version={version}
             onOpen={onOpen}
           />
           <div className="verses">

@@ -450,6 +450,9 @@ export function BibleReader({
           <div className="reader-ask-head">
             <strong>{selRef}</strong>
             <span className="reader-ask-tools">
+              <button type="button" className="link-btn small" onClick={() => onOpen(`xrefs:${selRef}`)}>
+                Cross-references
+              </button>
               <button type="button" className="link-btn small" onClick={copy}>
                 {copied ? "Copied" : "Copy"}
               </button>

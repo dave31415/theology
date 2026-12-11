@@ -899,3 +899,13 @@ body.resizing { cursor: col-resize; user-select: none; }
 .harmony-overview { width: 100%; border-collapse: collapse; font: 0.8125rem var(--sans); }
 .harmony-overview th, .harmony-overview td { text-align: left; padding: 2px 6px 2px 0; }
 .harmony-overview .harmony-chapter { padding-top: 10px; font-weight: 600; border-bottom: 1px solid var(--border); }
+
+/* Cross-references of the chosen verses, under On this passage (CrossRefs.tsx) */
+.on-passage ul.xrefs li { margin: 5px 0; }
+.xref-ref { white-space: nowrap; }
+.xref-text { font-family: var(--serif); }
+.xref-text[role="button"] { cursor: pointer; }
+.xref-text[role="button"]:hover { color: var(--text); text-decoration: underline dotted var(--muted); }
+.xref-text .vnum { font-size: 0.65em; color: var(--muted); }
+.xref-proof em { color: var(--muted); }
+.xref-credit { margin: 4px 0 0; }
