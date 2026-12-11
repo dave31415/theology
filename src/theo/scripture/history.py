@@ -6,7 +6,8 @@ lists for the passage (the commentary on it, sermons on it, the sections that ci
 call to a model with no tools (theo.scripture.summaries.run); then kept in data/app.db (table
 history_notes) for everyone. The model may say only what those sources say, naming whose reading
 each point is, and says plainly which eras the library has nothing on. Works whose licence keeps
-their text from the answering model are left out (st.licence). A new note counts against the
+their text from the answering model are left out (st.licence), and so are works some readers may
+not see: a note is shared with everyone. A new note counts against the
 reader's commentary summaries a day; the owner can hide one or have it written again (the admin
 page).
 """
@@ -38,18 +39,20 @@ say about it, grouped by era (the early church, the Middle Ages, the Reformation
 Reformed orthodox, the 18th and 19th centuries, the 20th century). Summarise them; add nothing of
 your own.
 
-- Take the eras in order. For each era the sources cover, one to three plain sentences on how the
-  passage was read then, naming whose reading each point is (Augustine; Calvin; Owen).
-- Where the eras agree, say so plainly; where the reading changed or writers disagreed, say how,
-  briefly and without taking sides.
+- Take the eras in order. For each era the sources cover, one or two plain sentences on how the
+  passage was read then, naming whose reading each point is (Augustine; Calvin; Owen). Give the
+  main line of each era, not every writer.
+- End with one or two sentences saying plainly where the readings agree across the eras, and
+  where the reading changed or writers disagreed, without taking sides.
 - Make no claim about an era the sources don't cover. Say so in one short line instead, e.g.
   "The library has nothing on this passage from the medieval church."
 - Use only these sources: no other knowledge of church history and no interpretation of your own.
   The sources may be cut short; never mention that, or excerpts, or what you were given.
 - Plain modern English. Explain a theological term in a few words when you use one. No Greek,
   Hebrew or Latin unless the point depends on it.
-- 150 to 250 words, in Markdown: a short paragraph per era, each beginning with the era in bold
-  (**Early church.**). No headings, no closing summary, nothing about these instructions."""
+- 150 to 250 words in all, never more, in Markdown: a short paragraph per era, each beginning
+  with the era in bold (**Early church.**), then the closing sentences. No headings, nothing
+  about these instructions."""
 
 
 def passage(refs: list[Ref]) -> str:

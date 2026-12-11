@@ -264,6 +264,15 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .on-passage ul { list-style: none; margin: 2px 0; padding: 0; }
 .on-passage li { margin: 2px 0; }
 .link-btn.small { font-size: 0.8125rem; }
+/* On this passage: Commentaries | Through the centuries (HistoryView) */
+.passage-tabs { margin: 8px 0 4px; }
+.history-about { margin: 4px 0 0; }
+.history-info { margin: 4px 0 6px; padding: 6px 8px; border-left: 3px solid var(--border); }
+.history-years { text-transform: none; letter-spacing: 0; }
+.history-era ul { margin-bottom: 4px; }
+.history-cite { margin: 4px 0 6px !important; }
+.history-excerpt { display: block; margin: 2px 0 0 10px; font: italic 0.8125rem/1.45 var(--serif); color: var(--text); }
+.history-excerpt strong { font-style: normal; font-weight: 600; }
 
 /* Passage panel */
 .panel {

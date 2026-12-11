@@ -7,6 +7,7 @@ export const whatsNew: WhatsNew[] = [
   {
     date: "2026-12-10",
     items: [
+      "In the Bible reader, the new Through the centuries tab shows how the early church, the medieval writers, the Reformers, the Puritans and later writers read the passage you're on: their commentaries, sermons, and the places their theology uses it, with the sentence that does. \"How has this been read over time?\" adds a short note drawn from them.",
       "Compare the confessions: open a section of the Westminster Confession and choose Compare to see it beside the original 1647 text, the Savoy Declaration and the 1689 Baptist Confession, word by word, with notes on what changed and why it matters. The catechisms can be compared with their 1647 text too.",
       "In the Bible reader, the commentary list now starts with the confessions and catechisms that use the verses you're reading as a proof text, showing the very words each one supports. Choose one to open it with those words marked.",
       "Reading the Westminster Confession or another confession or catechism, tap a footnote to see its proof texts, quoted in your Bible; Show all proof texts opens every one.",

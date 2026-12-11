@@ -212,6 +212,20 @@ Other?:
       each with the clause its footnote supports; more than 8 shows the Westminster ones and "and
       N more". Choosing one opens the section with that clause marked (`<node>#fn=<marker>`,
       `proofs.ts`).
+    - **Through the centuries (2026-12-10):** below In the standards, "On this passage" has two
+      tabs, Commentaries (the list above) and Through the centuries (`HistoryView.tsx`,
+      `history.ts`, `/api/history`, `st.index.history`); the tab chosen is remembered per browser.
+      It lists what the library has on the passage era by era (early church to 600, medieval,
+      Reformation, Puritan and Reformed orthodox to 1750, 18th–19th centuries, 20th), by each
+      work's date (catalog.yaml's `era` where the year misleads): the commentary on it, sermons on
+      it, then the sections that cite it (no proof texts), most focused first, five at first and
+      "N more", each with the sentence that cites it in quotation marks and the reference in bold.
+      ⓘ explains the grouping. "How has this been read over time?" streams a note into the
+      Commentary section (`history:<passage>`, `HistoryNoteView` in `SummaryView.tsx`) like the
+      AI summary: `theo/scripture/history.py` gathers the leading items of each era (30,000 words,
+      no era more than a third, works the model may not be sent left out), one call to
+      `config.NOTES_MODEL`, kept per passage in `app.db` (`history_notes`), cost kind `history`,
+      counted with the reader's summaries a day; the admin page lists them with Hide and Write again.
     - **Proof texts in the confession reader (2026-12-10):** in a standard opened in the Passage
       section, each footnote marker is a button (`ProofTexts.tsx`, Markdown's `footnotes`) that
       opens its proof texts under the paragraph, quoted in the reader's Bible with "Open in the

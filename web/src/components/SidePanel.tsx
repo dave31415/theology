@@ -3,7 +3,7 @@ import { getPassage, type Passage } from "../api";
 import { readable } from "../passage";
 import { BibleView } from "./BibleView";
 import { Markdown } from "./Markdown";
-import { ExplainView, SummaryView } from "./SummaryView";
+import { ExplainView, HistoryNoteView, SummaryView } from "./SummaryView";
 import { BibleContext, type ChatPrefs } from "../settings";
 import { labelKey, markUnmarked, parseTarget } from "../proofs";
 import { useProofs, type FootnoteView } from "./ProofTexts";
@@ -32,6 +32,7 @@ export const EMPTY_PANEL: PanelState = {
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
+ *  "history:<passage>" (the AI note on how it was read through the centuries, also there),
  *  "explain:{…}" (a quick explanation of verses, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
  *  "harmony:<node ID>[?with=…]" (a confession's section beside the others, in the passage
@@ -45,7 +46,7 @@ export function openInPanel(p: PanelState, target: string): PanelState {
   });
   if (target.startsWith("bible:")) return { ...p, bible: target.slice(6), open: only("bible") };
   if (target.startsWith("commentary:")) return { ...p, commentary: target.slice(11), open: only("commentary") };
-  if (target.startsWith("summary:") || target.startsWith("explain:"))
+  if (target.startsWith("summary:") || target.startsWith("explain:") || target.startsWith("history:"))
     return { ...p, commentary: target, open: only("commentary") };
   if (target.startsWith("map:")) return { ...p, map: target.slice(4), open: only("map") };
   if (target.startsWith("family:")) return { ...p, family: target.slice(7), open: only("family") };
@@ -145,6 +146,8 @@ export function SidePanel({
             onTitle={setTitle("commentary")}
             onAskDeep={onAskDeep}
           />
+        ) : state.commentary?.startsWith("history:") ? (
+          <HistoryNoteView reference={state.commentary.slice(8)} onOpen={onOpen} onTitle={setTitle("commentary")} />
         ) : state.commentary?.startsWith("summary:") ? (
           <SummaryView reference={state.commentary.slice(8)} onOpen={onOpen} onTitle={setTitle("commentary")} />
         ) : (

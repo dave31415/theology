@@ -1,9 +1,11 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
 // across books, and what the library has on the passage (the standards that use it as a proof text,
-// commentaries and sermons).
+// commentaries and sermons, and how it was read through the centuries).
 import { useContext, useEffect, useRef, useState } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { proofTarget } from "../proofs";
+import { loadPassageTab, savePassageTab, type PassageTab } from "../history";
+import { HistoryView } from "./HistoryView";
 
 export type Chapter = {
   ref: string;
@@ -64,14 +66,15 @@ export function InTheStandards({ passage, onOpen }: { passage: string; onOpen: (
   );
 }
 
-/** What the library has on the shown passage (the highlighted verses, or else the chapter). */
+/** What the library has on the shown passage (the highlighted verses, or else the chapter): the
+ *  standards that use it as a proof text, then two tabs, the commentaries and sermons on it, and
+ *  Through the centuries (HistoryView). The tab chosen is remembered. */
 export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
   const [items, setItems] = useState<OnPassage[] | null>(null);
-  const [all, setAll] = useState(false);
+  const [tab, setTab] = useState<PassageTab>(loadPassageTab);
   useEffect(() => {
     let live = true;
     setItems(null);
-    setAll(false);
     fetch(`/api/commentary?ref=${encodeURIComponent(passage)}`)
       .then((r) => (r.ok ? r.json() : []))
       .then((d: OnPassage[]) => live && setItems(d))
@@ -81,9 +84,44 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
     };
   }, [passage]);
   if (!items) return null;
-  const comm = items.filter((i) => i.kind === "commentary");
-  const serm = items.filter((i) => i.kind === "sermon");
-  const SHOW = 4;
+  const choose = (t: PassageTab) => {
+    setTab(t);
+    savePassageTab(t);
+  };
+  return (
+    <div className="on-passage">
+      <div className="on-passage-head">On {passage}</div>
+      <InTheStandards passage={passage} onOpen={onOpen} />
+      <div className="length-tabs passage-tabs" role="tablist" aria-label="What the library has on this passage">
+        {(
+          [
+            ["commentaries", "Commentaries"],
+            ["history", "Through the centuries"],
+          ] as const
+        ).map(([t, label]) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            className={`length-tab ${tab === t ? "active" : ""}`}
+            onClick={() => choose(t)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "history" ? (
+        <HistoryView passage={passage} onOpen={onOpen} />
+      ) : (
+        <Commentaries key={passage} items={items} passage={passage} onOpen={onOpen} />
+      )}
+    </div>
+  );
+}
+
+/** The commentary sections and sermons on the passage. */
+function Commentaries({ items, passage, onOpen }: { items: OnPassage[]; passage: string; onOpen: (t: string) => void }) {
+  const [all, setAll] = useState(false);
   const row = (i: OnPassage) => (
     <li key={i.id}>
       <button className="link-btn" onClick={() => onOpen(`commentary:${i.id}`)} title={i.cite}>
@@ -92,10 +130,11 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
       <span className="muted">on {i.span}</span>
     </li>
   );
+  const comm = items.filter((i) => i.kind === "commentary");
+  const serm = items.filter((i) => i.kind === "sermon");
+  const SHOW = 4;
   return (
-    <div className="on-passage">
-      <div className="on-passage-head">On {passage}</div>
-      <InTheStandards passage={passage} onOpen={onOpen} />
+    <>
       {items.length === 0 && <p className="muted small">No commentary or sermon in the library is on this passage yet.</p>}
       {comm.length > 0 && (
         <>
@@ -118,7 +157,7 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
           )}
         </>
       )}
-    </div>
+    </>
   );
 }
 

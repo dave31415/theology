@@ -1,10 +1,12 @@
 // AI writing from the commentaries in the library, in the side panel's commentary section:
 // - SummaryView: the summary of the commentaries on a chapter, written the first time anyone asks
 //   and then saved for everyone (theo.summaries);
+// - HistoryNoteView: how a passage was read through the centuries, from the writers Through the
+//   centuries lists (theo.scripture.history), likewise written once and saved;
 // - ExplainView: a quick explanation of verses chosen in the reader, or an answer to a question
 //   about them (theo.explain), with "Ask Theo in depth" for the full research answer.
 import { useEffect, useState } from "react";
-import { errorText, streamExplanation, streamSummary, type SummaryEvent, type SummarySource } from "../api";
+import { errorText, streamExplanation, streamHistoryNote, streamSummary, type SummaryEvent, type SummarySource } from "../api";
 import type { ChatPrefs } from "../settings";
 import { Markdown } from "./Markdown";
 
@@ -86,6 +88,36 @@ export function SummaryView({
         <p className="muted summary-writing">
           Reading the commentaries and writing a summary… This takes up to half a minute the first time; after that
           it's saved for everyone.
+        </p>
+      )}
+      {text && <Markdown text={text} onPassage={onOpen} />}
+      {error && <p className="error">{error}</p>}
+      <Sources sources={sources} onOpen={onOpen} />
+    </div>
+  );
+}
+
+export function HistoryNoteView({
+  reference,
+  onOpen,
+  onTitle,
+}: {
+  reference: string;
+  onOpen: (t: string) => void;
+  onTitle: (t: string) => void;
+}) {
+  useEffect(() => onTitle(`How ${reference} has been read over time`), [reference, onTitle]);
+  const { text, sources, error, done } = useStream((on) => streamHistoryNote(reference, on), reference);
+  return (
+    <div className="panel-body summary-view">
+      <p className="summary-label muted small">
+        A note written by AI from the writers in the library, era by era (Through the centuries in the Bible reader).
+        Check anything important in the sources themselves.
+      </p>
+      {!text && !done && (
+        <p className="muted summary-writing">
+          Reading what the library's writers say and writing a note… This takes up to half a minute the first time;
+          after that it's saved for everyone.
         </p>
       )}
       {text && <Markdown text={text} onPassage={onOpen} />}

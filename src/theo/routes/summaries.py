@@ -11,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from st.bible import parse
+from st import licence
 from st.index.database import IndexDb
 from st.errors import NotReady
 from theo import accounts
@@ -122,7 +123,9 @@ async def write_history_note(req: Ask, user: User = Depends(current_user), state
                 raise HTTPException(429, f"You've asked for {per_day} new summaries and notes today. Ones already "
                                          "written are still there to read; try a new one tomorrow.")
             try:
-                job = history.start(app, state.jobs, index_db.connect(hidden_for(user)), key, user.id or None)
+                # from what every reader may see: the note is shared with them all
+                job = history.start(app, state.jobs, index_db.connect(licence.hidden(owner=False)), key,
+                                    user.id or None)
             except NotReady as e:
                 raise HTTPException(503, str(e))
         events = summaries.follow(job)

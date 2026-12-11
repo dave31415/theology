@@ -27,7 +27,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
-from st import catalog
+from st import bible, catalog
 from st.bible import Ref
 from st.cite import cite
 from st.index import citations, passages
@@ -155,6 +155,22 @@ def _inside(node_id: str, ids: set[str]) -> bool:
     return any(".".join(parts[:i]) in ids for i in range(1, len(parts) + 1))
 
 
+_OPEN, _CLOSE = "\ue000", "\ue001"      # around the reference while the excerpt is cut
+
+
+def _excerpt(text: str, pos: int) -> dict:
+    """The sentence around the reference at `pos` (citations.excerpt), and where the reference is
+    in it: {excerpt, mark: [start, end] or None}."""
+    lo = max(0, pos - 80)
+    end = next((e + lo for s, e, _ in bible.find_refs(text[lo:pos + 80]) if s + lo == pos), None)
+    if end is None:
+        return {"excerpt": citations.excerpt(text, pos), "mark": None}
+    cut = citations.excerpt(text[:pos] + _OPEN + text[pos:end] + _CLOSE + text[end:], pos)
+    a, b = cut.find(_OPEN), cut.find(_CLOSE)
+    plain = cut.replace(_OPEN, "").replace(_CLOSE, "")
+    return {"excerpt": plain, "mark": [a, b - 1] if 0 <= a < b else None}
+
+
 def _on(db: sqlite3.Connection, refs: list[Ref]) -> tuple[dict[str, list[dict]], set[str]]:
     """The commentary and sermons on the passage, by era (the commentary first), and every node on
     it (in an era or not)."""
@@ -209,7 +225,8 @@ def through_the_centuries(db: sqlite3.Connection, refs: list[Ref], min_focus: fl
     Each item: kind ('on', 'sermon', 'cites'), node_id, work_id, author, name (whose reading it is,
     in a word or two: who()), work (title), year, cite.
     on and sermon: span (the passage it is on); sermon: title. cites: refs (the verses it cites),
-    excerpt (the sentence around the reference, the quoting one if any), pos (where that
+    excerpt (the sentence around the reference, the quoting one if any), mark ([start, end] of the
+    reference in the excerpt, or None where it is in a footnote), pos (where that
     reference is in the node's text), focus, quotes, hits and node_refs (its references to the
     passage, and in all)."""
     on, on_ids = _on(db, refs)
@@ -220,7 +237,7 @@ def through_the_centuries(db: sqlite3.Connection, refs: list[Ref], min_focus: fl
         items = on.get(e.id, []) + [{
             "kind": "cites", "node_id": c["node_id"], "work_id": c["work_id"], "author": c["author"] or "",
             "name": who(db, c["work_id"], c["node_id"], c["author"]), "work": c["work"], "year": c["year"], "cite": cite(db, c["node_id"]), "refs": c["refs"],
-            "excerpt": citations.excerpt(c["text"], at if at is not None else c["positions"][0]),
+            **_excerpt(c["text"], at if at is not None else c["positions"][0]),
             "pos": at if at is not None else c["positions"][0], "focus": f, "quotes": at is not None, "hits": c["hits"], "node_refs": c["node_refs"]}
             for f, at, c in ranked[:most]]
         if items or ranked:

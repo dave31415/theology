@@ -407,6 +407,30 @@ export async function streamExplanation(
   return streamEvents(`/api/explain`, { ref, question, prefs }, onEvent);
 }
 
+/** The note on how a passage was read through the centuries (theo.scripture.history): streamed
+ *  like a summary, and saved for everyone. */
+export async function streamHistoryNote(ref: string, onEvent: (e: SummaryEvent) => void): Promise<void> {
+  return streamEvents(`/api/history-note`, { ref }, onEvent);
+}
+
+export type SavedHistoryNote = {
+  ref: string;
+  text: string;
+  sources: SummarySource[];
+  model: string;
+  created: string;
+  hidden: boolean;
+  name: string | null;
+};
+
+export async function getAllHistoryNotes(): Promise<{ notes: SavedHistoryNote[] }> {
+  return json(await fetch("/api/admin/history-notes"));
+}
+
+export async function changeHistoryNote(ref: string, change: { hidden?: boolean; again?: boolean }) {
+  await json(await post("/api/admin/history-notes", { ref, ...change }));
+}
+
 export type SavedSummary = {
   book: string;
   chapter: number;

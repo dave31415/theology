@@ -2,11 +2,13 @@
 // password resets), the sign-up question, and the way to invitations and usage.
 import { useCallback, useEffect, useState } from "react";
 import {
+  changeHistoryNote,
   changePerson,
   changeSummary,
   errorText,
   getAdminSettings,
   getAllFeedback,
+  getAllHistoryNotes,
   getAllSummaries,
   getAnswerReport,
   getPublicPages,
@@ -21,6 +23,7 @@ import {
   type AdminSettings,
   type AnswerReport,
   type PublicPage,
+  type SavedHistoryNote,
   type SavedSummary,
   type AuthEvent,
   type Person,
@@ -202,6 +205,7 @@ export function AdminView({
       <FeedbackSection />
 
       <SummariesSection />
+      <HistoryNotesSection />
 
       <PublicSection onOpenAll={onOpenLinks} />
 
@@ -447,6 +451,70 @@ function SummariesSection() {
               {s.hidden ? "Show again" : "Hide"}
             </button>
             <button className="link-btn small" onClick={() => act(s, { again: true })}>
+              Write again
+            </button>
+          </div>
+        </div>
+      ))}
+      {items.length > rows.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          Show all {items.length}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** The AI notes on how a passage was read through the centuries: like the summaries above. */
+function HistoryNotesSection() {
+  const [items, setItems] = useState<SavedHistoryNote[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  const load = useCallback(() => {
+    getAllHistoryNotes()
+      .then((d) => setItems(d.notes))
+      .catch((e) => setError(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+  const act = async (n: SavedHistoryNote, change: { hidden?: boolean; again?: boolean }) => {
+    if (change.again && !window.confirm(`Delete the note on ${n.ref}? The next reader to ask will have a new one written.`))
+      return;
+    try {
+      await changeHistoryNote(n.ref, change);
+      load();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  if (!items) return error ? <p className="error">{error}</p> : null;
+  const rows = all ? items : items.slice(0, 10);
+  return (
+    <section className="admin-section">
+      <h2>Through the centuries notes</h2>
+      <p className="muted small">
+        AI notes on how a passage was read over time, written when a reader first asks under Through the centuries in
+        the Bible reader. Hide withdraws one; Write again deletes it, so the next reader to ask gets a new one.
+      </p>
+      {error && <p className="error">{error}</p>}
+      {items.length === 0 && <p className="muted small">None written yet.</p>}
+      {rows.map((n) => (
+        <div key={n.ref} className={`admin-card ${n.hidden ? "feedback-card done" : ""}`}>
+          <details>
+            <summary className="admin-card-head">
+              <strong>{n.ref}</strong>
+              {n.hidden && <span className="chip warn"> Hidden</span>}
+              <span className="muted small">
+                {" "}
+                · {n.name ?? "someone"} · {ago(n.created)} · from {[...new Set(n.sources.map((x) => x.name))].join(", ")}
+              </span>
+            </summary>
+            <div className="summary-preview">{n.text}</div>
+          </details>
+          <div className="admin-actions">
+            <button className="link-btn small" onClick={() => act(n, { hidden: !n.hidden })}>
+              {n.hidden ? "Show again" : "Hide"}
+            </button>
+            <button className="link-btn small" onClick={() => act(n, { again: true })}>
               Write again
             </button>
           </div>
