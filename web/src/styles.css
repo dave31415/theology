@@ -369,11 +369,11 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .prefs-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; max-height: 85dvh; overflow-y: auto; }
 .prefs h2 { font: 600 1.25rem var(--serif); margin: 0; }
 .prefs p { margin: 0; }
-.prefs fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.prefs legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
-.prefs .choice { display: flex; gap: 8px; align-items: baseline; font-size: 0.9375rem; cursor: pointer; }
+.prefs fieldset, .usage-report fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.prefs legend, .usage-report legend { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.prefs .choice, .usage-report .choice { display: flex; gap: 8px; align-items: baseline; font-size: 0.9375rem; cursor: pointer; }
 .prefs .shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; }
-.prefs .seg { display: flex; gap: 16px; flex-wrap: wrap; }
+.prefs .seg, .usage-report .seg { display: flex; gap: 16px; flex-wrap: wrap; }
 .prefs textarea {
   width: 100%; resize: vertical; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--bg); font-size: 0.9375rem;
@@ -671,9 +671,39 @@ body.resizing { cursor: col-resize; user-select: none; }
 .about-card { width: 100%; max-width: 640px; padding: 8px 4px 32px; }
 
 /* The owner's admin page */
+.turns > .admin { max-width: 1040px; }
 .admin-title { font: 600 1.5rem var(--serif); margin: 8px 0 16px; }
 .admin-section { margin: 0 0 28px; }
-.admin-section h2 { font: 600 1.125rem var(--serif); margin: 0 0 6px; }
+.admin-section h2 { font: 600 1.125rem var(--serif); margin: 0; }
+.admin-section-head { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.admin-section-actions { margin-left: auto; display: flex; gap: 8px; }
+.admin-help-btn { background: none; border: 0; padding: 0 2px; color: var(--muted); cursor: pointer; font-size: 0.9375rem; line-height: 1; }
+.admin-help-btn[aria-expanded="true"] { color: var(--accent); }
+.admin-help { margin: 0 0 8px; max-width: 46em; }
+/* Needs attention: quiet when there is nothing, plain to see when there is */
+.admin-attention { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 14px; margin: 0 0 18px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.admin-attention ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.admin-attention.on { border-color: var(--accent); border-left-width: 4px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.admin-attention.on strong { color: var(--accent); }
+.admin-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 0 0 18px; }
+.admin-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 14px; font: inherit; color: var(--muted); cursor: pointer; }
+.admin-tab:hover { color: inherit; }
+.admin-tab.on { color: inherit; font-weight: 600; border-bottom-color: var(--accent); }
+.admin-card.attention { border-left: 3px solid var(--accent); }
+.chip.new { margin-left: 4px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.admin-settings-group { display: flex; flex-direction: column; gap: 12px; }
+.admin-signup-answer { min-height: 1.6em; }
+.usage-report { display: flex; flex-direction: column; gap: 14px; }
+.usage-report p { margin: 0; }
+.admin-panel .usage-report { max-width: 720px; }
+@media (max-width: 720px) { .admin-table .wide-only { display: none; } }
+/* The owner's reminder, away from the admin page */
+.admin-reminder { position: fixed; right: 16px; top: 64px; z-index: 40; max-width: min(420px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--accent); border-left-width: 4px;
+  border-radius: 10px; background: var(--surface); box-shadow: 0 6px 24px rgb(0 0 0 / 18%); }
+.admin-reminder strong { color: var(--accent); }
+.admin-reminder-actions { display: flex; gap: 8px; }
 .admin-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 10px 0; background: var(--surface); }
 .admin-card-head { margin-bottom: 4px; }
 .admin-asked { margin: 6px 0 8px; padding-left: 18px; font-size: 0.875rem; }

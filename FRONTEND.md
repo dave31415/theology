@@ -240,8 +240,8 @@ Other?:
       About 11–12 cents a chapter (cost kind `notes`), one call: Claude Code's session title and
       prompt caching are turned off for it (`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`,
       `DISABLE_PROMPT_CACHING`), as for lookups and conversation titles. The admin page's
-      Settings limit new ones per reader a day; its Commentary summaries section lists them,
-      with Hide and Write again.
+      Settings limit new ones per reader a day. A bad one is hidden or forgotten from the
+      command line (`summaries.set_hidden`, `summaries.forget`), as a bug fix.
     - **Book introductions (2026-12-10):** a card at the start of each book in the reader
       (`BookIntro.tsx`), open on the first visit to the book and closed after that unless reopened
       (`reading.ts`, per browser and account): author and date, first readers and setting, an
@@ -256,8 +256,8 @@ Other?:
       sections of the book for the Structure, so the 66 are divided alike. Every range in
       Structure and Key passages is checked against the book; a failure is written again once,
       then kept flagged. Kept in `app.db` (`book_intros`, under `intros.VERSION`); about 6 cents
-      a book (cost kind `intro`). `GET /api/intro?book=`; the admin page's Book introductions
-      section has Hide and Write again.
+      a book (cost kind `intro`). `GET /api/intro?book=`; `theo intros list` shows them with any
+      flagged problems, and a bad one is written again with `theo intros write BOOK --again`.
     - **Ask Theo on chosen verses (2026-12-02)** gives a quick explanation in the side panel's
       Commentary section (`explain:{ref,question,n}`, `ExplainView` in `SummaryView.tsx`), not a
       full answer: `theo/scripture/explain.py` sends the verses and the commentary on exactly them
@@ -382,14 +382,28 @@ Other?:
     `THEO_CACHE`), what each chat's Claude Code process is given (`ST_HIDE`, `THEO_SETTINGS`,
     `ANTHROPIC_BASE_URL`), and two developer switches (`THEO_UPSTREAM`, `THEO_LLM_LOG`). Since
     2026-12-10 they are read in one place each (`st.settings`, `theo.settings`) and passed in.
-  - **Admin page** (`AdminView.tsx`, `src/theo/routes/admin.py`, the owner's only): people waiting
-    for approval (with their latest conversation titles), every account with its questions, cost
-    and last visit, approve, disable, a daily limit per person, a new password (shown once), the
-    sign-up question, a log of sign-ups and sign-in problems (refused sign-ups with the reason
-    and a wrong answer as typed, failed sign-ins, refused invitation codes, blocked addresses;
-    `auth_events`, kept 90 days, never a password), readers' feedback (messages and notes on
-    answers, each marked handled or not: `feedback.done`), and the way to invitations and Usage. The
-    sidebar's Admin button counts those waiting.
+  - **Admin page** (`web/src/components/admin/`, `src/theo/routes/admin.py`, the owner's only;
+    in tabs since 2026-12-11). **Needs attention** sits at the top of every tab
+    (`src/theo/attention.py`, `GET /api/admin/attention`): people waiting for approval, feedback
+    not marked handled, and answers that went wrong, sign-in problems and sign-ups since the owner
+    last looked (the last week at most; opening the tab that shows them marks them seen,
+    `POST /api/admin/seen`, and they stay marked New for that visit). Each links to its section.
+    The tabs (the last one open is remembered in the browser):
+    - **People:** those waiting (with their latest conversation titles); every account with its
+      questions, cost, searches and last visit, approve, disable, a daily limit per person, a new
+      password (shown once); Invite someone; the sign-up question (its answer hidden until Show);
+      sign-ups and sign-in problems (refused sign-ups with the reason and a wrong answer as typed,
+      failed sign-ins, refused invitation codes, blocked addresses; `auth_events`, kept 90 days,
+      never a password).
+    - **Activity:** readers' feedback (messages and notes on answers, each marked handled or not:
+      `feedback.done`), answers that went wrong, public links, and Usage and costs (`UsageReport`,
+      also the sidebar's Usage dialog).
+    - **Settings:** the limits for each reader, then Theo as a whole (answers at once, the site's
+      address).
+    `/api/me` carries the same counts for the owner (`attention`): the sidebar's Admin button shows
+    their total, and away from the admin page a reminder (`admin/Reminder.tsx`) says what is
+    waiting, with Open Admin and Later (Later keeps it away until something changes, in that
+    browser tab). Theo asks again every 5 minutes and when the tab comes back into view.
   - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.
   - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA

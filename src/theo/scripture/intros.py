@@ -11,7 +11,7 @@ TOTAL_WORDS, and JFB's division of the book into sections, which the Structure f
 everyone, are left out: an introduction is shared by every reader.
 
 Every verse range in Structure and Key passages must be a real passage of the book (check); one
-that fails is written again once, and kept with its problems for the admin page to flag. Kept in
+that fails is written again once, and kept with its problems (`theo intros list` shows them). Kept in
 data/app.db (table book_intros) under VERSION; the cost is logged as kind `intro`.
 """
 
@@ -318,7 +318,7 @@ def saved(app: AppDb, book: str, hidden_too: bool = False) -> dict | None:
 
 
 def all_saved(app: AppDb) -> list[dict]:
-    """Every introduction under this VERSION, in the Bible's order, for the admin page."""
+    """Every introduction under this VERSION, in the Bible's order (theo intros list)."""
     with app.connect() as db:
         sql = "SELECT * FROM book_intros WHERE version=?"
         rows = db.execute(sql, (VERSION,)).fetchall()

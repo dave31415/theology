@@ -6,8 +6,8 @@ to a model with no tools; then kept in data/app.db (table summaries) for everyon
 only summarise what those commentaries say, naming whose point each note is.
 
 Writing runs as a job of its own: a reader who closes the panel doesn't lose it (it is still
-saved), and two readers asking at once share one job. The owner can hide a summary or have it
-written again (the admin page).
+saved), and two readers asking at once share one job. A bad one can be hidden (set_hidden) or
+forgotten, so the next reader to ask gets a new one (forget).
 """
 
 from __future__ import annotations
@@ -247,15 +247,6 @@ async def follow(job: Job):
             yield {"type": "done", "error": job.error, "sources": job.sources}
             return
         await job.changed.wait()
-
-
-def all_saved(app: AppDb) -> list[dict]:
-    """Every summary, newest first, for the admin page."""
-    with app.connect() as db:
-        sql = ("SELECT s.*, u.name FROM summaries s LEFT JOIN users u ON u.id = s.user_id "
-               "ORDER BY s.created DESC")
-        rows = db.execute(sql).fetchall()
-    return [_record(r) | {"name": r["name"]} for r in rows]
 
 
 def set_hidden(app: AppDb, book: str, chapter: int, hidden: bool) -> bool:

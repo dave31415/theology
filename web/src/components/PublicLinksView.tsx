@@ -3,7 +3,7 @@
 // one of the front page's examples (what signed-out visitors see); Unpublish.
 import { useCallback, useEffect, useState } from "react";
 import { errorText, getPublicPages, publicTitle, setFeatured, unpublish, type PublicPage } from "../api";
-import { ago } from "./AdminView";
+import { ago } from "./admin/attention";
 
 export function PublicLinksView() {
   const [pages, setPages] = useState<PublicPage[] | null>(null);

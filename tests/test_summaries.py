@@ -63,16 +63,15 @@ def test_a_chapter_without_commentary():
     assert summaries.saved(app_db(), "Obadiah", 1) is None
 
 
-def test_the_owner_hides_it_or_has_it_written_again():
+def test_a_summary_hidden_or_forgotten():
     c = TestClient(app)                                                  # the local owner (no sign-in)
     c.post("/api/summary", json={"ref": "Romans 8"})
-    assert [s["chapter"] for s in c.get("/api/admin/summaries").json()["summaries"]] == [8]
-    assert c.post("/api/admin/summaries", json={"book": "Romans", "chapter": 8, "hidden": True}).status_code == 200
+    assert summaries.set_hidden(app_db(), "Romans", 8, True)
     assert c.get("/api/summary", params={"ref": "Romans 8"}).json()["status"] == "hidden"
     assert c.post("/api/summary", json={"ref": "Romans 8"}).status_code == 403
-    assert c.post("/api/admin/summaries", json={"book": "Romans", "chapter": 8, "again": True}).status_code == 200
+    assert summaries.forget(app_db(), "Romans", 8)                       # the next reader gets a new one
     assert c.get("/api/summary", params={"ref": "Romans 8"}).json()["status"] == "none"
-    assert c.post("/api/admin/summaries", json={"book": "Romans", "chapter": 9, "again": True}).status_code == 404
+    assert not summaries.forget(app_db(), "Romans", 9)
 
 
 def test_new_summaries_a_day(monkeypatch):
