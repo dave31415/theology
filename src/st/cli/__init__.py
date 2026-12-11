@@ -9,7 +9,7 @@ to `app`, in this order (the order `st --help` lists them):
   build       fetch, ingest, index, catalog
   library     topic, works, search, toc, read, find, near, sources, cite
   scripture   verse, commentary, bible-search, bibles
-  gazetteer   places, place, people, person
+  gazetteer   places, place, people, person, events, event
   service     log-improvement, server, save-conversation
 """
 

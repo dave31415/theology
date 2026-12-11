@@ -28,7 +28,10 @@ import yaml
 
 from st import catalog
 from st.bible import BOOKS, Ref, parse
-from st.index import schema, verselist
+from st.cite import cite
+from st.index import people, places, schema, verselist
+from st.index import query as Q
+from st.index.scripture import chapter_lengths
 from st.paths import ROOT
 
 TIMELINE = ROOT / "data" / "timeline.yaml"
@@ -90,8 +93,9 @@ def date_text(e: dict) -> str:
 
 
 def proposal_text(p: dict) -> str:
-    """'c. 1446 BC (early date, from 1 Kings 6:1 …)'."""
-    return f"{year_text(p['year'], bool(p.get('about')), 0 < p['year'] < 1000)} ({p['label']}: {p['basis']})"
+    """'c. 1446 BC — early date: 1 Kings 6:1 (…)'."""
+    when = year_text(p["year"], bool(p.get("about")), 0 < p["year"] < 1000)
+    return f"{when} — {p['label']}: {p['basis']}" if p.get("basis") else f"{when} — {p['label']}"
 
 
 # ---- data/timeline.yaml --------------------------------------------------------------------------
@@ -215,39 +219,43 @@ def _known(db: sqlite3.Connection, table: str, ids: list[str]) -> set[str]:
     return found
 
 
-def _hand_written(db: sqlite3.Connection, tl: dict, where: str) -> list[dict]:
-    """data/timeline.yaml's biblical and church events, checked: their people and places exist,
-    and so does each source node in a work the index holds (a work it doesn't hold, such as one
-    not fetched, is left out; a work the catalog doesn't know is an error)."""
+def _sources(db: sqlite3.Connection, e: dict, where: str) -> list[str]:
+    """An event's sources, checked: each in a work the catalog knows and, if the index holds the
+    work, a node that exists. A work the index doesn't hold (one not fetched) is left out."""
     works = catalog.entries()
+    out = []
+    for s in e.get("sources") or []:
+        wid = s.split(".")[0]
+        if wid not in works:
+            raise ValueError(f"{where}: {e['id']}: source {s!r}: no work {wid!r} in catalog.yaml")
+        if not _known(db, "works", [wid]):
+            continue
+        if not _known(db, "nodes", [s]):
+            raise ValueError(f"{where}: {e['id']}: no node {s!r} in the library")
+        out.append(s)
+    return out
+
+
+def _hand_written(db: sqlite3.Connection, tl: dict, where: str) -> list[dict]:
+    """data/timeline.yaml's biblical and church events, checked: their years, people, places and
+    sources (_sources)."""
     out = []
     for kind in ("bible", "church"):
         for e in tl[kind]:
             if not e.get("id") or not e.get("title") or "year" not in e:
                 raise ValueError(f"{where}: each {kind} event needs an id, a title and a year: {e}")
             _check_year(where, e)
-            people, places = list(e.get("people") or []), list(e.get("places") or [])
-            for table, ids in (("people", people), ("places", places)):
+            who, at = list(e.get("people") or []), list(e.get("places") or [])
+            for table, ids, what in (("people", who, "person"), ("places", at, "place")):
                 missing = set(ids) - _known(db, table, ids)
                 if missing:
-                    raise ValueError(f"{where}: {e['id']}: no {'person' if table == 'people' else 'place'} {sorted(missing)}")
-            sources = None
-            if kind == "church" or "sources" in e:
-                sources = []
-                for s in e.get("sources") or []:
-                    wid = s.split(".")[0]
-                    if wid not in works:
-                        raise ValueError(f"{where}: {e['id']}: source {s!r}: no work {wid!r} in catalog.yaml")
-                    if not _known(db, "works", [wid]):
-                        continue                                    # a work this index doesn't hold
-                    if not _known(db, "nodes", [s]):
-                        raise ValueError(f"{where}: {e['id']}: no node {s!r} in the library")
-                    sources.append(s)
+                    raise ValueError(f"{where}: {e['id']}: no {what} {sorted(missing)}")
             out.append({
                 "id": e["id"], "title": e["title"], "kind": kind, "year": e["year"], "end_year": e.get("end"),
                 "about": int(bool(e.get("about"))), "proposals": None, "weight": int(e.get("weight", UNSTATED)),
-                "sources": sources, "note": " ".join(str(e.get("note") or "").split()) or None,
-                "verses": _expand(db, e.get("verses") or []), "people": people, "places": places,
+                "sources": _sources(db, e, where) if kind == "church" or "sources" in e else None,
+                "note": " ".join(str(e.get("note") or "").split()) or None,
+                "verses": _expand(db, e.get("verses") or []), "people": who, "places": at,
             })
     return out
 
@@ -276,6 +284,41 @@ def _periods(tl: dict, by_id: dict[str, dict], where: str, have_theographic: boo
     return out
 
 
+def _correct(by_id: dict[str, dict], tl: dict, where: str, have_theographic: bool) -> None:
+    """Apply data/timeline.yaml's disputed dates to the events. Without Theographic's data (not
+    fetched) there is nothing of its to correct; with it, an ID that isn't an event is an error."""
+    if have_theographic:
+        for eid in tl["weights"]:
+            if eid not in by_id:
+                raise ValueError(f"{where}: weights: no event {eid!r}")
+    for eid, d in tl["disputed"].items():
+        if eid not in by_id:
+            if have_theographic:
+                raise ValueError(f"{where}: disputed: no event {eid!r}")
+            continue
+        e = by_id[eid]
+        e["proposals"] = _proposals(where, eid, d or {})
+        if (d or {}).get("note"):
+            note = " ".join(str(d["note"]).split())
+            e["note"] = f"{e['note']} {note}" if e["note"] else note
+
+
+def _insert(db: sqlite3.Connection, seq: int, r: dict) -> None:
+    years = [y for y in [r["year"], r["end_year"]] + [p["year"] for p in r["proposals"] or []] if y is not None]
+    insert_events = "INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    db.execute(insert_events, (
+        r["id"], r["title"], r["kind"], r["year"], r["end_year"], r["about"],
+        min(years) if years else None, max(years) if years else None,
+        json.dumps(r["proposals"]) if r["proposals"] else None, r["weight"], seq,
+        json.dumps(r["sources"]) if r["sources"] is not None else None, r["note"]))
+    insert_event_verses = "INSERT INTO event_verses VALUES (?,?,?,?)"
+    db.executemany(insert_event_verses, [(r["id"], *v) for v in r["verses"]])
+    insert_event_people = "INSERT INTO event_people VALUES (?,?)"
+    db.executemany(insert_event_people, [(r["id"], p) for p in r["people"]])
+    insert_event_places = "INSERT INTO event_places VALUES (?,?)"
+    db.executemany(insert_event_places, [(r["id"], p) for p in r["places"]])
+
+
 def build(db: sqlite3.Connection, folder: Path, geo: Path, timeline: Path = TIMELINE) -> int:
     """(Re)build the events tables from Theographic's events (texts/people/) and data/timeline.yaml.
     Run after the works, Bibles, places and people are in: the hand-written events are checked
@@ -291,46 +334,17 @@ def build(db: sqlite3.Connection, folder: Path, geo: Path, timeline: Path = TIME
     have_theographic = bool(rows)
     rows += _hand_written(db, tl, where)
     by_id: dict[str, dict] = {}
-    for r in rows:
+    for r in rows + _periods(tl, {r["id"]: r for r in rows}, where, have_theographic):
         if r["id"] in by_id:
-            raise ValueError(f"{where}: two events with the ID {r['id']!r}")
+            raise ValueError(f"{where}: two events or periods with the ID {r['id']!r}")
         by_id[r["id"]] = r
-    if have_theographic:                            # without Theographic's data, nothing to correct
-        for eid in tl["weights"]:
-            if eid not in by_id:
-                raise ValueError(f"{where}: weights: no event {eid!r}")
-    for eid, d in tl["disputed"].items():
-        if eid not in by_id:
-            if have_theographic:
-                raise ValueError(f"{where}: disputed: no event {eid!r}")
-            continue
-        props = _proposals(where, eid, d or {})
-        by_id[eid]["proposals"] = props
-        if d.get("note"):
-            note = " ".join(str(d["note"]).split())
-            by_id[eid]["note"] = f"{by_id[eid]['note']} {note}" if by_id[eid]["note"] else note
-    for p in _periods(tl, by_id, where, have_theographic):
-        if p["id"] in by_id:
-            raise ValueError(f"{where}: period {p['id']!r} has the ID of an event")
-        rows.append(p)
+    _correct(by_id, tl, where, have_theographic)
+    rows = list(by_id.values())
     # in date order; Theographic's own order (by its sortKey) within a year, as `rows` has it
     order = sorted(range(len(rows)), key=lambda i: (rows[i]["year"] if rows[i]["year"] is not None else math.inf,
                                                      rows[i]["kind"] != "period", i))
-    for seq, r in enumerate((rows[i] for i in order), 1):
-        years = [r["year"], r["end_year"] or r["year"]] + [p["year"] for p in r["proposals"] or []]
-        insert_events = "INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        db.execute(insert_events, (
-            r["id"], r["title"], r["kind"], r["year"], r["end_year"], r["about"],
-            min(y for y in years if y is not None) if r["year"] is not None else None,
-            max(y for y in years if y is not None) if r["year"] is not None else None,
-            json.dumps(r["proposals"]) if r["proposals"] else None, r["weight"], seq,
-            json.dumps(r["sources"]) if r["sources"] is not None else None, r["note"]))
-        insert_event_verses = "INSERT INTO event_verses VALUES (?,?,?,?)"
-        db.executemany(insert_event_verses, [(r["id"], *v) for v in r["verses"]])
-        insert_event_people = "INSERT INTO event_people VALUES (?,?)"
-        db.executemany(insert_event_people, [(r["id"], p) for p in r["people"]])
-        insert_event_places = "INSERT INTO event_places VALUES (?,?)"
-        db.executemany(insert_event_places, [(r["id"], p) for p in r["places"]])
+    for seq, i in enumerate(order, 1):
+        _insert(db, seq, rows[i])
     return len(rows)
 
 
@@ -443,12 +457,11 @@ def parse_years(text: str) -> tuple[int, int] | None:
 
 def lookup(db: sqlite3.Connection, query: str, kind: str | None = None) -> tuple[str, list[dict]]:
     """What `st events` and the API answer: the events a range of years, a passage, a person, a
-    place or a title names, tried in that order. Returns what was found ('the years 1500–1650',
+    place (an ID, then a name) or a title names, tried in that order. Returns what was found ('the years 1500–1650',
     'Abraham') and the events."""
-    from st.index import people, places
     span = parse_years(query)
     if span:
-        return f"{year_text(span[0], era=True)} – {year_text(span[1], era=True)}", in_range(db, *span, kind)
+        return date_text({"year": span[0], "end_year": span[1], "about": False}), in_range(db, *span, kind)
     try:
         refs = parse(query)
     except ValueError:
@@ -461,12 +474,12 @@ def lookup(db: sqlite3.Connection, query: str, kind: str | None = None) -> tuple
     found, _ = places.by_ids(db, [query.strip()])
     if found and found[0]["id"] == query.strip():
         return found[0]["name"], for_place(db, found[0]["id"], kind)
+    p = people.resolve(db, query)
+    if p and for_person(db, p["id"], kind):
+        return p["title"], for_person(db, p["id"], kind)
     titled = search(db, query, kind)
     if titled:
-        return f"titles with “{query.strip()}”", titled
-    p = people.resolve(db, query)
-    if p:
-        return p["title"], for_person(db, p["id"], kind)
+        return f"titles with \u201c{query.strip()}\u201d", titled
     if found:
         return found[0]["name"], for_place(db, found[0]["id"], kind)
     return query.strip(), []
@@ -476,17 +489,15 @@ def detail(db: sqlite3.Connection, eid: str) -> dict | None:
     """One event in full: its date and proposals, note, verses (grouped by book), people, places
     (with their locations, for a small map) and sources in the library, each with its citation;
     a source in a work this connection hides is left out."""
-    from st.cite import cite
-    from st.index import people, places
-    from st.index import query as Q
     e = get(db, eid)
     if not e:
         return None
     sql = "SELECT book_ord, chapter, verse FROM event_verses WHERE event_id=? ORDER BY book_ord, chapter, verse"
     vs = [tuple(v) for v in db.execute(sql, (e["id"],))]
-    e["verses"] = verselist.by_book(vs)
+    lengths = {(b, c): n for b in {v[0] for v in vs} for c, n in chapter_lengths(db, b).items()}
+    e["verses"] = verselist.by_book(vs, lengths)
     e["verse_count"] = len(vs)
-    e["passage"] = _passage(vs)
+    e["passage"] = _passage(db, vs)
     sql = "SELECT person_id FROM event_people WHERE event_id=?"
     e["people"] = [{"id": p["id"], "title": p["title"]} for x in db.execute(sql, (e["id"],))
                    if (p := people.get(db, x[0]))]
@@ -499,13 +510,24 @@ def detail(db: sqlite3.Connection, eid: str) -> dict | None:
     return e
 
 
-def _passage(vs: list[tuple[int, int, int]]) -> str:
+def _passage(db: sqlite3.Connection, vs: list[tuple[int, int, int]]) -> str:
     """The first run of verses, as a reference to open: 'Exodus 12:31–42'."""
     if not vs:
         return ""
-    runs = verselist.runs(vs)
+    lengths = {(b, c): n for b in {vs[0][0]} for c, n in chapter_lengths(db, b).items()}
+    runs = verselist.runs(vs, lengths)
     first, last = runs[0]
     return f"{verselist.book_name(first[0]).replace('Psalms', 'Psalm')} {verselist.run_text(first, last)}"
+
+
+def of_person(db: sqlite3.Connection, pid: str) -> list[dict]:
+    """A person's page's Events (st.index.people.page has the rest): what a timeline draws of each."""
+    return [summary(e) for e in for_person(db, pid)] if has_events(db) else []
+
+
+def of_place(db: sqlite3.Connection, place_id: str) -> list[dict]:
+    """A place's page's Events (st.index.places.page has the rest)."""
+    return [summary(e) for e in for_place(db, place_id)] if has_events(db) else []
 
 
 def summary(e: dict) -> dict:

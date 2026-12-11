@@ -1,4 +1,5 @@
-"""The places and people the Bible names: places, place, people, person."""
+"""The places and people the Bible names, and the events of the Bible and church history:
+places, place, people, person, events, event."""
 
 from __future__ import annotations
 
@@ -6,6 +7,7 @@ from __future__ import annotations
 import typer
 
 from st.bible import parse, versions
+from st.index import events as event_index
 from st.index import people as people_index
 from st.index import places as place_index
 from st.cli.app import _db, app
@@ -61,6 +63,14 @@ def _verses(vl: dict) -> None:
             typer.echo(f"- {v['ref']}: {v['text'] or '(not in this Bible)'}")
 
 
+def _page_events(found: list[dict]) -> None:
+    """A page's Events (st.index.events), each with its ID for a ```timeline block."""
+    if found:
+        typer.echo("\nEvents (`st event ID`):")
+        for e in found:
+            typer.echo(f"- `{e['id']}` {e['title']} — {e['date']}")
+
+
 def _place_page(db, place_id: str, version: str) -> None:
     p = place_index.page(db, place_id, version)
     assert p is not None
@@ -78,8 +88,11 @@ def _place_page(db, place_id: str, version: str) -> None:
         typer.echo("\nPeople named here (in the same verses: not a claim that they were there):")
         for x in p["people"]:
             typer.echo(f"- `{x['id']}` {x['title']}, {x['together']} verse{'s' if x['together'] != 1 else ''}")
+    there = event_index.of_place(db, place_id)
+    _page_events(there)
     _verses(vl)
-    typer.echo(f"\n{place_index.CREDIT}" + (f"\n{people_index.CREDIT}" if p["people"] else ""))
+    typer.echo(f"\n{place_index.CREDIT}" + (f"\n{people_index.CREDIT}" if p["people"] else "")
+               + (f"\n{event_index.CREDIT}" if there else ""))
 
 
 @app.command()
@@ -163,6 +176,7 @@ def _person_page(db, pid: str, version: str) -> None:
         typer.echo(f"\nPlaces named alongside {him} (in the same verses: not a claim that {he} there):")
         for x in p["places"]:
             typer.echo(f"- `{x['id']}` {x['name']}, {x['together']} verse{'s' if x['together'] != 1 else ''}")
+    _page_events(event_index.of_person(db, pid))
     _verses(vl)
     typer.echo(f"\n{people_index.CREDIT}" + (f"\n{place_index.CREDIT}" if p["places"] else ""))
 
@@ -223,3 +237,125 @@ def person(ctx: typer.Context, name: str = typer.Argument(..., help="A person ID
                                        if r["via"] and not r["link"]["refs"] else ""))
             for r in f["siblings"]))
     typer.echo(f"\n{people_index.CREDIT}")
+
+
+# ---- events, for timelines (st.index.events) -----------------------------------------------------
+
+EVENTS_SHOWN = 60       # events `st events` lists; beyond it, the minor ones are left out
+
+
+def _when(e: dict) -> str:
+    """'c. 1491 BC (disputed: 1491 BC, Ussher and Jones; c. 1446 BC, early date; …)'."""
+    if not e["proposals"]:
+        return e["date"]
+    props = "; ".join(f"{event_index.year_text(p['year'], p['about'], 0 < p['year'] < 1000)}, {p['label']}"
+                      for p in e["proposals"])
+    return f"{e['date']} (disputed: {props})"
+
+
+def _kind(kind: str | None) -> str | None:
+    if kind and kind not in event_index.KINDS:
+        raise SystemExit(f"Unknown kind {kind!r}; choose from {', '.join(event_index.KINDS)}")
+    return kind
+
+
+def _credits(found: list[dict]) -> str:
+    kinds = {e["kind"] if e["kind"] != "period" else e.get("period_of", "bible") for e in found}
+    return "\n".join(c for k, c in (("bible", event_index.CREDIT), ("church", event_index.CHURCH_CREDIT)) if k in kinds)
+
+
+@app.command()
+def events(ctx: typer.Context,
+           query: str = typer.Argument(..., help='A passage ("1 Kings 12"), a person or place (ID or name), a '
+                                                 'title ("council"), or years: -1050..-580, 1500..1650, "1050 BC..580 BC"'),
+           kind: str = typer.Option(None, "--kind", "-k", help="bible, church or period")):
+    """The events a passage, person, place, title or range of years covers, in date order, with
+    their IDs for a ```timeline block, and the periods they fall in. Biblical events are
+    Theographic's, dated by Ussher and Jones's chronology; church history is Theo's own list."""
+    db = _db(ctx)
+    want = _kind(kind)
+    if not event_index.has_events(db):
+        raise SystemExit("This index has no events yet. Run: st index")
+    what, found = event_index.lookup(db, query, want)
+    if not found:
+        typer.echo(f"No events found for {what}.")
+        return
+    left_out = 0
+    if len(found) > EVENTS_SHOWN:
+        keep = {e["id"] for e in sorted(found, key=lambda e: (-e["weight"], e["seq"]))[:EVENTS_SHOWN]}
+        left_out = len(found) - len(keep)
+        found = [e for e in found if e["id"] in keep]
+    typer.echo(f"Events for {what}:\n")
+    for e in found:
+        typer.echo(f"- `{e['id']}` {e['title']} — {_when(e)}")
+    if left_out:
+        typer.echo(f"\n({left_out} minor events left out: births, deaths and parts of larger events. "
+                   "Narrow the range, or give a passage or person, to see them.)")
+    dated = [e for e in found if e["year"] is not None]
+    if dated and want != "period":                  # the periods the events begin in
+        spans = [p for p in event_index.periods(db, min(e["year"] for e in dated), max(e["year"] for e in dated))
+                 if any(p["year"] <= e["year"] <= p["end_year"] for e in dated)]
+        if spans:
+            typer.echo("\nPeriods: " + "; ".join(f"`{p['id']}` {p['title']} ({p['date']})" for p in spans))
+    if any(e["kind"] == "bible" for e in found):
+        typer.echo(f"\n{event_index.CHRONOLOGY}")
+    typer.echo(f"\n{_credits(found)}")
+
+
+@app.command()
+def event(ctx: typer.Context, eid: str = typer.Argument(..., help="An event ID from `st events`")):
+    """One event in full: its date and how certain it is (each proposal, where scholars differ),
+    its verses, people and places, and for church history its sources in the library."""
+    db = _db(ctx)
+    if not event_index.has_events(db):
+        raise SystemExit("This index has no events yet. Run: st index")
+    found, _ = event_index.by_ids(db, [eid])
+    if not found:
+        like = event_index.search(db, eid, limit=10)
+        if not like:
+            raise SystemExit(f"No event {eid!r}.")
+        typer.echo(f"No event {eid!r}. Did you mean:")
+        for x in like:
+            typer.echo(f"- `{x['id']}` {x['title']} — {x['date']}")
+        return
+    e = event_index.detail(db, found[0]["id"])
+    assert e is not None
+    _event_date(e)
+    _event_links(e)
+    if e["kind"] == "bible":
+        typer.echo(f"\n{event_index.CHRONOLOGY}")
+    typer.echo(f"\n{_credits([e])}")
+
+
+def _event_date(e: dict) -> None:
+    """An event's heading, date and proposals, and its note."""
+    what = {"bible": "", "church": " (church history)", "period": " (a period)"}[e["kind"]]
+    typer.echo(f"# {e['title']} (`{e['id']}`){what}\n")
+    by = ", by Ussher and Jones's chronology" if e["kind"] == "bible" else ""
+    typer.echo(f"Date: {e['date']}{by}")
+    if e["proposals"]:
+        typer.echo("Disputed; the proposals:")
+        for p in e["proposals"]:
+            typer.echo(f"- {event_index.proposal_text(p)}")
+    if e["note"]:
+        typer.echo(f"\n{e['note']}")
+
+
+def _event_links(e: dict) -> None:
+    """An event's verses, people, places and sources."""
+    if e["verses"]:
+        typer.echo(f"\nVerses ({e['verse_count']}):")
+        for g in e["verses"]:
+            typer.echo(f"- {g['book']} {'; '.join(g['refs'][:12])}" + (" …" if len(g["refs"]) > 12 else ""))
+    if e["people"]:
+        typer.echo("\nPeople: " + "; ".join(f"`{p['id']}` {p['title']}" for p in e["people"]))
+    if e["places"]:
+        typer.echo("\nPlaces: " + "; ".join(f"`{p['id']}` {p['name']}" for p in e["places"]))
+    if e["sources"] is None:
+        return
+    if not e["sources"]:
+        typer.echo("\nNot in the library: none of its books covers this event.")
+        return
+    typer.echo("\nIn the library:")
+    for s in e["sources"]:
+        typer.echo(f"- `{s['id']}` {s['cite']}")

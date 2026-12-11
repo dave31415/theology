@@ -12,6 +12,15 @@ Places named alongside him (in the same verses: not a claim that he was there):
 - `antioch-1` Antioch, 1 verse
 - `cyprus` Cyprus, 1 verse
 
+Events (`st event ID`):
+- `believers-share-all-things` Believers share all things — AD 30
+- `first-missionary-journey-begins` First missionary journey begins — AD 45
+- `first-missionary-journey` First Missionary Journey — AD 45–46
+- `barnabas-and-saul-go-to-cyprus` Barnabas and Saul go to Cyprus — AD 45
+- `mission-to-antioch-in-pisidia` Mission to Antioch in Pisidia — AD 45
+- `jerusalem-council` Jerusalem Council — AD 46
+- `second-missionary-journey` Second Missionary Journey — AD 46–49
+
 Verses:
 - Acts 4:36; 13:1–2; 13:7; 13:43; 13:46; 13:50
 

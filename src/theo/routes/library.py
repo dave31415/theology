@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import people, places
+from st.index import events, people, places
 from st.index import query as Q
 from st.index.scripture import chapter, outline
 from st.render import node_markdown
@@ -204,6 +204,8 @@ def person_page(person_id: str, version: str = "kjv", user: User = Depends(curre
         page = None                                # an index built before the people tables
     if not page:
         raise HTTPException(404, f"No person {person_id!r}")
+    page["events"] = events.of_person(db, page["id"])
+    page["events_credit"] = events.CREDIT
     return page
 
 
@@ -224,7 +226,76 @@ def place_page(place_id: str, version: str = "kjv", user: User = Depends(current
     if not page:
         raise HTTPException(404, f"No place {place_id!r}")
     page["people_credit"] = people.CREDIT
+    page["events"] = events.of_place(db, page["id"])
+    page["events_credit"] = events.CREDIT
     return page
+
+
+@router.get("/api/events")
+def events_for(ids: str = "", periods: str = "", ref: str = "", q: str = "", kind: str = "",
+               from_: int | None = Query(None, alias="from"), to: int | None = None,
+               index_db: IndexDb = Depends(app_index_db)):
+    """The events for a timeline in an answer (st.index.events): those with the given IDs
+    (comma-separated, in that order), those a passage covers, those between the years `from` and
+    `to` (negative for BC), or those a search `q` finds (a title, a person or a place); and the
+    periods named (or, without any, those the events fall in). `missing` lists the IDs not found."""
+    want = [i.strip() for i in ids.split(",") if i.strip()]
+    spans = [i.strip() for i in periods.split(",") if i.strip()]
+    if not (want or spans or ref.strip() or q.strip() or (from_ is not None and to is not None)):
+        raise HTTPException(400, "Give ids, periods, ref, q, or from and to")
+    if kind and kind not in events.KINDS:
+        raise HTTPException(400, f"Unknown kind: {kind}")
+    try:
+        refs = parse(ref) if ref.strip() else []
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = index_db.connect()
+        if not events.has_events(db):
+            raise sqlite3.OperationalError("no events table")
+        found, missing = events.by_ids(db, want)
+        if refs:
+            found += events.for_refs(db, refs, kind or None)
+        if from_ is not None and to is not None:
+            found += events.in_range(db, min(from_, to), max(from_, to), kind or None)
+        if q.strip():
+            found += events.lookup(db, q, kind or None)[1][:40]
+        named, missing_spans = events.by_ids(db, spans)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return {"events": [], "periods": [], "missing": want + spans, "chronology": events.CHRONOLOGY,
+                "credits": [events.CREDIT]}         # an index built before the events tables
+    rows = list({e["id"]: e for e in found}.values())
+    shown = [events.summary(e) for e in rows if e["kind"] != "period"]
+    bands = [events.summary(e) for e in named + [e for e in rows if e["kind"] == "period"]]
+    kinds = {e["kind"] for e in rows} | {e.get("period_of", "") for e in bands}
+    return {
+        "events": shown,
+        "periods": list({b["id"]: b for b in bands}.values()),
+        "missing": missing + missing_spans,
+        "chronology": events.CHRONOLOGY,
+        "credits": [c for k, c in (("bible", events.CREDIT), ("church", events.CHURCH_CREDIT)) if k in kinds]
+        or [events.CREDIT],
+    }
+
+
+@router.get("/api/event/{event_id}")
+def event(event_id: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """One event in full (st.index.events.detail): its date and the proposals where scholars
+    differ, its verses, people, places and, for church history, its sources in the library (those
+    in works this reader doesn't see left out)."""
+    try:
+        db = index_db.connect(hidden_for(user))
+        found, _ = events.by_ids(db, [event_id]) if events.has_events(db) else ([], [])
+        e = events.detail(db, found[0]["id"]) if found else None
+    except NotReady as err:
+        raise HTTPException(503, str(err))
+    if not e:
+        raise HTTPException(404, f"No event {event_id!r}")
+    e["credit"] = events.CHURCH_CREDIT if e["kind"] == "church" else events.CREDIT
+    e["chronology"] = events.CHRONOLOGY if e["kind"] == "bible" else None
+    return e
 
 
 @router.get("/api/chapter-names")
