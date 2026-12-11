@@ -460,6 +460,13 @@ Sources: Hodge ST III.XVII §2 · Berkhof IV "Justification" · Grudem ch. 36 ·
 ## Read further         (3–5 nodes worth reading in full, linked to the Markdown files)
 ```
 
+**Pictures in an answer:** besides text, an answer may carry a ```` ```map ````, ```` ```family ````
+or ```` ```timeline ```` block that Theo draws (study/CLAUDE.md says when). A timeline's events
+are data, not the agent's memory: Theographic's dated biblical events (one chronology, Ussher's as
+revised by Jones), with the disputed dates in `data/timeline.yaml` given as ranges and every
+proposal named, and a short hand-written church history whose events cite the library's passages
+on them; `st index` checks every ID and source.
+
 ### 9.5 Quote verification
 
 `st verify` checks every quoted passage (`"…"`) against the stored text of the node it cites, after normalizing whitespace and quotation marks.
