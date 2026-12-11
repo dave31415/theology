@@ -11,7 +11,7 @@ from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
-from st.index import citations, harmony, people, places
+from st.index import citations, harmony, history, people, places
 from st.index import query as Q
 from st.index.scripture import chapter, omitted, outline
 from st.render import node_markdown
@@ -125,6 +125,23 @@ def cited(ref: str, kind: str | None = None, category: str = "", user: User = De
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the citations table
+
+
+@router.get("/api/history")
+def through_the_centuries(ref: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """How the library's writers read a passage, era by era (st.index.history): the Bible
+    reader's Through the centuries. Works this reader may not see are left out."""
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        db = index_db.connect(hidden_for(user))
+        return {"ref": ref, "eras": history.through_the_centuries(db, refs), "shown": history.CITES_SHOWN}
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return {"ref": ref, "eras": [], "shown": history.CITES_SHOWN}     # an index built before citations
 
 
 @router.get("/api/proofs/{node_id}")

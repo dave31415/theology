@@ -5,6 +5,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from st.bible import parse
 from theo import accounts
 from theo.scripture import summaries
 from tests.theo_app import app, app_db, configure, index_db
@@ -122,3 +123,53 @@ def test_quick_explanations_have_their_own_allowance(monkeypatch):
     assert r.status_code == 429 and "quick explanations" in r.json()["detail"]
     assert accounts.allowance(app_db(), anna)["used"] == 0                     # not a question
     assert events(c.post("/api/explain", json={"ref": "Romans 8:28"}))[0]["type"] == "text"   # kept: free
+
+
+# Notes on how a passage was read through the centuries (theo.scripture.history), likewise.
+
+def test_history_note_gathers_each_era_from_sources_it_may_send():
+    from theo.scripture import history
+    sources, text = history.gather(index_db().connect(), parse("John 6:44"))
+    assert [s["era"] for s in sources][0] == "early" and "## Medieval (600–1500)" in text
+    assert "### Augustine:" in text and "cometh to me" in text
+    assert "nothing on this passage from: Puritan and Reformed orthodox" in text
+    assert len(text.split()) < history.TOTAL_WORDS
+
+
+def test_history_note_is_written_once_and_shared(fake_model):
+    c = TestClient(app)
+    assert c.get("/api/history-note", params={"ref": "john 6:44"}).json() == {"status": "none", "ref": "John 6:44"}
+    evs = events(c.post("/api/history-note", json={"ref": "John 6:44"}))
+    assert evs[-1]["type"] == "done" and evs[-1]["error"] is None
+    assert {"Augustine", "Aquinas", "Calvin"} <= {s["name"] for s in evs[-1]["sources"]}
+    assert "How John 6:44 has been read" in fake_model["prompt"]
+    assert c.get("/api/history-note", params={"ref": "Jn 6:44"}).json()["status"] == "saved"
+    fake_model.clear()
+    events(c.post("/api/history-note", json={"ref": "John 6:44"}))
+    assert "prompt" not in fake_model                                          # kept: no call
+    assert [n["ref"] for n in c.get("/api/admin/history-notes").json()["notes"]] == ["John 6:44"]
+    assert c.post("/api/admin/history-notes", json={"ref": "John 6:44", "hidden": True}).status_code == 200
+    assert c.post("/api/history-note", json={"ref": "John 6:44"}).status_code == 403
+    assert c.post("/api/admin/history-notes", json={"ref": "John 6:44", "again": True}).status_code == 200
+    assert c.get("/api/history-note", params={"ref": "John 6:44"}).json()["status"] == "none"
+    assert c.post("/api/history-note", json={"ref": "Nowhere 3"}).status_code == 400
+    nothing = events(c.post("/api/history-note", json={"ref": "Obadiah 1:3"}))
+    assert nothing[-1]["error"].startswith("Nothing in the library")
+
+
+def test_history_notes_count_against_the_summaries_a_day(monkeypatch):
+    configure(monkeypatch, auth=True)
+    accounts.create_user(app_db(), "anna", "Anna", "a long password")
+    accounts.set_limits(app_db(), {"summaries_per_day": 1})
+    c = TestClient(app)
+    c.post("/api/login", json={"username": "anna", "password": "a long password"})
+    assert events(c.post("/api/history-note", json={"ref": "John 6:44"}))[-1]["error"] is None
+    assert c.post("/api/summary", json={"ref": "Romans 8"}).status_code == 429
+    assert c.post("/api/history-note", json={"ref": "Romans 9:13"}).status_code == 429
+
+
+def test_history_endpoint():
+    c = TestClient(app)
+    d = c.get("/api/history", params={"ref": "John 6:44"}).json()
+    assert d["shown"] == 5 and d["eras"][0]["id"] == "early"
+    assert c.get("/api/history", params={"ref": "Nowhere 1:1"}).status_code == 400

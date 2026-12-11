@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from theo import accounts, public
 from theo.llm import costs
-from theo.scripture import summaries
+from theo.scripture import history, summaries
 from theo.accounts import AccountError, User
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
@@ -164,6 +164,26 @@ def summary_change(req: SummaryChange, app: AppDb = Depends(app_db)):
         summaries.set_hidden(app, req.book, req.chapter, bool(req.hidden))
     if not found:
         raise HTTPException(404, "No such summary.")
+    return {"ok": True}
+
+
+@router.get("/history-notes")
+def history_notes_list(app: AppDb = Depends(app_db)):
+    """Every Through the centuries note, newest first, with who asked for it."""
+    return {"notes": history.all_saved(app)}
+
+
+class HistoryNoteChange(BaseModel):
+    ref: str = Field(max_length=200)
+    hidden: bool | None = None            # withdraw it from readers, or bring it back
+    again: bool = False                   # delete it: the next reader to ask has it written again
+
+
+@router.post("/history-notes")
+def history_note_change(req: HistoryNoteChange, app: AppDb = Depends(app_db)):
+    found = history.forget(app, req.ref) if req.again else history.set_hidden(app, req.ref, bool(req.hidden))
+    if not found:
+        raise HTTPException(404, "No such note.")
     return {"ok": True}
 
 

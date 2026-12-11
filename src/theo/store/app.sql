@@ -65,6 +65,13 @@ CREATE TABLE IF NOT EXISTS summaries (
   PRIMARY KEY (book, chapter)
 );
 
+-- Notes on how a passage was read through the centuries (theo.scripture.history), by passage
+-- ('John 6:44', 'Romans 9'), with the same columns as summaries
+CREATE TABLE IF NOT EXISTS history_notes (
+  ref TEXT PRIMARY KEY, text TEXT NOT NULL, sources TEXT NOT NULL,
+  model TEXT NOT NULL, created TEXT NOT NULL, user_id INTEGER, hidden INTEGER NOT NULL DEFAULT 0
+);
+
 -- Explanations of verses (theo.scripture.explain)
 CREATE TABLE IF NOT EXISTS explanations (
   ref TEXT NOT NULL, variant TEXT NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL,

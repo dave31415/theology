@@ -151,12 +151,13 @@ class Jobs:
 
 
 def written_today(app: AppDb, jobs: Jobs, user_id: int) -> int:
-    """Summaries this reader set writing in the last 24 hours (saved, or being written)."""
+    """Summaries this reader set writing in the last 24 hours (saved, or being written; a
+    Through the centuries note being written counts too: theo.scripture.history)."""
     since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     with app.connect() as db:
         sql = "SELECT count(*) FROM summaries WHERE user_id=? AND created > ?"
         n = db.execute(sql, (user_id, since)).fetchone()[0]
-    return n + sum(1 for j in jobs.by_key.values() if j.user_id == user_id and not j.done and j.key[0] == "summary")
+    return n + sum(1 for j in jobs.by_key.values() if j.user_id == user_id and not j.done and j.key[0] in ("summary", "history"))
 
 
 def run(jobs: Jobs, key: tuple, user_id: int | None, sources: list[dict], system: str, prompt: str,

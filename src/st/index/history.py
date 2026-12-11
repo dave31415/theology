@@ -127,6 +127,27 @@ def focus(weight: float, node_refs: int, quotes: bool) -> float:
     return round(weight / max(node_refs, weight, 1) + (QUOTE_BONUS if quotes else 0.0), 3)
 
 
+def who(db: sqlite3.Connection, work_id: str, node_id: str, author: str | None) -> str:
+    """Whose reading an item is, in a word or two: 'Augustine', 'Calvin', 'JFB', 'Irenæus' (a
+    volume of the Fathers: its part's author), 'Dort' (a standard: its abbreviation)."""
+    e = catalog.entries().get(work_id)
+    name = (e.cite.get("name") if e else None) or ""
+    if e and e.category == "fathers" and re.search(r"\(eds?\.\)| and ", author or ""):   # a volume of several
+        top = Q.node(db, ".".join(node_id.split(".")[:2]))
+        head = (top["heading"] or "").split(":")[0].strip() if top else ""
+        if head and len(head) <= 30 and not head.lower().startswith(("the ", "a ", "an ")):
+            return head
+    if e and (e.category or "").startswith("standards/"):
+        return e.cite.get("abbr") or e.title or work_id
+    if name:
+        return name
+    if author:
+        if author.startswith("Robert Jamieson"):
+            return "JFB"
+        return author.split(" of ")[0].split()[-1] if " of " in author else author.split()[-1]
+    return e.title if e and e.title else work_id
+
+
 # ---- The listing --------------------------------------------------------------------------------
 
 def _inside(node_id: str, ids: set[str]) -> bool:
@@ -145,7 +166,8 @@ def _on(db: sqlite3.Connection, refs: list[Ref]) -> tuple[dict[str, list[dict]],
         if era is None:
             continue
         item = {"kind": "on" if r["kind"] == "commentary" else "sermon", "node_id": r["node_id"],
-                "work_id": r["work_id"], "author": r["author"] or "", "work": r["work_title"], "year": r["year"],
+                "work_id": r["work_id"], "author": r["author"] or "",
+                "name": who(db, r["work_id"], r["node_id"], r["author"]), "work": r["work_title"], "year": r["year"],
                 "cite": cite(db, r["node_id"]), "span": r["span"]}
         if r["kind"] == "sermon":
             n = Q.node(db, r["node_id"])
@@ -184,10 +206,12 @@ def through_the_centuries(db: sqlite3.Connection, refs: list[Ref], min_focus: fl
     others there are. Works hidden from the reader (the connection's) are left out, as are the
     standards' proof texts (kind proof).
 
-    Each item: kind ('on', 'sermon', 'cites'), node_id, work_id, author, work (title), year, cite.
+    Each item: kind ('on', 'sermon', 'cites'), node_id, work_id, author, name (whose reading it is,
+    in a word or two: who()), work (title), year, cite.
     on and sermon: span (the passage it is on); sermon: title. cites: refs (the verses it cites),
-    excerpt (the sentence around the reference, the quoting one if any), focus, quotes, hits and
-    node_refs (its references to the passage, and in all)."""
+    excerpt (the sentence around the reference, the quoting one if any), pos (where that
+    reference is in the node's text), focus, quotes, hits and node_refs (its references to the
+    passage, and in all)."""
     on, on_ids = _on(db, refs)
     cites = _cites(db, refs, on_ids, min_focus)
     out = []
@@ -195,9 +219,9 @@ def through_the_centuries(db: sqlite3.Connection, refs: list[Ref], min_focus: fl
         ranked = sorted(cites.get(e.id, []), key=lambda x: (-x[0], x[2]["year"] or 0))
         items = on.get(e.id, []) + [{
             "kind": "cites", "node_id": c["node_id"], "work_id": c["work_id"], "author": c["author"] or "",
-            "work": c["work"], "year": c["year"], "cite": cite(db, c["node_id"]), "refs": c["refs"],
+            "name": who(db, c["work_id"], c["node_id"], c["author"]), "work": c["work"], "year": c["year"], "cite": cite(db, c["node_id"]), "refs": c["refs"],
             "excerpt": citations.excerpt(c["text"], at if at is not None else c["positions"][0]),
-            "focus": f, "quotes": at is not None, "hits": c["hits"], "node_refs": c["node_refs"]}
+            "pos": at if at is not None else c["positions"][0], "focus": f, "quotes": at is not None, "hits": c["hits"], "node_refs": c["node_refs"]}
             for f, at, c in ranked[:most]]
         if items or ranked:
             out.append({"id": e.id, "name": e.name, "years": e.years, "items": items,

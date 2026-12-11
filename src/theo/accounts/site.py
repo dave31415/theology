@@ -39,8 +39,9 @@ LIMITS: dict[str, dict] = {
                 "verses are free."},
     "summaries_per_day": {
         "default": 10, "min": 0, "max": 1000, "label": "New summaries a day",
-        "help": "AI summaries of a chapter's commentaries each reader may have written (about 10–15 cents "
-                "each). Ones already written are free for everyone to read."},
+        "help": "AI summaries of a chapter's commentaries, and notes on how a passage was read through the "
+                "centuries, each reader may have written (about 10–15 cents each). Ones already written are "
+                "free for everyone to read."},
     "max_active": {
         "default": 5, "min": 1, "max": 50, "label": "Answers at once",
         "help": "Answers written at the same moment; more get \"Theo is busy\". Each takes up to about "

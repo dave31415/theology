@@ -33,6 +33,7 @@ PRICES: dict[str, tuple[float, float, float]] = {
 }
 KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answers",
          "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
+         "history": "Through the centuries notes",
          "explain": "Quick explanations", "other": "Other"}
 
 
