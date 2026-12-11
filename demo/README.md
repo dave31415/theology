@@ -9,6 +9,7 @@ feature, with captions saying what you're seeing, and records a video.
     node run.mjs all                   # play them all, one after another
     node run.mjs glossary timelines    # or some of them
     DEMO_SPEED=1.5 node run.mjs all    # faster (0.7 = slower)
+    DEMO_WORKTREE=/Users/david/code/theology-wt/merge-features node run.mjs all   # all from one checkout
 
 Each feature runs from its own worktree (`../theology-wt/<branch>`, with its own data) on its own
 port (8201–8210), so nothing else needs to be running. The videos are saved in `demo/videos/`.

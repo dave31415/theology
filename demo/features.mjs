@@ -2,6 +2,8 @@
 // its own worktree (../theology-wt/<branch>), which has its own data, on its own port.
 
 export const WORKTREES = process.env.DEMO_WORKTREES || "/Users/david/code/theology-wt";
+// DEMO_WORKTREE=<path>: play every demo from that one checkout (the features merged together).
+const ONE = process.env.DEMO_WORKTREE;
 
 export const FEATURES = [
   { id: "proof-texts", title: "Proof texts and confession harmony", port: 8201 },
@@ -14,4 +16,4 @@ export const FEATURES = [
   { id: "glossary", title: "Glossary", port: 8208 },
   { id: "library-search", title: "Library search", port: 8209 },
   { id: "conversation-search", title: "Search past conversations", port: 8210 },
-].map((f) => ({ ...f, worktree: `${WORKTREES}/${f.id}`, url: `http://127.0.0.1:${f.port}/` }));
+].map((f) => ({ ...f, worktree: ONE || `${WORKTREES}/${f.id}`, url: `http://127.0.0.1:${f.port}/` }));
