@@ -8,6 +8,7 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-12",
     items: [
       "Family trees now show how many ancestors (↑) and descendants (↓) each person has, beside their name: every generation that can be traced in the Bible, so you can see at a glance whose line goes on.",
+      "Maps of a journey now have arrows showing which way it went, and a slider under the map to follow it: drag it, or press play, to go from stop to stop. The way so far is drawn solid and the places still ahead are faded.",
     ],
   },
   {

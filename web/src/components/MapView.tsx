@@ -8,7 +8,8 @@
 // - each place is where OpenBible.info's best-supported identification puts it. Certain places
 //   are solid markers, probable ones lighter, and possible or uncertain ones hollow. A place the
 //   block gives a symbol (`star:` …) is drawn with it instead of a dot, with a legend for meanings;
-// - a route joins its places in order;
+// - a route joins its places in order, an arrow on each leg showing the way it runs, and a slider
+//   (RouteTrace) follows it: the way so far drawn solid, the places still ahead faded;
 // - in the side panel, choosing a place shows its other proposed sites on the map and a short
 //   summary, with "Open the place page" (PlaceView: its verses, dictionary entries and people).
 // Leaflet is loaded only with this component (it is always loaded lazily).
@@ -18,6 +19,8 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getPlace, getPlaces, type MapPlace, type PlaceDetail } from "../api";
 import { mapTitle, parseMapSpec, symbolSvg, type MapSpec, type MapSymbol } from "../mapSpec";
+import { along, heading, stopsOf, traceAt, type Spot } from "../routeTrace";
+import RouteTrace from "./RouteTrace";
 import { useShared } from "./Shared";
 
 /** The area basemap.py builds the base map for: Spain to the Indus, Sheba to the Black Sea. */
@@ -27,6 +30,13 @@ let base: Promise<FeatureCollection> | null = null;
 const baseMap = () => (base ??= fetch("/maps/biblical-world.json").then((r) => r.json()));
 
 const shown = (p: { lon: number | null; lat: number | null }) => p.lon !== null && p.lat !== null;
+
+const ARROW_AT = 0.6; // how far along its leg an arrow sits: past halfway, so there and back don't coincide
+const ARROW_ROOM = 30; // pixels: a leg shorter than this on the screen has no room for its arrow
+
+/** The place a block means by `want`: an ID, or a name. */
+const finder = (places: MapPlace[]) => (want: string) =>
+  places.find((p) => p.id === want) ?? places.find((p) => p.name.toLowerCase() === want.replace(/-/g, " ").toLowerCase());
 
 /** Hide labels that would overlap one already placed; earlier labels (more important) win. */
 function declutter(labels: HTMLElement[]) {
@@ -64,6 +74,9 @@ export default function MapView({
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
+  const [position, setPosition] = useState<number | null>(null); // along the routes; null: not being traced
+  const arrows = useRef<L.Marker[]>([]); // by the stop each leads to
+  const routeLines = useRef<L.Polyline[]>([]);
   const shared = useShared();
   const openLarge = () => onOpen(`map:${source}`);
   const openLargeRef = useRef(openLarge);
@@ -145,20 +158,42 @@ export default function MapView({
 
   // draw them, and the routes
   const routesKey = JSON.stringify([spec.routes, spec.symbols]);
+  const stops = useMemo(() => {
+    const find = finder(places ?? []);
+    return stopsOf(spec.routes.map((r) => r.map(find).filter((p): p is MapPlace & Spot => !!p && shown(p))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [places, routesKey]);
+  useEffect(() => setPosition(null), [stops]);
   useEffect(() => {
     const m = map.current;
     if (!m || !places) return;
     const group = L.layerGroup().addTo(m);
     markers.current = new Map();
-    const byId = new Map<string, MapPlace>();
-    for (const p of places) byId.set(p.id, p);
-    // a route may name a place by name, not ID: match those too
-    const find = (want: string) =>
-      byId.get(want) ?? places.find((p) => p.name.toLowerCase() === want.replace(/-/g, " ").toLowerCase());
+    routeLines.current = [];
+    arrows.current = [];
+    const find = finder(places);
     for (const r of spec.routes) {
       const pts = r.map(find).filter((p): p is MapPlace => !!p && shown(p)).map((p) => L.latLng(p.lat!, p.lon!));
-      if (pts.length > 1) L.polyline(pts, { className: "map-route", interactive: false }).addTo(group);
+      if (pts.length > 1) routeLines.current.push(L.polyline(pts, { className: "map-route", interactive: false }).addTo(group));
     }
+    const legs = stops.flatMap((to, i) => (to.fresh ? [] : [{ i, from: stops[i - 1], to }]));
+    for (const { i, from, to } of legs)
+      arrows.current[i] = L.marker(along(from, to, ARROW_AT), {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -1000, // below the symbols
+        icon: L.divIcon({
+          className: "map-arrow-icon",
+          html: `<svg class="map-arrow" width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M6.5 0-5-5.5-2.5 0-5 5.5z" transform="rotate(${heading(from, to).toFixed(1)})"/></svg>`,
+          iconSize: [16, 16],
+        }),
+      }).addTo(group);
+    const fitArrows = () => {
+      for (const { i, from, to } of legs) {
+        const px = m.latLngToLayerPoint([from.lat, from.lon]).distanceTo(m.latLngToLayerPoint([to.lat, to.lon]));
+        arrows.current[i].getElement()?.classList.toggle("no-room", px < ARROW_ROOM);
+      }
+    };
     // places the block names label first (they're the point), then the most-named ones
     const named = new Set(spec.places.map((w) => find(w)?.id));
     const symbols = symbolsById(spec, find);
@@ -195,17 +230,58 @@ export default function MapView({
         ...seaLabels.current,
       ]);
     m.on("zoomend moveend", tidy);
+    m.on("zoomend", fitArrows);
     const pts = order.map((p) => L.latLng(p.lat!, p.lon!));
     m.invalidateSize(); // the panel may have just opened: fit to its real size
     if (pts.length) m.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 9 });
     setTimeout(tidy, 0);
+    fitArrows();
     m.attributionControl.addAttribution(credit);
     return () => {
       m.off("zoomend moveend", tidy);
+      m.off("zoomend", fitArrows);
       group.remove();
       m.attributionControl.removeAttribution(credit);
     };
-  }, [places, credit, routesKey, compact]);
+  }, [places, credit, routesKey, stops, compact]);
+
+  // tracing the routes: the way so far and the traveller, drawn once and moved as the slider moves
+  const tracing = position !== null && stops.length > 1;
+  const trail = useRef<{ line: L.Polyline; traveller: L.Marker } | null>(null);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !tracing) return;
+    const line = L.polyline([], { className: "map-route travelled", interactive: false }).addTo(m);
+    line.bringToBack(); // below the places
+    const traveller = L.marker([stops[0].lat, stops[0].lon], {
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 2000,
+      icon: L.divIcon({ className: "map-traveller", iconSize: [16, 16] }),
+    }).addTo(m);
+    trail.current = { line, traveller };
+    return () => {
+      line.remove();
+      traveller.remove();
+      trail.current = null;
+    };
+  }, [tracing, stops, compact]);
+  useEffect(() => {
+    const m = map.current;
+    const t = tracing ? traceAt(stops, position) : null;
+    const reached = new Set(stops.slice(0, t ? t.stop + 1 : stops.length).map((s) => s.id));
+    for (const { id } of stops) {
+      const mk = markers.current.get(id);
+      mk?.getElement()?.classList.toggle("ahead", !reached.has(id));
+      mk?.getTooltip()?.getElement()?.classList.toggle("ahead", !reached.has(id));
+    }
+    arrows.current.forEach((mk, i) => mk.getElement()?.classList.toggle("ahead", !!t && i > (t.next ?? t.stop)));
+    for (const l of routeLines.current) l.getElement()?.classList.toggle("ahead", !!t);
+    if (!m || !t || !trail.current) return;
+    trail.current.line.setLatLngs(t.lines);
+    trail.current.traveller.setLatLng(t.at);
+    m.panInside(t.at, { padding: [30, 30], animate: false }); // zoomed in, the map follows
+  }, [position, tracing, stops, places, credit, routesKey, compact]);
 
   // the chosen place: highlighted, its other proposed sites shown, its details below
   useEffect(() => {
@@ -252,7 +328,8 @@ export default function MapView({
       ))}
     </ul>
   );
-  const listSymbols = places ? symbolsById(spec, (w) => places.find((p) => p.id === w || p.name.toLowerCase() === w.replace(/-/g, " ").toLowerCase())) : new Map<string, MapSymbol>();
+  const listSymbols = places ? symbolsById(spec, finder(places)) : new Map<string, MapSymbol>();
+  const trace = stops.length > 1 && <RouteTrace stops={stops} position={position} onMove={setPosition} />;
   const status = (
     <>
       {error && <p className="error small">{error}</p>}
@@ -271,6 +348,7 @@ export default function MapView({
           </button>
         </figcaption>
         <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+        {trace}
         {legend}
         {status}
       </figure>
@@ -279,6 +357,7 @@ export default function MapView({
   return (
     <div className="panel-body map-view">
       <div className="map-box" ref={box} role="img" aria-label={`Map: ${title}`} />
+      {trace}
       {legend}
       {status}
       {detail && (

@@ -411,7 +411,9 @@ places: jerusalem
 ```
 
 - `route:` places joined in order: a journey, the Exodus, an army's advance. It may appear more
-  than once (each line is a separate route).
+  than once (each line is a separate route). List the places in the order travelled, returns
+  included: the map draws arrows that way, and the reader can follow the journey stop by stop with
+  a slider (several routes one after another, so put them in order of time).
 - `places:` separate markers.
 - `star:`, `square:`, `triangle:` or `diamond:` draws those places with that symbol instead of a
   dot (they may be on a route too). Put what the symbol means in brackets, for the map's legend:
