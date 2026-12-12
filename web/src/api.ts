@@ -772,14 +772,20 @@ export interface LinkEvidence {
   note: string | null; // an inference, an ambiguity or a competing reading
 }
 
-export interface Relative extends BiblePerson {
+/** How many of a person's ancestors and descendants are known, in every generation. */
+export interface Lineage {
+  ancestors: number;
+  descendants: number;
+}
+
+export interface Relative extends BiblePerson, Lineage {
   link: LinkEvidence;
   with?: string | null; // a child's other parent
   half?: boolean | null; // a sibling: half, full, or not known
   via?: string[]; // a sibling: the parents they share
 }
 
-export interface Family extends BiblePerson {
+export interface Family extends BiblePerson, Lineage {
   parents: Relative[];
   spouses: Relative[];
   children: Relative[];

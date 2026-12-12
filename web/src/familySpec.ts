@@ -39,6 +39,19 @@ export function familyBlock(spec: FamilySpec, focus: string): string {
     .join("\n");
 }
 
+/** A person's known ancestors and descendants: short for beside a name ("↑21 ↓731"), and in words.
+ *  A side with none is left out; both are "" when there are none at all. */
+export function lineageText(p: { ancestors: number; descendants: number }): { short: string; words: string } {
+  const sides = [
+    { n: p.ancestors, arrow: "↑", word: "ancestor" },
+    { n: p.descendants, arrow: "↓", word: "descendant" },
+  ].filter((s) => s.n > 0);
+  return {
+    short: sides.map((s) => `${s.arrow}${s.n}`).join(" "),
+    words: sides.map((s) => `${s.n} known ${s.word}${s.n === 1 ? "" : "s"}`).join(", "),
+  };
+}
+
 /** The heading for a family tree: its title, else "Family tree". */
 export function familyTitle(spec: FamilySpec): string {
   return spec.title || "Family tree";

@@ -5,11 +5,12 @@
 // siblings, full and half. Choosing anyone puts them at the centre; Back and the root's button
 // retrace the way. Each link's ⓘ shows the evidence for it: the passages that state it, or else
 // where Scripture names both, and any note on an inference or a disputed reading
-// (data/genealogy.yaml). "Open page" opens the person at the centre's page (PersonView). The
+// (data/genealogy.yaml). Beside each name, ↑ and ↓ count the person's known ancestors and
+// descendants (st.index.people.lineage). "Open page" opens the person at the centre's page (PersonView). The
 // people and links are Theographic's (st.index.people).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, getFamily, searchPeople, type BiblePerson, type Family, type Relative } from "../api";
-import { familyBlock, familyTitle, parseFamilySpec } from "../familySpec";
+import { familyBlock, familyTitle, lineageText, parseFamilySpec } from "../familySpec";
 import { Opener, useShared } from "./Shared";
 
 type Rel = "parents" | "spouses" | "children" | "siblings";
@@ -110,6 +111,7 @@ export default function FamilyView({
 
   const chip = (rel: Rel, r: Relative, extra = "") => {
     const isShown = shown?.rel === rel && shown.who.id === r.id;
+    const lineage = lineageText(r);
     const evidence = r.link.refs.length > 0 || r.link.note || (r.via?.length ?? 0) > 0;
     return (
       <li key={`${rel}:${r.id}`} className={`fam-chip ${r.gender.toLowerCase()} ${isShown ? "shown" : ""}`}>
@@ -117,6 +119,11 @@ export default function FamilyView({
           {r.title}
         </button>
         {extra && <span className="fam-extra">{extra}</span>}
+        {lineage.short && (
+          <span className="fam-count" role="img" aria-label={lineage.words} title={lineage.words}>
+            {lineage.short}
+          </span>
+        )}
         {evidence && (
           <button
             className={`fam-info ${r.link.note ? "has-note" : ""}`}
@@ -198,7 +205,9 @@ export default function FamilyView({
         <div className={`fam-me ${family.gender.toLowerCase()}`}>
           <strong>{family.title}</strong>
           {akas(family).length > 0 && <span className="muted small"> also {akas(family).join(", ")}</span>}
-          <span className="muted small"> · named in {family.verses} verse{family.verses === 1 ? "" : "s"}</span>{" "}
+          <span className="muted small"> · named in {family.verses} verse{family.verses === 1 ? "" : "s"}</span>
+          {family.ancestors > 0 && <span className="muted small"> · ↑ {lineageText({ ...family, descendants: 0 }).words}</span>}
+          {family.descendants > 0 && <span className="muted small"> · ↓ {lineageText({ ...family, ancestors: 0 }).words}</span>}{" "}
           {!shared && (
             <button className="link-btn small" onClick={() => onOpen(`person:${family.id}`)} title={`${family.title}'s page`}>
               Open page
@@ -281,7 +290,7 @@ export default function FamilyView({
       {status}
       {family && (
         <p className="muted small map-note">
-          Choose anyone to see their family; ⓘ shows where Scripture says so, and ⓘ* adds a note on an inference or a
+          Choose anyone to see their family; ↑ and ↓ count the ancestors and descendants Scripture lets us trace; ⓘ shows where Scripture says so, and ⓘ* adds a note on an inference or a
           disputed reading. {family.credit}.
         </p>
       )}

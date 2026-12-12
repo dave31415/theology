@@ -946,6 +946,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .fam-name { background: none; border: 0; padding: 0; color: var(--text); font: inherit; cursor: pointer; }
 .fam-name:hover { text-decoration: underline; }
 .fam-extra { color: var(--muted); font-size: 0.8em; margin-left: 3px; }
+.fam-count { color: var(--muted); font-size: 0.75em; margin-left: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fam-info {
   background: none; border: 0; padding: 0 3px; color: var(--muted); font-size: 0.85em; cursor: pointer; border-radius: 4px;
 }

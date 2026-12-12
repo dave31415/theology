@@ -287,11 +287,36 @@ def _sibling_candidates(db: sqlite3.Connection, pid: str, mine: set[str], explic
     return out
 
 
+def _reach(step: dict[str, set[str]], pid: str) -> int:
+    """How many people are reached from pid by taking `step` (to parents, or to children) over and
+    over, each counted once however many lines lead to them."""
+    seen: set[str] = set()
+    todo = [pid]
+    while todo:
+        new = step.get(todo.pop(), set()) - seen
+        seen |= new
+        todo.extend(new)
+    return len(seen - {pid})
+
+
+def lineage(db: sqlite3.Connection, pids: set[str]) -> dict[str, dict[str, int]]:
+    """How many ancestors and descendants of each person the data knows, in every generation and
+    through fathers and mothers alike: {id: {"ancestors": 21, "descendants": 731}}."""
+    up: dict[str, set[str]] = {}
+    down: dict[str, set[str]] = {}
+    sql = "SELECT a, b FROM person_links WHERE kind='parent'"
+    for a, b in db.execute(sql):
+        up.setdefault(b, set()).add(a)
+        down.setdefault(a, set()).add(b)
+    return {p: {"ancestors": _reach(up, p), "descendants": _reach(down, p)} for p in pids}
+
+
 def family(db: sqlite3.Connection, pid: str) -> dict | None:
     """One person and their immediate family, each relative with the evidence for the link:
     parents; spouses; children, grouped by their other parent (Jacob's by Leah, Rachel, Bilhah
     and Zilpah); siblings, full, half or unknown, found through shared parents and the links the
-    data gives. A derived sibling's evidence is the parents they share (`via`)."""
+    data gives. A derived sibling's evidence is the parents they share (`via`). Everyone has the
+    number of their known ancestors and descendants (`lineage`)."""
     me = get(db, pid)
     if not me:
         return None
@@ -315,7 +340,11 @@ def family(db: sqlite3.Connection, pid: str) -> dict | None:
                                 "link": _evidence(sib)})
     for k in rel:
         rel[k].sort(key=lambda x: (-x["verses"], x["title"]))      # the most-named first
-    return {**me, **rel, "names": {x: who(x)["title"] for x in
+    counts = lineage(db, {pid} | {r["id"] for group in rel.values() for r in group})
+    for group in rel.values():
+        for r in group:
+            r.update(counts[r["id"]])
+    return {**me, **counts[pid], **rel, "names": {x: who(x)["title"] for x in
                                    {c["with"] for c in rel["children"] if c["with"]}
                                    | {v for s in rel["siblings"] for v in s["via"]}}}
 

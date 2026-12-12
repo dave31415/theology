@@ -30,6 +30,27 @@ def test_a_family_groups_children_by_their_other_parent():
     assert by["isaac_616"] == "Sarah" and by["ishmael_630"] == "Hagar" and by["medan_1978"] == "Keturah"
 
 
+def test_ancestors_and_descendants_are_counted_once_each_through_every_generation():
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE person_links (kind TEXT, a TEXT, b TEXT)")
+    # two brothers' children marry, so their son descends from the grandfather by both lines
+    db.executemany("INSERT INTO person_links VALUES (?,?,?)", [
+        ("parent", "grandfather", "x"), ("parent", "grandfather", "y"), ("parent", "x", "husband"),
+        ("parent", "y", "wife"), ("parent", "husband", "son"), ("parent", "wife", "son"),
+        ("spouse", "husband", "wife"), ("sibling", "x", "y")])
+    assert people.lineage(db, {"grandfather", "wife", "son"}) == {
+        "grandfather": {"ancestors": 0, "descendants": 5},
+        "wife": {"ancestors": 2, "descendants": 1},
+        "son": {"ancestors": 5, "descendants": 0}}
+
+
+def test_a_family_gives_everyones_ancestors_and_descendants():
+    f = people.family(IndexDb(load().index_db).connect(), "abraham_58")
+    terah = f["parents"][0]
+    assert f["ancestors"] == terah["ancestors"] + 1
+    assert terah["descendants"] > f["descendants"] >= len(f["children"])
+
+
 def test_link_evidence_is_where_both_are_named_or_the_passages_given():
     f = people.family(IndexDb(load().index_db).connect(), "abraham_58")
     isaac = next(c for c in f["children"] if c["id"] == "isaac_616")

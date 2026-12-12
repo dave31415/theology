@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-12",
+    items: [
+      "Family trees now show how many ancestors (↑) and descendants (↓) each person has, beside their name: every generation that can be traced in the Bible, so you can see at a glance whose line goes on.",
+    ],
+  },
+  {
     date: "2026-12-11",
     items: [
       "For the owner: the Admin page is tidier, in three tabs (People, Activity and Settings), with \"Needs attention\" at the top listing anything waiting for you: people to approve, new feedback, answers that went wrong and sign-in problems. When something is waiting, a reminder appears wherever you are in Theo, and the Admin button shows how many.",
