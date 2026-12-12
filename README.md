@@ -118,7 +118,8 @@ CI runs all three.
 
 ## Licence
 
-The code is MIT-licensed (see `LICENSE`). The source texts keep their own licences, recorded in
+The code is proprietary: © 2026 Dryfe Sands, LLC, all rights reserved (see `LICENSE`). It may not be
+copied or used without written permission. The source texts keep their own licences, recorded in
 `catalog.yaml` and the READMEs under `texts/`. Notably, the SBL Greek New Testament is CC BY 4.0
 (© 2010 Society of Biblical Literature and Logos Bible Software), the Reformed Standards
 compendium is Apache-2.0, and the spurgeongems.org edition of Spurgeon's sermons is © its
