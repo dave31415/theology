@@ -2,6 +2,7 @@
 // links the owner ticked in Admin › Public links, opened without signing in), and the ways in.
 // Someone who has signed in on this browser before goes straight to the sign-in form instead
 // (Auth.tsx), with a link back here. A link to "#sources" in the text opens the list of sources.
+import { OwnerFooter } from "./OwnerFooter";
 import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -130,6 +131,7 @@ export function Landing({ signupOpen, onSignIn, onJoin, onAbout, onSources }: {
           <span aria-hidden="true">·</span>
           <button className="link-btn" onClick={onSignIn}>Sign in</button>
         </footer>
+        <OwnerFooter />
       </main>
     </div>
   );

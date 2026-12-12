@@ -17,6 +17,7 @@ import {
   type ConversationSummary,
 } from "./api";
 import { Chat, type ChatFocus, type Turn, type Version } from "./components/Chat";
+import { OwnerFooter } from "./components/OwnerFooter";
 import { loadBooks } from "./scripture";
 import { noteAsked } from "./examples";
 import { splitAnswer } from "./sections";
@@ -557,6 +558,7 @@ export default function App() {
               canContinue={view.kind === "chat" || view.session !== null}
             />
           )}
+          <OwnerFooter />
         </main>
         {panelHasContent(panel) && (
           <SidePanel

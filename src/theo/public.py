@@ -33,6 +33,9 @@ from theo import pictures
 
 from theo.store import AppDb
 
+# Theo's owner, at the foot of every public page; the app has the same line (OwnerFooter.tsx).
+OWNER_LINE = "Theo © 2026 Dryfe Sands, LLC"
+
 # How Theo words Go deeper to the agent (theo.routes.chat.DEEPER): such a turn is the thorough
 # version of the answer before it, not a question of its own.
 DEEPER = "Go deeper on my question: "
@@ -428,6 +431,7 @@ figure.picture iframe {{ display: block; width: 100%; border: 0; }}
 confessions and catechisms, and historic Christian writers. Its answers are written by AI from that
 library: check the sources.</p>
 <p class="visit"><a href="{e(home)}">Visit Theo</a></p>
+<p>{OWNER_LINE}</p>
 </footer>
 </main>
 </body>

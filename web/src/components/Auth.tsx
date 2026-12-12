@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { acceptInvitation, checkInvitation, getMe, getSignup, login, logout, signUp, SIGNED_OUT, type Me } from "../api";
 import { content } from "../content";
+import { OwnerFooter } from "./OwnerFooter";
 import { AboutView } from "./AboutView";
 import { Landing } from "./Landing";
 import { SourcesView } from "./SourcesView";
@@ -99,6 +100,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
         <h2>{title}</h2>
         {children}
       </div>
+      <OwnerFooter />
     </main>
   );
 }
@@ -168,6 +170,7 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
             Back
           </button>
         </div>
+        <OwnerFooter />
       </main>
     );
   if (mode === "sources")
@@ -179,6 +182,7 @@ function SignInPage({ onDone }: { onDone: (m: Me) => void }) {
             Back
           </button>
         </div>
+        <OwnerFooter />
       </main>
     );
   if (mode === "join" && signup?.open)

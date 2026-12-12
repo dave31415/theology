@@ -213,7 +213,7 @@ a.passage-link:hover { text-decoration-style: solid; }
 pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); padding: 6px; border-radius: 6px; }
 
 .composer {
-  display: flex; gap: 8px; align-items: flex-end; padding: 12px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex; gap: 8px; align-items: flex-end; padding: 12px 16px 8px;
   max-width: 792px; width: 100%; margin: 0 auto;
 }
 .composer textarea {
@@ -491,8 +491,11 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 body.resizing { cursor: col-resize; user-select: none; }
 @media (max-width: 820px) { .panel-resizer { display: none; } }
 
+/* The owner's line at the foot of every page (OwnerFooter) */
+.owner-foot { flex: none; text-align: center; color: var(--muted); font-size: 0.75rem; line-height: 1.3; padding: 4px 16px calc(6px + env(safe-area-inset-bottom)); }
+
 /* Sign-in and invitation pages */
-.auth { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); }
+.auth { min-height: 100dvh; display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); }
 .auth-card { width: 100%; max-width: 380px; text-align: center; }
 .auth-card .welcome-logo img { width: 160px; height: 160px; }
 .auth-card h2 { font: 600 1.375rem var(--serif); margin: 0 0 18px; }
@@ -667,7 +670,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .about h2 { font: 600 1.125rem var(--serif); margin: 22px 0 6px; }
 .about p, .about li { margin: 0 0 10px; line-height: 1.6; }
 .about a { color: var(--accent); }
-.auth-about { align-items: flex-start; }
+.auth-about { justify-content: flex-start; }
 .about-card { width: 100%; max-width: 640px; padding: 8px 4px 32px; }
 
 /* The owner's admin page */

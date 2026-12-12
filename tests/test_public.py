@@ -6,6 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from st.paths import ROOT
 from theo import accounts, public
 from tests.theo_app import app, app_db, configure
 
@@ -55,6 +56,8 @@ def test_the_conversation_up_to_an_answer():
     page = TestClient(app).get(r["path"])
     assert page.status_code == 200 and page.headers["x-robots-tag"] == "noindex"
     t = page.text
+    footer = (ROOT / "web/src/components/OwnerFooter.tsx").read_text()
+    assert public.OWNER_LINE in t and f'"{public.OWNER_LINE}"' in footer      # the same line as the app's
     assert "<h1>What is justification?</h1>" in t and '<h2 class="q">And sanctification?</h2>' in t
     assert "making us holy" in t and "Is it ever finished" not in t            # nothing after it
     assert "<li>Westminster Confession 11.1</li>" in t and "#node:" not in t   # app links: plain text
