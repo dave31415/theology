@@ -97,6 +97,30 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
   `app.db` (accounts), `conversations/`, `claude/` (to continue conversations), `usage.db`,
   `feedback.md`; `llm_cache.db` is only a cache. The nightly backup below copies these.
 
+## Other sites on the same server
+
+Caddy can serve other websites beside Theo. Each has its own folder on the server, outside this
+repository: `/opt/sites/NAME/`, with its Caddy settings in `site.caddy` and its pages in `html/`.
+Caddy sees that folder as `/srv/sites/NAME/`, so that is the path to write in `site.caddy`:
+
+```
+www.example.com {
+	encode gzip
+	root * /srv/sites/NAME/html
+	file_server
+}
+```
+
+- **After adding or changing a `site.caddy`**, in `/opt/theo/deploy`:
+  `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`. No site goes down; if there
+  is a mistake, Caddy says so and keeps its current settings. Fix it then: Caddy can't start with a
+  broken `site.caddy`, so a later restart would take every site down, Theo included.
+  Changed pages need nothing.
+- **After deploying a change to `deploy/Caddyfile` or `deploy/compose.yaml`**:
+  `docker compose up -d --force-recreate caddy` (a few seconds' interruption). `deploy/update.sh`
+  restarts only Theo, and a reload would still read the old `Caddyfile`.
+- The nightly backup below doesn't cover `/opt/sites`: keep each site's files in its own project.
+
 ## Backups
 
 Every night at 04:15 UTC `deploy/backup.sh` copies what exists only on the server (the list

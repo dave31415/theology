@@ -32,6 +32,7 @@ services:
       THEO_DOMAIN: ${THEO_DOMAIN:?set THEO_DOMAIN in .env next to this file}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/sites:/srv/sites:ro        # other sites; Docker makes the folder if it isn't there
       - caddy_data:/data
       - caddy_config:/config
 

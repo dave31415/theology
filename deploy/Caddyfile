@@ -7,3 +7,6 @@
 		flush_interval -1    # stream answers as they are written
 	}
 }
+
+# Other sites on this server, each in its own folder there (deploy/README.md). None is fine.
+import /srv/sites/*/site.caddy
