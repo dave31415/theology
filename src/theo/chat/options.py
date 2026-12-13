@@ -57,6 +57,11 @@ def alternatives_note(hidden: frozenset[str]) -> str:
     return "\n\n".join(out)
 
 
+# The one folder the owner's Read tool opens: the works as Markdown, as study/.claude/settings.json
+# names it (additionalDirectories). Wherever a link leads is checked, not the path as written.
+BOOKS = STUDY_DIR.parent / "data" / "books"
+
+
 async def _deny(tool_name, tool_input, context):
     """Anything the study settings don't already allow is refused; there is nobody to ask."""
     return PermissionResultDeny(message="Study mode only allows `uv run st` commands.")
@@ -69,8 +74,8 @@ def _refuse(why: str) -> HookJSONOutput:
 
 async def check_tool_call(call: HookInput, tool_use_id: str | None, context: HookContext) -> HookJSONOutput:
     """Before every tool call (a PreToolUse hook): a shell command runs only if theo.chat.commands
-    allows it, and only Bash, Skill and Read go on to Claude Code's own rules, which a chat's
-    settings narrow further. Claude Code's rules alone let read-only commands through in the
+    allows it, Read opens only the books, and only Bash, Skill and Read go on to Claude Code's own
+    rules, which a chat's settings narrow further. Claude Code's rules alone let read-only commands through in the
     folder that holds every chat's transcript."""
     tool, given = str(call.get("tool_name")), call.get("tool_input")
     given = given if isinstance(given, dict) else {}
@@ -80,7 +85,12 @@ async def check_tool_call(call: HookInput, tool_use_id: str | None, context: Hoo
         command = given.get("command")
         why = commands.check(command) if isinstance(command, str) else "No command given."
         return _refuse(why) if why else {}
-    if tool in ("Skill", "Read"):
+    if tool == "Read":                      # the owner's chat only: a reader's has no Read tool
+        path = given.get("file_path")
+        if isinstance(path, str) and (STUDY_DIR / path).resolve().is_relative_to(BOOKS.resolve()):
+            return {}
+        return _refuse("Read only opens the books under data/books; use `uv run st` for everything else.")
+    if tool == "Skill":
         return {}
     return _refuse("Study mode only allows `uv run st` commands.")
 

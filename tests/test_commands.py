@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from st import settings as st_settings
 from st.cli import app, service
 from theo.chat.commands import check
+from theo.chat import options
 from theo.chat.options import agent_options, check_tool_call
 
 ALLOWED = [
@@ -93,7 +94,14 @@ def test_every_tool_call_passes_the_check():
     assert decision("Bash", {"command": "uv run st read wcf.1.1", "run_in_background": True}) == "deny"
     assert decision("Bash", {"command": "uv run st read wcf.1.1", "dangerouslyDisableSandbox": True}) == "deny"
     assert decision("Bash", {}) == "deny" and decision("Bash", None) == "deny"
-    assert decision("Skill", {"skill": "research-question"}) is None and decision("Read", {"file_path": "x"}) is None
+    assert decision("Skill", {"skill": "research-question"}) is None
+    # The owner's Read tool: the books only, however the path is written.
+    assert decision("Read", {"file_path": "../data/books/theology/systematic/hodge/01-vol1/01.md"}) is None
+    assert decision("Read", {"file_path": str(options.BOOKS / "standards" / "wcf.md")}) is None
+    for path in ("x", "CLAUDE.md", "/home/theo/.claude/projects/-app-study/x.jsonl", "../data/app.db", "/proc/self/environ",
+                 "../data/books/../app.db", str(options.BOOKS) + "-other/x.md", "../conversations/x.md", "", None):
+        assert decision("Read", {"file_path": path}) == "deny"
+    assert decision("Read", {}) == "deny"
     for tool in ("Write", "Edit", "Glob", "Grep", "WebFetch", "Agent", "NotebookEdit", "mcp__x__y"):
         assert decision(tool, {}) == "deny"
 
