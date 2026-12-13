@@ -5,6 +5,7 @@ the data folder on a server (`deploy/feedback.sh` fetches it)."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from datetime import date
 
@@ -35,7 +36,7 @@ def feedback_file(data_dir: Path) -> Path:
 class FeedbackContext(BaseModel):
     question: str = Field(default="", max_length=2000)
     answer: str = Field(default="", max_length=4000)
-    conversation: str | None = None
+    conversation: str | None = Field(default=None, max_length=100)
 
 
 class Feedback(BaseModel):
@@ -54,6 +55,13 @@ class AnswerFeedback(BaseModel):
 
 def _one(t: str) -> str:
     return " ".join(t.split())
+
+
+def _conversation(given: str | None) -> str | None:
+    """The conversation a note is about, if what was sent looks like one's ID (a Claude Code
+    session). Anything else is dropped: it goes into the triage file, where a line break in it
+    could pass for a new entry from someone else."""
+    return given if given and re.fullmatch(r"[\w-]{1,100}", given) else None
 
 
 def _snippet(t: str) -> str:
@@ -88,11 +96,11 @@ def feedback(req: Feedback, user: User = Depends(current_user), app: AppDb = Dep
         lines.append(f"**Question:** {_one(c.question)}")
         if c.answer:
             lines.append(f"**Answer (start):** {_snippet(c.answer)}")
-        if c.conversation:
-            lines.append(f"**Conversation:** {c.conversation}")
+        if _conversation(c.conversation):
+            lines.append(f"**Conversation:** {_conversation(c.conversation)}")
     _append(data_dir, kind, user, lines)
     _store(app, user, kind, _one(req.text), question=(_one(c.question) or None) if c else None,
-           answer=(c.answer or None) if c else None, conversation=c.conversation if c else None)
+           answer=(c.answer or None) if c else None, conversation=_conversation(c.conversation) if c else None)
     return {"ok": True}
 
 
@@ -111,17 +119,18 @@ def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), app
         lines.append(f"**Comment:** {text}")
     if req.answer:
         lines.append(f"**Answer (start):** {_snippet(req.answer)}")
-    if req.conversation:
-        lines.append(f"**Conversation:** {req.conversation}")
+    conversation = _conversation(req.conversation)
+    if conversation:
+        lines.append(f"**Conversation:** {conversation}")
     _append(data_dir, "answer", user, lines)
-    return _store(app, user, "answer", text, rating, _one(req.question), req.answer or None, req.conversation)
+    return _store(app, user, "answer", text, rating, _one(req.question), req.answer or None, conversation)
 
 
 @router.get("/api/answer-feedback")
 def answer_feedback_list(question: str, conversation: str | None = None, user: User = Depends(current_user),
                          app: AppDb = Depends(app_db)):
     """What this reader has said about one answer (a question in a conversation), oldest first."""
-    return store.on_answer(app, user.id, _one(question), conversation)
+    return store.on_answer(app, user.id, _one(question), _conversation(conversation))
 
 
 everyone = store.everyone                 # for the admin page (theo.routes.admin)

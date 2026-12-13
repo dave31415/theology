@@ -123,7 +123,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     how `theo serve --reload` starts the app, in a process uvicorn makes (theo.cli)."""
     settings = settings or theo_settings.load()
     theo_log.setup(settings.log_level)
-    app = FastAPI(title="Theo", lifespan=lifespan)
+    # No /docs, /redoc or /openapi.json: the list of every route, the admin's included, isn't for visitors.
+    app = FastAPI(title="Theo", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.theo = theo_state.create(settings)
     for routes in (llmproxy, auth, admin, summaries, public, export, chat, library, feedback):
