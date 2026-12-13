@@ -135,6 +135,8 @@ def test_signup_answer_is_forgiving():
     m = accounts.answer_matches
     assert m("Mulberry", "Mulberry street") and m("MULBERRY ST.", "Mulberry street")
     assert m("  mulberry   Street ", "Mulberry street") and m("mulberry", "Mulberry St")
+    assert m("99 Mulberry St", "Mulberry street")                # a full address is right too
+    assert m("99 Mulberry Street, Springfield, MA 01100", "Mulberry street") and m("mulberrystreet", "Mulberry St")
     assert not m("Mulber", "Mulberry street") and not m("street", "Mulberry street")
     assert not m("anything", "")                                  # no answer set: nothing passes
 

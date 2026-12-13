@@ -31,8 +31,9 @@ def _plain(answer: str) -> str:
 
 
 def answer_matches(given: str, expected: str) -> bool:
-    """Any case, punctuation and spacing, with or without "Street", "St." and the like."""
-    return bool(_plain(expected)) and _plain(given) == _plain(expected)
+    """Whether what was given contains the answer: any case, punctuation and spacing, with or without
+    "Street", "St." and the like, so a full address ("99 Main St, Springfield") is right too."""
+    return bool(_plain(expected)) and _plain(expected) in _plain(given)
 
 
 def sign_up(app: AppDb, email: str, name: str, password: str, answer: str) -> User:

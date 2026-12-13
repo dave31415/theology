@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-13",
+    items: [
+      "Signing up: if you answer the question about the church's street with its full address, house number and all, that now counts as right.",
+    ],
+  },
+  {
     date: "2026-12-12",
     items: [
       "Family trees now show how many ancestors (↑) and descendants (↓) each person has, beside their name: every generation that can be traced in the Bible, so you can see at a glance whose line goes on.",
