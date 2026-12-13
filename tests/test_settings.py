@@ -51,6 +51,8 @@ def test_what_theo_sets_for_an_agent_is_what_st_loads():
     s = st_settings.load(env)
     assert s.hidden == {"grudem", "bavinck"} and s.reader_settings == '[["Bible", "KJV"]]'
     assert st_settings.for_agent() == {}                          # nothing hidden, no settings: nothing set
+    assert not s.from_reader                                      # the owner's chat
+    assert st_settings.load(st_settings.for_agent(reader=True)).from_reader
 
 
 def test_theo_settings_defaults_and_each_variable():

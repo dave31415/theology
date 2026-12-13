@@ -15,6 +15,8 @@ The variables:
                            `st` commands of a chat's agent.
   THEO_SETTINGS            the reader's settings in words, as JSON: Theo sets it for a chat's agent,
                            and the Stop hook (st save-conversation) saves it with the conversation
+  ST_FROM_READER=1         the command comes from the chat of a reader who isn't the owner. Theo
+                           sets it; `st log-improvement` marks its entries with it
   TYPESAFE_API_KEY         the key for Jev; else the file TYPESAFE_API_KEY_FILE names
 """
 
@@ -38,6 +40,7 @@ class Settings:
     service_only: bool = False        # the client never runs a command itself
     hidden: frozenset[str] = frozenset()    # works this reader may not see
     reader_settings: str = ""         # THEO_SETTINGS as given (JSON), "" in terminal study mode
+    from_reader: bool = False         # run by the chat of a reader who isn't the owner
     typesafe_api_key: str = ""        # the key for Jev, if given directly
     typesafe_api_key_file: Path = DEFAULT_KEY_FILE
 
@@ -52,10 +55,14 @@ class Settings:
         return self.data / "theology.db"
 
 
-def for_agent(hidden: frozenset[str] = frozenset(), reader_settings: str = "") -> dict[str, str]:
+def for_agent(hidden: frozenset[str] = frozenset(), reader_settings: str = "",
+              reader: bool = False) -> dict[str, str]:
     """The variables to add to the environment of a chat's agent, so that its `st` commands load
-    these settings (the works to hide; the reader's settings as JSON, saved with the conversation)."""
+    these settings (the works to hide; the reader's settings as JSON, saved with the conversation;
+    whether the chat is a reader's and not the owner's)."""
     env = {}
+    if reader:
+        env["ST_FROM_READER"] = "1"
     if hidden:
         env["ST_HIDE"] = ",".join(sorted(hidden))
     if reader_settings:
@@ -82,6 +89,7 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         service_only=bool(env.get("ST_SERVICE_ONLY")),
         hidden=frozenset(w for w in env.get("ST_HIDE", "").split(",") if w),
         reader_settings=env.get("THEO_SETTINGS") or "",
+        from_reader=bool(env.get("ST_FROM_READER")),
         typesafe_api_key=env.get("TYPESAFE_API_KEY", "").strip(),
         typesafe_api_key_file=Path(env.get("TYPESAFE_API_KEY_FILE") or DEFAULT_KEY_FILE).expanduser(),
     )
