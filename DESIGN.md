@@ -766,6 +766,110 @@ theology/                         # dev mode runs here
 - **A log viewer in Admin** (added 2026-12-11). Theo's log (`deploy/logs.sh` follows it from the
   owner's machine) readable on the admin page: recent lines, filtered by level, by chat or by
   text, with each answer's lines together. Perhaps its own tab, perhaps under Activity.
+- **A contact address for people who can't sign in** (added 2026-12-13). Feedback needs an account,
+  and the sign-in page says only "Ask the person who runs Theo", so someone who forgot their
+  password, or was refused, can't reach the owner. Proposed: an address such as `help@theo.study`
+  that forwards to the owner (the domain receives no mail yet; set up forwarding where its DNS is,
+  Porkbun), and a Contact email setting on the admin page (kept in `app.db`, not in the code),
+  shown beside "Forgotten your password?", on the sign-up form, in the refusal message and in the
+  Feedback dialog; blank leaves the pages as they are. Preferred to a contact form open to
+  strangers, which would draw spam, need its own limits, and still need an address to reply to.
+  Related: feedback isn't emailed to the owner and can't be answered from Theo, and **Email on
+  accounts** (above) would let readers reset their own passwords.
+- **Bible journaling** (added 2026-12-13; an idea, not designed yet). A reader writes their own
+  dated entries beside the passage they are reading in the Bible reader, and finds them again by
+  passage, date or words. To decide: plain writing only, or prompts too (what it says, what it
+  teaches, a prayer), and drawing or highlighting verses; whether Theo may read an entry when asked
+  about it, and never otherwise; export and deletion. Entries are more personal than questions, and
+  the owner can read what is stored on the server today, so settle privacy first (Phases C and D,
+  FRONTEND.md). Near to "Personal annotations" (#45 in `brainstorm_possible_features.md`): one
+  store of notes on passages could serve both.
+- **A development server that starts on demand** (added 2026-12-13). A Linux machine in the cloud for
+  all the owner's projects, Theo among them, used as the laptop is but reachable from a phone or
+  anywhere, and as large as the work needs. It isn't part of Theo: give it a small private
+  repository of its own, with a script that sets the machine up from nothing, and keep only this
+  pointer here. An EC2 server, never the one Theo runs on (readers' accounts and conversations are
+  there), stopped when not in use: the disk keeps everything, and only the disk is paid for.
+  - Cost (prices of 2026-12-13; disk about 8 cents a GB a month): for Theo alone, 60 GB and 40 hours
+    a month, about $8 with 8 GB of memory (t3.large) or $12 with 16 GB (t3.xlarge). For every
+    project, 150 GB and 100 hours with 16 GB, about $30. To change size, stop it, choose another type
+    and start it. Sustained heavy work costs extra on the t3 types: use another for that. Not
+    Lightsail, which charges for a stopped server too.
+  - How: start it from Amazon's phone app or a private link; at boot it runs `claude remote-control`
+    for each project, which appear in the Claude app's Code tab; it stops itself when every project
+    is idle (45 minutes, say), but not while Claude or a build is still working. A private network
+    (Tailscale, say) for the terminal, an editor, and opening a site it is running from the phone,
+    with nothing open to the internet.
+  - Care: it would hold the keys to every project, so limited keys for each, and no employer's or
+    client's work without their leave. Snapshots of the disk, since unpushed work and large data are
+    only there. One home per project, moved through GitHub. A billing alert, in case it is left on.
+  - To test first: that sessions come back after a full shutdown (`--continue`), and how long Theo's
+    index takes to rebuild there. Theo also needs the library copied over, with the owner's own books.
+  - It can't build Mac or iPhone apps.
+  - Start with Theo and one other project for a month; move the rest only if it proves better than
+    the laptop.
+  - Try before building it: Claude Code's cloud sessions (claude.ai/code), which need no machine and
+    suit small changes, since `./check` builds its own small library; they have neither the real
+    library nor the server. And Remote Control on the Mac, kept awake with `caffeinate -s`.
+- **A home for the data that isn't a laptop** (added 2026-12-13; the owner's decision: no laptop is
+  the source of truth for data). A laptop can be lost, has limited room, and isn't always on when a
+  server needs to sync. So each kind of data has one home, and every machine holds a working copy:
+  - code, and the data written by hand (`data/*.yaml`, `catalog.yaml`): GitHub, as now;
+  - the source texts (`texts/`): a private bucket, every file with its checksum from
+    `catalog.yaml`. It covers the files that have no URL to fetch again, and any website that goes
+    away. `st fetch` would look there first, then at the original URL;
+  - the built library (`theology.db`, `vectors/`): can always be rebuilt, but each build goes to the
+    bucket, named for the commit it was built from, with the last few kept. A server fetches the
+    build it is told to, checks it, and swaps it in, so no laptop need be open. This replaces
+    `deploy/push-data.sh` copying from the laptop;
+  - what readers make (accounts, conversations, feedback): production, with its nightly encrypted
+    backup. It never goes down to development or staging, which use invented accounts;
+  - the owner's own study conversations and notes: private storage too, as they aren't in git.
+  Only one machine at a time builds the library, and a build older than the live one is refused
+  unless asked for (a rollback). The bucket is private, since it holds works under copyright; it is
+  separate from the readers' backups, keeps old versions of files, and has its own keys: read-only
+  for production, writing for whichever machine builds. At about 10 GB it should cost well under a
+  dollar a month. Do this before the development server above, which then becomes disposable: set
+  up from GitHub and the bucket. First step, whatever else waits: copy up the files with no URL.
+- **Cheaper models for answers: an experiment** (added 2026-12-13). Opus 5.5 writes the answers and
+  Go deepers, about 94% of the API cost, at about 31 cents an answer. At the prices of 2026-12-13,
+  and if each model used the same number of tokens (about 25,000 a call), an answer would cost:
+  Sonnet 5.5, 15 cents; DeepSeek V4 Pro, 4 to 7.5; DeepSeek Flash, 0.9 to 1.8 (the higher figures
+  at its peak hours, which include 8 to 11 pm Eastern, Sunday to Thursday); Haiku 5.5, 0.9 (five
+  times the price for prompts over 100,000 tokens).
+  - The test: the same 15 to 20 real questions on each model. First pass or fail, checked by
+    program: are quotations exact, and do citations exist and support what they are cited for? Then
+    the owner grades the answers without knowing which model wrote which: sources found, fairness to
+    each tradition, instructions followed (maps, timelines). Record time and cost. Build on
+    `eval/reader_compare.py`; about $10.
+  - The order: Haiku and Sonnet first, which need only a model name (`MODEL` in `theo.config`).
+    DeepSeek only if Haiku falls short and Sonnet costs too much: through its Anthropic-style
+    endpoint (`THEO_UPSTREAM`, its own key and model name), called directly and not through a
+    router that may change hosts. OpenCode, or a small loop of our own, only if Claude Code itself
+    is what gets in the way: either means rebuilding streaming, resuming, permissions and costs.
+  - Before readers' questions go to DeepSeek: read its API terms on storage (its privacy policy says
+    China) and training, tell readers, or use a US host of the open models; and check which works'
+    licences let their text be sent there (`st.licence`).
+  - A likely outcome: a cheap model for everyday answers, and Opus kept for Go deeper.
+- **Security hardening: a deeper review** (added 2026-12-13). A session of its own, over the whole of
+  Theo as it is deployed, ending in a ranked list of fixes. To cover:
+  - accounts: sign-in, sign-up, invitations, password resets, login cookies, limits on guessing,
+    and whether the owner's account needs a second step;
+  - what each reader can reach: other people's chats, owner-only works and the admin page, public
+    pages, exports;
+  - the agent: what it may run and read, and what a question or a source text could talk it into;
+  - cost: how much one account, or many, could spend, and a ceiling on the API key;
+  - the server: SSH, the firewall, updates, the containers, other sites on it, secrets;
+  - backups: encrypted, and a restore actually tried;
+  - the code: dependencies with known faults, secrets or personal details in the repository and its
+    history, GitHub account and CI permissions;
+  - noticing and responding: what is logged, what alerts the owner, what to do after a break-in.
+  Keep the findings out of this repository while it is public; record only the fixes here.
+- **A better sign-up question** (added 2026-12-13). Ask something people at church know and that
+  isn't published anywhere, such as a word announced there, changed now and then (Admin › People ›
+  Sign-up; no deploy needed). With it: use plainly invented details in the sign-up examples and
+  tests, and decide whether this repository should be private (the server then needs its own
+  read access to GitHub before the next deploy).
 - **Sign-in and sign-up from the US only** (added 2026-12-11; done 2026-12-13: `src/theo/countries.py`).
   Signing in, signing up and accepting an invitation are refused from an address known to be
   outside the US, by DB-IP's free country database (CC BY 4.0, credited on the admin page), kept in
