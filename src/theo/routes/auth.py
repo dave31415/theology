@@ -24,6 +24,9 @@ router = APIRouter()
 COOKIE = "theo_login"
 LOCAL_OWNER = User(0, "local", "Local", "owner")
 MAX_FAILURES, WINDOW = 10, 15 * 60
+# What someone outside the US is told, whatever they tried. It doesn't say why (a VPN would get round
+# it); the admin page does, with the country.
+REFUSED_ABROAD = "That didn't work. If you should be able to get in, ask the person who told you about Theo."
 
 
 def app_settings(request: Request) -> Settings:
@@ -170,16 +173,39 @@ def _failed(request: Request) -> None:
     app_state(request).sign_in_failures.setdefault(_client(request), []).append(time.time())
 
 
+def _abroad(request: Request) -> bool:
+    """Whether the request comes from outside the US, as far as is known (theo.countries)."""
+    return app_state(request).countries.abroad(app_data_dir(request), _client(request))
+
+
+def _refuse_abroad(app: AppDb, request: Request, kind: str, who: str = "", detail: str = "") -> None:
+    """Refuse to make an account from outside the US; detail: more for the admin page."""
+    if _abroad(request):
+        _failed(request)
+        accounts.record_event(app, kind, _client(request), who, "outside the US" + (f"; {detail}" if detail else ""))
+        raise HTTPException(400, REFUSED_ABROAD)
+
+
+def _wrong_answer(answer: str) -> str:
+    return f"wrong answer: \u201c{answer.strip()[:80]}\u201d"
+
+
 @router.post("/api/login")
 def login(req: Login, request: Request, response: Response, app: AppDb = Depends(app_db)):
     _check_attempts(app, request, req.username)
     user = accounts.authenticate(app, req.username, req.password)
+    abroad = _abroad(request)
+    if user and abroad and not (user.is_owner or user.abroad):
+        _failed(request)
+        accounts.record_event(app, "login_failed", _client(request), req.username, "right password, but outside the US")
+        raise HTTPException(401, REFUSED_ABROAD)
     if not user:
         _failed(request)
         known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people(app))
         accounts.record_event(app, "login_failed", _client(request), req.username,
                               "wrong password" if known else "no such account")
-        raise HTTPException(401, "That username and password don't match.")
+        # from abroad, the same words as for a right password: they don't tell which it was
+        raise HTTPException(401, REFUSED_ABROAD if abroad else "That username and password don't match.")
     app_state(request).sign_in_failures.pop(_client(request), None)
     return _sign_in(app, response, request, user)
 
@@ -202,6 +228,8 @@ def signup_open(app: AppDb = Depends(app_db)):
 def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depends(app_db)):
     who = f"{' '.join(req.name.split())} <{req.email.strip()}>"
     _check_attempts(app, request, who)
+    right = accounts.answer_matches(req.answer, accounts.signup_question(app)[1])
+    _refuse_abroad(app, request, "signup_failed", who, "right answer" if right else _wrong_answer(req.answer))
     try:
         user = accounts.sign_up(app, req.email, req.name, req.password, req.answer)
     except AccountError as e:
@@ -209,7 +237,7 @@ def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depe
         wrong = "isn't the answer" in msg
         if wrong:
             _failed(request)                  # guesses at the answer count like failed sign-ins
-        reason = (f"wrong answer: \u201c{req.answer.strip()[:80]}\u201d" if wrong
+        reason = (_wrong_answer(req.answer) if wrong
                   else "sign-up closed" if "isn't open" in msg
                   else "email already has an account" if "already" in msg
                   else msg)
@@ -219,9 +247,14 @@ def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depe
     return _sign_in(app, response, request, user)
 
 
+def _code_state(app: AppDb, token: str) -> str:
+    return "a good code" if accounts.invitation(app, token) else "expired, used or unknown code"
+
+
 @router.get("/api/invitations/{token}")
 def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
     _check_attempts(app, request)
+    _refuse_abroad(app, request, "invite_failed", detail=_code_state(app, token))
     if not accounts.invitation(app, token):
         _failed(request)
         accounts.record_event(app, "invite_failed", _client(request), "", "expired, used or unknown code")
@@ -232,6 +265,7 @@ def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
 @router.post("/api/invitations/{token}")
 def accept(token: str, req: Accept, request: Request, response: Response, app: AppDb = Depends(app_db)):
     _check_attempts(app, request)
+    _refuse_abroad(app, request, "invite_failed", req.username, _code_state(app, token))
     if not accounts.invitation(app, token):
         _failed(request)
         raise HTTPException(400, "This invitation has expired or has already been used.")

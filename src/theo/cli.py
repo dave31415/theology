@@ -14,7 +14,7 @@ from st.index.database import IndexDb
 from theo.paths import SOURCE, WEB_DIST
 import asyncio
 
-from theo import accounts, bookqueue
+from theo import accounts, bookqueue, countries
 from theo.llm import costs, llmcache
 from theo.scripture import intros
 from theo.chat import usage
@@ -211,6 +211,14 @@ def signup(ctx: typer.Context,
     answer = typer.prompt(f"Answer to \"{q}\"", hide_input=True)
     accounts.set_setting(app_db, "signup_answer", " ".join(answer.split()))
     typer.echo(f"Sign-up is open. New readers answer \"{q}\" and get {accounts.trial_questions(app_db)} free questions.")
+
+
+@app.command("countries")
+def countries_fetch(ctx: typer.Context):
+    """Download which country each address is in (DB-IP's free database), so that signing in and
+    signing up are kept to the US. Run monthly; a running Theo picks up the new file by itself."""
+    month, count = countries.fetch(_settings(ctx).data)
+    typer.echo(f"Country database for {month}: {count:,} ranges of addresses.")
 
 
 @app.command("costs")

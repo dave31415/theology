@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from theo.chat.sessions import Sessions
+from theo.countries import Countries
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
 from theo.store import AppDb, CacheDb, UsageDb
@@ -24,6 +25,8 @@ class AppState:
     jobs: Jobs                   # chapter summaries and quick explanations being written
     # client address -> when its recent failed sign-ins were (theo.routes.auth)
     sign_in_failures: dict[str, list[float]] = field(default_factory=dict)
+    # which country an address is in (theo.routes.auth)
+    countries: Countries = field(default_factory=Countries)
     # reader -> when their recent passage lookups by description were (theo.scripture.lookup)
     lookups_used: dict[int, deque] = field(default_factory=dict)
     # reader -> when their library searches in the last minute were (theo.search)

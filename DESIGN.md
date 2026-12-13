@@ -766,17 +766,16 @@ theology/                         # dev mode runs here
 - **A log viewer in Admin** (added 2026-12-11). Theo's log (`deploy/logs.sh` follows it from the
   owner's machine) readable on the admin page: recent lines, filtered by level, by chat or by
   text, with each answer's lines together. Perhaps its own tab, perhaps under Activity.
-- **Sign-in and sign-up from the US only** (added 2026-12-11; to discuss). Theo is for people in
-  the US, but anyone anywhere reaches its sign-in and sign-up pages. In early December strangers
-  in Indonesia and Belgium tried (wrong answers to the sign-up question; repeated sign-ins with no
-  account, one blocked after 10 failures). None got in. Proposed: look up each sign-in and sign-up
-  address's country (DB-IP's free country database, CC BY 4.0, updated monthly) and refuse those
-  outside the US, saying so and recording it in Sign-ups and sign-in problems. Leave shared pages
-  open everywhere (read-only; a link may be passed to someone abroad), and leave readers already
-  signed in alone (travel), perhaps with an allow-list of accounts. Alternatives: block the whole
-  site in Caddy (a GeoIP plugin and a custom build), or put Cloudflare in front with country rules.
-  An address's country can be hidden with a VPN, so the sign-up question and approval stay the gate.
-  Also: the sign-in error could say "No account yet? Sign up, or ask the person who sent you the
+- **Sign-in and sign-up from the US only** (added 2026-12-11; done 2026-12-13: `src/theo/countries.py`).
+  Signing in, signing up and accepting an invitation are refused from an address known to be
+  outside the US, by DB-IP's free country database (CC BY 4.0, credited on the admin page), kept in
+  the data folder and downloaded monthly by `theo countries` (`deploy/countries.cron`). The refusal
+  doesn't say why, so as not to suggest a VPN; the admin page shows the reason and the country. The
+  owner, and anyone the owner allows (Allow abroad, under People), may sign in from anywhere. Shared
+  pages are open everywhere, and readers already signed in stay so when they travel. An address
+  whose country isn't known is let through to the usual checks. A VPN still gets round it, so the
+  sign-up question and approval stay the gate.
+  Still an idea: the sign-in error could say "No account yet? Sign up, or ask the person who sent you the
   link" (two strangers kept signing in without having signed up), without saying whether an
   account exists.
 

@@ -28,6 +28,8 @@ data/llm_cache.db
 data/usage.db
 # Derived vectors (st.index.vectors)
 data/vectors/
+# Which country an address is in (theo countries)
+data/dbip-country-lite.csv.gz
 # Theo's accounts, logins and quotas (theo.accounts): password hashes, never in git
 data/app.db
 # Feedback sent from Theo (triaged in dev mode)

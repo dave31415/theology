@@ -4,17 +4,18 @@ disabling, password resets) and the sign-up question. Every endpoint is the owne
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from theo import accounts, attention, public
+from theo import accounts, attention, countries, public
 from theo import search as library_search
 from theo.llm import costs
 from theo.accounts import AccountError, User
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.routes import feedback as fb
-from theo.routes.auth import app_db, app_state, owner_only
+from theo.routes.auth import app_data_dir, app_db, app_state, owner_only
 from theo.routes.chat import _title
 from theo.state import AppState
 from theo.store import AppDb
@@ -49,7 +50,7 @@ def people(app: AppDb = Depends(app_db)):
     out = []
     for p in accounts.people(app):
         p = p | {"cost_30d": spent.get(p["id"], 0.0), "searches_30d": searched.get(p["id"], 0),
-                 "disabled": bool(p["disabled"]),
+                 "disabled": bool(p["disabled"]), "abroad": bool(p["abroad"]),
                  "default_limit": accounts.daily_limit(app, accounts.User(p["id"], "", "", p["role"]))}
         if p["status"] == "trial":
             p["asked"] = _titles(app, p["id"])
@@ -60,6 +61,7 @@ def people(app: AppDb = Depends(app_db)):
 class Change(BaseModel):
     approved: bool | None = None          # approve, or put back on the trial
     disabled: bool | None = None
+    abroad: bool | None = None            # may sign in from outside the US
     limit: int | None = Field(default=None, ge=0, le=1000)
     default_limit: bool = False           # back to the default daily limit
 
@@ -73,6 +75,8 @@ def change(user_id: int, req: Change, me: User = Depends(owner_only), app: AppDb
             accounts.set_status(app, user_id, "approved" if req.approved else "trial")
         if req.disabled is not None:
             accounts.set_disabled(app, accounts.username_of(app, user_id), req.disabled)
+        if req.abroad is not None:
+            accounts.set_abroad(app, user_id, req.abroad)
         if req.default_limit:
             accounts.set_limit(app, user_id, None)
         elif req.limit is not None:
@@ -94,10 +98,15 @@ def reset_password(user_id: int, app: AppDb = Depends(app_db)):
 
 
 @router.get("/events")
-def events(days: int = 30, app: AppDb = Depends(app_db)):
+def events(days: int = 30, app: AppDb = Depends(app_db), state: AppState = Depends(app_state),
+           data_dir: Path = Depends(app_data_dir)):
     """Sign-ups and sign-in problems (failed sign-ups with the reason, failed sign-ins, refused
-    invitation codes, addresses blocked for too many failures), newest first."""
-    return {"days": days, "events": accounts.events(app, max(1, min(days, accounts.EVENT_DAYS)))}
+    invitation codes, addresses blocked for too many failures), newest first, each with the country
+    its address is in ("" if not known). countries: the day the country database was downloaded;
+    None: there is none, so sign-in isn't kept to the US."""
+    found = accounts.events(app, max(1, min(days, accounts.EVENT_DAYS)))
+    return {"days": days, "countries": countries.updated(data_dir),
+            "events": [e | {"country": state.countries.of(data_dir, e["address"])} for e in found]}
 
 
 @router.get("/answers")

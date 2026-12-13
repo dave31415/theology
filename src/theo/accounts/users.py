@@ -98,6 +98,14 @@ def set_limit(app: AppDb, user_id: int, limit: int | None) -> None:
             raise AccountError(f"No user {user_id}")
 
 
+def set_abroad(app: AppDb, user_id: int, allowed: bool) -> None:
+    """Let this person sign in from outside the US (someone travelling), or not."""
+    sql = "UPDATE users SET abroad=? WHERE id=?"
+    with app.connect() as db:
+        if not db.execute(sql, (int(allowed), user_id)).rowcount:
+            raise AccountError(f"No user {user_id}")
+
+
 def new_password() -> str:
     """A password to give someone (a reset): four groups of letters and digits."""
     return "-".join("".join(secrets.choice(CODE_ALPHABET.lower()) for _ in range(4)) for _ in range(4))

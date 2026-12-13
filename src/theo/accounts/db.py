@@ -30,6 +30,7 @@ class User:
     role: str
     status: str = "approved"
     own_limit: int | None = None          # questions a day for this person (None: the default)
+    abroad: bool = False                  # may sign in from outside the US (the owner always may)
 
     @property
     def is_owner(self) -> bool:
@@ -49,8 +50,8 @@ def _hash(token: str) -> str:
 
 
 def _user(row) -> User | None:
-    return User(row["id"], row["username"], row["name"], row["role"], row["status"], row["daily_limit"]) \
-        if row else None
+    return User(row["id"], row["username"], row["name"], row["role"], row["status"], row["daily_limit"],
+                bool(row["abroad"])) if row else None
 
 
 def _check(username: str, name: str, password: str) -> tuple[str, str]:

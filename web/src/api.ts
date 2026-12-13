@@ -140,6 +140,7 @@ export type Person = {
   role: "owner" | "friend";
   status: "trial" | "approved";
   disabled: boolean;
+  abroad: boolean; // may sign in from outside the US
   created: string;
   last_seen: string | null;
   daily_limit: number | null;
@@ -158,7 +159,7 @@ export async function getPeople(): Promise<{ people: Person[]; trial_questions: 
 
 export async function changePerson(
   id: number,
-  change: { approved?: boolean; disabled?: boolean; limit?: number; default_limit?: boolean },
+  change: { approved?: boolean; disabled?: boolean; abroad?: boolean; limit?: number; default_limit?: boolean },
 ): Promise<void> {
   await json(await post(`/api/admin/people/${id}`, change));
 }
@@ -192,7 +193,7 @@ export async function setFeedbackDone(id: number, done: boolean): Promise<void> 
 }
 
 /** A sign-up or sign-in event for the admin page (never a password). */
-export type AuthEvent = { at: string; kind: string; label: string; address: string; who: string; detail: string };
+export type AuthEvent = { at: string; kind: string; label: string; address: string; country: string; who: string; detail: string };
 
 /** How answers ended lately, and those that went wrong (src/theo/costs.py problems). */
 export type AnswerProblem = {
@@ -225,7 +226,7 @@ export async function markSeen(what: Seen): Promise<AttentionReport> {
   return json(await post("/api/admin/seen", { what }));
 }
 
-export async function getAuthEvents(days = 30): Promise<{ days: number; events: AuthEvent[] }> {
+export async function getAuthEvents(days = 30): Promise<{ days: number; countries: string | null; events: AuthEvent[] }> {
   return json(await fetch(`/api/admin/events?days=${days}`));
 }
 

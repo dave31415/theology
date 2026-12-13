@@ -27,7 +27,8 @@ class AppDb(Database):
             "users": {"last_seen": "TEXT",                           # 2026-12: Right now in Usage
                       "status": "TEXT NOT NULL DEFAULT 'approved'",  # 2026-12: sign-up
                       "daily_limit": "INTEGER",
-                      "approved_at": "TEXT"},                        # 2026-12: approval starts the day afresh
+                      "approved_at": "TEXT",                         # 2026-12: approval starts the day afresh
+                      "abroad": "INTEGER NOT NULL DEFAULT 0"},       # 2026-12: may sign in from outside the US
             # how each answer ended (ok, error, stopped, empty), the error, the Claude Code
             # session, and whether the conversation was saved
             "answer_times": {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"},

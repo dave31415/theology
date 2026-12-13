@@ -164,6 +164,13 @@ export function PeopleTab({
                           <button className="link-btn small" onClick={() => act(p, { disabled: !p.disabled })}>
                             {p.disabled ? "Enable" : "Disable"}
                           </button>
+                          <button
+                            className="link-btn small"
+                            title={p.abroad ? "May sign in from any country" : "May sign in only from the US"}
+                            onClick={() => act(p, { abroad: !p.abroad })}
+                          >
+                            {p.abroad ? "US only" : "Allow abroad"}
+                          </button>
                         </>
                       )}
                       <button className="link-btn small" onClick={() => reset(p)}>
@@ -190,6 +197,9 @@ export function PeopleTab({
     </>
   );
 }
+
+/** A country's name from its two-letter code. */
+const countryName = (code: string) => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
 
 /** A person's daily limit: blank for the default; saved on Enter or leaving the box. */
 function LimitInput({ person, onSave }: { person: Person; onSave: (p: Person, c: { limit?: number; default_limit?: boolean }) => void }) {
@@ -256,7 +266,7 @@ function SignupSection() {
           {s.open
             ? "Anyone who answers the question can create an account with a few free questions."
             : "People can join only by invitation. Give the question an answer to open sign-up."}{" "}
-          The answer is checked in any case, with or without "Street", "St." and the like.
+          The answer is checked in any case, with or without "Street", "St." and the like; a full address is right too.
         </>
       }
     >
@@ -302,11 +312,15 @@ function SignupSection() {
 
 function EventsSection({ since }: { since: { signins?: string; signups?: string } }) {
   const [events, setEvents] = useState<AuthEvent[] | null>(null);
+  const [countries, setCountries] = useState<string | null>(null);
   const [problemsOnly, setProblemsOnly] = useState(false);
   const [all, setAll] = useState(false);
   useEffect(() => {
     getAuthEvents(30)
-      .then((d) => setEvents(d.events))
+      .then((d) => {
+        setEvents(d.events);
+        setCountries(d.countries);
+      })
       .catch(() => setEvents([]));
   }, []);
   if (!events) return null;
@@ -323,6 +337,20 @@ function EventsSection({ since }: { since: { signins?: string; signups?: string 
       badge={fresh > 0 && <span className="badge">{fresh} new</span>}
       help="Failed sign-ups with the reason, failed sign-ins, refused invitation codes. An address is blocked for a while after repeated failures."
     >
+      <p className="muted small">
+        {countries ? (
+          <>
+            Signing in and signing up work only from the US. Others aren't told why. To let someone sign in while
+            travelling, choose Allow abroad beside their name. Countries:{" "}
+            <a href="https://db-ip.com" target="_blank" rel="noreferrer">
+              IP Geolocation by DB-IP
+            </a>
+            , downloaded {countries}.
+          </>
+        ) : (
+          <>Countries aren't being checked, so anyone anywhere can try to sign in or sign up. To start, run "theo countries" on the server.</>
+        )}
+      </p>
       <p className="muted small">
         Last 30 days: {signups} sign-up{signups === 1 ? "" : "s"}, {failed} refused or failed attempt{failed === 1 ? "" : "s"}.
       </p>
@@ -353,7 +381,10 @@ function EventsSection({ since }: { since: { signins?: string; signups?: string 
                     </td>
                     <td className="small">{e.who || <span className="muted">–</span>}</td>
                     <td className="small">{e.detail || <span className="muted">–</span>}</td>
-                    <td className="small muted wide-only">{e.address}</td>
+                    <td className="small muted wide-only">
+                      {e.address}
+                      {e.country && <div>{countryName(e.country)}</div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

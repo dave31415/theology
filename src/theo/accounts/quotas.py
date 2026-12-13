@@ -60,7 +60,7 @@ def people(app: AppDb) -> list[dict]:
     with app.connect() as db:
         sql = """
             SELECT u.id, u.username, u.name, u.role, u.status, u.disabled, u.created, u.last_seen,
-                   u.daily_limit,
+                   u.daily_limit, u.abroad,
                    (SELECT count(*) FROM questions q WHERE q.user_id = u.id AND q.at > ?) AS today,
                    (SELECT count(*) FROM questions q WHERE q.user_id = u.id) AS total
             FROM users u ORDER BY u.id"""
