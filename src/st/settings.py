@@ -18,6 +18,8 @@ The variables:
   ST_FROM_READER=1         the command comes from the chat of a reader who isn't the owner. Theo
                            sets it; `st log-improvement` marks its entries with it
   TYPESAFE_API_KEY         the key for Jev; else the file TYPESAFE_API_KEY_FILE names
+  ST_LIBRARY_STORE         where the library's releases are published and pulled from (st.release):
+                           s3://BUCKET[/PREFIX], or a folder standing in for one (trying it out)
 """
 
 from __future__ import annotations
@@ -43,6 +45,7 @@ class Settings:
     from_reader: bool = False         # run by the chat of a reader who isn't the owner
     typesafe_api_key: str = ""        # the key for Jev, if given directly
     typesafe_api_key_file: Path = DEFAULT_KEY_FILE
+    library_store: str = ""           # where releases of the library are kept (st.release), "" if nowhere
 
     @property
     def books_dir(self) -> Path:
@@ -92,4 +95,5 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         from_reader=bool(env.get("ST_FROM_READER")),
         typesafe_api_key=env.get("TYPESAFE_API_KEY", "").strip(),
         typesafe_api_key_file=Path(env.get("TYPESAFE_API_KEY_FILE") or DEFAULT_KEY_FILE).expanduser(),
+        library_store=env.get("ST_LIBRARY_STORE", "").strip(),
     )

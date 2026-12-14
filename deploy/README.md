@@ -1,8 +1,9 @@
 # Deploying Theo
 
 One small Linux server runs two containers: Theo (the app and its study agent) and Caddy, which
-serves it over HTTPS with a free Let's Encrypt certificate. The library index is copied up from
-your machine; accounts, conversations and caches live in `deploy/data/` on the server.
+serves it over HTTPS with a free Let's Encrypt certificate. The library index is published from a
+development machine to a bucket, and the server pulls it from there (The library's bucket, below);
+accounts, conversations and caches live in `deploy/data/` on the server.
 
 ## What you need
 
@@ -36,11 +37,16 @@ your machine; accounts, conversations and caches live in `deploy/data/` on the s
 
    On Lightsail, also open ports 80 and 443 in the instance's Networking tab, and attach a static IP.
 
-3. **The library.** On your own machine, from the repository:
+3. **The library.** On your own machine, from the repository (the bucket and its keys: The
+   library's bucket, below):
 
    ```sh
-   deploy/push-data.sh ubuntu@SERVER_IP       # about 1.6 GB the first time (root@ elsewhere)
+   deploy/library-key.sh ubuntu@SERVER_IP     # the read-only key; builds Theo's image, a few minutes
+   deploy/pull-data.sh ubuntu@SERVER_IP       # the live release: about 0.9 GB to download
    ```
+
+   Without a bucket, `deploy/push-data.sh --direct ubuntu@SERVER_IP` copies the library straight
+   from this machine instead.
 
 4. **Start it**, on the server:
 
@@ -72,7 +78,13 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Try it first, locally** | `deploy/local.sh` | Builds the same image from your working copy (uncommitted changes included) and runs it at http://localhost:8767 with sign-in on, a copy of your library and its own accounts (`.local-prod/`). `deploy/local.sh theo user add NAME --owner` once; `logs`, `stop`. Answers need an API key in `deploy/local.env` (`ANTHROPIC_API_KEY=…`). |
 | **Deploy code changes** | `deploy/update.sh` | Deploys the latest `main` on GitHub, only if CI passed on that commit: it waits while CI is still running, and refuses a commit whose CI failed or never ran (naming the failed jobs and the run's link). Then it checks that commit out on the server, rebuilds and restarts Theo, waits until it's up, and checks the library answers (`/api/library/public`). Push your commits first; it warns about anything not on GitHub. It shows the What's new lines going live, and asks first if the app changed without one. |
 | **Deploy an earlier commit (roll back)** | `deploy/update.sh --to COMMIT` | The same, for an earlier commit of `main` that passed CI. A later plain `deploy/update.sh` goes back to the latest. |
-| **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here: uploads the index and vectors (only what changed) and restarts Theo. |
+| **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here, once you like the result: publishes the library as a release in the bucket (the index, its vectors, and the texts and books it was built from; only files the bucket lacks are uploaded), then the server pulls it, as below. Refused if someone else has published since this library was built: pull theirs first (`deploy/pull-data.sh --here`). |
+| **Publish without touching the server** | `deploy/push-data.sh --s3-only` | The release becomes the live one in the bucket; the server keeps its library until `deploy/pull-data.sh`. |
+| **Have the server take the live release** | `deploy/pull-data.sh` | The server downloads the index and vectors beside its live copy, checks them against the release's checksums, swaps them in, restarts Theo and checks the library answers. A failed or corrupt download changes nothing. Nothing to download: Theo is left running. |
+| **Roll the library back** | `deploy/pull-data.sh --to RELEASE` | The same, for an earlier release (the last five are kept). `uv run python -m st.release status` lists them, and each pull names the release it replaced. A later plain `deploy/pull-data.sh` returns to the live one. |
+| **Undo a bad publish for everyone** | `uv run python -m st.release live RELEASE` | Makes an earlier release the live one again in the bucket, so a plain `deploy/pull-data.sh` and every other machine get it. `--to` alone fixes only the server. A machine built on the release this replaces must pull before it can publish. |
+| **Bring this machine up to date** | `deploy/pull-data.sh --here` | For a development machine: a new one, or after someone else published. Fetches the live release's index, vectors, texts and books. An index you built here and haven't published is left alone (`--replace` overwrites it); the texts and books are merged with yours, and it tells you to run `uv run st index` before publishing. |
+| **Rehearse a pull** | `deploy/pull-data.sh --local` | The copy `deploy/local.sh` runs pulls, in the same image and by the same steps as the server. |
 | **Deploy book introductions** | `deploy/push-intros.sh` | After `uv run theo intros write …` here: copies the introductions to the books of the Bible from this machine's `app.db` to the server's (`theo intros export`, then `theo intros import` inside the app). Books already written on the server are kept unless `--replace`. Run it after `deploy/update.sh` has deployed the code. |
 | **Read testers' feedback** | `deploy/feedback.sh` | Copies the Feedback-button messages and study mode's improvement notes from the server into `improvements/server/` (not in git) and shows what's new since last time. |
 | **See which books answers recommend** | `deploy/feedback.sh` (above) | Also fetches the book queue, made nightly on the server by `theo book-queue` from everyone's answers (titles, topics and counts only): books to consider adding, most often suggested first. Decide in dev mode and record decisions in `data/book-decisions.yaml`. Install the nightly job once: `scp deploy/book-queue.cron $THEO_SERVER:/tmp/ && ssh $THEO_SERVER 'sudo install -m 644 /tmp/book-queue.cron /etc/cron.d/theo-book-queue'`. |
@@ -84,6 +96,12 @@ export THEO_SERVER=ubuntu@SERVER_IP
 
 A change that adds a book touches both: deploy the code, then push the library.
 
+Set the bucket beside `THEO_SERVER` in your shell profile, on every machine that publishes or pulls:
+
+```sh
+export ST_LIBRARY_STORE=s3://BUCKET
+```
+
 Deploying restarts Theo: an answer being written at that moment is cut off (the reader asks
 again), and everything else (accounts, conversations, the cache) is kept on the data volume.
 
@@ -94,7 +112,7 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
 - **Start or stop everything:** `docker compose up -d` / `docker compose down`
 - **Change a setting or the API key:** edit `theo.env`, then `docker compose up -d --force-recreate theo`
 - **Feedback** from friends: `data/feedback.md`
-- **What to back up:** `data/` except `theology.db` and `vectors/` (which you can push again):
+- **What to back up:** `data/` except `theology.db` and `vectors/` (which you can pull again):
   `app.db` (accounts), `conversations/`, `claude/` (to continue conversations), `usage.db`,
   `feedback.md`; `llm_cache.db` is only a cache. The nightly backup below copies these.
 
@@ -147,6 +165,121 @@ age -d -i ~/.config/theo/backup-key.txt theo-2026-12-06.tar.zst.age | zstd -d | 
 ```
 That gives a `data/` folder; to restore the server, stop Theo, copy its files over
 `/opt/theo/deploy/data/` and start it again.
+
+## The library's bucket
+
+The published library has one home, a private S3 bucket, so that any development machine can
+publish to it and the server (or a new machine) can pull from it. It is a standard S3 bucket in
+the same AWS account and region as the server: not a Lightsail bucket, and not the backups' bucket.
+The code is `src/st/release/`.
+
+What is in it:
+
+- `blobs/<sha256>`: every file, stored once under the hash of its content: the index
+  (`theology.db`, compressed with zstd: about 550 MB for 2.3 GB), the vectors, and the working set
+  (`texts/` and `data/books/`). A file two releases share is uploaded once.
+- `releases/<id>/manifest.json`: one release: which files it has, by path and hash; the index
+  build and git commit it came from; who published it, when, and on which release it was built.
+  Releases are never changed. An ID is its time: `20261214T180253Z-428016`.
+- `current.json`: the pointer: which release is live, and the ones before it.
+
+How publishing stays safe with several machines:
+
+- A machine remembers which release its library came from (`data/library-release.json`, not in
+  git). Publishing is refused when the live release is a different one, because the new index would
+  lack whatever that release added: pull it, run `uv run st index`, and publish again. `--force`
+  publishes anyway.
+- The pointer is moved last, by a conditional write (S3's `If-Match`): it succeeds only if the
+  pointer is still what this machine read before uploading. Of two machines publishing at once, one
+  wins; the other's upload is not made live, and it is told to pull and rebuild. Indexes are never merged.
+- A release takes its texts and books from the machine that publishes it, and a pull removes the
+  files a release dropped. So a machine that has only the index (the server), or that lacks more
+  than a tenth of the texts and books of the release it was built on, is refused.
+- Pulling merges the texts and books file by file: a file only the release changed is taken, one
+  only you changed is kept, and one changed on both sides is kept as yours and listed.
+- The five most recent live releases are kept (`--keep`). Older ones are pruned at the next
+  publish, with every file no kept release lists. Nothing younger than two days is pruned: it may
+  be a publish still under way.
+
+Setting it up (once). These create AWS resources; read them before running them:
+
+1. **The bucket**, in the server's region (the Lightsail console shows it beside the instance's name):
+
+   ```sh
+   BUCKET=theo-library-SOMETHING            # the name must be unique in all of AWS
+   REGION=us-east-1
+   aws s3api create-bucket --bucket $BUCKET --region $REGION \
+     $([ $REGION = us-east-1 ] || echo "--create-bucket-configuration LocationConstraint=$REGION")
+   aws s3api put-public-access-block --bucket $BUCKET --public-access-block-configuration \
+     BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+   aws s3api put-bucket-versioning --bucket $BUCKET --versioning-configuration Status=Enabled
+   aws s3api put-bucket-lifecycle-configuration --bucket $BUCKET \
+     --lifecycle-configuration file://deploy/library-lifecycle.json
+   ```
+
+   The last two are a safety net: a file deleted by mistake (or by a bad prune) can be brought back
+   for 30 days, and uploads that were cut off are cleaned up after 7.
+2. **The server's read-only key.** A user that can list and read this bucket and nothing else
+   (`deploy/library-policy-read.json`); a Lightsail instance can't be given a role, so it gets a key:
+
+   ```sh
+   sed "s/BUCKET/$BUCKET/" deploy/library-policy-read.json > /tmp/library-read.json
+   aws iam create-user --user-name theo-library-reader
+   aws iam put-user-policy --user-name theo-library-reader --policy-name theo-library-read \
+     --policy-document file:///tmp/library-read.json
+   aws iam create-access-key --user-name theo-library-reader    # shows the secret once: save it in LastPass
+   deploy/library-key.sh                                        # puts it on the server and checks it
+   ```
+
+   `deploy/library-key.sh` needs the server's Theo to have this code, so run `deploy/update.sh` first.
+3. **A publisher's access**, one per person or machine, so that one can be cut off without the
+   others (`deploy/library-policy-publish.json`: read, write and delete in this bucket only). For a
+   person, a user and a key (`aws configure --profile theo-library`, then `AWS_PROFILE=theo-library`
+   when running the scripts, unless it is your default profile):
+
+   ```sh
+   sed "s/BUCKET/$BUCKET/" deploy/library-policy-publish.json > /tmp/library-publish.json
+   aws iam create-user --user-name theo-library-publisher-NAME
+   aws iam put-user-policy --user-name theo-library-publisher-NAME --policy-name theo-library-publish \
+     --policy-document file:///tmp/library-publish.json
+   aws iam create-access-key --user-name theo-library-publisher-NAME
+   ```
+
+   An EC2 development server needs no key: attach the same policy to its instance role.
+4. `export ST_LIBRARY_STORE=s3://$BUCKET` in the shell profile, then the first release:
+   `uv run python -m st.release status` (should say "Live release: none yet"),
+   `deploy/push-data.sh --s3-only` (about 2.3 GB the first time, with every text and book; later
+   ones send the index and whatever else changed), and `deploy/pull-data.sh`.
+
+Trying it out without AWS or the server: `ST_LIBRARY_STORE` may be a folder, which then stands in
+for the bucket (`ST_LIBRARY_STORE=/tmp/library-bucket deploy/push-data.sh --s3-only`; note that
+this records that folder's release as the one your library was built on, so delete
+`data/library-release.json` afterwards). `deploy/pull-data.sh --local` then pulls it into the copy
+`deploy/local.sh` runs, by the server's steps. A prefix in the real bucket works the same way
+(`s3://BUCKET/scratch`).
+
+Taking something out of the bucket for good (a file that should never have been published) is
+deliberately slow by the ordinary route: a file goes only when none of the five kept releases lists
+it, then after the two days' grace, and then stays 30 more days as an old version. To remove it at
+once, as the account's owner (the publishers' policy can't delete versions):
+
+1. Remove the file here, rebuild (`uv run st index`) and publish, so the live release is clean.
+2. Find its key: `shasum -a 256 FILE` gives the hash, and the key is `blobs/HASH` (the index is
+   `blobs/HASH.zst`, the hash being that of `theology.db` itself).
+3. Delete every release that lists it: `aws s3 rm s3://$BUCKET/releases/ID/manifest.json` for each
+   (`grep -l HASH` over the manifests, or simply every release but the live one).
+4. Delete every version of the file:
+   `aws s3api list-object-versions --bucket $BUCKET --prefix blobs/HASH`, then
+   `aws s3api delete-object --bucket $BUCKET --key blobs/HASH --version-id ID` for each version and
+   delete marker it lists.
+
+A text that was in the index is also inside every `theology.db` built with it, so those releases'
+indexes (step 3 names them) need the same treatment.
+
+If a pull leaves the server without a working library: `deploy/pull-data.sh --to RELEASE` for the
+release it had before (the failed pull names it), or `deploy/push-data.sh --direct`, which copies
+this machine's index and vectors straight to the server as before the bucket existed. Keep
+`--direct` until the bucket has been used for real a few times.
 
 ## Who sees what
 

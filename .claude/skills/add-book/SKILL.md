@@ -114,7 +114,7 @@ uv run st search '<a phrase from the book>' -w <id>
 - `web/src/whatsNew.ts`: one plain-language line under today's date (several books share a line).
 - Tests: `uv run pytest tests` and `uv run ruff check src tests eval` if code changed.
 - Commit. **Deploy only when the user asks:** `deploy/update.sh` (code), then
-  `deploy/push-data.sh` (database and vectors).
+  `deploy/push-data.sh` (publishes the library to its bucket, then the server pulls it).
 
 ## Lessons
 

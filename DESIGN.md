@@ -812,7 +812,10 @@ theology/                         # dev mode runs here
     suit small changes, since `./check` builds its own small library; they have neither the real
     library nor the server. And Remote Control on the Mac, kept awake with `caffeinate -s`.
 - **A home for the data that isn't a laptop** (added 2026-12-13; the owner's decision: no laptop is
-  the source of truth for data). A laptop can be lost, has limited room, and isn't always on when a
+  the source of truth for data; the library's part built 2026-12-14, not yet used with a real
+  bucket: `src/st/release/`, `deploy/push-data.sh`, `deploy/pull-data.sh`, deploy/README.md "The
+  library's bucket". As built, a release is named for its time and records its commit, the texts
+  travel with each release by content hash, and `st fetch` doesn't look in the bucket). A laptop can be lost, has limited room, and isn't always on when a
   server needs to sync. So each kind of data has one home, and every machine holds a working copy:
   - code, and the data written by hand (`data/*.yaml`, `catalog.yaml`): GitHub, as now;
   - the source texts (`texts/`): a private bucket, every file with its checksum from
@@ -831,6 +834,21 @@ theology/                         # dev mode runs here
   for production, writing for whichever machine builds. At about 10 GB it should cost well under a
   dollar a month. Do this before the development server above, which then becomes disposable: set
   up from GitHub and the bucket. First step, whatever else waits: copy up the files with no URL.
+  - **Going live with the bucket** (2026-12-14; none of it done yet). The commands are in
+    deploy/README.md, "The library's bucket". In order:
+    1. Create the bucket and its users from the owner's laptop with `AWS_PROFILE=personal`
+       (us-east-1, where the server is; there is no default profile). The owner runs the
+       `create-access-key` commands in person: they print the secret.
+    2. Try a publish and a pull against a scratch prefix (`s3://BUCKET/scratch`), then delete
+       `data/library-release.json`, which would remember the scratch release. Real S3, the
+       policies, `deploy/library-key.sh` and the server's side of `deploy/pull-data.sh` are untested.
+    3. Check the server's free disk: a pull needs room for a second copy of the library (about
+       2.6 GB) and the download (about 0.9 GB).
+    4. Merge `s3-library` to `main`, wait for CI, and run `deploy/update.sh` in a terminal: it stops
+       to ask about What's new, since the landing and About text changed.
+    5. `deploy/library-key.sh`, then `deploy/push-data.sh`. Until that pull succeeds the server's
+       index still holds Grudem, the 2024 Bavinck and the Wright essay.
+    If it fails, `deploy/push-data.sh --direct` is the old way.
 - **A library without copyrighted works: a trial** (added 2026-12-13). Grudem, the 2024 rendering of
   Bavinck's *Wonderful Works of God* and the Wright essay are the owner's alone already; readers
   never see them. Hide them from the owner too for a few weeks (in `st.licence`, as for readers;

@@ -123,6 +123,16 @@ def _build_id(index_path: Path) -> str:
         return ""
 
 
+def current(index_path: Path) -> bool:
+    """Vectors exist and belong to this index's current build, looked at afresh (st.release asks
+    before publishing a library it may just have rebuilt)."""
+    OUT, VECS = files(index_path)
+    if not OUT.exists() or not VECS.exists():
+        return False
+    with np.load(OUT) as z:
+        return "build_id" in z.files and str(z["build_id"]) == _build_id(index_path) != ""
+
+
 @lru_cache(maxsize=1)
 def available(index_path: Path) -> bool:
     """Vectors exist and belong to this index's current build. Checked cheaply, by build ID, so a
@@ -130,8 +140,7 @@ def available(index_path: Path) -> bool:
     OUT, VECS = files(index_path)
     if not OUT.exists() or not VECS.exists():
         return False
-    with np.load(OUT) as z:
-        ok = "build_id" in z.files and str(z["build_id"]) == _build_id(index_path) != ""
+    ok = current(index_path)
     if not ok:
         print("(vectors are out of date with the index, so this is keyword search only: "
               "run `uv run st index`)", file=sys.stderr)

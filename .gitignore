@@ -26,6 +26,9 @@ study/.claude/settings.local.json
 data/llm_cache.db
 # Theo's context-usage log (theo.usage)
 data/usage.db
+# Which published release this machine's library came from, and a download in progress (st.release)
+data/library-release.json
+data/.incoming/
 # Derived vectors (st.index.vectors)
 data/vectors/
 # Which country an address is in (theo countries)

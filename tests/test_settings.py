@@ -35,6 +35,7 @@ def test_st_settings_defaults_and_each_variable(tmp_path):
                                            st_settings.ROOT / "data" / "st.sock")
     assert not s.direct and not s.service_only and s.hidden == frozenset() and s.reader_settings == ""
     assert s.typesafe_api_key == "" and s.typesafe_api_key_file == st_settings.DEFAULT_KEY_FILE
+    assert s.library_store == "" and st_settings.load({"ST_LIBRARY_STORE": " s3://b/p "}).library_store == "s3://b/p"
     s = st_settings.load({"ST_DATA": str(tmp_path), "ST_TEXTS": "/texts", "ST_DIRECT": "1", "ST_SERVICE_ONLY": "1",
                           "ST_HIDE": "grudem,,bavinck", "THEO_SETTINGS": "[]", "TYPESAFE_API_KEY": " k ",
                           "TYPESAFE_API_KEY_FILE": "/keys/jev"})
