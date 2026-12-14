@@ -49,7 +49,7 @@ REFUSED = [
     "echo /data/conversations/*", "echo /data/?", "echo [a-z]*", "echo ~", "echo {a,b}", "echo $HOME",
     'echo "$ANTHROPIC_API_KEY"', 'uv run st read "$(id)"', "uv run st read `id`", 'uv run st read "`id`"',
     "uv run st read $(cat x)", "uv run st read wcf.1.1 # and more", "uv run st read \\$x", 'uv run st read "a\\$b"',
-    "ST_HIDE= uv run st read grudem", "env ST_HIDE= uv run st read grudem", "export ST_HIDE=",
+    "ST_HIDE= uv run st read wcf", "env ST_HIDE= uv run st read wcf", "export ST_HIDE=",
     # files, by redirection or as arguments to a filter
     "uv run st read wcf.1.1 > /tmp/x", "uv run st read wcf.1.1 >> /tmp/x", "uv run st read wcf.1.1 2>/tmp/x",
     "uv run st read wcf.1.1 2>&1>/tmp/x", "uv run st read wcf.1.1 2>/dev/nullx", "uv run st read wcf.1.1 < /data/app.db",

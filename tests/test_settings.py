@@ -37,20 +37,20 @@ def test_st_settings_defaults_and_each_variable(tmp_path):
     assert s.typesafe_api_key == "" and s.typesafe_api_key_file == st_settings.DEFAULT_KEY_FILE
     assert s.library_store == "" and st_settings.load({"ST_LIBRARY_STORE": " s3://b/p "}).library_store == "s3://b/p"
     s = st_settings.load({"ST_DATA": str(tmp_path), "ST_TEXTS": "/texts", "ST_DIRECT": "1", "ST_SERVICE_ONLY": "1",
-                          "ST_HIDE": "grudem,,bavinck", "THEO_SETTINGS": "[]", "TYPESAFE_API_KEY": " k ",
+                          "ST_HIDE": "wcf,,wlc", "THEO_SETTINGS": "[]", "TYPESAFE_API_KEY": " k ",
                           "TYPESAFE_API_KEY_FILE": "/keys/jev"})
     assert s.data == tmp_path and s.texts == Path("/texts")
     assert s.socket == tmp_path / "st.sock"                       # beside the data, unless ST_SOCKET moves it
     assert st_settings.load({"ST_DATA": str(tmp_path), "ST_SOCKET": "/run/st.sock"}).socket == Path("/run/st.sock")
-    assert s.direct and s.service_only and s.hidden == {"grudem", "bavinck"} and s.reader_settings == "[]"
+    assert s.direct and s.service_only and s.hidden == {"wcf", "wlc"} and s.reader_settings == "[]"
     assert s.typesafe_api_key == "k" and s.typesafe_api_key_file == Path("/keys/jev")
 
 
 def test_what_theo_sets_for_an_agent_is_what_st_loads():
-    env = st_settings.for_agent(frozenset({"grudem", "bavinck"}), '[["Bible", "KJV"]]')
-    assert env == {"ST_HIDE": "bavinck,grudem", "THEO_SETTINGS": '[["Bible", "KJV"]]'}
+    env = st_settings.for_agent(frozenset({"wcf", "wlc"}), '[["Bible", "KJV"]]')
+    assert env == {"ST_HIDE": "wcf,wlc", "THEO_SETTINGS": '[["Bible", "KJV"]]'}
     s = st_settings.load(env)
-    assert s.hidden == {"grudem", "bavinck"} and s.reader_settings == '[["Bible", "KJV"]]'
+    assert s.hidden == {"wcf", "wlc"} and s.reader_settings == '[["Bible", "KJV"]]'
     assert st_settings.for_agent() == {}                          # nothing hidden, no settings: nothing set
     assert not s.from_reader                                      # the owner's chat
     assert st_settings.load(st_settings.for_agent(reader=True)).from_reader

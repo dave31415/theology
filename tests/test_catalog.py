@@ -7,10 +7,14 @@ import pytest
 from st import catalog, licence
 
 
-def test_owner_supplied_copyrighted_works_go_to_the_answering_model_only():
-    for wid in ("grudem", "bavinck"):
-        assert licence.may_send(wid, "answering_model")
-        assert not licence.may_send(wid, "judges")
+def test_a_work_goes_only_where_its_licence_says(monkeypatch):
+    """A copyrighted work the owner supplied would go to the answering model and not the judges.
+    The library holds none now, so this one is made up."""
+    mine = catalog.Entry(id="mine", kind="work", display="Mine",
+                         licence={"status": "copyrighted", "serve_to_others": False, "send_to": ["answering_model"]})
+    monkeypatch.setattr(catalog, "entries", lambda: {"mine": mine})
+    assert licence.may_send("mine", "answering_model") and not licence.may_send("mine", "judges")
+    assert not licence.may_serve("mine") and "mine" in licence.hidden(owner=False)
 
 
 def test_public_domain_works_go_everywhere():
@@ -43,7 +47,7 @@ def test_shelves_cover_every_category_in_the_catalog():
 
 def test_who_sees_what():
     friend, owner = licence.hidden(owner=False), licence.hidden(owner=True)
-    assert {"grudem", "bavinck", "wcf", "wsc", "wlc"} <= friend
+    assert friend == {"wcf", "wsc", "wlc"}                                  # the only works kept to the owner
     assert not {"wcf1647", "wsc1647", "wlc1647", "hodge"} & friend         # the 1647 texts stand in
     assert owner == {"wcf1647", "wsc1647", "wlc1647"}                       # the owner sees the PCA text
-    assert not licence.may_serve("grudem") and licence.may_serve("hodge")
+    assert not licence.may_serve("wcf") and licence.may_serve("hodge")

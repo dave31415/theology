@@ -31,7 +31,7 @@ this") rather than describing the search. Cite as usual."""
 def alternatives_note(hidden: frozenset[str]) -> str:
     """For a chat that can't see some works: which public-domain texts stand in for them, so the
     study instructions' examples (`st read wcf.11.1`) still lead somewhere, and which works named
-    in the instructions aren't here at all (Grudem, Bavinck), so the agent doesn't go looking."""
+    in the instructions aren't here at all, so the agent doesn't go looking."""
     pairs = [(e.alternative_to, wid) for wid, e in catalog.entries().items()
              if e.alternative_to in hidden and wid not in hidden]
     replaced = {a for a, _ in pairs}

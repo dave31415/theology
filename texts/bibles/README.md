@@ -34,9 +34,6 @@ differently in the LXX; that is not converted. Deuterocanonical books in these f
 Literature and Logos Bible Software, CC BY 4.0. `st` strips the edition's critical-apparatus
 symbols (⸀ ⸂ ⸃ …) from the text and changes nothing else.
 
-Grudem quotes the RSV by default, and the NASB and NIV where marked. All three are under
-copyright, so they are not included. When Grudem's wording matters, quote it from Grudem.
-
 To add a version, add a `kind: bible` entry to `catalog.yaml` and its ID to `_ORDER` in
 `src/st/bible.py`, then run `uv run st fetch && uv run st index`. The
 version can be another scrollmapper JSON file, or an eBible VPL download: unzip

@@ -481,11 +481,12 @@ def test_short_titles():
 
 def test_reader_note_names_works_not_here():
     """A reader's chat is told which hidden works have a stand-in and which aren't here at all,
-    so it doesn't go looking for Grudem (named in the study prompt) and report him missing."""
+    so it doesn't go looking for a work named in the study prompt and report it missing. (No work
+    is hidden without a stand-in now; Hodge plays one here.)"""
     from theo.chat.options import alternatives_note
-    note = alternatives_note(frozenset({"wcf", "grudem"}))
+    note = alternatives_note(frozenset({"wcf", "hodge"}))
     assert "`wcf` → `wcf1647`" in note
-    assert "aren't in this library at all: Wayne Grudem" in note and "wcf1647" not in note.split("at all")[1]
+    assert "aren't in this library at all: Charles Hodge" in note and "wcf1647" not in note.split("at all")[1]
     assert alternatives_note(frozenset()) == ""
 
 

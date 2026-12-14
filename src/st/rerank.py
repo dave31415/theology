@@ -5,7 +5,7 @@ Each candidate node is represented by its chunk closest to the question (heading
 about 400 tokens). One request per (question, passage) pair, as in TypeSafe's rerank cookbook;
 answers are cached in data/vectors/rerank_cache.jsonl, so re-running the eval costs nothing.
 
-Works whose licence doesn't allow judges (st.licence: Grudem, the 2024 Bavinck rendering) are not
+Works whose licence doesn't allow judges (st.licence; none in the library now) are not
 sent unless include_copyrighted=True; their candidates keep the hybrid order.
 """
 

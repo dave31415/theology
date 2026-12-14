@@ -6,7 +6,7 @@ sources, and cites them, so you can check each one for yourself.
 - **Scripture**, in several translations, with the Greek and Hebrew
 - **Confessions and catechisms**: Westminster, Heidelberg, Belgic, Dort, the 1689 and
   others, with the ancient creeds and the Lutheran confessions
-- **Systematic theologies**: Calvin, Hodge, Berkhof, Bavinck, Strong and others
+- **Systematic theologies**: Calvin, Hodge, Berkhof, Strong, Boyce and others
 - **Commentaries** on the whole Bible, **Spurgeon's sermons**, the **Church Fathers**, the
   **Puritans**, and shelves of church history and biblical background
 

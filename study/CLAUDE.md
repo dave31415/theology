@@ -13,8 +13,7 @@ Westminster Standards first, the shelf table, the example commands).
   sets another, treat the **Westminster Confession of Faith and the Larger and Shorter
   Catechisms**, which the library holds in the PCA's own text, as the confessional reference
   point. On any doctrinal question, say what the Westminster Standards teach, and say where an
-  author departs from them. A Baptist view of baptism is one example; so are Grudem's
-  continuationism and his view of the millennium. Still present other traditions fairly and in
+  author departs from them. A Baptist view of baptism is one example. Still present other traditions fairly and in
   their own words, as rule 4 says.
 - **A reader may choose another lens** (Balanced Christianity, or their own tradition). Then that
   lens is the reference point, and the Reformed defaults in these instructions describe one
@@ -43,9 +42,7 @@ The library holds:
   - Hodge (Reformed/Princeton, 1871–73);
   - Strong (Baptist, 1907);
   - Berkhof (Reformed, 1938);
-  - Bavinck, *The Wonderful Works of God*;
   - Boyce (Baptist, 1887);
-  - Grudem (Evangelical/Reformed Baptist, 1994);
   - Watson, *A Body of Divinity* (Puritan, 1692), an exposition of the Shorter Catechism, with its
     two companions, *The Ten Commandments* (WSC 39–81) and *The Lord's Prayer* (WSC 98–107);
   - Aquinas, *Summa Theologica* (Roman Catholic, 1265–74, the 1920 Dominican translation),
@@ -67,8 +64,7 @@ The library holds:
   for Which God Created the World*, *The Nature of True Virtue*, *Original Sin*, *Religious
   Affections* again, *A History of the Work of Redemption*, *Justification by Faith Alone* and
   the other discourses, the revival writings, the sermons, including "Sinners in the Hands of an
-  Angry God", and *Notes on the Bible*); N. T. Wright, "Jesus' Resurrection and
-  Christian Origins" (2002, an essay; the owner's copy only).
+  Angry God", and *Notes on the Bible*).
 - **Confessions:**
   - the WCF (PCA text);
   - the Apostles', Nicene and Athanasian Creeds and the Definition of Chalcedon;
@@ -185,12 +181,6 @@ such. Josephus is an ancient historian, not Scripture: say where he is the only 
 evidentialist, Orr argues from the whole Christian worldview, and Bavinck's *Philosophy of
 Revelation* is the Reformed root of presuppositional thought.
 
-**Bavinck has two books here. Prefer the authentic one.** *The Philosophy of Revelation*
-(`bavinck_revelation`) is Bavinck's own text in its 1909 translation. *The Wonderful Works of
-God* (`bavinck`) is a 2024 AI-assisted rendering. When both speak to a point, quote
-`bavinck_revelation`. Use `bavinck` only for topics the earlier book doesn't cover (most of
-dogmatics), and say once that it is a modern rendering.
-
 **Sermons are preaching, not doctrinal definition.** Spurgeon (`spurgeon_mtp`, Reformed
 Baptist) applies doctrine to hearers; use him to show how a truth is preached and pressed home,
 and take definitions from the standards and theology. Each sermon's heading gives its text
@@ -271,10 +261,10 @@ Run it through Bash as `uv run st …`. It works from this folder.
 
 | Command | Use |
 |---|---|
-| `uv run st search "terms" [-w hodge,grudem] [-k 3] [--within NODE]` | Search, top K sections per work. It combines keywords with meaning (local vectors), so a question in everyday words finds passages in the books' own vocabulary. Still try 2–3 phrasings, including the technical terms: old wording ("fall away from the state of grace") can be missed. By default it searches `theology` (systematic and monographs). `--keyword` gives keyword ranking alone. |
-| `uv run st search "the question in plain words" -c all -k 3 --rerank` | The same candidates judged by Jev (an external service) for whether each actually addresses the question; each hit shows `jev 0.93`. About 4 seconds. Best for the first sweep of a plain-English question. Grudem and the Bavinck rendering are copyrighted, so they are not sent: they come last, marked *not reranked*. |
+| `uv run st search "terms" [-w hodge,berkhof] [-k 3] [--within NODE]` | Search, top K sections per work. It combines keywords with meaning (local vectors), so a question in everyday words finds passages in the books' own vocabulary. Still try 2–3 phrasings, including the technical terms: old wording ("fall away from the state of grace") can be missed. By default it searches `theology` (systematic and monographs). `--keyword` gives keyword ranking alone. |
+| `uv run st search "the question in plain words" -c all -k 3 --rerank` | The same candidates judged by Jev (an external service) for whether each actually addresses the question; each hit shows `jev 0.93`. About 4 seconds. Best for the first sweep of a plain-English question. |
 | `… -c commentaries` · `-c reference` · `-c apologetics,history` · `-c sermons` · `-c standards` · `-c all` | Other shelves (comma-separated; a parent folder includes its subfolders) |
-| `uv run st topic perseverance` · `uv run st topic` (lists all) | **Each work's passages on a doctrine or practical topic**, grouped by shelf, standards first, each with its `jev` score. It uses the topic's definition and synonyms, so old wording ("fall away from the state of grace") is found. Grudem and the Bavinck rendering are listed *not judged*. Add `-c sermons -k 5` for Spurgeon's sermons on it. |
+| `uv run st topic perseverance` · `uv run st topic` (lists all) | **Each work's passages on a doctrine or practical topic**, grouped by shelf, standards first, each with its `jev` score. It uses the topic's definition and synonyms, so old wording ("fall away from the state of grace") is found. Add `-c sermons -k 5` for Spurgeon's sermons on it. |
 | `uv run st search "Rom 5:12" -c all -k 1` | A query that is just a Bible reference first lists sermons preached on that text, then the passages that cite it, however the book writes it (`Rom. 5:12`, `Romans v. 12`). |
 | `… -t puritan` · `-t westminster` · `-t reformed-baptist` | Only works with these tags, across all shelves. `st works` shows each work's tags. |
 | `uv run st toc WORK_OR_NODE [-d 2]` | Outline with word counts. `st toc hodge` lists the volumes, `st toc hodge.vol1 -d 2` the parts and chapters. |
@@ -317,7 +307,7 @@ headship"). For a comparison across several authors, use the `research-question`
 
 Page numbers:
 - Hodge and Strong use printed pages (Hodge ±1).
-- Grudem and Bavinck's *Wonderful Works* use PDF pages; Boyce has none (cite by chapter and section).
+- Boyce has none (cite by chapter and section).
 - Berkhof has none.
 - The CCEL books (Calvin, Owen, Orr…) use the printed pages of the edition CCEL transcribed,
   where it has them. Calvin's *Institutes* pages are odd, so cite it by book and chapter.
@@ -380,10 +370,7 @@ Public-domain Bibles are available as an extra source, listed by `uv run st bibl
   - Hodge and Boyce, the **KJV**;
   - Strong, the **Revised Version** (`rv`), noting the KJV as "A. V.";
   - Berkhof, probably the **ASV**;
-  - Bavinck, the **Statenvertaling**; his modern rendering paraphrases, so look verses up rather
-    than trusting its wording;
-  - Grudem, the **RSV**, which is under copyright and not included here (also NASB and NIV
-    where marked).
+  - Bavinck, the **Statenvertaling**.
 
   When an argument turns on a word, show the verse in the author's version and, where useful, in
   the Greek or Hebrew.

@@ -22,7 +22,6 @@ questions:
   topic: regeneration
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s979]
-    grudem: [grudem.ch34]
     berkhof: [berkhof.part4.ch6]
     hodge: [hodge.vol3.part3.ch15]
     strong: [strong.part6.ch2.sec2.t2]
@@ -47,7 +46,6 @@ questions:
   topic: prayer
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1018, spurgeon_mtp.v17.s994]
-    grudem: [grudem.ch18]
     hodge: [hodge.vol3.part3.ch20.s20]
     calvin_inst: [calvin_inst.b3.ch20]
 
@@ -57,7 +55,6 @@ questions:
   topic: baptism
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1019]
-    grudem: [grudem.ch49]
     berkhof: [berkhof.part5.d2.ch4]
     hodge: [hodge.vol3.part3.ch20.s10]
     strong: [strong.part7.ch2.t1]
@@ -82,7 +79,6 @@ questions:
   topic: ascension-intercession
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s982]
-    grudem: [grudem.ch28]
     berkhof: [berkhof.part3.d2.ch2]
     hodge: [hodge.vol2.part3.ch13]
     calvin_inst: [calvin_inst.b2.ch16]
@@ -93,7 +89,6 @@ questions:
   topic: dying-well
   expect:
     spurgeon_mtp: [spurgeon_mtp.v17.s1014, spurgeon_mtp.v17.s989]
-    grudem: [grudem.ch41]
     boyce: [boyce.ch39]
 
 - id: spiritual-darkness
@@ -164,7 +159,6 @@ questions:
   style: paraphrase
   topic: perseverance
   expect:
-    grudem: [grudem.ch40]
     berkhof: [berkhof.part4.ch11]
     hodge: [hodge.vol3.part3.ch16.s8]
     strong: [strong.part6.ch2.sec3.t2]
@@ -177,7 +171,6 @@ questions:
   style: plain
   topic: perseverance
   expect:
-    grudem: [grudem.ch40]
     berkhof: [berkhof.part4.ch11]
     hodge: [hodge.vol3.part3.ch16.s8]
     strong: [strong.part6.ch2.sec3.t2]
@@ -189,7 +182,6 @@ questions:
   style: paraphrase
   topic: assurance
   expect:
-    grudem: [grudem.ch40.d]
     berkhof: [berkhof.part4.ch8.g]
     hodge: [hodge.vol3.part3.ch16.s8]
     wcf: [wcf.18]
@@ -199,7 +191,6 @@ questions:
   style: paraphrase
   topic: death-and-intermediate-state
   expect:
-    grudem: [grudem.ch41]
     berkhof: [berkhof.part6.d2.ch3]
     hodge: [hodge.vol3.part4.ch1]
     strong: [strong.part8.t2]
@@ -211,7 +202,6 @@ questions:
   style: paraphrase
   topic: justification
   expect:
-    grudem: [grudem.ch36]
     hodge: [hodge.vol3.part3.ch17]      # justification chapter (the § on imputation alone was too narrow)
     calvin_inst: [calvin_inst.b3.ch11]
 
@@ -220,7 +210,6 @@ questions:
   style: paraphrase
   topic: prayer
   expect:
-    grudem: [grudem.ch18]
     hodge: [hodge.vol3.part3.ch20.s20]
     strong: [strong.part4.ch4.sec3.t4.p2]
     calvin_inst: [calvin_inst.b3.ch20]

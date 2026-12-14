@@ -23,7 +23,7 @@ description: Thorough lookup of a question across the whole library (standards, 
    - **Theology:** `-c theology -k 2`. If an author has no good hit, open their outline
      (`uv run st toc <work> -d 2`) and narrow down with `--within <node>`. Usual places: Hodge
      vol1 Theology Proper, vol2 Anthropology, vol3 Soteriology and Eschatology; Strong Parts
-     IV–VIII; Berkhof Parts One–Six; Grudem Parts 1–7; Calvin *Inst.* Books 1–4.
+     IV–VIII; Berkhof Parts One–Six; Calvin *Inst.* Books 1–4.
    - **Key Scripture:** `uv run st verse` for the texts the sources lean on, and
      `-c commentaries` on those texts.
 5. **Read.**
@@ -31,7 +31,6 @@ description: Thorough lookup of a question across the whole library (standards, 
    - For a long lecture or chapter, use `uv run st find "<phrase or words>" -i <node>` to reach
      the right paragraphs. Never skip a relevant hit because it is long, and never `grep`.
    - Check what each author *affirms* against the views he reports and refutes.
-   - For Bavinck, prefer `bavinck_revelation` (his own text) over `bavinck` (a modern rendering).
 6. **Write** the expanded format from CLAUDE.md:
    - Summary;
    - By source, grouped by shelf: standards, theology, then the other shelves ("not addressed"

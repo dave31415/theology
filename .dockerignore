@@ -8,6 +8,7 @@ data/*
 !data/loci.yaml
 !data/book-decisions.yaml
 texts/
+texts-set-aside/
 conversations/
 web/node_modules
 web/dist

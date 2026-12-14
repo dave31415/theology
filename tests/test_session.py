@@ -152,7 +152,7 @@ def test_a_readers_chat_hides_works_and_has_no_read_tool(tmp_path):
     from theo.accounts import User
     s = chats.Sessions(PROXY).new(AppDb(tmp_path), UsageDb(tmp_path), CacheDb(tmp_path), INDEX, user=User(7, "ben", "Ben", "friend"))
     opts = s.client.options
-    assert "wcf" in opts.env["ST_HIDE"].split(",") and "grudem" in opts.env["ST_HIDE"].split(",")
+    assert "wcf" in opts.env["ST_HIDE"].split(",") and "wlc" in opts.env["ST_HIDE"].split(",")
     assert "Read" not in opts.tools
     prompt = opts.system_prompt["append"]
     assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt

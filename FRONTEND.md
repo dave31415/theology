@@ -410,7 +410,7 @@ Other?:
     browser tab). Theo asks again every 5 minutes and when the tab comes back into view.
   - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.
-  - **Licence filtering:** `serve_to_others: false` keeps Grudem, the 2024 Bavinck and the PCA
+  - **Licence filtering:** `serve_to_others: false` keeps the PCA
     Westminster text to the owner; friends get the 1647 Westminster text instead
     (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
     `IndexDb.connect`), so the agent and the library pages follow the same rule.

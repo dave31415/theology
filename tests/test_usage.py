@@ -29,7 +29,7 @@ def test_split_report():
     assert clean == "x" and "malformed" in rep
 
 
-SEARCH_OUT = """- `grudem.ch25.a` (Section, 1,597w) — Grudem, ST ch. 25 A, pdf p. 448
+SEARCH_OUT = """- `boyce.ch25.a` (Section, 1,597w) — Boyce, ST ch. 25 A, pdf p. 448
   Chapter 25. The Covenants › A. The Covenant of Works
   > … freed from the «covenant» «of» «works» …
 - `berkhof.part2.d1.ch4` (Chapter, 2,000w) — Berkhof, ST Pt Two ch. IV
@@ -46,7 +46,7 @@ def test_delivered_chunks():
              ("uv run st read wcf.7.2 && uv run st sources wcf.7.2", READ_OUT)]
     ch = usage.delivered(calls)
     assert [(c.node_id, c.kind, c.rank) for c in ch] == [
-        ("grudem.ch25.a", "search", 1), ("berkhof.part2.d1.ch4", "search", 2), ("wcf.7.2", "read", 0)]
+        ("boyce.ch25.a", "search", 1), ("berkhof.part2.d1.ch4", "search", 2), ("wcf.7.2", "read", 0)]
     assert sum(c.chars for c in ch[:2]) <= len(SEARCH_OUT) and ch[2].chars == len(READ_OUT)
 
 
@@ -67,7 +67,7 @@ def test_record(tmp_path, monkeypatch):
     rows = {r[0]: r[1:] for r in db.execute("SELECT node_id, kind, reported_as, cited, quotes FROM chunks")}
     assert rows["wcf.7.2"] == ("read", "quoted", 1, 1)
     assert rows["berkhof.part2.d1.ch4"] == ("search", "informed", 0, 0)
-    assert rows["grudem.ch25.a"] == ("search", None, 0, 0)            # delivered, not used
+    assert rows["boyce.ch25.a"] == ("search", None, 0, 0)            # delivered, not used
     assert db.execute("SELECT wish, report_ok FROM answers").fetchone() == ("federal vision", 1)
 
 

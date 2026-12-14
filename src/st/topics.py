@@ -4,7 +4,7 @@ For a topic, candidates come from two hybrid searches, one with the name and def
 with the synonyms (the books' own vocabulary, so old wording is found), merged per work. Jev then
 judges each candidate against the topic's definition: does the passage treat the subject itself,
 not merely mention it? Nothing is stored except Jev's answers in the rerank cache, so a repeat
-costs nothing. Works whose licence keeps them local (Grudem, the Bavinck rendering) are not sent;
+costs nothing. Works whose licence keeps them local (none in the library now) are not sent;
 their best search candidates are listed as not judged.
 """
 

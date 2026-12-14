@@ -4,7 +4,7 @@
 
 Theo is a research tool for questions in theology. It answers from a library of texts:
 Scripture; the Westminster Confession and Catechisms (PCA text) and other confessions; the
-systematic theologies of Calvin, Hodge, Berkhof, Bavinck and others; commentaries;
+systematic theologies of Calvin, Hodge, Berkhof, Strong and others; commentaries;
 Spurgeon's sermons; and shelves of church history, biblical background (Josephus,
 Edersheim) and practical divinity. The library is Reformed, from the perspective of the
 PCA's standards, with other traditions there to be compared fairly.

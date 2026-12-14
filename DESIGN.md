@@ -39,9 +39,7 @@ Specific to the books:
 |---|---|---|---|---|---|
 | `hodge` | Charles Hodge, *Systematic Theology*, 3 vols (1871–73) | `Hodge_Systematic-Theology_Vol-{1,2,3}.pdf` | PDF (CCEL / RenderX) | 2,182 pp, 1.06M words | PDF outline (136/154/108 entries); `§` section numbers in text |
 | `strong` | A. H. Strong, *Systematic Theology* (1907) | `Strong_Systematic-Theology_Vol-1…3.html` | Project Gutenberg HTML (from TEI), 3 vols | 819K words | Real headings `<h1>`–`<h6>` (and `div.tei-head` below them); `[pg N]` markers. Until 2026-12-06 a PDF of unrecorded origin |
-| `grudem` | Wayne Grudem, *Systematic Theology* (1994) | `Grudem_Systematic-Theology.pdf` | PDF | 1,123 pp, 671K words | Detailed outline (400 entries); 57 numbered chapters |
 | `berkhof` | Louis Berkhof, *Systematic Theology* (1938/1969) | `Berkhof_Systematic-Theology.xml` | ThML XML (CCEL) | 376K words | Explicit `div1/div2/div3` with titles; no page breaks |
-| `bavinck` | Herman Bavinck, *The Wonderful Works of God* (1909) | `Bavinck_The-Wonderful-Works-of-God.pdf` | PDF, modern edition | 777 pp, 226K words | Outline (26 chapters) |
 | `boyce` | J. P. Boyce, *Abstract of Systematic Theology* (1887) | `Boyce_Abstract-of-Systematic-Theology.xml` | CCEL ThML (generic importer) | 202K words | Chapters as divisions; sections as centred capitals lines (`ingest.sections`). Until 2026-12-06 a PDF of the same transcription |
 
 Total: about 3.4M words, or about 4.5M tokens. That is too much to put in a prompt, so the tool has to search the books first.
@@ -327,7 +325,7 @@ Keyword search comes first because technical theological vocabulary is precise: 
 > `bge-small-en-v1.5` vectors (fastembed; `src/st/index/vectors.py`, built by `st index`, cached by
 > chunk hash) by reciprocal rank fusion, and `--rerank` asks Jev (TypeSafe) a yes/no question, "does
 > this passage address the question?", over a 400-candidate pool filled round-robin across works
-> (`src/st/rerank.py`; Grudem and the Bavinck rendering are not sent). Per work, paraphrase hit@1 is
+> (`src/st/rerank.py`; Grudem and the Bavinck rendering, then in the library, were not sent). Per work, paraphrase hit@1 is
 > keyword 0.41, vector 0.66, hybrid 0.62, hybrid + rerank 0.77. In a library-wide sweep with `-k 3`,
 > the share of expected works found is 0.55 / 0.75 / 0.85. Run `uv run python eval/retrieval.py -m
 > {bm25,vector,hybrid,rerank} [--scope library -k 3]`.
@@ -361,7 +359,7 @@ Extract Scripture references from all texts and index them. This enables questio
 theological and biblical terms, each with other forms it goes by, a group, whether answers
 underline it, and definitions that are quotations from nodes. `st index` checks every quotation
 against its node, compared as `st find` compares text ("…" may leave words out), and fails listing
-every problem. Only works every reader may see are quoted (no Grudem, 2024 Bavinck or PCA
+every problem. Only works every reader may see are quoted (no PCA
 Westminster text). `st term` reads it; so do `/api/glossary` and the client's underlining.
 ---
 
@@ -743,7 +741,7 @@ theology/                         # dev mode runs here
   search order instead, as `--rerank` does.
 - **Copyrighted works: record how each was acquired** (added 2026-12-08; see
   `theo-fair-use.md`). The six copyrighted works (Grudem, the Bavinck rendering, the Wright
-  essay, and the PCA's WCF, WSC and WLC) record their licence terms, and three (the Bavinck
+  essay, all three dropped on 2026-12-14, and the PCA's WCF, WSC and WLC) record their licence terms, and three (the Bavinck
   rendering, the Wright essay, the WCF) a `provenance` field describing the edition, but
   nothing records the acquisition. Add it to each catalog entry: from whom, when, in what
   format (purchased ebook, scan of a purchased book, free download), and on what terms. In
@@ -849,7 +847,7 @@ theology/                         # dev mode runs here
     5. `deploy/library-key.sh`, then `deploy/push-data.sh`. Until that pull succeeds the server's
        index still holds Grudem, the 2024 Bavinck and the Wright essay.
     If it fails, `deploy/push-data.sh --direct` is the old way.
-- **A library without copyrighted works: a trial** (added 2026-12-13). Grudem, the 2024 rendering of
+- **A library without copyrighted works: a trial** (added 2026-12-13; done 2026-12-14 without the trial: the owner dropped all three from the catalog, the importers and the index, keeping the source files outside the library in `texts-set-aside/`. Only the PCA's Westminster text is still the owner's alone. Earlier sections of this document still name Grudem and Bavinck in examples). Grudem, the 2024 rendering of
   Bavinck's *Wonderful Works of God* and the Wright essay are the owner's alone already; readers
   never see them. Hide them from the owner too for a few weeks (in `st.licence`, as for readers;
   nothing is deleted) and see whether answers are missed. Not the PCA's Westminster text: see the
@@ -859,7 +857,12 @@ theology/                         # dev mode runs here
   gifts (in 31 of the owner's 98 saved conversations; Bavinck in 10). Look for a replacement in the
   public domain or by permission. Whatever is decided, the landing and About pages list Bavinck
   among the systematic theologies, which readers can't see: correct that.
-- **The American Westminster Standards for every reader** (added 2026-12-13). The owner sees the
+- **The American Westminster Standards for every reader** (added 2026-12-13; raised again
+  2026-12-14: since Grudem, Bavinck and Wright were dropped, the PCA's `wcf`, `wsc` and `wlc` are
+  the only copyrighted works left, the only ones kept to the owner, and their PDFs and text go into
+  the library's bucket with every release. The owner is content for them
+  to stay and go into the bucket, as small edits of public-domain texts; replacing them is still worth
+  looking into). The owner sees the
   PCA's text; readers get the 1647 text (`wcf1647`, `wlc1647`, `wsc1647`), without the American
   revisions (the civil magistrate, for one), though the PCA's standards are this project's
   reference point. The revision of 1788 should be in the public domain; the copyright in the catalog
@@ -1308,7 +1311,7 @@ The public GitHub repository holds **code, docs, the study-mode setup, `catalog.
 - **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, and `send_to`, the destinations its text may go to, read by `st.licence`) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
 - **File names** follow `Author_Title[_Qualifier].ext`, with underscores between fields and hyphens within them (`Hodge_Systematic-Theology_Vol-1.pdf`, `King-James-Version_1769.json`); no author for Bibles and confessions. Third-party bundles keep their upstream names inside a readable folder. A file's previous name is kept as `was:`, and `st fetch` moves an existing copy to the new name when its checksum matches.
 - **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds. Retested after the move to `catalog.yaml`: all 60 single files plus a sample of sermons, every checksum matched, 27 seconds.
-- **User-supplied books** (`user_supplied: true`) are Grudem, the Bavinck edition, and the Strong and Boyce PDFs, whose source wasn't recorded. `st ingest` skips any work whose source file is missing.
+- **User-supplied books** (`user_supplied: true`): none since 2026-12-14, when Grudem, the 2024 Bavinck rendering and the Wright essay were dropped (Strong and Boyce had been re-sourced with URLs on 2026-12-06). `st ingest` skips any work whose source file is missing.
 - **Ignored by git:** `data/books/` and `data/theology.db` are derived. `conversations/` holds personal notes.
 - **Study mode** writes the improvement log only through `st log-improvement`. Its permissions allow just `uv run st`. Claude Code doesn't support `../` paths in Edit rules, and this keeps the permissions simple anyway.
 

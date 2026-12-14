@@ -14,8 +14,8 @@ The library includes:
   Three Forms of Unity, the Scots, Second Helvetic, Thirty-Nine Articles, Savoy and 1689
   confessions, the Catechism for Young Children, and the 1645 Westminster Form of Government and
   Directory for Worship.
-- **Systematic theology:** Calvin's *Institutes*, Hodge, Strong, Berkhof, Boyce, Bavinck and
-  Grudem, Watson's *Body of Divinity* and Aquinas's *Summa*, with Arminius's *Works*, Edwards' *Freedom of the Will* and Owen's *Death of
+- **Systematic theology:** Calvin's *Institutes*, Hodge, Strong, Berkhof, Boyce,
+  Watson's *Body of Divinity* and Aquinas's *Summa*, with Arminius's *Works*, Edwards' *Freedom of the Will* and Owen's *Death of
   Death*.
 - **Commentaries:** Calvin's commentaries (45 volumes), Matthew Henry and Jamieson-Fausset-Brown
   on the whole Bible, Barnes on the New Testament, Hodge on Ephesians and Wesley's *Notes*, looked up by passage.
@@ -41,21 +41,13 @@ See `DESIGN.md` for the full design and `FRONTEND.md` for Theo.
 
 ## The texts are not in this repository
 
-Some of the books are under copyright, so this repository holds only code and *recipes*.
+The texts are large, and a few are published under terms of their own, so this repository holds only code and *recipes*.
 `catalog.yaml` lists every work and source file with its URL, licence and checksum, and `st fetch`
 downloads them from the original sites: CCEL, eBible.org, pcaac.org, spurgeongems.org, and pinned
 GitHub collections.
 
-Four books can't be downloaded and must be supplied by you, at the paths given in
-`catalog.yaml`:
-
-| Book | Why |
-|---|---|
-| Grudem, *Systematic Theology* | © Zondervan/IVP |
-| Bavinck, *The Wonderful Works of God* (Monergism 2024 edition) | © 2024 |
-| Strong, *Systematic Theology* (1907) and Boyce, *Abstract of Systematic Theology* (1887) | Public domain, but the PDFs' source wasn't recorded. The importers expect these particular files. |
-
-Any book that's missing is simply skipped.
+Every source file has a URL: none has to be supplied by hand. Any book that's missing is simply
+skipped.
 
 ## Setup
 

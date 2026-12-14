@@ -18,7 +18,7 @@ from st.ingest.confessional import creeds_json
 from st.ingest.confessional import westminster as W
 from st.paths import ROOT
 
-BOOKS = ["hodge", "strong", "grudem", "berkhof", "bavinck"]
+BOOKS = ["hodge", "strong", "berkhof"]
 
 
 def _book(texts: Path, wid: str):

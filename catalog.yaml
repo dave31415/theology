@@ -134,33 +134,6 @@ works:
     role: vol3
     url: https://www.gutenberg.org/cache/epub/45283/pg45283-images.html
     sha256: 4a512d54af499e298164758f38aee976901bbe97844453ccb024fa30e56d419e
-- id: grudem
-  kind: work
-  author: Wayne Grudem
-  title: Systematic Theology
-  cite:
-    name: Grudem
-    abbr: ST
-    style: classic
-  display: Wayne Grudem, Systematic Theology (1994)
-  year: 1994
-  tradition: Evangelical (Reformed Baptist)
-  category: theology/systematic
-  tags:
-  - evangelical
-  - reformed-baptist
-  - modern
-  pages: pdf
-  page_note: PDF page numbers ('pdf N'); this PDF does not carry the printed pagination.
-  licence:
-    status: copyrighted
-    terms: © Wayne Grudem / Zondervan / IVP — bring your own copy
-    send_to: [answering_model]
-    serve_to_others: false
-  files:
-  - path: theology/systematic/Grudem_Systematic-Theology.pdf
-    user_supplied: true
-    sha256: be1ca26e7a4faf3169795b1e01ac156c8cff0794ce11ffecfe2d96a142f24972
 - id: berkhof
   kind: work
   author: Louis Berkhof
@@ -188,37 +161,6 @@ works:
     url: https://ccel.org/ccel/b/berkhof/systematictheology.xml
     sha256: 49b9eeeb21b0a4f2ff78748ba04a28e612044c454b020c64f98fac8d7ea73345
     was: theology/systematic/berkhof_systematictheology.xml
-- id: bavinck
-  kind: work
-  author: Herman Bavinck
-  title: The Wonderful Works of God (Magnalia Dei)
-  cite:
-    name: Bavinck
-    abbr: WWG
-    style: classic
-  display: Herman Bavinck, The Wonderful Works of God (Magnalia Dei) (1909; 2024 AI-assisted rendering)
-  year: 1909
-  tradition: Dutch Reformed
-  category: theology/systematic
-  tags:
-  - reformed
-  - dutch-reformed
-  - 20th-century
-  pages: pdf
-  page_note: PDF page numbers of the Monergism 2024 edition, an AI-assisted modern rendering; quotations are of
-    this edition's wording, not Bavinck's original or the 1956 translation.
-  provenance: Monergism 2024 edition, an AI-assisted modern rendering of Bavinck's 1909 work (not the 1956 Eerdmans
-    translation). Quote it as this edition's wording.
-  licence:
-    status: copyrighted
-    terms: © 2024 Monergism edition (AI-assisted rendering) — bring your own copy
-    send_to: [answering_model]
-    serve_to_others: false
-  files:
-  - path: theology/systematic/Bavinck_The-Wonderful-Works-of-God_2024-Rendering.pdf
-    user_supplied: true
-    sha256: 8e3037080f20754b91b4e5d751c7f0a1f15909adaf6c7aa876fd1342a7024362
-    was: theology/systematic/Bavinck_The-Wonderful-Works-of-God.pdf
 - id: boyce
   kind: work
   author: James Petigru Boyce
@@ -2757,40 +2699,6 @@ works:
   - path: theology/monographs/Arminius_Works_Vol-3.xml
     url: https://ccel.org/ccel/a/arminius/works3.xml
     sha256: e8fb3d3ba06ac5ac5ffd3d1061f5f30cc83c7d5a17521e71d6d41036be282f4d
-- id: wright_resurrection
-  kind: work
-  author: N. T. Wright
-  title: Jesus’ Resurrection and Christian Origins
-  cite:
-    abbr: 'Resurrection and Christian Origins'
-  display: 'N. T. Wright, “Jesus’ Resurrection and Christian Origins” (2002)'
-  year: 2002
-  tradition: 'Anglican (New Perspective on Paul)'
-  category: theology/monographs
-  tags:
-  - anglican
-  - modern
-  - essay
-  pages: none
-  page_note: 'From the author’s website, without the journal’s page numbers; cite by section.'
-  provenance: 'Gregorianum 83/4 (2002), 615–635, the McCarthy lecture at the Gregorian University;
-    reproduced on ntwrightpage.com (2016) by permission of the author.'
-  licence:
-    status: copyrighted
-    terms: © N. T. Wright — published on ntwrightpage.com by permission; owner-only here
-    send_to: [answering_model]
-    serve_to_others: false
-  ingest:
-    importer: web_essay
-    top: ['The Early Christian Hope: Modified and Realised', 'Reasons for the Development: From Theology to Story',
-          'From Story to Event']
-  files:
-  - path: theology/monographs/Wright_Jesus-Resurrection-and-Christian-Origins.json
-    # The post from the site's WordPress REST API: byte-identical on every download, unlike the
-    # page (https://ntwrightpage.com/2016/07/12/jesus-resurrection-and-christian-origins/), which
-    # its host changes on each request.
-    url: https://ntwrightpage.com/wp-json/wp/v2/posts?slug=jesus-resurrection-and-christian-origins&_fields=id,date,modified,link,title,content
-    sha256: 38d4463742fbbdd00dce5a9b108dffff9c4fdb40fec30feab7fe077c819df7ad
 - id: wesley_sermons
   kind: work
   author: John Wesley

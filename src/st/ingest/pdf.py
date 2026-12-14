@@ -133,7 +133,7 @@ _FN_START = re.compile(r"^(\d{1,3})\.\s+\S")
 
 
 def split_footnotes(text: str) -> tuple[str, list[tuple[str, str]]]:
-    """Grudem/Strong style: a bare marker line 'N' followed by 'N. note text…'
+    """Strong's style: a bare marker line 'N' followed by 'N. note text…'
     at the bottom of the page. Returns (body, [(n, note)])."""
     lines = text.split("\n")
     for i, l in enumerate(lines):

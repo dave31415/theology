@@ -6,8 +6,8 @@ works are about. A licence lists the destinations its text may go to (`send_to`)
   answering_model   the model that writes answers (Claude, in study mode and Theo)
   judges            other external models that score passages (Jev: `st search --rerank`, `st topic`)
 
-A destination that isn't listed is refused, and so is a work with no licence. Copyrighted works
-the owner supplied (Grudem, the 2024 Bavinck rendering) go to the answering model only.
+A destination that isn't listed is refused, and so is a work with no licence. A copyrighted work
+the owner supplied would go to the answering model only (the library holds none now).
 
 Who may *see* a work: everyone, unless its licence says `serve_to_others: false` (the owner's
 own copies of copyrighted works). A work with `alternative_to: <work>` (a public-domain text of

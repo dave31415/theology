@@ -9,6 +9,9 @@ texts/**
 !texts/**/
 !texts/**/README.md
 
+# The owner's own copies of works dropped from the library (copyrighted): kept, never read or published
+texts-set-aside/
+
 # Personal study notes (saved automatically by study mode)
 conversations/
 

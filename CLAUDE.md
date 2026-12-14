@@ -20,8 +20,7 @@ PCA's amendments). Those are the confessional reference point.
 Other traditions in the library are there to be compared fairly, not dismissed:
 - the Three Forms of Unity (Belgic, Heidelberg, Dort);
 - the Baptist authors and the 1689 Confession;
-- the Anglican Thirty-Nine Articles;
-- Grudem's broader evangelicalism.
+- the Anglican Thirty-Nine Articles.
 
 ## Layout
 
@@ -36,14 +35,12 @@ Other traditions in the library are there to be compared fairly, not dismissed:
     - `church_order/`: the 1645 Westminster Form of Government and Directory for Worship. These are
       historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
   - `theology/`:
-    - `systematic/`: Hodge, Strong, Grudem, Berkhof, Bavinck, Boyce, Calvin's *Institutes*,
+    - `systematic/`: Hodge, Strong, Berkhof, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, *Ten Commandments* and *Lord's Prayer*, Aquinas's *Summa Theologica*;
     - `monographs/`: Edwards, *Freedom of the Will*; Owen, *The Death of Death* and
       *The Doctrine of Justification by Faith*, *Pneumatologia* and *The Saints' Perseverance*; Arminius, *Works*; Kuyper, *The Work
       of the Holy Spirit*; Fisher, *The Marrow of Modern Divinity*; Anselm (*Proslogium*,
-      *Monologium*, *Cur Deus Homo*); *The Works of Jonathan Edwards* (2 vols.);
-      N. T. Wright, "Jesus' Resurrection and Christian Origins" (an essay from the author's website, read
-      from its WordPress post data by `st.ingest.web_essay`; owner-only).
+      *Monologium*, *Cur Deus Homo*); *The Works of Jonathan Edwards* (2 vols.).
   - `sermons/`: Spurgeon's *Metropolitan Tabernacle Pulpit*, one spurgeongems.org PDF per sermon
     (all 63 volumes, 3,557 sermons), listed in `sources/spurgeon_mtp.yaml`.
   - `commentaries/`: Calvin's commentaries (45 vols), Matthew Henry and JFB on the whole Bible,
