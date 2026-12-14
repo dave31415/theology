@@ -11,6 +11,7 @@ from datetime import timedelta
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from theo.accounts.db import AccountError, CODE_ALPHABET, LOGIN_DAYS, ROLES, STATUSES, User, _check, _hash, _hasher, _now, _user
+from theo.accounts.passwords import check_password
 from theo.store import AppDb
 
 
@@ -20,17 +21,23 @@ SIGN_OUT_EVERYWHERE = "DELETE FROM logins WHERE user_id=(SELECT id FROM users WH
 
 def create_user(app: AppDb, username: str, name: str, password: str, role: str = "friend",
                 status: str = "approved") -> User:
+    with app.connect() as db:
+        return add_user(db, username, name, password, role, status)
+
+
+def add_user(db: sqlite3.Connection, username: str, name: str, password: str, role: str, status: str) -> User:
+    """create_user as part of a larger change to the database."""
     if role not in ROLES or status not in STATUSES:
         raise AccountError(f"Unknown role {role!r} or status {status!r}")
-    username, name = _check(username, name, password)
+    username, name = _check(username, name)
+    check_password(password, username, name)
     sql = "INSERT INTO users (username, name, password, role, created, status) VALUES (?,?,?,?,?,?)"
-    with app.connect() as db:
-        try:
-            cur = db.execute(sql, (username, name, _hasher.hash(password), role, _now().isoformat(), status))
-        except sqlite3.IntegrityError:
-            raise AccountError("That username is taken.") from None
-        assert cur.lastrowid is not None
-        return User(cur.lastrowid, username, name, role, status)
+    try:
+        cur = db.execute(sql, (username, name, _hasher.hash(password), role, _now().isoformat(), status))
+    except sqlite3.IntegrityError:
+        raise AccountError("That username is taken.") from None
+    assert cur.lastrowid is not None
+    return User(cur.lastrowid, username, name, role, status)
 
 
 def authenticate(app: AppDb, username: str, password: str) -> User | None:
@@ -49,12 +56,14 @@ def authenticate(app: AppDb, username: str, password: str) -> User | None:
 
 def set_password(app: AppDb, username: str, password: str) -> None:
     """A new password; every device signed in to the account is signed out (a lost phone, say)."""
-    if len(password) < 10:
-        raise AccountError("Choose a password of at least 10 characters.")
+    find = "SELECT username, name FROM users WHERE username=?"
     update = "UPDATE users SET password=? WHERE username=?"
     with app.connect() as db:
-        if not db.execute(update, (_hasher.hash(password), username)).rowcount:
+        row = db.execute(find, (username,)).fetchone()
+        if not row:
             raise AccountError(f"No user {username!r}")
+        check_password(password, row["username"], row["name"])
+        db.execute(update, (_hasher.hash(password), username))
         db.execute(SIGN_OUT_EVERYWHERE, (username,))
 
 

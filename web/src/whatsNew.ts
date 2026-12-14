@@ -8,6 +8,8 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-13",
     items: [
       "Signing up: if you answer the question about the church's street with its full address, house number and all, that now counts as right.",
+      "Choosing a password: Theo now turns down ones that are easy to guess, such as 1234567890 or your own name. The password you already have still works.",
+      "For the owner: Admin › Settings has two new limits, on how many people can sign up in a day from one place and in all. Raise the first before several people sign up together on the church's Wi-Fi.",
     ],
   },
   {

@@ -374,6 +374,10 @@ Other?:
     over all time), then waits for the owner's approval; invited people are approved from the
     start. Sign-up is closed until the answer is set, on the admin page or with `theo signup`; the
     answer lives in `data/app.db` (`settings`), never in the repository.
+  - **Limits on signing in and up (2026-12-13):** ten failed passwords, sign-up answers or invitation
+    codes from one address in 15 minutes, counted before each is checked (`theo.routes.auth`); new
+    accounts a day from one address and in all (Admin › Settings); no easily guessed password for a new
+    account or a changed one (`theo.accounts.passwords`).
   - **Settings without environment variables (2026-12-02):** anything that is state lives in
     `app.db` and is set on the admin page (Settings: the limits in `accounts.LIMITS`, the site's
     address for `theo invite`; the sign-up question). Fixed choices (models, the idle timeout) are

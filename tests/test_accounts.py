@@ -54,6 +54,127 @@ def test_too_many_failed_logins():
     state.sign_in_failures.clear()
 
 
+def wrong_tries(c, username, n):
+    return [c.post("/api/login", json={"username": username, "password": f"wrong guess {i}"}).status_code
+            for i in range(n)]
+
+
+def test_signing_in_gives_no_more_guesses_at_someone_else():
+    from theo.routes import auth
+    client_for("owner", "owner")
+    bob = client_for("bob")
+    assert wrong_tries(bob, "owner", auth.MAX_FAILURES - 1) == [401] * (auth.MAX_FAILURES - 1)
+    assert bob.post("/api/login", json={"username": "bob", "password": "correct horse battery"}).status_code == 200
+    assert wrong_tries(bob, "owner", 2) == [401, 429]
+    assert [e["kind"] for e in accounts.events(app_db())].count("blocked") == 1
+
+
+def test_signing_in_forgets_ones_own_mistakes():
+    from theo.routes import auth
+    bob = client_for("bob")
+    for _ in range(2):
+        assert 429 not in wrong_tries(bob, " Bob", auth.MAX_FAILURES - 1)
+        assert bob.post("/api/login", json={"username": "bob", "password": "correct horse battery"}).status_code == 200
+    assert not state.sign_in_failures
+
+
+def test_guesses_sent_together_are_all_counted():
+    from concurrent.futures import ThreadPoolExecutor
+    from theo.routes import auth
+    with TestClient(app) as c, ThreadPoolExecutor(30) as at_once:
+        got = list(at_once.map(lambda i: wrong_tries(c, "owner", 1)[0], range(30)))
+    assert got.count(401) == auth.MAX_FAILURES and got.count(429) == 30 - auth.MAX_FAILURES
+
+
+@pytest.mark.parametrize("password", [
+    "1234567890", "password12", "Password2026!", "aaaaaaaaaa", "abcabcabcabc", "qwertyuiop", "asdfghjkl1", "9876543210",
+    "1q2w3e4r5t", "abcd123456", "ruth@example.com", "Ruth-Miller-1", "short"])
+def test_weak_passwords_are_refused(password):
+    with pytest.raises(AccountError):
+        accounts.create_user(app_db(), "ruth@example.com", "Ruth Miller", password)
+    accounts.create_user(app_db(), "ruth@example.com", "Ruth Miller", "correct horse battery")
+    with pytest.raises(AccountError):
+        accounts.set_password(app_db(), "ruth@example.com", password)
+    assert accounts.authenticate(app_db(), "ruth@example.com", "correct horse battery")
+
+
+def test_good_passwords_pass():
+    for i, password in enumerate(("a long password", "k9#Vt2!xQz", "Ruth walked to Bethlehem", "grace and peace 1742",
+                                  "\u05d1\u05e8\u05d0\u05e9\u05d9\u05ea \u05d1\u05e8\u05d0", accounts.new_password())):
+        accounts.create_user(app_db(), f"ruth{i}", "Ruth Miller", password)
+
+
+def test_an_invitation_accepted_twice_at_once_makes_one_account():
+    from concurrent.futures import ThreadPoolExecutor
+    code = accounts.invite(app_db())
+
+    def accept(i):
+        try:
+            return accounts.accept(app_db(), code, f"ben{i}", "Ben", "correct horse battery").username
+        except AccountError:
+            return None
+    with ThreadPoolExecutor(8) as at_once:
+        made = [u for u in at_once.map(accept, range(8)) if u]
+    assert len(made) == 1 and [u["username"] for u in accounts.users(app_db())] == made
+
+
+def test_an_invitation_survives_a_taken_username():
+    client_for("ben")
+    code = accounts.invite(app_db())
+    with pytest.raises(AccountError, match="taken"):
+        accounts.accept(app_db(), code, "ben", "Ben", "correct horse battery")
+    assert accounts.accept(app_db(), code, "ben2", "Ben", "correct horse battery").status == "approved"
+
+
+def sign_up(i, answer="Mulberry"):
+    return TestClient(app).post("/api/signup", json={"email": f"new{i}@example.com", "name": "New", "answer": answer,
+                                                     "password": "correct horse battery"})
+
+
+def test_sign_ups_a_day_are_limited():
+    accounts.set_setting(app_db(), "signup_answer", "Mulberry Street")
+    assert [sign_up(i).status_code for i in range(5)] == [200, 200, 200, 429, 429]
+    assert "from this address" in accounts.events(app_db())[0]["detail"]
+    accounts.set_limits(app_db(), {"signups_per_address": 100, "signups_per_day": 4})
+    assert [sign_up(i).status_code for i in range(5, 7)] == [200, 429]
+    assert "in all" in accounts.events(app_db())[0]["detail"]
+    assert "isn't the answer" in sign_up(8, "Elm").json()["detail"]          # says nothing of the limit
+    assert len(accounts.users(app_db())) == 4
+
+
+def test_sign_ups_sent_together_are_all_counted():
+    from concurrent.futures import ThreadPoolExecutor
+    accounts.set_setting(app_db(), "signup_answer", "Mulberry Street")
+    with ThreadPoolExecutor(10) as at_once:
+        got = list(at_once.map(lambda i: sign_up(i).status_code, range(10)))
+    assert got.count(200) == 3 and got.count(429) == 7
+
+
+def test_a_list_of_guesses_is_not_an_answer():
+    from theo.routes import auth
+    accounts.set_setting(app_db(), "signup_answer", "Mulberry Street")
+    guesses = "main oak elm maple pine cedar park lake hill mulberry walnut spring"
+    r = sign_up(0, guesses)
+    assert r.status_code == 400 and "just the answer" in r.json()["detail"]
+    assert len(next(iter(state.sign_in_failures.values()))) == 1             # and it counts as a guess
+    assert not accounts.answer_matches("xxmulberryxx", "Mulberry street")
+    assert not accounts.answer_matches("main,oak,elm,maple,pine,cedar,park,lake,hill,mulberry,walnut", "Mulberry street")
+    assert [sign_up(0, "Elm").status_code for _ in range(auth.MAX_FAILURES)][-1] == 429
+
+
+def test_no_sign_in_only_on_this_machine(monkeypatch, tmp_path):
+    from dataclasses import replace
+    from typer.testing import CliRunner
+    from theo import cli, settings
+    ran = []
+    monkeypatch.setattr(cli.uvicorn, "run", lambda *a, **k: ran.append(k["host"]))
+    off = replace(settings.load(), auth=False, data=tmp_path)
+    refused = CliRunner().invoke(cli.app, ["serve", "--host", "0.0.0.0"], obj=off)
+    assert refused.exit_code != 0 and "THEO_AUTH" in refused.output and not ran
+    assert CliRunner().invoke(cli.app, ["serve"], obj=off).exit_code == 0 and ran == ["127.0.0.1"]
+    assert CliRunner().invoke(cli.app, ["serve", "--host", "0.0.0.0"], obj=replace(off, auth=True)).exit_code == 0
+
+
 def test_invitations():
     owner = client_for("owner", "owner")
     inv = owner.post("/api/invitations", json={"note": "for Ben"}).json()
@@ -359,7 +480,7 @@ def test_admin_settings():
     got = owner.get("/api/admin/settings").json()
     assert {x["key"]: x["value"] for x in got["limits"]} == {
         "daily_questions": 10, "trial_questions": 10, "lookups_per_day": 50, "explains_per_day": 20, "summaries_per_day": 10,
-        "max_active": 5}
+        "signups_per_address": 3, "signups_per_day": 20, "max_active": 5}
     assert got["site_url"] == "" and anna.get("/api/admin/settings").status_code == 403
     got = owner.put("/api/admin/settings", json={"limits": {"daily_questions": 7},
                                                  "site_url": "https://theo.example.org/"}).json()

@@ -30,6 +30,15 @@ def record_event(app: AppDb, kind: str, address: str = "", who: str = "", detail
         db.execute(insert_auth_events, (_now().isoformat(), kind, address[:64], who.strip()[:200], detail[:300]))
 
 
+def sign_ups_today(app: AppDb, address: str) -> tuple[int, int]:
+    """Accounts made by signing up in the last 24 hours: from this address, and in all."""
+    since = (_now() - timedelta(days=1)).isoformat()
+    sql = "SELECT count(*) AS every, coalesce(sum(address=?), 0) AS here FROM auth_events WHERE kind='signup' AND at > ?"
+    with app.connect() as db:
+        row = db.execute(sql, (address[:64], since)).fetchone()
+    return row["here"], row["every"]
+
+
 def events(app: AppDb, days: int = 30, most: int = 200) -> list[dict]:
     """The latest sign-up and sign-in events, newest first."""
     since = (_now() - timedelta(days=days)).isoformat()

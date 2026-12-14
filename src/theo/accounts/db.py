@@ -1,5 +1,5 @@
 """The accounts in data/app.db (its tables are in theo/store/app.sql): the User a row becomes, and
-the checks on a new username and password. The other modules of theo.accounts take the database
+the checks on a new username and name (a password's are in theo.accounts.passwords). The other modules of theo.accounts take the database
 (app: AppDb, theo.store)."""
 
 from __future__ import annotations
@@ -54,12 +54,10 @@ def _user(row) -> User | None:
                 bool(row["abroad"])) if row else None
 
 
-def _check(username: str, name: str, password: str) -> tuple[str, str]:
+def _check(username: str, name: str) -> tuple[str, str]:
     username, name = username.strip(), " ".join(name.split())
     if not 2 <= len(username) <= 80 or any(c.isspace() for c in username):
         raise AccountError("Choose a username (or your email address) without spaces.")
     if not name:
         raise AccountError("Please give your name.")
-    if len(password) < 10:
-        raise AccountError("Choose a password of at least 10 characters.")
     return username, name

@@ -75,12 +75,12 @@ def test_just_the_one_answer_or_its_go_deeper_version():
 
 def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(app_db(), "owner", "Owner", "owner password", role="owner")
+    accounts.create_user(app_db(), "owner", "Owner", "correct horse battery", role="owner")
     anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
-    accounts.create_user(app_db(), "ruth", "Ruth", "ruth's password")
+    accounts.create_user(app_db(), "ruth", "Ruth", "a threshing floor")
     accounts.record_chat(app_db(), SID, anna)
     clients = {}
-    for name, pw in (("owner", "owner password"), ("anna", "a long password"), ("ruth", "ruth's password")):
+    for name, pw in (("owner", "correct horse battery"), ("anna", "a long password"), ("ruth", "a threshing floor")):
         clients[name] = TestClient(app)
         clients[name].post("/api/login", json={"username": name, "password": pw})
     assert share(clients["ruth"], "What is justification?").status_code == 404     # not her chat
@@ -103,11 +103,11 @@ def test_only_its_reader_publishes_and_unpublishes(monkeypatch):
 
 def test_the_owner_chooses_the_front_pages_examples(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(app_db(), "owner", "Owner", "owner password", role="owner")
+    accounts.create_user(app_db(), "owner", "Owner", "correct horse battery", role="owner")
     anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
     accounts.record_chat(app_db(), SID, anna)
     owner, a = TestClient(app), TestClient(app)
-    owner.post("/api/login", json={"username": "owner", "password": "owner password"})
+    owner.post("/api/login", json={"username": "owner", "password": "correct horse battery"})
     a.post("/api/login", json={"username": "anna", "password": "a long password"})
     k1 = share(a, "Is it ever finished?").json()["key"]
     k2 = share(a, "What is justification?", earlier=False).json()["key"]

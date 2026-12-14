@@ -5,7 +5,7 @@ import { errorText, getAdminSettings, putAdminSettings, type AdminSettings, type
 import { Section } from "./Section";
 
 /** Limits on Theo as a whole, rather than on each reader (src/theo/accounts/site.py LIMITS). */
-const SERVER = new Set(["max_active"]);
+const SERVER = new Set(["signups_per_address", "signups_per_day", "max_active"]);
 
 export function SettingsTab() {
   const [s, setS] = useState<AdminSettings | null>(null);

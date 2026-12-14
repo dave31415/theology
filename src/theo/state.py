@@ -6,6 +6,7 @@ a restart begins empty. What is kept on disk has its own module (theo.accounts, 
 
 from __future__ import annotations
 
+import threading
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -23,8 +24,11 @@ class AppState:
     proxy: Proxy                 # the API pass-through: its secret paths, cache counts, connection
     sessions: Sessions           # the chats open now
     jobs: Jobs                   # chapter summaries and quick explanations being written
-    # client address -> when its recent failed sign-ins were (theo.routes.auth)
-    sign_in_failures: dict[str, list[float]] = field(default_factory=dict)
+    # client address -> its recent failed sign-ins: when, and the username tried (theo.routes.auth)
+    sign_in_failures: dict[str, list[tuple[float, str]]] = field(default_factory=dict)
+    failures_lock: threading.Lock = field(default_factory=threading.Lock)
+    # held while an account is made by signing up, so that the limits on sign-ups count each one
+    sign_up_lock: threading.Lock = field(default_factory=threading.Lock)
     # which country an address is in (theo.routes.auth)
     countries: Countries = field(default_factory=Countries)
     # reader -> when their recent passage lookups by description were (theo.scripture.lookup)

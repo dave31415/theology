@@ -157,20 +157,43 @@ def _client(request: Request) -> str:
     return request.client.host if request.client else "?"
 
 
-def _check_attempts(app: AppDb, request: Request, who: str = "") -> None:
-    """Refuse after MAX_FAILURES failed sign-ins, sign-ups or invitation codes from one address in
-    WINDOW (and log the first refusal of each run, for the admin page)."""
-    address, failures = _client(request), app_state(request).sign_in_failures
-    recent = failures[address] = [t for t in failures.get(address, []) if t > time.time() - WINDOW]
-    if len(recent) >= MAX_FAILURES:
-        if len(recent) == MAX_FAILURES:
-            accounts.record_event(app, "blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
-            recent.append(time.time())                   # log a block once, not each refused try
+def _attempt(app: AppDb, request: Request, who: str = "", username: str = "") -> None:
+    """Count a try at a password, a sign-up answer or an invitation code as a failure, before it is
+    checked, so that tries sent together are all counted; _succeeded takes it back. After
+    MAX_FAILURES from one address in WINDOW, refuse (and log the first refusal of each run, for the
+    admin page)."""
+    state, address, now = app_state(request), _client(request), time.time()
+    with state.failures_lock:
+        failures = state.sign_in_failures
+        if len(failures) > 1000:                         # forget addresses not heard from lately
+            for old in [a for a, tries in failures.items() if tries[-1][0] <= now - WINDOW]:
+                del failures[old]
+        recent = [t for t in failures.get(address, []) if t[0] > now - WINDOW]
+        blocked, first = len(recent) >= MAX_FAILURES, len(recent) == MAX_FAILURES
+        if not blocked or first:                         # one more when first blocked: log a block once
+            recent.append((now, username.strip().lower()))
+        failures[address] = recent
+    if first:
+        accounts.record_event(app, "blocked", address, who, f"{MAX_FAILURES} failures in {WINDOW // 60} minutes")
+    if blocked:
         raise HTTPException(429, "Too many failed attempts. Try again in a few minutes.")
 
 
-def _failed(request: Request) -> None:
-    app_state(request).sign_in_failures.setdefault(_client(request), []).append(time.time())
+def _succeeded(request: Request, username: str = "") -> None:
+    """The last _attempt wasn't a failure. After signing in, the earlier ones at the same username
+    are forgotten too, but never those at another's: having an account gives no more guesses."""
+    state, address, username = app_state(request), _client(request), username.strip().lower()
+    with state.failures_lock:
+        tries = state.sign_in_failures.get(address, [])
+        if username:
+            tries = [t for t in tries if t[1] != username]
+        else:
+            last = max((i for i, t in enumerate(tries) if not t[1]), default=None)
+            tries = [t for i, t in enumerate(tries) if i != last]
+        if tries:
+            state.sign_in_failures[address] = tries
+        else:
+            state.sign_in_failures.pop(address, None)
 
 
 def _abroad(request: Request) -> bool:
@@ -181,7 +204,6 @@ def _abroad(request: Request) -> bool:
 def _refuse_abroad(app: AppDb, request: Request, kind: str, who: str = "", detail: str = "") -> None:
     """Refuse to make an account from outside the US; detail: more for the admin page."""
     if _abroad(request):
-        _failed(request)
         accounts.record_event(app, kind, _client(request), who, "outside the US" + (f"; {detail}" if detail else ""))
         raise HTTPException(400, REFUSED_ABROAD)
 
@@ -192,21 +214,19 @@ def _wrong_answer(answer: str) -> str:
 
 @router.post("/api/login")
 def login(req: Login, request: Request, response: Response, app: AppDb = Depends(app_db)):
-    _check_attempts(app, request, req.username)
+    _attempt(app, request, req.username, req.username)
     user = accounts.authenticate(app, req.username, req.password)
     abroad = _abroad(request)
     if user and abroad and not (user.is_owner or user.abroad):
-        _failed(request)
         accounts.record_event(app, "login_failed", _client(request), req.username, "right password, but outside the US")
         raise HTTPException(401, REFUSED_ABROAD)
     if not user:
-        _failed(request)
         known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people(app))
         accounts.record_event(app, "login_failed", _client(request), req.username,
                               "wrong password" if known else "no such account")
         # from abroad, the same words as for a right password: they don't tell which it was
         raise HTTPException(401, REFUSED_ABROAD if abroad else "That username and password don't match.")
-    app_state(request).sign_in_failures.pop(_client(request), None)
+    _succeeded(request, req.username)
     return _sign_in(app, response, request, user)
 
 
@@ -224,26 +244,45 @@ def signup_open(app: AppDb = Depends(app_db)):
     return {"open": bool(answer), "question": question, "trial": accounts.trial_questions(app)}
 
 
+class TooManySignUps(Exception):
+    """A limit on new accounts is reached; which one, for the admin page."""
+
+
+def _room_for_another(app: AppDb, request: Request) -> None:
+    here, every = accounts.sign_ups_today(app, _client(request))
+    if here >= accounts.limit(app, "signups_per_address"):
+        raise TooManySignUps(f"right answer, but {here} sign-ups from this address in a day (Admin, Settings)")
+    if every >= accounts.limit(app, "signups_per_day"):
+        raise TooManySignUps(f"right answer, but {every} sign-ups in all in a day (Admin, Settings)")
+
+
 @router.post("/api/signup")
 def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depends(app_db)):
     who = f"{' '.join(req.name.split())} <{req.email.strip()}>"
-    _check_attempts(app, request, who)
+    _attempt(app, request, who)
     right = accounts.answer_matches(req.answer, accounts.signup_question(app)[1])
     _refuse_abroad(app, request, "signup_failed", who, "right answer" if right else _wrong_answer(req.answer))
+    wrong = not right and bool(accounts.signup_question(app)[1])
+    if not wrong:                             # only guesses at the answer count like failed sign-ins
+        _succeeded(request)
     try:
-        user = accounts.sign_up(app, req.email, req.name, req.password, req.answer)
+        with app_state(request).sign_up_lock:
+            if right:
+                _room_for_another(app, request)
+            user = accounts.sign_up(app, req.email, req.name, req.password, req.answer)
+            accounts.record_event(app, "signup", _client(request), who)
+    except TooManySignUps as e:
+        accounts.record_event(app, "signup_failed", _client(request), who, str(e))
+        raise HTTPException(429, "Too many people have signed up today. Try again tomorrow, or ask the person "
+                                 "who told you about Theo for an invitation.")
     except AccountError as e:
         msg = str(e)
-        wrong = "isn't the answer" in msg
-        if wrong:
-            _failed(request)                  # guesses at the answer count like failed sign-ins
         reason = (_wrong_answer(req.answer) if wrong
                   else "sign-up closed" if "isn't open" in msg
                   else "email already has an account" if "already" in msg
                   else msg)
         accounts.record_event(app, "signup_failed", _client(request), who, reason)
         raise HTTPException(400, msg)
-    accounts.record_event(app, "signup", _client(request), who)
     return _sign_in(app, response, request, user)
 
 
@@ -253,22 +292,22 @@ def _code_state(app: AppDb, token: str) -> str:
 
 @router.get("/api/invitations/{token}")
 def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
-    _check_attempts(app, request)
+    _attempt(app, request)
     _refuse_abroad(app, request, "invite_failed", detail=_code_state(app, token))
     if not accounts.invitation(app, token):
-        _failed(request)
         accounts.record_event(app, "invite_failed", _client(request), "", "expired, used or unknown code")
         raise HTTPException(404, "This invitation has expired or has already been used.")
+    _succeeded(request)
     return {"ok": True}
 
 
 @router.post("/api/invitations/{token}")
 def accept(token: str, req: Accept, request: Request, response: Response, app: AppDb = Depends(app_db)):
-    _check_attempts(app, request)
+    _attempt(app, request)
     _refuse_abroad(app, request, "invite_failed", req.username, _code_state(app, token))
     if not accounts.invitation(app, token):
-        _failed(request)
         raise HTTPException(400, "This invitation has expired or has already been used.")
+    _succeeded(request)
     try:
         user = accounts.accept(app, token, req.username, req.name, req.password)
     except AccountError as e:

@@ -8,7 +8,7 @@ from datetime import timedelta
 
 
 from theo.accounts.db import AccountError, CODE_ALPHABET, INVITE_DAYS, ROLES, User, _hash, _now
-from theo.accounts.users import create_user
+from theo.accounts.users import add_user
 from theo.store import AppDb
 
 
@@ -51,8 +51,13 @@ def accept(app: AppDb, token: str, username: str, name: str, password: str) -> U
     inv = invitation(app, token)
     if not inv:
         raise AccountError("This invitation has expired or has already been used.")
-    user = create_user(app, username, name, password, inv["role"], "approved")
+    # Claimed before the account is made, and both or neither: of two people accepting at the same
+    # moment, the second finds it used; if the account can't be made, it can still be used.
+    claim = "UPDATE invites SET used_by=0 WHERE token=? AND used_by IS NULL"
+    used = "UPDATE invites SET used_by=? WHERE token=?"
     with app.connect() as db:
-        sql = "UPDATE invites SET used_by=? WHERE token=?"
-        db.execute(sql, (user.id, inv["token"]))
+        if not db.execute(claim, (inv["token"],)).rowcount:
+            raise AccountError("This invitation has expired or has already been used.")
+        user = add_user(db, username, name, password, inv["role"], "approved")
+        db.execute(used, (user.id, inv["token"]))
     return user

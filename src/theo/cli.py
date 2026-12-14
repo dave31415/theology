@@ -55,6 +55,9 @@ def serve(ctx: typer.Context, port: int = typer.Option(8000, "--port", "-p"),
     if no_auth and host not in ("127.0.0.1", "localhost"):
         raise typer.BadParameter("--no-auth only works with --host 127.0.0.1", param_hint="--no-auth")
     settings = _settings(ctx)
+    if not settings.auth and host not in ("127.0.0.1", "localhost"):
+        raise typer.BadParameter("THEO_AUTH=off (no sign-in: everyone is the owner) only works with "
+                                 "--host 127.0.0.1. Unset it to serve Theo to others.", param_hint="--host")
     # The port: the agent's API calls come back through this server.
     settings = replace(settings, port=port, cache=settings.cache and not no_cache,
                        auth=settings.auth and not no_auth)

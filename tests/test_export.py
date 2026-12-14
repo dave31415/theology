@@ -151,12 +151,12 @@ def test_the_route_downloads_and_prints():
 
 def test_only_its_reader_exports(monkeypatch):
     configure(monkeypatch, auth=True)
-    accounts.create_user(app_db(), "owner", "Owner", "owner password", role="owner")
+    accounts.create_user(app_db(), "owner", "Owner", "correct horse battery", role="owner")
     anna = accounts.create_user(app_db(), "anna", "Anna", "a long password")
-    accounts.create_user(app_db(), "ruth", "Ruth", "ruth's password")
+    accounts.create_user(app_db(), "ruth", "Ruth", "a threshing floor")
     accounts.record_chat(app_db(), SID, anna)
     clients = {}
-    for user, pw in (("anna", "a long password"), ("ruth", "ruth's password")):
+    for user, pw in (("anna", "a long password"), ("ruth", "a threshing floor")):
         clients[user] = TestClient(app)
         clients[user].post("/api/login", json={"username": user, "password": pw})
     assert clients["anna"].get(f"/api/export/{SID}").status_code == 200

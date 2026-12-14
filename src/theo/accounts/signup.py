@@ -16,6 +16,7 @@ EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # Words that name a kind of street, ignored when checking an answer ("Main St" = "main street" = "Main").
 STREET_WORDS = {"street", "st", "str", "avenue", "ave", "av", "road", "rd", "lane", "ln", "drive", "dr",
                 "boulevard", "blvd", "way", "place", "pl", "court", "ct", "terrace", "ter"}
+ANSWER_WORDS = 10                       # the most in an answer: room for a full address, not a list of guesses
 
 
 def signup_question(app: AppDb) -> tuple[str, str]:
@@ -31,9 +32,14 @@ def _plain(answer: str) -> str:
 
 
 def answer_matches(given: str, expected: str) -> bool:
-    """Whether what was given contains the answer: any case, punctuation and spacing, with or without
-    "Street", "St." and the like, so a full address ("99 Main St, Springfield") is right too."""
-    return bool(_plain(expected)) and _plain(expected) in _plain(given)
+    """Whether what was given contains the answer, as whole words: any case, punctuation and spacing,
+    with or without "Street", "St." and the like, so a full address ("99 Main St, Springfield") is
+    right too. Never right in more than ANSWER_WORDS words."""
+    want, said = _plain(expected), _plain(given)
+    if not want or len(re.findall(r"\w+", given)) > ANSWER_WORDS:
+        return False
+    kinds = "|".join(sorted(STREET_WORDS))               # "mainstreet" is Main Street too
+    return bool(re.search(rf"\b{re.escape(want)}(?:{kinds})?\b", said))
 
 
 def sign_up(app: AppDb, email: str, name: str, password: str, answer: str) -> User:
@@ -41,6 +47,8 @@ def sign_up(app: AppDb, email: str, name: str, password: str, answer: str) -> Us
     question, expected = signup_question(app)
     if not expected:
         raise AccountError("Sign-up isn't open. Ask for an invitation instead.")
+    if len(re.findall(r"\w+", answer)) > ANSWER_WORDS:
+        raise AccountError("Please give just the answer, in a few words.")
     if not answer_matches(answer, expected):
         raise AccountError("That isn't the answer to the question. Ask someone at church if you're not sure.")
     email = email.strip().lower()
