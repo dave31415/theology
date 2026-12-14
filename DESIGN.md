@@ -842,11 +842,22 @@ theology/                         # dev mode runs here
        policies, `deploy/library-key.sh` and the server's side of `deploy/pull-data.sh` are untested.
     3. Check the server's free disk: a pull needs room for a second copy of the library (about
        2.6 GB) and the download (about 0.9 GB).
-    4. Merge `s3-library` to `main`, wait for CI, and run `deploy/update.sh` in a terminal: it stops
-       to ask about What's new, since the landing and About text changed.
-    5. `deploy/library-key.sh`, then `deploy/push-data.sh`. Until that pull succeeds the server's
-       index still holds Grudem, the 2024 Bavinck and the Wright essay.
+    4. **The library before the code, this once.** `s3-library` is merged to `main` (2026-12-14) but
+       not deployed. Do not run `deploy/update.sh` while the server's index still holds Grudem, the
+       2024 Bavinck and the Wright essay: the new catalog has no entries for them, so every reader
+       would see them (next item). First `deploy/push-data.sh --direct` (about 2.5 GB: use a fast
+       connection), check that the three are gone from the server's index, then `deploy/update.sh`
+       in a terminal: it stops to ask about What's new, since the landing and About text changed.
+       The server's old library is set aside in `/opt/theo-library-aside`: delete it once the
+       deploy is checked, as it holds the three works.
+    5. `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
     If it fails, `deploy/push-data.sh --direct` is the old way.
+- **Hide works the catalog doesn't know** (added 2026-12-14; for copyright). `st.licence.hidden()`
+  goes through the catalog's entries, so a work that is in the index but has no entry is shown to
+  everyone: taking a copyrighted work out of the catalog exposes it until the library is replaced.
+  Make it fail closed: a work in the index without a catalog entry is hidden from everyone, the
+  owner included, and logged as an error when Theo starts. Then the order in which code and library
+  are deployed no longer matters. Needs a test with an index that holds a work the catalog lacks.
 - **A library without copyrighted works: a trial** (added 2026-12-13; done 2026-12-14 without the trial: the owner dropped all three from the catalog, the importers and the index, keeping the source files outside the library in `texts-set-aside/`. Only the PCA's Westminster text is still the owner's alone. Earlier sections of this document still name Grudem and Bavinck in examples). Grudem, the 2024 rendering of
   Bavinck's *Wonderful Works of God* and the Wright essay are the owner's alone already; readers
   never see them. Hide them from the owner too for a few weeks (in `st.licence`, as for readers;
