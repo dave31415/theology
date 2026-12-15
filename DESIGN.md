@@ -832,9 +832,15 @@ theology/                         # dev mode runs here
   for production, writing for whichever machine builds. At about 10 GB it should cost well under a
   dollar a month. Do this before the development server above, which then becomes disposable: set
   up from GitHub and the bucket. First step, whatever else waits: copy up the files with no URL.
-  - **Going live with the bucket** (2026-12-14; step 4 done). The commands are in
+  - **Going live with the bucket** (2026-12-14; steps 1 to 4 done, step 5 left: the server's first pull). The commands are in
     deploy/README.md, "The library's bucket". In order:
-    1. Create the bucket and its users from the owner's laptop with `AWS_PROFILE=personal`
+    1. *Done (2026-12-14): the bucket `theo-library-fcfc99` exists (us-east-1, private,
+       versioned, lifecycle rule), and the role `remote-dev` (the dev server, `remote-dev1`) has the
+       publish policy inline as `theo-library-publish`. The read-only user `theo-library-reader`
+       exists with `theo-library-read`, and its key is on the server (`deploy/library-key.sh`). Step 3
+       done too: 44 GB free on the server. Left: step 5's pull on the server. The first
+       release, `20261215T015040Z-76cea8`, was published from the laptop with `--s3-only` (9,409
+       files, 2.3 GB), in place of the scratch trial in step 2.* Create the bucket and its users from the owner's laptop with `AWS_PROFILE=personal`
        (us-east-1, where the server is; there is no default profile). The owner runs the
        `create-access-key` commands in person: they print the secret.
     2. Try a publish and a pull against a scratch prefix (`s3://BUCKET/scratch`), then delete
