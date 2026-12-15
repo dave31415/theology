@@ -102,3 +102,18 @@ Appended by study mode; triaged in dev mode.
 **What happened:** Vectors out of date: st topic refused to run and search fell back to keyword only
 **Suggestion:** Run uv run st index; maybe warn at session start
 **Evidence:** Rom 3:25 propitiation question; st topic nature-of-atonement
+
+### 2026-12-05 · slow-lookup · open
+**What happened:** Question on Gospel/Acts/Paul discrepancies needed ~15 st calls; no topic covers biblical difficulties/harmonization, so each classic case had to be looked up passage by passage
+**Suggestion:** Add an 'alleged-discrepancies' (harmonization) topic to st topic, mapping classic cases (Judas' death, Acts 9:7/22:9, Matt 27:9, genealogies, Passover chronology, Gal 2/Acts 15) to the commentary nodes
+**Evidence:** queries: 'apparent discrepancies contradictions between the gospels'; nodes strong.part3.ch3.t5.p2, hodge.vol1.intro.ch6.s2, calvin_harmony_gospels3.x2.x36.v9, calvin_acts2.ch22.x2.v9
+
+### 2026-12-10 · tool-gap · open
+**What happened:** Mapping Jesus' whole life needed ~16 st calls: st place takes one name at a time and st places one passage at a time, so gathering ~20 place IDs took many lookups (a shell loop was blocked in study mode).
+**Suggestion:** Let st place / st places accept several names or references in one call (e.g. st place Bethlehem Nazareth Cana, or st places 'Matt 2; John 2; Mark 7'). A curated 'life of Christ' itinerary would also help.
+**Evidence:** Question: full path of Jesus' life with miracle stars. Calls: st places Matt 2, John 2, Mark 5, Mark 7, John 4, Luke 7, Matt 8:28, John 1:28, Mark 8, John 11, Luke 24, Luke 18:35-19:1, Luke 9:10; st place Gergesa.
+
+### 2026-12-10 · tool-gap · open
+**What happened:** Asked to build a clickable family-tree viewer (Abraham–Jacob, Gen 11–36). Study mode can only run 'uv run st', so it can't write the HTML file; it had to be given inline for the reader to save by hand.
+**Suggestion:** Give study mode a way to save artifacts (for example 'st artifact save NAME.html' writing to a gitignored artifacts/ folder), or let Theo render an html/artifact block in the answer.
+**Evidence:** Patriarchs family tree request; verses read: Gen 11:10-32, 16:15, 17:5, 17:15, 19:15, 19:36-38, 20:12, 21:3, 22:20-24, 24:29, 25:1-26, 26:34, 28:9, 29:16, 29:31-35, 30:1-24, 32:28, 35:16-26, 36:1-19
