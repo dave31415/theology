@@ -832,7 +832,7 @@ theology/                         # dev mode runs here
   for production, writing for whichever machine builds. At about 10 GB it should cost well under a
   dollar a month. Do this before the development server above, which then becomes disposable: set
   up from GitHub and the bucket. First step, whatever else waits: copy up the files with no URL.
-  - **Going live with the bucket** (2026-12-14; done, except that no pull has yet downloaded anything). The commands are in
+  - **Going live with the bucket** (2026-12-14; done, and a full pull tested on the dev server 2026-12-15). The commands are in
     deploy/README.md, "The library's bucket". In order:
     1. *Done (2026-12-14): the bucket `theo-library-fcfc99` exists (us-east-1, private,
        versioned, lifecycle rule), and the role `remote-dev` (the dev server, `remote-dev1`) has the
@@ -854,9 +854,10 @@ theology/                         # dev mode runs here
        `/opt/theo-library-aside` was deleted.
     5. *Done (2026-12-15): the server's first `deploy/pull-data.sh` read the live release with its
        key, found its index and vectors already that release's (step 4 had copied them), and left
-       Theo running. So no download, checksum check or swap has run on the server or the dev
-       server yet: the first real one is the next publish, or `deploy/pull-data.sh --here` on
-       `remote-dev1`.* `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
+       Theo running. The first full pull was `deploy/pull-data.sh --here` on `remote-dev1`
+       (2026-12-15): 829 MB of index and vectors checked and swapped in, 9,408 texts and books, no
+       checksum problems, 2 min 15 s. The server's own download and swap are first tried at the
+       next publish; keep `--direct` until then.* `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
     If it fails, `deploy/push-data.sh --direct` is the old way.
 - **Hide works the catalog doesn't know** (added 2026-12-14; for copyright). `st.licence.hidden()`
   goes through the catalog's entries, so a work that is in the index but has no entry is shown to
