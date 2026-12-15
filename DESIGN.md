@@ -832,7 +832,7 @@ theology/                         # dev mode runs here
   for production, writing for whichever machine builds. At about 10 GB it should cost well under a
   dollar a month. Do this before the development server above, which then becomes disposable: set
   up from GitHub and the bucket. First step, whatever else waits: copy up the files with no URL.
-  - **Going live with the bucket** (2026-12-14; none of it done yet). The commands are in
+  - **Going live with the bucket** (2026-12-14; step 4 done). The commands are in
     deploy/README.md, "The library's bucket". In order:
     1. Create the bucket and its users from the owner's laptop with `AWS_PROFILE=personal`
        (us-east-1, where the server is; there is no default profile). The owner runs the
@@ -842,14 +842,10 @@ theology/                         # dev mode runs here
        policies, `deploy/library-key.sh` and the server's side of `deploy/pull-data.sh` are untested.
     3. Check the server's free disk: a pull needs room for a second copy of the library (about
        2.6 GB) and the download (about 0.9 GB).
-    4. **The library before the code, this once.** `s3-library` is merged to `main` (2026-12-14) but
-       not deployed. Do not run `deploy/update.sh` while the server's index still holds Grudem, the
-       2024 Bavinck and the Wright essay: the new catalog has no entries for them, so every reader
-       would see them (next item). First `deploy/push-data.sh --direct` (about 2.5 GB: use a fast
-       connection), check that the three are gone from the server's index, then `deploy/update.sh`
-       in a terminal: it stops to ask about What's new, since the landing and About text changed.
-       The server's old library is set aside in `/opt/theo-library-aside`: delete it once the
-       deploy is checked, as it holds the three works.
+    4. **Done (2026-12-14): the library before the code, this once.** `deploy/push-data.sh --direct`
+       sent the library without Grudem, the 2024 Bavinck and the Wright essay; the server's index
+       was checked, then `s3-library` was deployed (d29989c), and the old library set aside in
+       `/opt/theo-library-aside` was deleted.
     5. `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
     If it fails, `deploy/push-data.sh --direct` is the old way.
 - **Hide works the catalog doesn't know** (added 2026-12-14; for copyright). `st.licence.hidden()`
