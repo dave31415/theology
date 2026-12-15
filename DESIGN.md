@@ -859,7 +859,9 @@ theology/                         # dev mode runs here
        checksum problems, 2 min 15 s. The server's own download and swap are first tried at the
        next publish; keep `--direct` until then.* `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
     If it fails, `deploy/push-data.sh --direct` is the old way.
-- **Hide works the catalog doesn't know** (added 2026-12-14; for copyright). `st.licence.hidden()`
+- **Hide works the catalog doesn't know** (added 2026-12-14; for copyright; done 2026-12-15:
+  `IndexDb.connect` hides `licence.unknown()` works on every connection, and Theo logs them as an
+  error at start; test in `tests/test_search.py`). `st.licence.hidden()`
   goes through the catalog's entries, so a work that is in the index but has no entry is shown to
   everyone: taking a copyrighted work out of the catalog exposes it until the library is replaced.
   Make it fail closed: a work in the index without a catalog entry is hidden from everyone, the

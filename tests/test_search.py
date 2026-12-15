@@ -123,6 +123,27 @@ def test_hidden_works_are_left_out_for_a_friend(monkeypatch, tmp_path):
     assert "hc" not in found("anna")
 
 
+def test_a_work_the_catalog_lacks_is_hidden_from_everyone(monkeypatch, tmp_path, caplog):
+    """A work taken out of the catalog but still in the index (a copyrighted one, say) fails
+    closed: the owner doesn't see it either, and Theo logs it as an error when it starts."""
+    from st import catalog
+    from theo import api
+    configure(monkeypatch, data=tmp_path)                       # signed in as the owner, on this machine
+    def found():
+        hits = TestClient(app).get("/api/search", params={"q": "comfort", "shelf": "standards"}).json()["hits"]
+        return {h["work_id"] for h in hits}
+    index_db = IndexDb(load().index_db)
+    assert "hc" in found() and not index_db.unknown_works()
+    entries = {w: e for w, e in catalog.entries().items() if w != "hc"}
+    monkeypatch.setattr(catalog, "entries", lambda: entries)
+    assert index_db.unknown_works() == {"hc"}
+    assert "hc" in index_db.connect().hidden
+    assert "hc" not in found()
+    with caplog.at_level("ERROR", logger="theo.api"):
+        api._warm_library(index_db, {})
+    assert "catalog doesn't know" in caplog.text and "hc" in caplog.text
+
+
 def test_searches_are_counted_and_limited_but_use_up_no_questions(monkeypatch, tmp_path):
     configure(monkeypatch, data=tmp_path)
     state.searches_made.clear()

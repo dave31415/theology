@@ -12,10 +12,13 @@ the owner supplied would go to the answering model only (the library holds none 
 Who may *see* a work: everyone, unless its licence says `serve_to_others: false` (the owner's
 own copies of copyrighted works). A work with `alternative_to: <work>` (a public-domain text of
 the same document) is shown only to those who may not see that work. hidden() gives the works to
-hide from someone; `st` hides them wherever it reads the index (st.index.query.connect).
+hide from someone; `st` hides them wherever it reads the index (st.index.database.IndexDb.connect).
+A work in the index that the catalog doesn't know (unknown()) is hidden from everyone.
 """
 
 from __future__ import annotations
+
+from collections.abc import Iterable
 
 from st import catalog
 
@@ -52,6 +55,13 @@ def may_serve(work_id: str) -> bool:
     """May people other than the owner see this work?"""
     e = catalog.entries().get(work_id)
     return e is not None and e.licence.get("serve_to_others", True) is not False
+
+
+def unknown(work_ids: Iterable[str]) -> set[str]:
+    """The works the catalog has no entry for. Nothing says who may see them (a copyrighted work
+    taken out of the catalog, but not yet out of the index), so they are hidden from everyone, the
+    owner included: st.index.database hides them on every connection."""
+    return set(work_ids) - catalog.entries().keys()
 
 
 def hidden(owner: bool) -> set[str]:

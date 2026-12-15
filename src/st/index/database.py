@@ -11,6 +11,7 @@ import re
 import sqlite3
 from pathlib import Path
 
+from st import licence
 from st.errors import NotReady
 
 
@@ -28,13 +29,10 @@ class IndexDb:
     def connect(self, hidden: frozenset[str] | set[str] = frozenset()) -> Connection:
         """Open it, read-only. `hidden` works disappear from every query: temporary views named
         works, nodes, chunks and passages, which SQLite resolves before the tables, show only the
-        other works (st.licence decides who sees what; an `st` command hides its settings' ST_HIDE)."""
-        if not self.path.exists():
-            raise NotReady("No index yet. Run: st index")
-        db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, factory=Connection)
-        db.path = self.path
-        db.row_factory = sqlite3.Row
-        hidden = frozenset(hidden)
+        other works (st.licence decides who sees what; an `st` command hides its settings' ST_HIDE).
+        Works the catalog doesn't know are hidden too, from everyone (licence.unknown)."""
+        db = self._open()
+        hidden = frozenset(hidden) | self._unknown(db)
         if hidden:
             if not all(re.fullmatch(r"[\w-]+", w) for w in hidden):
                 raise ValueError(f"bad work ID in {sorted(hidden)}")
@@ -52,3 +50,25 @@ class IndexDb:
                 db.execute(hide_passages)
             db.hidden = hidden
         return db
+
+    def unknown_works(self) -> set[str]:
+        """The works in the index that the catalog has no entry for: hidden from everyone, and an
+        error to fix (rebuild the index, or restore the entry). Theo logs them when it starts."""
+        db = self._open()
+        try:
+            return self._unknown(db)
+        finally:
+            db.close()
+
+    def _open(self) -> Connection:
+        if not self.path.exists():
+            raise NotReady("No index yet. Run: st index")
+        db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, factory=Connection)
+        db.path = self.path
+        db.row_factory = sqlite3.Row
+        return db
+
+    @staticmethod
+    def _unknown(db: Connection) -> set[str]:
+        sql = "SELECT id FROM main.works"
+        return licence.unknown(r[0] for r in db.execute(sql))

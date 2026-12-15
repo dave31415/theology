@@ -60,8 +60,14 @@ async def _reaper(sessions) -> None:
 
 def _warm_library(index_db: IndexDb, cache: dict) -> None:
     """Work out the Sources page for the owner and for friends now, while nobody is waiting, so the
-    first visitor doesn't (it reads through the index, slowly until the index is in memory)."""
+    first visitor doesn't (it reads through the index, slowly until the index is in memory).
+    First, an index that holds works the catalog doesn't know is an error: they are hidden from
+    everyone until the index is rebuilt or their entries restored."""
     try:
+        unknown = index_db.unknown_works()
+        if unknown:
+            log.error("the index holds works the catalog doesn't know, hidden from everyone: %s",
+                      ", ".join(sorted(unknown)))
         for owner in (True, False):
             library.library_data(index_db, cache, frozenset(licence.hidden(owner)))
     except Exception as e:                       # no index yet, etc.: the page works it out later
