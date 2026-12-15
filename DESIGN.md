@@ -856,8 +856,10 @@ theology/                         # dev mode runs here
        key, found its index and vectors already that release's (step 4 had copied them), and left
        Theo running. The first full pull was `deploy/pull-data.sh --here` on `remote-dev1`
        (2026-12-15): 829 MB of index and vectors checked and swapped in, 9,408 texts and books, no
-       checksum problems, 2 min 15 s. The server's own download and swap are first tried at the
-       next publish; keep `--direct` until then.* `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
+       checksum problems, 2 min 15 s. The server's own first download and swap: release
+       20261215T043835Z-d03571, published from `remote-dev1` with the citation index (only the
+       index and vectors uploaded, 492 MB), pulled, checked and swapped in, Theo restarted and
+       answering (2026-12-15). Keep `--direct` as the fallback a while longer.* `deploy/library-key.sh`, then `deploy/push-data.sh`, the first release through the bucket.
     If it fails, `deploy/push-data.sh --direct` is the old way.
 - **Hide works the catalog doesn't know** (added 2026-12-14; for copyright; done 2026-12-15:
   `IndexDb.connect` hides `licence.unknown()` works on every connection, and Theo logs them as an
