@@ -111,6 +111,12 @@ CASES: dict[str, list[str]] = {
     "intros": ["intros", "Rom"],
     "intros-none": ["intros", "Genesis"],
     "intros-not-a-book": ["intros", "Hezekiah"],
+    # cross-references
+    "xref": ["xref", "John 3:16"],
+    "xref-verses": ["xref", "Rom 8:28-30", "-k", "6"],
+    "xref-proof": ["xref", "Rom 4:11", "-k", "6"],
+    "xref-chapter": ["xref", "Psalm 23"],
+    "xref-bad-reference": ["xref", "Hezekiah 3:1"],
     # places and people
     "places": ["places", "Luke 24"],
     "places-verses": ["places", "Acts 16:6-12"],

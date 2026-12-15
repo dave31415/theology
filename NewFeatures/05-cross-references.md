@@ -108,3 +108,9 @@ where the Westminster divines cited the two verses together."
   but needs its own evaluation.
 
   Answer: leave out of this spec for now
+
+**In progress 2026-12-15 (not committed):** ported from the unmerged `cross-references` branch
+(0fb7c31, 0a45297) onto main's own 00/01: `st.versification` brought over, proof marks via
+`query.standards_citing`, fixture test on Rom 4:11. `./check` passed. Still to do: check
+`st xref "John 1:1"` on the real index, compare_library, commit, push, publish the library, deploy.
+Spec 02 is next: port `through-the-centuries` (b901b53, 31a2718, fe3310c) the same way.

@@ -12,7 +12,7 @@ from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
 from st.index import events, glossary, people, places
-from st.index import harmony
+from st.index import crossrefs, harmony
 from st.index import query as Q
 from st.index.scripture import chapter, outline, proof_texts
 from st.render import node_markdown
@@ -144,6 +144,31 @@ def standards(ref: str, user: User = Depends(current_user), index_db: IndexDb = 
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the citations table
+
+
+@router.get("/api/crossrefs")
+def cross_references(ref: str, version: str = "kjv", limit: int = Query(100, ge=1, le=500),
+                     user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """The passages most linked to the verses of `ref` (st.index.crossrefs.of), best first, each
+    with its text in `version` (its first 12 verses; `verses`: how many it has), in one request.
+    {ref, credit, total, first (how many the reader shows before Show more), links}."""
+    if version not in {v for v, *_ in versions()}:
+        raise HTTPException(400, f"Unknown version: {version}")
+    try:
+        refs = parse(ref)
+        db = index_db.connect(hidden_for(user))
+        found = crossrefs.of(db, refs)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        found = []                                 # an index built before the crossrefs table
+    links = found[:limit]
+    for r in links:
+        r["text"], r["verses"] = crossrefs.quoted(db, (r["book_ord"], r["start"], r["stop"]), version)
+    return {"ref": "; ".join(str(r) for r in refs), "credit": crossrefs.CREDIT, "total": len(found),
+            "first": crossrefs.first(links), "links": links}
 
 
 @router.get("/api/proofs/{node_id}")

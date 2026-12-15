@@ -67,7 +67,7 @@ Other traditions in the library are there to be compared fairly, not dismissed:
 - `data/theology.db` is the SQLite index derived from `data/books/` and `texts/bibles/`. Rebuild
   it with `uv run st index`.
 - `src/st/` is the `st` tool (its commands are in `src/st/cli/`, one module per group): `ingest`, `index`, `works`, `search`, `toc`, `read`, `near`, `cite`,
-  `sources`, `verse`, `bible-search`, `bibles`, `places`, `place`, `people`, `person`, `events`, `event` and `term`. Run `uv run st --help`. `st server` is the lookup
+  `sources`, `verse`, `bible-search`, `bibles`, `xref`, `places`, `place`, `people`, `person`, `events`, `event` and `term`. Run `uv run st --help`. `st server` is the lookup
   service: it keeps the library loaded, and `st` commands hand their work to it when it is running
   (`src/st/server.py`, `src/st/client.py`); Theo starts one itself (`THEO_LOOKUPS=0` leaves it out).
   Environment variables are read in two places only, `src/st/settings.py` and `src/theo/settings.py`
@@ -93,6 +93,11 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   relief (`web/public/maps/biblical-relief.webp`) and coastlines (`biblical-world.json`), both built
   by `web/scripts/basemap.py`, in the same bright colours in both themes. Credit OpenBible.info on
   every map.
+- `texts/crossrefs/` holds OpenBible.info's cross-references (CC BY 4.0; `support_files` too):
+  links from a verse to a verse or passage, with readers' votes. `st index` puts them in the
+  `crossrefs` table (`src/st/index/crossrefs.py`) with the corrections in `data/crossrefs.yaml`;
+  `st xref` lists them, and the Bible reader shows them for chosen verses (`web/src/components/CrossRefs.tsx`).
+  Credit OpenBible.info wherever they are shown.
 - `texts/people/` holds Theographic Bible Metadata's people (CC BY-SA 4.0; `support_files` too):
   every person the Bible names, their family links and verses. `st index` puts it in the `people`
   tables (`src/st/index/people.py`) with the corrections and notes in `data/genealogy.yaml`

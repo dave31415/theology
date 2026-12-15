@@ -25,7 +25,7 @@ import re
 # not see), server, save-conversation (the Stop hook runs it, not the agent), fetch, ingest, index.
 LOOKUPS = frozenset({
     "topic", "works", "search", "toc", "read", "find", "near", "sources", "cite", "term", "verse",
-    "commentary", "cited", "proofs", "harmony", "intros", "bible-search", "bibles", "places", "place", "people", "person",
+    "commentary", "cited", "proofs", "harmony", "xref", "intros", "bible-search", "bibles", "places", "place", "people", "person",
     "events", "event", "log-improvement", "--help",
 })
 

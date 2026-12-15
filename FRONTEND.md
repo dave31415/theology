@@ -230,6 +230,15 @@ Other?:
       history its sources in the library, or "Not in the library"). Data: `/api/events`
       (`st.index.events`: Theographic's events and data/timeline.yaml). Person and place pages list
       their events, with "Show on a timeline". No model calls.
+    - **Cross-references (2026-12-15):** for verses (not a whole chapter), "On this passage" ends
+      with their cross-references (`CrossRefs.tsx`, `crossrefs.ts`, `/api/crossrefs`, which
+      quotes each in the reader's Bible in the same request): the first up to ten links with at
+      least 5 votes (never fewer than three), Show more for the rest, each with ▸ to open it
+      (`bible:<ref>`), its words cut to about 140 characters (tap or hover for the whole), and
+      "also proof texts together in WCF 8.2" where a Westminster footnote gives both. Several
+      verses are merged on the server (votes added up, links within them left out). In Read the
+      Bible, Cross-references beside the chosen verses opens them in the Commentary section
+      (`xrefs:<ref>`). Credit: "Cross-references from OpenBible.info".
     - **AI summary of the commentaries (2026-12-02):** a link under the commentary list. Nothing
       is written until it's clicked; then `theo/scripture/summaries.py` gathers the chapter's commentary
       sections (`query.passage_listing`; each commentator a share of 45,000 words), and one call to

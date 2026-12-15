@@ -1,0 +1,11 @@
+$ st xref Rom 8:28-30 -k 6
+exit status: 0
+Cross-references for Romans 8:28–30, by readers' votes (from OpenBible.info):
+- **Ephesians 1:4–5** (1282 votes; from Romans 8:29): (not in this Bible)
+- **Jeremiah 1:5** (1156 votes; from Romans 8:29): (not in this Bible)
+- **2 Timothy 1:9** (910 votes; from Romans 8:28, Romans 8:29): (not in this Bible)
+- **Ephesians 1:11** (808 votes; from Romans 8:29, Romans 8:30): (not in this Bible)
+- **1 Peter 5:10** (590 votes; from Romans 8:28): (not in this Bible)
+- **1 Peter 1:20** (583 votes; from Romans 8:29): (not in this Bible)
+
+[78 more; use -k to show more]

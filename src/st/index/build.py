@@ -18,7 +18,7 @@ from pathlib import Path
 
 from st import bible
 from st.books import read_work, work_ids
-from st.index import citations, events, glossary, harmony, passages, people, places
+from st.index import citations, crossrefs, events, glossary, harmony, passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
@@ -57,11 +57,13 @@ def chunk_text(text: str, start_page: str | None) -> list[tuple[str, str | None]
 
 
 def build(index_db: IndexDb, books_dir: Path, texts: Path, glossary_file: Path = glossary.GLOSSARY,
-          harmony_file: Path = harmony.HARMONY) -> dict:
+          harmony_file: Path = harmony.HARMONY,
+          crossrefs_file: Path = crossrefs.FILE) -> dict:
     """Write the index from the works in books_dir and, from texts, the Bibles, the places, the
     people and the events (st.settings: index_db, books_dir, texts), and the glossary, whose
     quotations are checked against the works (glossary_file: data/glossary.yaml, or the tests'
-    own), and the confession harmony (harmony_file: data/harmony.yaml, likewise): into a new file, put in place of the old one when it is complete."""
+    own), the confession harmony (harmony_file: data/harmony.yaml, likewise) and the corrections
+    to the cross-references (crossrefs_file: data/crossrefs.yaml): into a new file, put in place of the old one when it is complete."""
     tmp = index_db.path.with_suffix(".db.tmp")
     if tmp.exists():
         tmp.unlink()
@@ -113,6 +115,7 @@ def build(index_db: IndexDb, books_dir: Path, texts: Path, glossary_file: Path =
     stats["events"] = {"rows": events.build(db, texts / "people", texts / "geo")}   # events and periods, for timelines
     stats["glossary"] = {"rows": glossary.build(db, glossary_file)}         # terms defined in the authors' words
     stats["harmony"] = {"rows": harmony.build(db, harmony_file)}            # which confession section is which
+    stats["crossrefs"] = {"rows": crossrefs.build(db, texts / "crossrefs", crossrefs_file)}   # verse to verse
     db.commit()
     insert_chunks_fts = "INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')"
     db.execute(insert_chunks_fts)

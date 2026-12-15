@@ -43,6 +43,7 @@ _BUILT = {
     "events": lambda s: f"events: {s['rows']:,} events and periods, for timelines",
     "glossary": lambda s: f"glossary: {s['rows']:,} terms, every quotation found",
     "harmony": lambda s: f"harmony: {s['rows']:,} sections of the confessions paired, every one found",
+    "crossrefs": lambda s: f"crossrefs: {s['rows']:,} cross-references (st xref)" if s["rows"] else "crossrefs: none (st fetch downloads them)",
 }
 
 

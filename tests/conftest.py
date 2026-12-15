@@ -31,7 +31,8 @@ def library():
     settings = load()
     shutil.copytree(FIXTURES / "books", settings.books_dir)
     stats = build(IndexDb(settings.index_db), settings.books_dir, settings.texts, FIXTURES / "glossary.yaml",
-                  FIXTURES / "harmony.yaml")
+                  FIXTURES / "harmony.yaml",
+                  FIXTURES / "crossrefs.yaml")
     yield stats
     shutil.rmtree(_DATA, ignore_errors=True)
 

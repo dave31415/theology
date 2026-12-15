@@ -69,6 +69,12 @@ PEOPLE = {"terah_2841", "abraham_58", "sarah_2473", "hagar_1348", "keturah_1782"
           "god_1324", "adam_78", "eve_1231", "holy_spirit_7400"}  # names dropped; God not a parent
 PEOPLE_CHAPTERS = {"01011", "01016", "01020", "01021", "01025", "40001", "40013",
                    "44004", "44013", "44016", "50001", "02012", "11012"}
+# Cross-references (texts/crossrefs/): the links between verses of the BIBLE chapters, and a few
+# from them to verses outside them (not quoted, then)
+PROOF_FROM = {"Rom.4.11"}     # every link of a verse the fixture's WCF 28 gives with others (st xref's marks)
+CROSSREF_OSIS = {"Genesis": "Gen", "Exodus": "Exod", "I Kings": "1Kgs", "Psalms": "Ps", "Malachi": "Mal",
+                 "Matthew": "Matt", "John": "John", "Acts": "Acts", "Romans": "Rom", "Philippians": "Phil",
+                 "Revelation of John": "Rev"}
 PEOPLE_FIELDS = ("personLookup", "displayTitle", "name", "alsoCalled", "gender", "verses", "father",
                  "mother", "partners", "siblings", "halfSiblingsSameFather", "halfSiblingsSameMother")
 
@@ -134,6 +140,7 @@ def main() -> None:
     people(settings.texts)
     events(settings.texts)
     harmony()
+    crossrefs(settings.texts)
 
 
 def harmony() -> None:
@@ -148,6 +155,22 @@ def harmony() -> None:
            "added": {w: ids for w, ids in added.items() if ids}}
     (HERE / "harmony.yaml").write_text("# Cut from data/harmony.yaml by tests/fixtures/make.py.\n"
                                        + yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=120))
+
+
+def crossrefs(texts: Path) -> None:
+    """The cross-references among the BIBLE chapters, with their header line; and each fixture
+    verse's links outside them with 30 votes or more."""
+    chapters = {f"{CROSSREF_OSIS[b]}.{c}" for b, cs in BIBLE.items() for c in cs}
+    inside = lambda ref: ref.rsplit(".", 1)[0] in chapters    # noqa: E731
+    lines = (texts / "crossrefs" / "OpenBible_Cross-References.tsv").read_text(encoding="utf-8").splitlines()
+    keep = [lines[0]]
+    for line in lines[1:]:
+        f, t, votes = line.split("\t")
+        if f in PROOF_FROM or inside(f) and (all(inside(x) for x in t.split("-")) or int(votes) >= 30):
+            keep.append(line)
+    dest = HERE / "texts" / "crossrefs"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "OpenBible_Cross-References.tsv").write_text("\n".join(keep) + "\n", encoding="utf-8")
 
 
 def people(texts: Path) -> None:

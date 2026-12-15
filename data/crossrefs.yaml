@@ -1,0 +1,7 @@
+# Corrections to OpenBible.info's cross-references (texts/crossrefs/; st.index.crossrefs), applied
+# by `st index`. References are written as in an answer ("John 1:1", "Prov 8:22-30").
+#   drop:  [from verse, to verse or passage]: a wrong link, left out both ways round
+#   add:   {from: verse, to: verse or passage, votes: N}: a missing link (votes 20 if none given);
+#          one the data has already takes these votes instead
+drop: []
+add: []

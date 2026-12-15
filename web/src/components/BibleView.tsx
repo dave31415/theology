@@ -1,8 +1,11 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
-// across books, and what the library has on the passage (commentaries and sermons).
+// across books, and what the library has on the passage (commentaries and sermons, and for verses
+// their cross-references).
 import { useContext, useEffect, useRef, useState } from "react";
 import { getChapterNames, getStandards, type ChapterNames as ChapterNamesData, type StandardCiting } from "../api";
 import { BIBLES, BibleContext, type Bible } from "../settings";
+import { hasVerses } from "../crossrefs";
+import { CrossRefs } from "./CrossRefs";
 
 export type Chapter = {
   ref: string;
@@ -59,8 +62,9 @@ export function InTheStandards({ items, onOpen }: { items: StandardCiting[]; onO
   );
 }
 
-/** What the library has on the shown passage (the highlighted verses, or else the chapter). */
-export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
+/** What the library has on the shown passage (the highlighted verses, or else the chapter), and
+ *  for verses, their cross-references (quoted in `version`, else the reader's Bible). */
+export function OnThisPassage({ passage, version, onOpen }: { passage: string; version?: string; onOpen: (t: string) => void }) {
   const [items, setItems] = useState<OnPassage[] | null>(null);
   const [standards, setStandards] = useState<StandardCiting[]>([]);
   const [all, setAll] = useState(false);
@@ -118,6 +122,7 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
           )}
         </>
       )}
+      {hasVerses(passage) && <CrossRefs passage={passage} version={version} onOpen={onOpen} />}
     </div>
   );
 }
@@ -325,6 +330,7 @@ export function BibleView({
                 ? `${data.book} ${data.chapter}:${data.highlight[0]}${data.highlight.length > 1 ? `–${data.highlight[data.highlight.length - 1]}` : ""}`
                 : `${data.book} ${data.chapter}`
             }
+            version={version}
             onOpen={onOpen}
           />
           <div className="verses">

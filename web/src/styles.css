@@ -1121,3 +1121,13 @@ td.harmony-kind { border: none; border-bottom: 1px solid var(--border); border-r
 .harmony-table th, .harmony-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
 .harmony-ov-chapter { margin: 10px 0; }
 .harmony-key { margin-top: 14px; }
+
+/* Cross-references of the chosen verses, under On this passage (CrossRefs.tsx) */
+.on-passage ul.xrefs li { margin: 5px 0; }
+.xref-ref { white-space: nowrap; }
+.xref-text { font-family: var(--serif); }
+.xref-text[role="button"] { cursor: pointer; }
+.xref-text[role="button"]:hover { color: var(--text); text-decoration: underline dotted var(--muted); }
+.xref-text .vnum { font-size: 0.65em; color: var(--muted); }
+.xref-proof em { color: var(--muted); }
+.xref-credit { margin: 4px 0 0; }

@@ -1,0 +1,11 @@
+$ st xref Rom 4:11 -k 6
+exit status: 0
+Cross-references for Romans 4:11, by readers' votes (from OpenBible.info):
+- **Luke 19:9** (9 votes): (not in this Bible)
+- **Romans 3:22** (9 votes): (not in this Bible)
+- **2 Corinthians 1:22** (5 votes): (not in this Bible)
+- **Hebrews 11:7** (5 votes): (not in this Bible)
+- **John 6:35** (4 votes): (not in this Bible)
+- **Romans 10:4** (4 votes): (not in this Bible)
+
+[35 more; use -k to show more]
