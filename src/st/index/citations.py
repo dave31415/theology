@@ -67,9 +67,9 @@ def _rows(node_id: str, work_id: str, text: str, proofs: bool, exists, own: tupl
         for d in defs:
             # no marker in the text (the 1689: a footnote per paragraph): the paragraph's opening words
             clause = clauses.get(d.group(1)) or _opening(body)
-            for _, _, r in find_refs(d.group(2), exists):
+            for at, _, r in find_refs(d.group(2), exists):     # pos: where it stands in the footnote
                 rows.append((node_id, work_id, "proof", ORDER[r.book], r.ch1 * 1000 + (r.v1 or 0),
-                             r.ch2 * 1000 + (r.v2 or 0), d.group(1), clause, d.start()))
+                             r.ch2 * 1000 + (r.v2 or 0), d.group(1), clause, d.start(2) + at))
     # the prose: in the standards, without their proof-text footnotes
     spans = [(d.start(), d.end()) for d in defs]
     for start, _, r in find_refs(text, exists):
@@ -146,7 +146,7 @@ def proofs(db: sqlite3.Connection, node_id: str) -> list[dict]:
     sql = ("SELECT c.node_id, c.marker, c.clause, c.book_ord, c.start, c.stop FROM citations c "
            "JOIN nodes n ON n.id = c.node_id "
            "WHERE c.kind = 'proof' AND (c.node_id = ? OR substr(c.node_id, 1, ?) = ?) "
-           "ORDER BY n.seq, c.pos, c.rowid")
+           "ORDER BY n.seq, c.pos")
     out: dict[tuple[str, str], dict] = {}
     for r in db.execute(sql, (node_id, len(node_id) + 1, node_id + ".")):
         f = out.setdefault((r["node_id"], r["marker"]),
