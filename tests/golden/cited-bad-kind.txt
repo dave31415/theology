@@ -1,0 +1,3 @@
+$ st cited Rom 8:28 --kind sermons
+exit status: 1
+--kind is proof, text or all

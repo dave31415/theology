@@ -4,8 +4,9 @@
     uv run python tests/compare_library.py --books    # ingest only (about 2 minutes)
 
 Runs `st ingest` and `st index --no-vectors` into a temporary folder and compares the result with
-data/books/ and data/theology.db: every file, and every table's rows. The tests only know the small
-fixture library, so run this after changing anything under src/st/ingest/ or src/st/index/. It
+data/books/ and data/theology.db: every file, and every table's rows (and, for the citation
+index, how many verses each work cites). The tests only know the small fixture library, so run
+this after changing anything under src/st/ingest/ or src/st/index/. It
 needs the source texts (`st fetch`), and data/ must be up to date with the code as it was before
 the change. Nothing in data/ is written.
 """
@@ -69,11 +70,29 @@ def table_fingerprints(db_file: Path) -> dict[str, tuple[int, str]]:
     return out
 
 
+def citations_by_work(db_file: Path) -> dict[str, int]:
+    """Work → how many verses it cites (st.index.citations), so a change in the finder shows
+    which works it touched; {} in an index without the table."""
+    db = sqlite3.connect(f"file:{db_file}?mode=ro", uri=True)
+    try:
+        return dict(db.execute("SELECT work_id, count(*) FROM citations GROUP BY work_id").fetchall())
+    except sqlite3.OperationalError:
+        return {}
+    finally:
+        db.close()
+
+
 def differing_tables(old: Path, new: Path) -> list[str]:
     before, now = table_fingerprints(old), table_fingerprints(new)
-    return [f"{t}: {before.get(t, ('absent',))[0]} rows before, {now.get(t, ('absent',))[0]} now"
-            + ("" if before.get(t, (0,))[0] != now.get(t, (0,))[0] else " (same count, different rows)")
-            for t in sorted({*before, *now}) if before.get(t) != now.get(t)]
+    out = [f"{t}: {before.get(t, ('absent',))[0]} rows before, {now.get(t, ('absent',))[0]} now"
+           + ("" if before.get(t, (0,))[0] != now.get(t, (0,))[0] else " (same count, different rows)")
+           for t in sorted({*before, *now}) if before.get(t) != now.get(t)]
+    if before.get("citations") != now.get("citations"):
+        was, has = citations_by_work(old), citations_by_work(new)
+        changed = sorted((w for w in {*was, *has} if was.get(w, 0) != has.get(w, 0)),
+                         key=lambda w: -abs(has.get(w, 0) - was.get(w, 0)))
+        out += [f"  citations in {w}: {was.get(w, 0)} before, {has.get(w, 0)} now" for w in changed[:20]]
+    return out
 
 
 def main() -> int:

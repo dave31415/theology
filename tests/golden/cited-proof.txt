@@ -1,0 +1,9 @@
+$ st cited Rom 3:20 --kind proof
+exit status: 0
+# Romans 3:20: cited in 2 places in 1 work
+
+## Catechisms
+
+### Zacharias Ursinus and Caspar Olevianus, The Heidelberg Catechism (`hc`): 2
+- `hc.ld2.q3` (Romans 3:20, proof q3a, cites 1 verse) — HC Q. 3 (LD 2): “Out of the law of God.”
+- `hc.ld2.q5` (Romans 3:20, proof q5a, cites 12 verses) — HC Q. 5 (LD 2): “In no wise”

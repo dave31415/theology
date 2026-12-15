@@ -11,7 +11,7 @@ from st import bible
 from st import catalog as _catalog
 from st.cite import ancestors, cite, source_line  # noqa: F401  (re-exported: Q.ancestors, Q.cite, Q.source_line)
 from st.errors import NotFound
-from st.index import passages
+from st.index import citations, passages
 from st.index.database import Connection
 from st.model import PAGE_MARKER, strip_markers
 
@@ -421,6 +421,42 @@ def passage_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[
         out.append({"id": r["node_id"], "work_id": r["work_id"], "kind": r["kind"], "author": r["author"],
                     "work": r["work_title"], "span": r["span"], "cite": cite(db, r["node_id"]),
                     "words": get(db, r["node_id"])["total_words"]})
+    return out
+
+
+def cited_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[str, ...] = ("proof", "text"),
+                  categories: list[str] | None = None, k: int = 3) -> list[dict]:
+    """The places in the library that cite a passage (st.index.citations), by work: what `st cited`
+    and the Bible reader show. Works come in shelf order, the most citing first within a shelf;
+    in each, its first `k` nodes: those that cite the passage most often, then those that cite
+    fewest other verses (more nearly about it), with the proof text's clause or the words around
+    the reference. `more` counts the rest."""
+    rows = citations.cited(db, refs, kinds)
+    if categories:
+        rows = [r for r in rows if any(r["category"] == c or r["category"].startswith(c + "/") for c in categories)]
+    first: dict[str, sqlite3.Row] = {}
+    times: dict[str, int] = {}
+    for r in rows:
+        first.setdefault(r["node_id"], r)
+        times[r["node_id"]] = times.get(r["node_id"], 0) + 1
+    total = citations.counts(db, list(first))
+    works: dict[str, dict] = {}
+    for nid, r in first.items():
+        w = works.setdefault(r["work_id"], {"work_id": r["work_id"], "author": r["author"], "work": r["title"],
+                                            "year": r["year"], "category": r["category"], "nodes": []})
+        w["nodes"].append(r)
+    rank = {c: i for i, c in enumerate(_catalog.category_order())}
+    out = sorted(works.values(), key=lambda w: (rank.get(w["category"], len(rank)), -len(w["nodes"]), w["year"] or 0))
+    for w in out:
+        w["nodes"].sort(key=lambda r: (-times[r["node_id"]], total[r["node_id"]], r["seq"]))
+        w["more"] = max(len(w["nodes"]) - k, 0)
+        shown = []
+        for r in w["nodes"][:k]:
+            words = r["clause"] if r["kind"] == "proof" else citations.snippet(get(db, r["node_id"])["text"], r["pos"])
+            shown.append({"id": r["node_id"], "kind": r["kind"], "marker": r["marker"], "cite": cite(db, r["node_id"]),
+                          "span": citations.span(r["book_ord"], r["start"], r["stop"]), "words": words,
+                          "times": times[r["node_id"]], "cites": total[r["node_id"]]})
+        w["nodes"] = shown
     return out
 
 

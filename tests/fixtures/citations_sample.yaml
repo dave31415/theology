@@ -1,0 +1,367 @@
+# Paragraphs drawn at random from across the library's shelves (2026-12-15), each with the verse
+# references in it, marked by hand: the recall and precision sample for st.findrefs
+# (tests/test_findrefs.py). Every text is public domain or free to use, as in the other fixtures.
+- node: orr_view.x22.l4.x6
+  text: It is the key-thought of Herder’s *Ideen zur Philosophie der Geschichte,* that man is the connecting
+    link between two worlds; on the one hand, the highest of nature’s products, crowning its ascent from
+    plant to animal, and front lower to higher grades of animal life, till finally it rests in him; and,
+    on the other, the starting-point of a new order of spiritual existences. “All is bound together in
+    nature; one condition strives towards another, and prepares the way for it. If, therefore, man closes
+    the chain of terrestrial organisations as its highest and last member, he likewise begins, just on
+    that account, the chain of a higher order of creatures, as the lowest member of it; and thus is probably
+    the middle-link between two systems of creation, intimately connected with each other.”—*Ideen,* Bk.
+    v. 6.
+  refs: []
+- node: josephus.x2.b7.ch15
+  text: '**Chapter 15. What Charge David Gave to His Son Solomon at the Approach of His Death, and How
+    Many Things He Left Him for the Building of the Temple**'
+  refs: []
+- node: calvin_joel_obadiah.x4.ch1.x2
+  text: '[^1]: Rendered literally from the Hebrew, this verse is a fine specimen of sublime simplicity:
+    the poetical inversion of words is preserved: — And he said,— Jehovah from Zion will roar, And from
+    Jerusalem will he send forth his voice; Then mourn with the inhabitants of shepherds, And wither will
+    the top of Carmel. The roarings of lions are dreadful to shepherds. God’s voice is either of mercy
+    or of judgment; it is the latter here, and evidently that of drought, (see Amos 5:6,) as the withering
+    of Carmel was to be the effect. — Ed.'
+  refs:
+  - Amos 5:6
+- node: npnf2_14.x7.x6.x10
+  text: |-
+    [^1]: Eusebius: Hist. Eccl. Lib. v., c. 23.
+    [^2]: Fuchs: Bib. der Kirchenversammlungen. Bd. i., S. 399.
+  refs: []
+- node: schaff_creeds2.x3.x1.x8
+  text: Lucianus was a learned presbyter of Antioch, who died a martyr, A.D. 311, under Maximinus, in
+    Nicomedia. His creed was found after his death, and was, together with three similar creeds, laid
+    before the Synod of Antioch, held A.D. 341, in the hope that it might be substituted for the obnoxious
+    Creed of Nicæa. It is also called the *second Antiochean Formula.* It was translated into Latin by
+    Hilarius Pictav. in his book De Synodis s. de Fide Orientalium, § 29. See Socrates, *H. E.* Lib. II.
+    cap. 10 and 18; Sozomen, *H. E.* Lib. III. cap. 5; VI. 12; Mansi, *Conc.* Tom. II. pp. 1339–1342;
+    Walch, l.c. p. 34; Hahn, l.c. p. 100.
+  refs: []
+- node: spurgeon_comment.l1
+  text: In 1653, Arthur Jackson,[^11] Preacher of God's Word in Wood Street, London, issued four volumes
+    upon the Old Testament, which appear to have been the result of his pulpit expositions to his people.
+    Valuable his works would be if there were no better, but they are not comparable to others already
+    and afterwards mentioned. You can do without him, but he is a reputable author. Far more useful is
+    Ness's History And Mystery of the Old and New Testament,[^12] a grand repository of quaint remarks
+    upon the historical books of Scripture. You will find it contained in four thin folio volumes, and
+    you will have a treasure if you procure it.
+  refs: []
+- node: owen_mort.ch2
+  text: 6. It is our duty to be “perfecting holiness in the fear of God,” 2 Cor. vii. 1; to be “growing
+    in grace” every day, 1 Pet. ii. 2, 2 Pet. iii. 18; to be “renewing our inward man day by day,” 2 Cor.
+    iv. 16. Now, this cannot be done without the daily mortifying of sin. Sin sets its strength against
+    every act of holiness, and against every degree we grow to. Let not that man think he makes any progress
+    in holiness who walks not over the bellies of his lusts. He who doth not kill sin in this way takes
+    no steps towards his journey’s end. He who finds not opposition from it, and who sets not himself
+    in every particular to its mortification, is at peace with it, not dying to it.
+  refs:
+  - 2 Corinthians 7:1
+  - 1 Peter 2:2
+  - 2 Peter 3:18
+  - 2 Corinthians 4:16
+- node: easton.e.earnest
+  text: The Spirit is the earnest of the believer’s destined inheritance (2 Cor. 1:22; 5:5; Eph. 1:14).
+    The word thus rendered is the same as that rendered “pledge” in Gen. 38:17-20; “indeed, the Hebrew
+    word has simply passed into the Greek and Latin languages, probably through commercial dealings with
+    the Phoenicians, the great trading people of ancient days. Originally it meant no more than a pledge;
+    but in common usage it came to denote that particular kind of pledge which is a part of the full price
+    of an article paid in advance; and as it is joined with the figure of a seal when applied to the Spirit,
+    it seems to be used by Paul in this specific sense.” The Spirit’s gracious presence and working in
+    believers is a foretaste to them of the blessedness of heaven. God is graciously pleased to give not
+    only pledges but foretastes of future blessedness.
+  refs:
+  - 2 Corinthians 1:22
+  - 2 Corinthians 5:5
+  - Ephesians 1:14
+  - Genesis 38:17–20
+- node: spurgeon_mtp.v35.s2075
+  text: '> “Neither by the blood of goats and calves, but by his own blood he entered in once into the
+    holy place, having obtained eternal redemption for us.” — Hebrews 9:12'
+  refs:
+  - Hebrews 9:12
+- node: wlc1647.q97
+  text: |-
+    [^q97.1]: Rom. 6:14; Rom.7.4,Rom.7.6; Gal. 4:4–5
+    [^q97.2]: Rom. 3:20
+    [^q97.3]: Gal. 5:23; Rom. 8:1
+    [^q97.4]: Rom. 7:24–25; 8:3–4; Gal. 3:13–14
+    [^q97.5]: Luke.1.68-Luke.1.69,Luke.1.74-Luke.1.75; Col. 1:12–14
+    [^q97.6]: Rom. 7:22; 12:2; Titus 2:11–14
+  refs:
+  - Romans 6:14
+  - Romans 7:4
+  - Romans 7:6
+  - Galatians 4:4–5
+  - Romans 3:20
+  - Galatians 5:23
+  - Romans 8:1
+  - Romans 7:24–25
+  - Romans 8:3–4
+  - Galatians 3:13–14
+  - Luke 1:68
+  - Luke 1:69
+  - Luke 1:74
+  - Luke 1:75
+  - Colossians 1:12–14
+  - Romans 7:22
+  - Romans 12:2
+  - Titus 2:11–14
+- node: owen_death.x11.x2
+  text: '*Fifthly*, Whether Christ by his intercession doth appear before God to declare the love of God
+    to his? or whether it be to procure farther fruits of love for his? Rom. viii. 34; Heb. vii. 25, ix.
+    24.'
+  refs:
+  - Romans 8:34
+  - Hebrews 7:25
+  - Hebrews 9:24
+- node: orr_view.x10
+  text: 'In further illustration of the Pessimism of scepticism, I may refer to two instructive magazine
+    articles—one by Emile de Laveleye on “The Future of Religion,” in *The Contemporary Review* for July
+    1888; and the other by Mr. F. W. H. Myers on “The Disenchantment of France,” in *The Nineteenth Century*
+    for May 1888. To quote only a sentence or two, M. Laveleye remarks: “It seems as if humanity could
+    not exist without religion as a spiritual atmosphere, and we see that, as this decreases, despair
+    and Pessimism take hold of minds thus deprived of solace. Madame Ackermann well expresses this in
+    some lines addressed to Faith, in which she writes—'
+  refs: []
+- node: ramsay_paul.ch14
+  text: The voyage to Cnidos had been slow and hard, and the course along Crete was made with difficulty.
+    At the best that part of the voyage must always have been troublesome, and as the difficulty was unusually
+    great in this case, we cannot allow less time between Myra and Fair Havens than from September 1 to
+    25. The arrival at Fair Havens is fixed by the narrative; and thus we get the approximate date, August
+    17, for the beginning of the voyage from Cæsareia.
+  refs: []
+- node: calvin_tim_titus_phlm.x4.ch1.x3.v12
+  text: 'Now, whenever Paul speaks of the power of God, understand by it what may be called his actual
+    or (ἐνεργουμένμν) “effectual” power, as he calls it elsewhere. (Colossians 1:29) Faith always connects
+    the power of God with the word, which it does not imagine to be at a distance, but, having inwardly
+    conceived it, possesses and retains it. Thus it is said of Abraham:'
+  refs:
+  - Colossians 1:29
+- node: npnf1_05.x16.b2.x42
+  text: Chapter 41 [XXVI.]—The Pelagians Argue that Original Sin Cannot Come Through Marriage If Marriage
+    is Good.
+  refs: []
+- node: schaff_hcc8.x4.x5.x6
+  text: 'Mörikofer, II. 414–420.—Egli, quoted on p. 179.—A. Erichson: Zwingli’s Tod und dessen Beurtheilung
+    durch Zeitgenosen. Strassburg, 1883.'
+  refs: []
+- node: edwards_affections.pt2.n2
+  text: 'The prophet Habakkuk speaks of his bodies being overborne by a sense of the majesty of God, Hab.
+    3:16: "When I heard, my belly trembled: my lips quivered at the voice: rottenness enter into my bones,
+    and I trembled in myself." So the Psalmist speaks expressly of his flesh trembling, Psal. 119:120:
+    My flesh trembleth for fear of thee."'
+  refs:
+  - Habakkuk 3:16
+  - Psalm 119:120
+- node: smith_dict.a.aspalathus
+  text: the name of some sweet perfume mentioned in Ecclus. 24:15. The Lignum rhodianum, is by some supposed
+    to be the substance indicated by the aspalathus, the plant which yields it is the Convolvulus scoparius
+    if Linnaeus.
+  refs: []
+- node: spurgeon_mtp.v28.s1662.i
+  text: Observe, too, that the Holy Spirit was given after the ascent of our divine Lord into His glory,
+    partly to make that ascent the more renowned. When He ascended up on high, He led captivity captive
+    and gave gifts to men. These gifts were men in whom the Holy Spirit dwelt, who preached the gospel
+    unto the nations. The shedding of the Holy Spirit upon the assembled disciples on that memorable day
+    was the glorification of the risen Christ upon the earth. I know not in what way the Father could
+    have made the glory of heaven so effectually to flow from the heights of the New Jerusalem and to
+    come streaming down among the sons of men as by giving that chief of all gifts, the gift of the Holy
+    Spirit when the Lord Volume 28
+  refs: []
+- node: dpw.s8
+  text: Let the words of institution be read out of the Evangelists, or out of the first Epistle of the
+    Apostle Paul to the Corinthians, Chap. 11:23. *I have received of the Lord, &c.* to the 27th Verse,
+    which the minister may, when he seeth requisite, explain and apply.
+  refs:
+  - 1 Corinthians 11:23
+- node: arminius_works1.x2.x1
+  text: (2.) But it is not sufficient for us only to approach to God; it is likewise good for us to cleave
+    to him. To confirm this act of cleaving and to give it perpetuity, it ought to depend upon a communion
+    of nature. But with God we have no such communion. Christ, however, possesses it, and we are made
+    possessors of it with Christ, "who partook of our flesh and blood." (Heb. ii. 14.) Being constituted
+    our head, he imparts unto us of his Spirit, that we, (being constituted his members, and cleaving
+    to him as "flesh of his flesh and bone of his bone,") may be one with him, and through him with the
+    Father, and with both may become "one Spirit."
+  refs:
+  - Hebrews 2:14
+- node: paley_evidences.pt1.x1.ch9.s11
+  text: '1. That there is no evidence that any spurious or apocryphal books whatever existed in the first
+    century of the Christian era, in which century all our historical books are proved to have been extant.
+    “There are no quotations of any such books in the apostolical fathers, by whom I mean Barnabas, Clement
+    of Rome, Hermas, Ignatius, and Polycarp, whose writings reach from about the year of our Lord 70 to
+    the year 108 (and some of whom have quoted each and every one of our historical Scriptures): I say
+    this,” adds Dr. Lardner, “because I think it has been proved.” (Lardner, Cred. vol. xii. p. 158.)'
+  refs: []
+- node: edersheim_life.x8.ch22
+  text: (St. Luke viii. 1-3; St. Matt. ix. 32-35; St. Mark iii. 22, &c.; St. Matt. xii. 46-50 and parallels.)
+  refs:
+  - Luke 8:1–3
+  - Matthew 9:32–35
+  - Mark 3:22
+  - Matthew 12:46–50
+- node: calvin_romans.ch10.x3.v11
+  text: '[^1]: As in Romans 11:33, the Apostle quotes from the Septuagint; for to “make haste,” as the
+    Hebrew is, conveys the same idea as “to be ashamed:” for he who hastens, acts for the most part foolishly
+    and brings himself to shame, as Saul did, when he did not wait for Samuel, but hastened to sacrifice,
+    and thereby brought shame on himself. — Ed.'
+  refs:
+  - Romans 11:33
+- node: npnf1_02.x4.b21.x14
+  text: |-
+    [^1]: Job vii. 1.
+    [^2]: Compare Goldsmith’s saying, “We begin life in tears, and every day tells us why.”
+    [^3]: Ecclus. xl. 1.
+  refs:
+  - Job 7:1
+- node: schaff_creeds3.pt2.x4
+  text: '''Ein gemeine bekantnus des helgen waren und uralten Christlichen gloubens und unsern mittburgern
+    und Christlichn gloubgnossen, etc. Zurich. Bern. Basell. Straßburg. Costenz. Santgalln. Schaffhusn.
+    Millhusn. Biel. etc. zbasell uffgericht geordnet und gmacht uff wytern bscheid, etc. Im 1536. 1. 2.
+    3. et 4. Februariy.'
+  refs: []
+- node: wesley_sermons.x5.x46
+  text: '9. Another text which has been supposed to speak the same doctrine is Hosea 2:14: “I will allure
+    her, and bring her into the wilderness, and speak comfortably unto her.” Hence it has been inferred,
+    that God will bring every believer *into the wilderness,* into a state of deadness and darkness. But
+    it is certain the text speaks no such thing; for it does not appear that it speaks of particular believers
+    at all: It manifestly refers to the Jewish nation; and, perhaps, to that only. But if it be applicable
+    to particular persons, the plain meaning of it is this: — I will draw him by love; I will next convince
+    him of sin; and then comfort him by pardoning mercy.'
+  refs:
+  - Hosea 2:14
+- node: spurgeon_mtp.v39.s2341
+  text: '> “For when we were yet without strength, in due time Christ died for the ungodly.” — Romans
+    5:6'
+  refs:
+  - Romans 5:6
+- node: dort.i.a9
+  text: 'This election was not founded upon foreseen faith, and the obedience of faith, holiness, or any
+    other good quality of disposition in man, as the pre-requisite, cause or condition on which it depended;
+    but men are chosen to faith and to the obedience of faith, holiness, etc., therefore election is the
+    fountain of every saving good; from which proceed faith, holiness, and the other gifts of salvation,
+    and finally eternal life itself, as its fruits and effects, according to that of the apostle: "He
+    hath chosen us (not because we were) but that we should be holy, and without blame, before him in
+    love," Ephesians 1:4.'
+  refs:
+  - Ephesians 1:4
+- node: kuyper_spirit.x6.x5.n17
+  text: 'This being conceded and taken in connection with what the Gospel relates concerning the conception,
+    it can not be denied that in the preparing of the body of the Lord there is a peculiar work of the
+    Holy Spirit. For the angel said to Mary: “The Holy Ghost shall come upon thee and the power of the
+    Highest shall overshadow thee; therefore also that holy thing which shall be born of thee shall be
+    called the Son of God” (Luke i. 35). And again: “Joseph, thou son of David, fear not to take unto
+    thee Mary thy wife, for that which is conceived in her is of the Holy Ghost” (Matt. i. 20). Both passages,
+    apart from their proper meanings, evidently seek to produce the impression that the conception and
+    birth of Jesus are extraordinary; that they did not occur after the will of man, but result from an
+    operation of the Holy Spirit.'
+  refs:
+  - Luke 1:35
+  - Matthew 1:20
+- node: josephus.x2.b6.ch14
+  text: '**Chapter 14. Now Saul Upon God''s Not Answering Him Concerning the Fight with the Philistines
+    Desired a Necromantic Woman to Raise Up the Soul of Samuel to Him; and How He Died, with His Sons
+    Upon the Overthrow of the Hebrews in Battle,**'
+  refs: []
+- node: calvin_hosea.ch4.x5
+  text: 'Hosea 4:4 4. Yet let no man strive, nor reprove another: for thy people *are* as they that strive
+    with the priest. 4. Caeterum, vir no objurget et non corripiat virum: quia populus tuus tanquam objurgatores
+    sacerdotis.[^1]'
+  refs:
+  - Hosea 4:4
+- node: npnf1_05.x14.x24
+  text: Chapter 20.—The Same Continued. Pelagius Acknowledges the Doctrine of Grace in Deceptive Terms.
+  refs: []
+- node: schaff_hcc8.x4.x1.x4
+  text: Compare the literature on the Reformation in general, vol. VI. 89–93, and the German Reformation,
+    pp. 94–97. The literature on the Reformation in French Switzerland will be given in a later chapter
+    (pp. 223 sqq.).
+  refs: []
+- node: wesley_sermons.x8.x7
+  text: |-
+    [^1]: [text from the 1872 edition]
+    [^2]: To the Reader: It was a consciousness of my own inability to describe in a manner worthy of the subject such a person as Mr. Fletcher, which was one great reason of my not writing this sooner. I judged only an Apelles was proper to paint an Alexander. But I at length submitted to importunity, and hastily put together some memorials of this great man; intending, if God permit, when I have more leisure and more materials, to write a fuller account of his life (London, Nov. 9, 1785, John Wesley).
+  refs: []
+- node: spurgeon_mtp.v35.s2097.iv
+  text: '*Hymns from “Our Own Hymn Book”: 92 (PART 1), 433, 281 Taken from The C. H. Spurgeon Collection,
+    Version 1.0, Ages Software. Only necessary changes have been made, such as correcting spelling errors,
+    some punctuation usage, capitalization of deity pronouns, and minimal updating of a few archaic words.
+    The content is unabridged. Additional Bible-based resources are available at www.spurgeongems.org.*'
+  refs: []
+- node: melanchthon_apology.x8
+  text: 'Paul teaches this in Gal. 3, 13, when he says: Christ hath redeemed us from the curse of the
+    Law, being made a curse for us, i.e. the Law condemns all men, but Christ, because without sin He
+    has borne the punishment of sin, and been made a victim for us has removed that right of the Law to
+    accuse and condemn those who believe in Him, because He Himself is the propitiation for them for whose
+    sake we are now accounted righteous. But since they are accounted righteous, the Law cannot accuse
+    or condemn them, even though they have not actually satisfied the Law. To the same purport he writes
+    to the Colossians, 2, 10: Ye are complete in Him, as though he were to say: Although ye are still
+    far from the perfection of the Law, yet the remnants of sin do not condemn you, because for Christ''s
+    sake we have a sure and firm reconciliation, if you believe, even though sin inhere in your flesh.'
+  refs:
+  - Galatians 3:13
+  - Colossians 2:10
+- node: anselm.x3.ch18
+  text: Do thou help me for thy goodness’ sake! Lord, I sought thy face; thy face, Lord, will I seek;
+    hide not thy face far from me (Psalms xxvii. 8). Free me from myself toward thee. Cleanse, heal, sharpen,
+    enlighten the eye of my mind, that it may behold thee. Let my soul recover its strength, and with
+    all its understanding let it strive toward thee, O Lord. What art thou, Lord, what art thou? What
+    shall my heart conceive thee to be?
+  refs:
+  - Psalm 27:8
+- node: edersheim_sketches.x21
+  text: '6. And the Sanctuary was 100 by 100, by 100 high; the solid foundation 6 cubits, and the height
+    upon it 40 cubits; 1 cubit, decorated scroll; 2 cubits, the place for the water-droppings; 1 cubit
+    covering, and 1 cubit pavement, and the height of the Alijah 40 cubits, and 1 cubit scroll-work, and
+    2 cubits the place for the dropping, and 1 cubit covering, and 1 cubit pavement, and 3 cubits balustrade,
+    and 1 cubit scare-raven. Rabbi Jehudah said: “The scare-raven was not counted from the measurement,
+    but the balustrade was 4 cubits.”'
+  refs: []
+- node: calvin_zechariah_malachi.x3.ch3.x5
+  text: 'Zechariah 3:5 5. And I said, Let them set a fair mitre upon his head. So they set a fair mitre
+    upon his head, and clothed him with garments. And the angel of the LORD stood by. 5. Et dixit, Ponant
+    cidarim puram (*aut*, diadema purum) super caput ejus: et posuerunt didema super caput ejus, et induerant
+    (*id est*, postquam induerant) illum vestibus: et angelus Iehovae stabat.'
+  refs:
+  - Zechariah 3:5
+- node: npnf2_09.x3.x4.b4.x4
+  text: |-
+    [^1]: Greg. Naz., Orat. 37; Fulg., De fid. ad Petrum; Thomas Aquinas, III., quæst. 3, Art. 6.
+    [^2]: Greg. Naz., Orat. 39.
+    [^3]: ἡ ἰδιότης, Latin, proprietas, the propriety, that which is distinctive of each.
+    [^4]: Text, καὶ οὐκ ἐκστὰς τῆς ὑ& 187·κῆς ἰδιότητος. R. 1 has, καὶ οὐκ ἐξέστη τῆς οἰκείας ἰδιότητος, and the old trans. is “et non secessit a propria proprietate.”
+    [^5]: Wisd. ii. 23.
+    [^6]: 2 Cor. vi. 14.
+    [^7]: Athan., De Incarn.; Cyril, In Joan., bk. i.
+    [^8]: Ex. xiv. 16.
+  refs:
+  - 2 Corinthians 6:14
+  - Exodus 14:16
+- node: schaff_hcc8.x4.x15.x2
+  text: 'II. Bayle: Art. Pighius, in his "Dict. hist."—Henry, II. 285 sqq. (English trans. I. 492 sqq.).—Dyer
+    (1850), pp. 158–165.—Schweizer: Die protest. Centraldogmen (1854), I. 180–200. Very satisfactory.—Werner
+    (R. Cath.): Geschichte der apologetischen und polemischen Literatur der christl. Theologie (1865),
+    IV. 272 sq. and 298. Superficial.—Stähelin, II. 281–287.—Prolegomena to Calvin’s Opera, VI. pp. XXIII.–XXV.'
+  refs: []
+- node: edwards_affections.n1.n6
+  text: 'To this some may object, that the Psalmist, when we must suppose that he was in a holy frame,
+    speaks of his knowledge as eminently great, and far greater than that of other saints: Psal. 119:99,
+    100, "I have more understanding than all my teachers: for thy testimonies are my meditation. I understand
+    more than the ancients, because I keep thy precepts."'
+  refs:
+  - Psalm 119:99
+  - Psalm 119:100
+- node: easton.a.admah
+  text: Earth, one of the five cities of the vale of Siddim (Gen. 10:19). It was destroyed along with
+    Sodom and Gomorrah (19:24; Deut. 29:23). It is supposed by some to be the same as the Adam of Josh.
+    3:16, the name of which still lingers in Damieh, the ford of Jordan. (See ZEBOIM.)
+  refs:
+  - Genesis 10:19
+  - Genesis 19:24
+  - Deuteronomy 29:23
+  - Joshua 3:16
+- node: spurgeon_mtp.v37.s2216
+  text: '*Intended for Reading on Lord’s-day, August 9, 1891, Delivered by C. H. Spurgeon at the Metropolitan
+    Tabernacle, Newington.*'
+  refs: []

@@ -107,6 +107,28 @@ def commentary(ref: str, user: User = Depends(current_user), index_db: IndexDb =
         return []                                  # an index built before the passages table
 
 
+@router.get("/api/cited")
+def cited(ref: str, kind: str = "all", category: str = "", k: int = 3,
+          user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """Where the library cites a passage overlapping `ref` (st.index.citations): the standards'
+    proof texts and the references in the works' prose, by work, as `st cited` lists them. kind:
+    proof, text or all; category: shelves, comma-separated; k: places shown per work."""
+    if kind not in ("proof", "text", "all"):
+        raise HTTPException(400, "kind is proof, text or all")
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    cats = [c.strip() for c in category.split(",") if c.strip()] or None
+    try:
+        db = index_db.connect(hidden_for(user))
+        return Q.cited_listing(db, refs, ("proof", "text") if kind == "all" else (kind,), cats, max(1, min(k, 50)))
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return []                                  # an index built before the citations table
+
+
 @router.get("/api/places")
 def places_in(ref: str = "", ids: str = "", index_db: IndexDb = Depends(app_index_db)):
     """The places for a map in an answer (st.index.places): those with the given IDs

@@ -18,7 +18,7 @@ from pathlib import Path
 
 from st import bible
 from st.books import read_work, work_ids
-from st.index import events, glossary, passages, people, places
+from st.index import citations, events, glossary, passages, people, places
 from st.model import PAGE_MARKER, Node, strip_markers
 
 CHUNK_WORDS = 500
@@ -106,6 +106,7 @@ def build(index_db: IndexDb, books_dir: Path, texts: Path, glossary_file: Path =
     select_verses = "SELECT count(*) FROM verses"
     stats["bibles"] = {"verses": db.execute(select_verses).fetchone()[0]}
     stats["passages"] = {"rows": passages.build(db)}      # which passage each commentary/sermon is on
+    stats["citations"] = {"rows": citations.build(db)}    # every verse the library's text cites
     stats["places"] = {"rows": places.build(db, texts / "geo")}          # places in the Bible, for maps
     stats["people"] = {"rows": people.build(db, texts / "people")}          # people in the Bible, for family trees
     stats["events"] = {"rows": events.build(db, texts / "people", texts / "geo")}   # events and periods, for timelines

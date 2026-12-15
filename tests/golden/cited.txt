@@ -1,0 +1,11 @@
+$ st cited Acts 4:36
+exit status: 0
+# Acts 4:36: cited in 2 places in 2 works
+
+## Reference
+
+### William Smith, Smith's Bible Dictionary (`smith_dict`): 1
+- `smith_dict.b.barnabas` (Acts 4:36, cites 6 verses) — Smith, Bible Dict. "Barnabas": “(son of consolation or comfort) a name given by the apostles, (Acts 4:36) to Joseph (or Jose), a Levite of the island of Cyprus, who was early a disciple of Christ. In…”
+
+### M. G. Easton, Illustrated Bible Dictionary (`easton`): 1
+- `easton.b.barnabas` (Acts 4:36, 2×, cites 8 verses) — Easton, Bible Dict. "Barnabas": “Son of consolation, the surname of Joses, a Levite (Acts 4:36). His name stands first on the list of prophets and teachers of the church at Antioch (13:1). Luke…”

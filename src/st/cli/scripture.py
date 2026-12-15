@@ -1,13 +1,15 @@
-"""The Bibles: verse, commentary (what is written on a passage), intros (on a whole book),
-bible-search, bibles."""
+"""The Bibles: verse, commentary (what is written on a passage), cited (where the library cites
+it), intros (on a whole book), bible-search, bibles."""
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import replace
 from typing import Optional
 
 import typer
 
+from st import catalog
 from st.bible import DEFAULT, DISPLAY, LXX, book_name, lxx_psalm, parse, versions
 from st.index import query as Q
 from st.index.scripture import omitted
@@ -100,6 +102,47 @@ def commentary(ctx: typer.Context,
     hidden = len(rows) - sum(per.values())
     if hidden:
         typer.echo(f"\n[{hidden} more; use -k to show more per work]")
+
+
+@app.command()
+def cited(ctx: typer.Context,
+          ref: str = typer.Argument(..., help='e.g. "Rom 8:28", "John 3:16-18", "Romans 8"'),
+          category: str = typer.Option("all", "--category", "-c", help="Shelves, comma-separated (e.g. standards,commentaries), or 'all'"),
+          kind: str = typer.Option("all", "--kind", help="proof (the standards' proof texts), text (references in prose), or all"),
+          k: int = typer.Option(3, "--k", "-k", help="Most places per work")):
+    """Where the library cites a passage: the standards' proof texts (with the words each is attached
+    to) and every reference to it in the works' prose, by work. Only references that name verses
+    count; a whole chapter (\"Romans 8\") finds any verse in it. An exact lookup, not a text search."""
+    if kind not in ("proof", "text", "all"):
+        raise SystemExit("--kind is proof, text or all")
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    cats = None if category == "all" else [c.strip() for c in category.split(",")]
+    try:
+        works = Q.cited_listing(_db(ctx), refs, ("proof", "text") if kind == "all" else (kind,), cats, k)
+    except sqlite3.OperationalError:
+        raise SystemExit("This index was built before the citation index. Run: st index")
+    if not works:
+        typer.echo(f"Nothing in the library cites {ref}. Try `st commentary \"{ref}\"` for commentary on it.")
+        return
+    places = sum(len(w["nodes"]) + w["more"] for w in works)
+    typer.echo(f"# {'; '.join(map(str, refs))}: cited in {places:,} place{'s' if places != 1 else ''} "
+               f"in {len(works)} work{'s' if len(works) != 1 else ''}")
+    shelf = None
+    for w in works:
+        if w["category"] != shelf:
+            shelf = w["category"]
+            typer.echo(f"\n## {catalog.category_name(shelf)}")
+        by = f"{w['author']}, " if w["author"] else ""
+        typer.echo(f"\n### {by}{w['work']} (`{w['work_id']}`): {len(w['nodes']) + w['more']}")
+        for n in w["nodes"]:
+            how = f"proof {n['marker']}" if n["kind"] == "proof" else f"{n['times']}×" if n["times"] > 1 else ""
+            note = ", ".join(x for x in (n["span"], how, f"cites {n['cites']} verse{'s' if n['cites'] != 1 else ''}") if x)
+            typer.echo(f"- `{n['id']}` ({note}) — {n['cite']}: “{n['words']}”")
+        if w["more"]:
+            typer.echo(f"  [{w['more']} more; use -k]")
 
 
 @app.command()

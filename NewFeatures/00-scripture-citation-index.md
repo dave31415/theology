@@ -1,5 +1,12 @@
 # 00 · Scripture citation index
 
+**Done 2026-12-15:** `st.findrefs`, `st.index.citations`, `st cited`, `GET /api/cited`. What was
+built and measured is in DESIGN.md §13 ("Scripture index"). Departures from this spec: `pos` is
+the reference's character offset in the node's text, and a reference in prose stores no sentence
+(the words around it are cut from the node's text when shown), which keeps the table at 36 MB;
+no `nodes.refs` column (`citations.counts()` counts a node's citations when asked); and the
+finder is its own module, `st.findrefs`, rather than part of `st.bible`.
+
 **Infrastructure.** This has no screen of its own; it answers *"where in the library is this
 verse cited?"* for specs 01 (proof texts), 02 (interpretation through the centuries) and 05
 (cross-references). DESIGN.md's M7 lists it as "Scripture index".

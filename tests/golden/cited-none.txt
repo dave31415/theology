@@ -1,0 +1,3 @@
+$ st cited Obad 1:3
+exit status: 0
+Nothing in the library cites Obad 1:3. Try `st commentary "Obad 1:3"` for commentary on it.

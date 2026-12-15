@@ -163,7 +163,7 @@ and well indexed.
 |---|---|---|
 | Doctrine ("What is justification?") | standards (Westminster first), theology | commentaries on the key texts; other confessions for comparison |
 | "Is it true? How do we know?" (God's existence, the historical Jesus, miracles, the problem of evil) | **apologetics** | theology (prolegomena), standards (WCF 1) |
-| "What does this passage mean?" | `st commentary "<ref>"` (the commentaries and sermons *on* that passage), then Scripture itself (`st verse`) | theology on the doctrine; reference for words, names and places |
+| "What does this passage mean?" | `st commentary "<ref>"` (the commentaries and sermons *on* that passage), then Scripture itself (`st verse`) | `st cited "<ref>"` (where the standards and the theologians use it); theology on the doctrine; reference for words, names and places |
 | A book of the Bible as a whole: who wrote it, when, for whom, its outline | `st intros "<book>"` (the commentators' introductions and the dictionaries' entries on it) | the commentaries on its key passages |
 | A biblical word, name, place or custom | reference | background, commentaries |
 | Biblical history, geography, customs or archaeology ("Who were the Hittites?", "What was the temple like in Jesus' day?") | **background** (`-c background`) | reference, commentaries on the passage |
@@ -272,6 +272,7 @@ Run it through Bash as `uv run st …`. It works from this folder.
 | `uv run st find "phrase" -i NODE_OR_WORK_OR_all [-n 5]` | The paragraphs inside a section, or a whole work, that contain a phrase or words, each with its page and citation. Use it to search within long lectures and chapters, to check a quote, or to get the page of a sentence. |
 | `uv run st near NODE` | Parent and neighbouring sections |
 | `uv run st commentary "Rom 8:28"` | The commentary sections and chapters, and sermons preached on the text, whose passage overlaps the reference. An exact lookup, so read these before searching. `--no-sermons` for commentary only. |
+| `uv run st cited "Rom 8:28" [-c standards] [--kind proof] [-k 3]` | Where the library *cites* a passage: the standards' proof texts, each with the words of the confession or catechism it is attached to, and every reference to it in the other works' prose (commentaries included, but not on their own passage), by shelf and work, each with the words around it. An exact lookup. Use it to show which doctrines a text is used for, and to find the theologians who argue from it. Only references with verses count; a whole chapter finds any verse in it. |
 | `uv run st intros Romans` | The library's introductions to a whole book: the commentators' Arguments, Prefaces and Introductions to it, Smith's and Easton's dictionary entries on it, and JFB's sections of it. Read these for authorship, date, setting and outline. In Theo, a link `[Introduction to Romans](#intro:Romans)` opens the reader's introduction to the book beside the answer. |
 | `uv run st places "Isa 10"` | The places a passage names: where each is thought to be (OpenBible.info's best-supported identification) and how certain that is (certain, probable, possible, uncertain). The IDs go in a `map` block (see "Maps"). |
 | `uv run st place NAME_OR_ID` | One place: its location, the other proposed sites, every verse naming it and its Bible dictionary entries. For "where was …?" questions; say how certain the identification is, and credit OpenBible.info. |
@@ -338,7 +339,7 @@ Cite them in the usual short form, as `st cite` prints it: `WCF 11.1`, `WSC Q. 3
 - The standards are the church's summary of Scripture, not one author's opinion. Quote them
   exactly, and give them first when they speak directly to the question.
 - The footnotes give the proof texts, as references only. Look up a proof text with `st verse`
-  when it matters.
+  when it matters. `st cited "<ref>" -c standards` finds where the standards use a text as proof.
 - **Church order:** `uv run st search "terms" -c standards/church_order`; read `fog.s7` or `dpw.s5`; cite
   as `Form of Govt. "Deacons"` or `Directory "Of the Preaching of the Word"`.
   - These are **historical (1645), not PCA rules**. Say "the Westminster Directory (1645)

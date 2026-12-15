@@ -1,0 +1,8 @@
+$ st cited Deut 7 -c theology -k 1
+exit status: 0
+# Deuteronomy 7: cited in 1 place in 1 work
+
+## Systematic theology
+
+### Louis Berkhof, Systematic Theology (`berkhof`): 1
+- `berkhof.part1.d2.ch2.d` (Deuteronomy 7:6–8, cites 10 verses) — Berkhof, ST Pt One "The Works of God" ch. II D: “…There is (1) the election of Israel as a people for special privileges and for special service, Deut. 4:37; 7:6-8; 10:15; Hos. 13:5. (2) The election of individuals to some office, or to the performance of some…”
