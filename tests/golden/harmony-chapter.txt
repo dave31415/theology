@@ -1,0 +1,10 @@
+$ st harmony wcf1647.28
+exit status: 0
+# WCF ch. 28 compared: Savoy (1658) · 1689 Baptist
+- WCF 28.1 (`wcf1647.28.1`): Changed · Changed
+- WCF 28.2 (`wcf1647.28.2`): Wording only · Changed
+- WCF 28.3 (`wcf1647.28.3`): Identical · Changed
+- WCF 28.4 (`wcf1647.28.4`): Wording only · Changed
+- WCF 28.5 (`wcf1647.28.5`): Identical · Not in the 1689
+- WCF 28.6 (`wcf1647.28.6`): Identical · Not in the 1689
+- WCF 28.7 (`wcf1647.28.7`): Identical · Not in the 1689

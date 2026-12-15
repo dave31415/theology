@@ -1,0 +1,5 @@
+$ st harmony lbcf.20.1
+exit status: 0
+# LBCF 20.1 compared
+
+Added in the 1689: no Westminster section corresponds.

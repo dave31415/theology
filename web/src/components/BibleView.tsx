@@ -1,7 +1,7 @@
 // The Bible reader in the side panel: a chapter with the referenced verses highlighted, paging
 // across books, and what the library has on the passage (commentaries and sermons).
 import { useContext, useEffect, useRef, useState } from "react";
-import { getChapterNames, type ChapterNames as ChapterNamesData } from "../api";
+import { getChapterNames, getStandards, type ChapterNames as ChapterNamesData, type StandardCiting } from "../api";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 
 export type Chapter = {
@@ -18,18 +18,64 @@ export type Chapter = {
 
 type OnPassage = { id: string; kind: "commentary" | "sermon"; author: string; work: string; span: string; cite: string; words: number };
 
+const STANDARDS_SHOWN = 8; // more than this: the Westminster Standards, and "N more"
+
+/** A proof text's clause, cut to a line. */
+export const shortClause = (clause: string, max = 90) => {
+  const c = clause.replace(/^…\s*/, "");
+  return c.length <= max ? c : c.slice(0, max).replace(/\s+\S*$/, "") + "…";
+};
+
+/** The standards giving a verse of the passage as a proof text, each with the words the footnote
+ *  is attached to; ▸ opens the section with that paragraph marked. */
+export function InTheStandards({ items, onOpen }: { items: StandardCiting[]; onOpen: (t: string) => void }) {
+  const [all, setAll] = useState(false);
+  if (!items.length) return null;
+  const westminster = items.filter((i) => i.group === "Westminster Standards");
+  const shown = all || items.length <= STANDARDS_SHOWN ? items : westminster.length ? westminster : items.slice(0, STANDARDS_SHOWN);
+  const at = (i: StandardCiting) => `${i.id}?${new URLSearchParams({ at: i.clause.replace(/^…\s*/, "") })}`;
+  return (
+    <>
+      <div className="on-passage-kind">In the standards</div>
+      <ul className="in-standards">
+        {shown.map((i) => (
+          <li key={i.id}>
+            <button className="link-btn" onClick={() => onOpen(at(i))} title={`${i.cite}, on ${i.span}`}>
+              <strong>{i.cite}</strong>
+            </button>
+            {i.clause && <span className="muted">: “{shortClause(i.clause)}”</span>}{" "}
+            <button className="link-btn" onClick={() => onOpen(at(i))} aria-label={`Open ${i.cite}`}>
+              ▸
+            </button>
+          </li>
+        ))}
+      </ul>
+      {shown.length < items.length && (
+        <button className="link-btn small" onClick={() => setAll(true)}>
+          and {items.length - shown.length} more
+        </button>
+      )}
+    </>
+  );
+}
+
 /** What the library has on the shown passage (the highlighted verses, or else the chapter). */
 export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t: string) => void }) {
   const [items, setItems] = useState<OnPassage[] | null>(null);
+  const [standards, setStandards] = useState<StandardCiting[]>([]);
   const [all, setAll] = useState(false);
   useEffect(() => {
     let live = true;
     setItems(null);
+    setStandards([]);
     setAll(false);
     fetch(`/api/commentary?ref=${encodeURIComponent(passage)}`)
       .then((r) => (r.ok ? r.json() : []))
       .then((d: OnPassage[]) => live && setItems(d))
       .catch(() => live && setItems([]));
+    getStandards(passage)
+      .then((d) => live && setStandards(d))
+      .catch(() => live && setStandards([]));
     return () => {
       live = false;
     };
@@ -49,6 +95,7 @@ export function OnThisPassage({ passage, onOpen }: { passage: string; onOpen: (t
   return (
     <div className="on-passage">
       <div className="on-passage-head">On {passage}</div>
+      <InTheStandards key={passage} items={standards} onOpen={onOpen} />
       {items.length === 0 && <p className="muted small">No commentary or sermon in the library is on this passage yet.</p>}
       {comm.length > 0 && (
         <>

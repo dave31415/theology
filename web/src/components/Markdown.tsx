@@ -1,4 +1,4 @@
-import { createContext, lazy, Suspense, useContext } from "react";
+import { createContext, lazy, Suspense, useContext, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
@@ -26,11 +26,11 @@ function mapBlock(node: unknown, lang = "map"): string | null {
 /** What a link opens in the side panel, if anything: a passage (`#node:ID` in live answers,
  *  `…data/books/<file>#ID` in saved conversations), a Bible reference ("bible:Rom. 8:28"), or a
  *  person's or place's page (`#person:barnabas_1722`, `#place:antioch-1`); or elsewhere: the Bible
- *  reader at a passage (`#read:Romans 1:18–3:20`, in a book's introduction) or a book's
- *  introduction (`#intro:Romans`). */
+ *  reader at a passage (`#read:Romans 1:18–3:20`, in a book's introduction), a book's
+ *  introduction (`#intro:Romans`) or a comparison of the confessions (`#harmony:wcf.28.1`). */
 export function passageId(href: string | undefined): string | null {
   if (!href) return null;
-  const named = href.match(/#(?:user-content-)?(bible|person|place|read|intro):(.+)$/);
+  const named = href.match(/#(?:user-content-)?(bible|person|place|read|intro|harmony):(.+)$/);
   if (named) return `${named[1]}:${decodeURIComponent(named[2])}`;
   const live = href.match(/#(?:user-content-)?node:(.+)$/);
   if (live) return decodeURIComponent(live[1]);
@@ -38,15 +38,43 @@ export function passageId(href: string | undefined): string | null {
   return saved ? decodeURIComponent(saved[1]) : null;
 }
 
+/** A footnote reference's label (`[^1.1a]` -> "1.1a", as GFM lowercases it), from its link. */
+export function footnoteLabel(href: string | undefined): string | null {
+  const m = href?.match(/^#(?:user-content-)?fn-(.+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+type Hast = { type?: string; tagName?: string; properties?: { href?: unknown }; children?: Hast[] };
+
+/** The footnote labels referred to in a block, in order. */
+function labelsIn(node: Hast | undefined): string[] {
+  if (!node) return [];
+  if (node.tagName === "a") {
+    const l = footnoteLabel(typeof node.properties?.href === "string" ? node.properties.href : undefined);
+    if (l) return [l];
+  }
+  return (node.children ?? []).flatMap(labelsIn);
+}
+
+/** Footnote markers as buttons, and what to show after a paragraph holding them (the proof texts
+ *  of a confession, ProofTexts.tsx). */
+export type Footnotes = {
+  onClick: (label: string) => void;
+  open: (label: string) => boolean;
+  after: (labels: string[]) => ReactNode;
+};
+
 export function Markdown({
   text,
   onPassage,
   terms = false,
+  footnotes,
 }: {
   text: string;
   onPassage: (id: string) => void;
   /** Underline the first use of each glossary term (an answer's own text, not its Sources). */
   terms?: boolean;
+  footnotes?: Footnotes;
 }) {
   useScriptureReady(); // re-render once the book names have loaded
   useGlossary(); // and once the glossary has
@@ -84,7 +112,28 @@ export function Markdown({
               </Suspense>
             );
           },
+          p({ node, children }) {
+            const labels = footnotes ? labelsIn(node as Hast) : [];
+            return (
+              <>
+                <p>{children}</p>
+                {labels.length > 0 && footnotes?.after(labels)}
+              </>
+            );
+          },
           a({ href, children }) {
+            const label = footnotes ? footnoteLabel(href) : null;
+            if (label && footnotes)
+              return (
+                <button
+                  className={`footnote-btn${footnotes.open(label) ? " open" : ""}`}
+                  aria-expanded={footnotes.open(label)}
+                  title="Proof texts"
+                  onClick={() => footnotes.onClick(label)}
+                >
+                  {children}
+                </button>
+              );
             const term = termId(href); // a glossary term: marked here, or linked by the agent
             if (term)
               return (

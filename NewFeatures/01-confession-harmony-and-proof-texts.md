@@ -1,5 +1,29 @@
 # 01 · Confession harmony and proof texts
 
+**Done 2026-12-15.** Part A: `st proofs`, `GET /api/proofs/{node}`, `GET /api/standards?ref=`
+(the Bible reader's "In the standards"; a flat list in group order, rather than `/api/cited`
+grouped by work), footnote buttons in the Passage section (`ProofTexts.tsx`). Part B:
+`data/harmony.yaml` (proposed by `st.index.harmony.propose`, every pair then checked reading the
+sections side by side; 12 notes), the `harmony` tables built by `st index`, `st harmony`, `GET
+/api/harmony/{node}` and `/api/harmony/overview`, `HarmonyView.tsx`. Departures:
+
+- The module is `st.index.harmony` (it reads the index, and SQL lives in `st/index/`).
+- The diff compares words: punctuation, case, hyphens and the editions' spellings are ignored
+  unless "Show spelling differences" is on (`;` for `,` was most of every diff otherwise).
+  "Wording only" also covers a difference of two words or fewer (a short catechism answer).
+- The 1647 texts are alternatives to the PCA's (shown only to readers who can't see those), so
+  search never shows both; the harmony shows them to everyone (`st.licence.comparable`), and a
+  link to `wcf.28.1` opens the 1647's section for a reader without the PCA's text.
+- Clicking a proof text in "In the standards" opens the section with its paragraph marked, not
+  the clause alone.
+- The 1689's footnotes have no markers in its text (one per paragraph): its proof texts are listed
+  after the text, one button per paragraph.
+
+Open questions answered: Savoy (Apache-2.0, from Creeds.json) has proof texts, with the WCF's
+markers (`[^1.1a]`); the 1689 has one footnote per paragraph. The PCA's WCF 1.2 lists the books of
+the Bible in a jumbled order (a two-column table read across), so its comparison shows them all as
+changed: a correction for `data/corrections.yaml`, not done here.
+
 Two connected views of the standards, both computed from text we already hold:
 
 - **A. Proof texts in both directions.** From a verse to the confession and catechism sections

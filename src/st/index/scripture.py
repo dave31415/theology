@@ -6,6 +6,7 @@ from __future__ import annotations
 import sqlite3
 from st.bible import BOOKS, DISPLAY, Ref, parse, versions
 from st.errors import NotFound
+from st.index import citations
 from st.index import query as Q
 
 # Bibles translated from the modern critical text, numbered like the KJV: where they lack a KJV
@@ -78,3 +79,28 @@ def chapter(db: sqlite3.Connection, ref: str, version: str = "kjv") -> dict:
             "version": version, "verses": [{"n": r["verse"], "text": r["text"]} for r in rows],
             "omitted": [{"n": v, "kjv": text} for _, v, text in gaps],
             "highlight": highlight, "prev": prev, "next": nxt}
+
+
+MAX_PROOF_VERSES = 30                                   # of one reference: a long one is cut short
+
+
+def proof_texts(db: sqlite3.Connection, node_id: str, version: str = "kjv") -> list[dict]:
+    """The proof texts of a node of the standards (and of the sections under it), footnote by
+    footnote, each reference with its verses in `version`: {node_id, marker, clause, refs: [{ref,
+    verses: [{chapter, verse, text, omitted}], more}]}. A verse this Bible leaves out comes from the
+    KJV, marked omitted. [] for a node with no proof texts; NotFound for no such node; ValueError
+    for an unknown version."""
+    if version not in {v for v, *_ in versions()}:
+        raise ValueError(f"Unknown version: {version}")
+    Q.get(db, node_id)
+    out = []
+    for f in citations.proofs(db, node_id):
+        refs = []
+        for r in f["refs"]:
+            have = [{"chapter": x["chapter"], "verse": x["verse"], "text": x["text"], "omitted": False}
+                    for x in Q.verses(db, r, version)]
+            have += [{"chapter": c, "verse": n, "text": t, "omitted": True} for c, n, t in omitted(db, r, version)]
+            have.sort(key=lambda x: (x["chapter"], x["verse"]))
+            refs.append({"ref": str(r), "verses": have[:MAX_PROOF_VERSES], "more": max(len(have) - MAX_PROOF_VERSES, 0)})
+        out.append({**{k: f[k] for k in ("node_id", "marker", "clause")}, "refs": refs})
+    return out

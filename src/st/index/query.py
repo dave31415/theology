@@ -460,6 +460,45 @@ def cited_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[st
     return out
 
 
+# The order the Bible reader lists the standards citing a passage in: the PCA's Westminster
+# Standards, the Three Forms of Unity, the Baptist and the Congregational confessions, then the
+# rest (OTHER_STANDARDS), oldest first.
+STANDARDS_GROUPS = (("Westminster Standards", ("wcf", "wlc", "wsc")),
+                    ("Three Forms of Unity", ("belgic", "hc", "dort")),
+                    ("Baptist", ("lbcf",)),
+                    ("Congregational", ("savoy",)))
+OTHER_STANDARDS = "Other confessions"
+
+
+def standards_citing(db: sqlite3.Connection, refs: list[bible.Ref]) -> list[dict]:
+    """The sections of the standards that give a verse in `refs` as a proof text, one entry per
+    section, in STANDARDS_GROUPS order: {id, work_id, group, cite, marker, clause, span}. A work
+    shown in place of another (the 1647 WCF for the PCA's) appears only to a reader who can't see
+    that other."""
+    rows = citations.cited(db, refs, ("proof",))
+    rank = {w: (g, i) for g, (_, ws) in enumerate(STANDARDS_GROUPS) for i, w in enumerate(ws)}
+    label = {w: name for name, ws in STANDARDS_GROUPS for w in ws}
+    entries = _catalog.entries()
+    seen: set[str] = set()
+    out = []
+    for r in rows:
+        if r["node_id"] in seen:
+            continue
+        seen.add(r["node_id"])
+        instead = getattr(entries.get(r["work_id"]), "alternative_to", None)
+        if instead and work(db, instead) is not None:
+            continue
+        as_ = instead or r["work_id"]
+        out.append({"id": r["node_id"], "work_id": r["work_id"], "group": label.get(as_, OTHER_STANDARDS),
+                    "cite": cite(db, r["node_id"]), "marker": r["marker"], "clause": r["clause"],
+                    "span": citations.span(r["book_ord"], r["start"], r["stop"]),
+                    "_key": (*rank.get(as_, (len(STANDARDS_GROUPS), 0)), r["year"] or 0, r["work_id"], r["seq"])})
+    out.sort(key=lambda e: e["_key"])
+    for e in out:
+        del e["_key"]
+    return out
+
+
 def book_introductions(db: sqlite3.Connection, book: str) -> dict:
     """What the library says about a Bible book as a whole (a st.bible.BOOKS name): the
     commentaries' introductions to it (passages.book_intros), the Bible dictionaries' entries on

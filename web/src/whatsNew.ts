@@ -5,6 +5,14 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-15",
+    items: [
+      "In the Bible reader, the list of what the library has on a passage now starts with the confessions and catechisms that use its verses as a proof text, showing the very words each one supports. Tap one to open it at that paragraph.",
+      "Reading a confession or catechism: tap a footnote number to see its proof texts, with the verses written out in your Bible, under the paragraph. \"Show all proof texts\" opens every one.",
+      "Compare the Westminster Confession with the Savoy Declaration, the 1689 Baptist Confession or its own 1647 original: the Compare button beside a section (or a whole chapter) marks every word that changed, struck through or underlined. From the Westminster Confession in Sources, \"Where the confessions differ\" lists every chapter that changed.",
+    ],
+  },
+  {
     date: "2026-12-13",
     items: [
       "Signing up: if you answer the question about the church's street with its full address, house number and all, that now counts as right.",

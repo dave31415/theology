@@ -1,5 +1,6 @@
 """The Bibles: verse, commentary (what is written on a passage), cited (where the library cites
-it), intros (on a whole book), bible-search, bibles."""
+it), proofs (a section of the standards' proof texts), harmony (the WCF against Savoy, the 1689
+and its 1647 text), intros (on a whole book), bible-search, bibles."""
 
 from __future__ import annotations
 
@@ -9,11 +10,14 @@ from typing import Optional
 
 import typer
 
-from st import catalog
+from st import catalog, licence
 from st.bible import DEFAULT, DISPLAY, LXX, book_name, lxx_psalm, parse, versions
 from st.index import query as Q
-from st.index.scripture import omitted
-from st.cli.app import _db, _size, app
+from st.errors import NotFound
+from st.index import harmony as H
+from st.index.scripture import omitted, proof_texts
+from st.cli.app import _db, _settings, _size, app
+from st.index.database import IndexDb
 
 
 def _versions(v: Optional[str]) -> list[str]:
@@ -143,6 +147,116 @@ def cited(ctx: typer.Context,
             typer.echo(f"- `{n['id']}` ({note}) — {n['cite']}: “{n['words']}”")
         if w["more"]:
             typer.echo(f"  [{w['more']} more; use -k]")
+
+
+@app.command()
+def proofs(ctx: typer.Context,
+           node: str = typer.Argument(..., help="A section of the standards, e.g. wcf.1.1, wsc.q1, or a chapter: wcf.28"),
+           version: str = typer.Option("kjv", "--version", "-v", help="The Bible the verses are given in"),
+           text: bool = typer.Option(True, "--text/--refs-only", help="Give the verses' text, or only the references")):
+    """A section of the confessions or catechisms with its proof texts: each footnote, the words it is
+    attached to, and the verses it gives. For a chapter, every section in it."""
+    db = _db(ctx)
+    try:
+        found = proof_texts(db, node, version.lower())
+    except (NotFound, ValueError) as e:
+        raise SystemExit(str(e))
+    except sqlite3.OperationalError:
+        raise SystemExit("This index was built before the citation index. Run: st index")
+    if not found:
+        typer.echo(f"{Q.cite(db, node)} has no proof texts in the library.")
+        return
+    label = {v: lab for v, _, lab, _ in versions()}[version.lower()]
+    typer.echo(f"# {Q.cite(db, node)}: proof texts" + (f" ({label})" if text else ""))
+    section = None
+    for f in found:
+        if f["node_id"] != section and f["node_id"] != node:
+            typer.echo(f"\n## {Q.cite(db, f['node_id'])} (`{f['node_id']}`)")
+        section = f["node_id"]
+        typer.echo(f"\n[{f['marker']}] “{f['clause']}”")
+        for r in f["refs"]:
+            if not text:
+                typer.echo(f"- {r['ref']}")
+                continue
+            multi = len({v["chapter"] for v in r["verses"]}) > 1
+            body = " ".join((f"[{v['chapter']}:{v['verse']}] " if multi else f"[{v['verse']}] ") + v["text"]
+                            + (" *(from the KJV: this Bible leaves it out)*" if v["omitted"] else "")
+                            for v in r["verses"])
+            more = f" … [{r['more']} more verses]" if r["more"] else ""
+            typer.echo(f"- {r['ref']}: {body or '(not in this Bible)'}{more}")
+
+
+@app.command()
+def harmony(ctx: typer.Context,
+            node: Optional[str] = typer.Argument(None, help="A section or chapter: wcf.28.1, wcf.28, wsc.q1, savoy.21.1; "
+                                                         "none: where the confessions differ, chapter by chapter"),
+            with_: str = typer.Option("all", "--with", "-w", help="wcf1647, savoy, lbcf (or wcf, from the others), "
+                                                                 "comma-separated, or all"),
+            spelling: bool = typer.Option(False, "--spelling", help="Show differences of spelling and punctuation too")):
+    """The Westminster Confession and Catechisms word by word against the Savoy Declaration (1658),
+    the 1689 Baptist Confession and the 1647 text ([-only in NODE-]{+only in the other+}), each
+    labelled Identical, Wording only, Changed, or Not in …. Quote these differences exactly."""
+    s = _settings(ctx)
+    db = IndexDb(s.index_db).connect(licence.comparable(s.hidden))     # the 1647 text too
+    want = None if with_ == "all" else [w.strip() for w in with_.split(",")]
+    try:
+        if node is None:
+            _harmony_overview(db)
+            return
+        node = H.resolve(db, node)
+        c = H.compare(db, node, want, spelling)
+    except KeyError:
+        raise SystemExit(f"{node} isn't in the confession harmony: it compares the WCF, WLC and WSC "
+                         "with the 1647 text, the WCF with Savoy and the 1689.")
+    except sqlite3.OperationalError:
+        raise SystemExit("This index was built before the confession harmony. Run: st index")
+    if want and not any(o["work"] in want for o in c["options"]):
+        raise SystemExit(f"--with is {', '.join(o['work'] for o in c['options'])} or all, here")
+    if "sections" in c:
+        _harmony_chapter(db, node, c, want)
+    else:
+        _harmony_section(db, node, c)
+
+
+def _harmony_chapter(db, node: str, c: dict, want: list[str] | None):
+    cols = [o for o in c["options"] if not want or o["work"] in want]
+    typer.echo(f"# {Q.cite(db, node)} compared: " + " · ".join(o["label"] for o in cols))
+    for sec in c["sections"]:
+        row = sec["added"] or " · ".join(sec["kinds"][o["work"]] for o in cols)
+        typer.echo(f"- {Q.cite(db, sec['id'])} (`{sec['id']}`): {row}")
+
+
+def _harmony_section(db, node: str, c: dict):
+    typer.echo(f"# {Q.cite(db, node)} compared")
+    if c.get("added"):
+        typer.echo(f"\n{c['added']}: no Westminster section corresponds.")
+    if c.get("note"):
+        typer.echo(f"\n*Note:* {c['note']}")
+    for x in c["comparisons"]:
+        if x["id"] is None:
+            typer.echo(f"\n## {x['label']}: {x['kind_label']}")
+            continue
+        typer.echo(f"\n## {x['label']}, {Q.cite(db, x['id'])} (`{x['id']}`): {x['kind_label']}")
+        if x["kind"] != "same":
+            typer.echo(H.text_diff(x["runs"]))
+
+
+def _harmony_overview(db):
+    o = H.overview(db)
+    typer.echo(f"# Where the confessions differ (from the WCF's {'PCA' if o['base'] == 'wcf' else '1647'} text)")
+    for ch in o["chapters"]:
+        parts = []
+        for w, n in ch["counts"].items():
+            bits = [f"{n['changed']} changed" if n["changed"] else "", f"{n['missing']} not there" if n["missing"] else ""]
+            parts.append(f"{o['works'].get(w, w)}: {', '.join(b for b in bits if b)}")
+        typer.echo(f"\n## {ch['heading']} (`{ch['id']}`, {ch['sections']} sections)")
+        typer.echo("; ".join(parts))
+        for n in ch["notes"]:
+            typer.echo(f"- *Note* ({Q.cite(db, n['id'])}): {n['note']}")
+    if o["added"]:
+        typer.echo("\n## Sections with no Westminster counterpart")
+        for a in o["added"]:
+            typer.echo(f"- {a['label']}, {a['heading']}: {', '.join(a['ids'])}")
 
 
 @app.command()

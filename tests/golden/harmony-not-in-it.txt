@@ -1,0 +1,3 @@
+$ st harmony hc.ld2.q3
+exit status: 1
+hc.ld2.q3 isn't in the confession harmony: it compares the WCF, WLC and WSC with the 1647 text, the WCF with Savoy and the 1689.

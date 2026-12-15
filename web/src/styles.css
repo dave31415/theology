@@ -11,6 +11,7 @@
   --link: #8a3a1f;
   --question-bg: #efece5;
   --error: #b3261e;
+  --ins: #1f7a3a;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 6%);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -36,6 +37,7 @@
     --link: #e09a7c;
     --question-bg: #35363b;
     --error: #ff8a80;
+    --ins: #7fd69a;
     --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
     color-scheme: dark;
   }
@@ -52,6 +54,7 @@
   --link: #e09a7c;
   --question-bg: #35363b;
   --error: #ff8a80;
+  --ins: #7fd69a;
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
   color-scheme: dark;
 }
@@ -292,6 +295,21 @@ pre.detail { max-height: 160px; overflow: auto; background: var(--surface-2); pa
 .on-passage-kind { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 6px; }
 .on-passage ul { list-style: none; margin: 2px 0; padding: 0; }
 .on-passage li { margin: 2px 0; }
+.in-standards li { line-height: 1.4; margin: 4px 0; }
+
+/* Proof texts in a confession or catechism (ProofTexts.tsx): footnote markers as buttons, a panel
+   of verses under the paragraph; GFM's own footnote list is replaced by them. */
+.with-proofs section[data-footnotes], .with-proofs .footnotes { display: none; }
+.proof-toolbar { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
+.footnote-btn { font: inherit; font-size: 0.75em; line-height: 1; color: var(--link); background: none; border: 1px solid transparent; border-radius: 4px; padding: 0 3px; cursor: pointer; text-decoration: underline dotted; }
+.footnote-btn:hover, .footnote-btn.open { border-color: var(--border); background: var(--surface-2); text-decoration: none; }
+.proof-panel { font: 0.875rem/1.5 var(--sans); background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 4px; padding: 6px 10px; margin: -6px 0 12px; }
+.proof-ref + .proof-ref { margin-top: 6px; }
+.proof-ref-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.proof-verses { margin: 2px 0 0; font-family: var(--serif); font-size: 0.95rem; }
+.proof-verses sup { color: var(--muted); font-family: var(--sans); font-size: 0.7em; }
+.proof-unmarked { margin-top: 10px; font: 0.875rem/1.45 var(--sans); }
+.proof-unmarked > div { margin: 4px 0; }
 .link-btn.small { font-size: 0.8125rem; }
 
 /* Passage panel */
@@ -1080,3 +1098,26 @@ body.resizing { cursor: col-resize; user-select: none; }
 .term-def figcaption { font-size: 0.8125rem; padding-left: 1em; }
 .term-related { margin: 14px 0; }
 .term-note { margin-top: 14px; }
+
+/* The confession harmony (HarmonyView.tsx): struck through, only in this text; underlined, only in
+   the other. Never colour alone. */
+.compare-menu { position: relative; margin-left: 10px; }
+.compare-options { position: absolute; z-index: 5; top: 1.8em; left: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; box-shadow: var(--shadow); white-space: nowrap; }
+.harmony-choose { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.harmony-spelling { display: block; margin: 4px 0 8px; }
+.harmony-cmp { margin: 12px 0; }
+.harmony-cmp-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font: 0.875rem/1.4 var(--sans); }
+.harmony-diff { font-family: var(--serif); line-height: 1.6; margin: 4px 0 0; }
+.hd-del { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--error); background: color-mix(in srgb, var(--error) 10%, transparent); }
+.hd-ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; color: var(--ins); background: color-mix(in srgb, var(--ins) 12%, transparent); }
+.harmony-kind { font: 600 0.75rem/1.3 var(--sans); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+.harmony-kind.same { color: var(--muted); }
+.harmony-kind.changed { border-color: var(--accent); color: var(--accent); }
+.harmony-kind.missing { font-style: italic; color: var(--muted); }
+td.harmony-kind { border: none; border-bottom: 1px solid var(--border); border-radius: 0; }
+.harmony-note { font: 0.875rem/1.45 var(--sans); background: var(--surface-2); border-left: 3px solid var(--muted); padding: 4px 8px; border-radius: 4px; }
+.harmony-note em { font-style: italic; font-weight: 600; margin-right: 4px; }
+.harmony-table { border-collapse: collapse; width: 100%; font: 0.8125rem/1.4 var(--sans); }
+.harmony-table th, .harmony-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.harmony-ov-chapter { margin: 10px 0; }
+.harmony-key { margin-top: 14px; }

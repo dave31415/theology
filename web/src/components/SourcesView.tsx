@@ -53,6 +53,11 @@ export function SourcesView({ onOpen, onAsk }: { onOpen?: (id: string) => void; 
           .filter(Boolean)
           .join(" · ")}
       </div>
+      {onOpen && (w.id === "wcf" || w.id === "wcf1647") && (
+        <button className="link-btn small" onClick={() => onOpen("harmony:overview")}>
+          Where the confessions differ: the WCF beside Savoy, the 1689 and its 1647 text
+        </button>
+      )}
     </li>
   );
 

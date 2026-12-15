@@ -1,0 +1,17 @@
+$ st harmony
+exit status: 0
+# Where the confessions differ (from the WCF's 1647 text)
+
+## Chapter 1. Of the Holy Scripture (`wcf1647.1`, 10 sections)
+Savoy (1658): 1 changed; 1689 Baptist: 3 changed
+- *Note* (WCF 1.1): The 1689 opens with a clause of its own: the Holy Scripture is the only sufficient, certain, and infallible rule of all saving knowledge, faith, and obedience.
+
+## Chapter 28. Of Baptism (`wcf1647.28`, 7 sections)
+Savoy (1658): 1 changed; 1689 Baptist: 4 changed, 3 not there
+- *Note* (WCF 28.1): The 1689 calls baptism an ordinance, and drops its being a seal of the covenant of grace and a solemn admission into the visible church.
+- *Note* (WCF 28.3): On the mode, the 1689 says the opposite: immersion is necessary; the WCF says dipping is not necessary and pouring or sprinkling is right.
+- *Note* (WCF 28.4): The 1689 makes those who profess repentance, faith and obedience the only proper subjects of baptism; the WCF adds the infants of one or both believing parents.
+
+## Sections with no Westminster counterpart
+- Added in the 1689, Chapter 20. Of the Gospel, and of the Extent of the Grace Thereof: lbcf.20.1, lbcf.20.2, lbcf.20.3, lbcf.20.4
+- Added in Savoy, Chapter 20. Of the Gospel and the Extent of Grace Thereof: savoy.20.1, savoy.20.2, savoy.20.3, savoy.20.4

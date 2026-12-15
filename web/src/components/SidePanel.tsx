@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { getPassage, type Passage } from "../api";
+import { getPassage, type HarmonyOption, type Passage } from "../api";
 import { readable } from "../passage";
 import { parseTarget, plainWords } from "../librarySearch";
 import { WorkSearch } from "./LibrarySearch";
 import { BibleView } from "./BibleView";
-import { Markdown } from "./Markdown";
+import { ProofTexts } from "./ProofTexts";
 import { ExplainView, SummaryView } from "./SummaryView";
 import PersonView from "./PersonView";
 import PlaceView from "./PlaceView";
@@ -15,6 +15,7 @@ import type { ChatPrefs } from "../settings";
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
 const TimelineView = lazy(() => import("./TimelineView"));
+const HarmonyView = lazy(() => import("./HarmonyView"));
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
  *  chapter, a commentary on the Bible passage, a map, a family tree, a timeline, a person's or a
@@ -48,7 +49,8 @@ const SLOTS: Slot[] = ["glossary", "person", "place", "timeline", "family", "map
  *  introduction, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
  *  "timeline:<block>" (a ```timeline block, or a passage: the events it covers),
- *  "person:<id>" and "place:<id>" (their pages), "term:<id>" (a glossary term), or a node ID (a passage). */
+ *  "person:<id>" and "place:<id>" (their pages), "term:<id>" (a glossary term), "harmony:<node>" (a
+ *  comparison of the confessions, in the passage section), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
   // only `slot` open, and the Bible too if it was open and `keepBible`
   const only = (slot: Slot, keepBible = true) => ({
@@ -147,7 +149,17 @@ export function SidePanel({
         "Glossary",
         <TermView id={state.glossary ?? ""} onOpen={onOpen} onTitle={setTitle("glossary")} onAsk={onAsk} busy={busy} />,
       )}
-      {section("passage", "Passage", <PassageView id={state.passage ?? ""} onOpen={onOpen} onTitle={setTitle("passage")} />)}
+      {section(
+        "passage",
+        "Passage",
+        state.passage?.startsWith("harmony:") ? (
+          <Suspense fallback={<p className="muted panel-body">Loading…</p>}>
+            <HarmonyView target={state.passage} onOpen={onOpen} onTitle={setTitle("passage")} />
+          </Suspense>
+        ) : (
+          <PassageView id={state.passage ?? ""} onOpen={onOpen} onTitle={setTitle("passage")} />
+        ),
+      )}
       {section(
         "bible",
         "Bible",
@@ -217,6 +229,36 @@ function findBlock(root: HTMLElement, words: string): HTMLElement | null {
   return null;
 }
 
+/** The Compare button on a section of the confessions: with each other text, or all of them. */
+function CompareMenu({ id, options, onOpen }: { id: string; options: HarmonyOption[]; onOpen: (t: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const go = (w: string) => {
+    setOpen(false);
+    onOpen(`harmony:${id}${w ? `?with=${w}` : ""}`);
+  };
+  return (
+    <span className="compare-menu">
+      <button className="chip-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Compare ▾
+      </button>
+      {open && (
+        <span className="compare-options" role="menu">
+          {options.map((o) => (
+            <button key={o.work} role="menuitem" className="link-btn" onClick={() => go(o.work)}>
+              {o.label}
+            </button>
+          ))}
+          {options.length > 1 && (
+            <button role="menuitem" className="link-btn" onClick={() => go("")}>
+              All {options.length === 3 ? "three" : ""}
+            </button>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function PassageView({ id: target, onOpen, onTitle }: { id: string; onOpen: (t: string) => void; onTitle: (t: string) => void }) {
   const [passage, setPassage] = useState<Passage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -276,9 +318,10 @@ function PassageView({ id: target, onOpen, onTitle }: { id: string; onOpen: (t: 
           </nav>
           <p className="cite">
             Cite as <strong>{passage.cite}</strong>
+            {passage.compare && passage.compare.length > 0 && <CompareMenu id={passage.id} options={passage.compare} onOpen={onOpen} />}
           </p>
           {isWork && <WorkSearch key={passage.id} work={passage.id} onOpen={onOpen} />}
-          <Markdown text={readable(passage.markdown)} onPassage={onOpen} />
+          <ProofTexts id={passage.id} markdown={readable(passage.markdown)} onOpen={onOpen} />
           {(passage.prev || passage.next) && (
             <nav className="passage-nav" aria-label="Previous and next">
               {passage.prev ? (

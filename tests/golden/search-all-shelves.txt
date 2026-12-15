@@ -9,6 +9,15 @@ exit status: 0
 - `hc.ld1.q1` (Question, 120w) — HC Q. 1 (LD 1)
   Lord’s Day 1 › Q. 1. What is thy only comfort in life and death?
   > That I with body and soul, both in life and death,[^q1a] am not my own,[^q1b] but belong unto my faithful Saviour Jesus …
+- `lbcf.1.1` (Section, 120w) — LBCF 1.1
+  Chapter 1. Of the Holy Scriptures › 1.1
+  > … propagating of the truth, and for the more sure establishment and «comfort» of the church against the corruption of the flesh, and the malice
 - `smith_dict.b.barnabas` (Entry, 120w) — Smith, Bible Dict. "Barnabas"
   B › Barnabas
   > (son of consolation or «comfort») a name given by the apostles, (Acts 4:36) to Joseph (or Jose), a Levite of the island of …
+- `savoy.1.1` (Section, 120w) — Savoy 1.1
+  Chapter 1. Of the Holy Scripture › 1.1
+  > … propagating of the truth, and for the more sure establishment and «comfort» of the Church against the corruption of the flesh, and the malice …
+- `wcf1647.1.1` (Section, 120w) — WCF 1.1
+  Chapter 1. Of the Holy Scripture › 1.1
+  > … propagating of the truth, and for the more sure establishment and «comfort» of the Church against the corruption of the flesh, and the malice …

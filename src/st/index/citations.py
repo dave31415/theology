@@ -140,6 +140,26 @@ def counts(db: sqlite3.Connection, node_ids: list[str]) -> dict[str, int]:
     return {nid: n for nid, n in db.execute(sql, node_ids)}
 
 
+def proofs(db: sqlite3.Connection, node_id: str) -> list[dict]:
+    """The proof texts of a node of the standards and of the nodes under it (a chapter's sections),
+    footnote by footnote in the order they come: {node_id, marker, clause, refs: [bible.Ref]}."""
+    sql = ("SELECT c.node_id, c.marker, c.clause, c.book_ord, c.start, c.stop FROM citations c "
+           "JOIN nodes n ON n.id = c.node_id "
+           "WHERE c.kind = 'proof' AND (c.node_id = ? OR substr(c.node_id, 1, ?) = ?) "
+           "ORDER BY n.seq, c.pos, c.rowid")
+    out: dict[tuple[str, str], dict] = {}
+    for r in db.execute(sql, (node_id, len(node_id) + 1, node_id + ".")):
+        f = out.setdefault((r["node_id"], r["marker"]),
+                           {"node_id": r["node_id"], "marker": r["marker"], "clause": r["clause"], "refs": []})
+        f["refs"].append(ref(r["book_ord"], r["start"], r["stop"]))
+    return list(out.values())
+
+
+def ref(book_ord: int, start: int, stop: int) -> bible.Ref:
+    """A row's verses as a Ref."""
+    return bible.Ref(bible.BOOKS[book_ord - 1][0], start // 1000, start % 1000, stop // 1000, stop % 1000)
+
+
 def snippet(text: str, pos: int, width: int = SNIPPET_CHARS) -> str:
     """The words around position `pos` of a node's text, within its paragraph, in plain text."""
     start = max(text.rfind("\n\n", 0, pos), 0)
@@ -157,5 +177,4 @@ def snippet(text: str, pos: int, width: int = SNIPPET_CHARS) -> str:
 
 def span(book_ord: int, start: int, stop: int) -> str:
     """'Romans 8:28', 'Romans 8:28–30', from a row's book and verses."""
-    book = bible.BOOKS[book_ord - 1][0]
-    return str(bible.Ref(book, start // 1000, start % 1000, stop // 1000, stop % 1000))
+    return str(ref(book_ord, start, stop))

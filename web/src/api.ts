@@ -36,6 +36,8 @@ export type Passage = {
   words: number;
   markdown: string;
   children: { id: string; heading: string; words: number }[];
+  /** What the Compare button offers (a section of the WCF, WLC, WSC, Savoy, the 1689 or the 1647 text). */
+  compare?: HarmonyOption[];
   prev?: { id: string; heading: string } | null; // the passages before and after it, at its level
   next?: { id: string; heading: string } | null;
 };
@@ -993,4 +995,86 @@ export interface FoundName {
 
 export async function searchNames(q: string): Promise<FoundName[]> {
   return (await json<{ names: FoundName[] }>(await fetch(`/api/names?${new URLSearchParams({ q })}`))).names;
+}
+
+/** A section of the confessions or catechisms that gives a verse of a passage as a proof text
+ *  (GET /api/standards): the Bible reader's "In the standards". */
+export type StandardCiting = {
+  id: string;
+  work_id: string;
+  group: string; // "Westminster Standards", "Three Forms of Unity", …
+  cite: string;
+  marker: string;
+  clause: string; // the words the footnote is attached to
+  span: string;
+};
+
+export async function getStandards(ref: string): Promise<StandardCiting[]> {
+  return json(await fetch(`/api/standards?${new URLSearchParams({ ref })}`));
+}
+
+/** One footnote of a section of the standards with its proof texts' verses (GET /api/proofs). */
+export type ProofFootnote = {
+  node_id: string;
+  marker: string;
+  clause: string;
+  refs: {
+    ref: string;
+    verses: { chapter: number; verse: number; text: string; omitted: boolean }[];
+    more: number;
+  }[];
+};
+
+export async function getProofs(id: string, version: string): Promise<ProofFootnote[]> {
+  return json(await fetch(`/api/proofs/${encodeURIComponent(id)}?${new URLSearchParams({ version })}`));
+}
+
+/** The confession harmony (src/st/index/harmony.py): a section of the Westminster Standards word by
+ *  word against Savoy, the 1689 or the 1647 text, or a chapter as a table, or the overview. */
+export type HarmonyOption = { work: string; label: string };
+export type HarmonyRun = { op: "same" | "del" | "ins"; text: string };
+export type HarmonyComparison = {
+  work: string;
+  label: string;
+  id: string | null; // the other section; null: there is none
+  cite: string | null;
+  kind: "same" | "wording" | "changed" | "missing";
+  kind_label: string;
+  similarity: number;
+  runs: HarmonyRun[];
+};
+export type HarmonySection = {
+  id: string;
+  cite: string;
+  options: HarmonyOption[];
+  note: string | null;
+  added?: string; // "Added in Savoy": no Westminster section corresponds
+  comparisons: HarmonyComparison[];
+};
+export type HarmonyChapter = {
+  id: string;
+  cite: string;
+  options: HarmonyOption[];
+  sections: { id: string; cite: string; added: string | null; kinds: Record<string, string>; kind_ids: Record<string, string> }[];
+};
+export type HarmonyOverview = {
+  base: string;
+  works: Record<string, string>;
+  chapters: {
+    id: string;
+    heading: string;
+    sections: number;
+    counts: Record<string, { changed: number; missing: number }>;
+    notes: { id: string; cite: string; note: string }[];
+  }[];
+  added: { work: string; label: string; chapter: string; heading: string; ids: string[] }[];
+};
+
+export async function getHarmony(id: string, withWorks: string, spelling: boolean): Promise<HarmonySection | HarmonyChapter> {
+  const qs = new URLSearchParams({ with: withWorks || "all", spelling: String(spelling) });
+  return json(await fetch(`/api/harmony/${encodeURIComponent(id)}?${qs}`));
+}
+
+export async function getHarmonyOverview(): Promise<HarmonyOverview> {
+  return json(await fetch("/api/harmony/overview"));
 }

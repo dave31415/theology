@@ -14,6 +14,8 @@ own copies of copyrighted works). A work with `alternative_to: <work>` (a public
 the same document) is shown only to those who may not see that work. hidden() gives the works to
 hide from someone; `st` hides them wherever it reads the index (st.index.database.IndexDb.connect).
 A work in the index that the catalog doesn't know (unknown()) is hidden from everyone.
+Comparing texts (the confession harmony) needs both: comparable() gives back the alternatives a
+reader may see.
 """
 
 from __future__ import annotations
@@ -73,3 +75,10 @@ def hidden(owner: bool) -> set[str]:
         if not visible(wid) or (e.alternative_to and visible(e.alternative_to)):
             out.add(wid)
     return out
+
+
+def comparable(hidden: Iterable[str]) -> frozenset[str]:
+    """`hidden` without the alternatives anyone may see: hidden only so that a reader doesn't meet
+    the same document twice, which a comparison of the two needs."""
+    entries = catalog.entries()
+    return frozenset(w for w in hidden if not (w in entries and entries[w].alternative_to and may_serve(w)))

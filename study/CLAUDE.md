@@ -324,6 +324,9 @@ category or a work:
 | `uv run st search "terms" -c standards -k 1` | Every confession, catechism and church-order document, top hit each |
 | `uv run st read wcf.11.1` · `wcf.11` · `wsc.q33` · `wlc.q109` · `hc.ld23.q60` | Read a section, chapter or question |
 | `uv run st toc wcf` · `st toc dort` · `st toc hc` | Outline |
+| `uv run st proofs wcf.11.1 [--refs-only] [-v bsb]` · `st proofs wcf.11` | A section's (or chapter's) proof texts: each footnote, the words it is attached to, and its verses |
+| `uv run st harmony wcf.28.4 [--with savoy,lbcf,wcf1647]` · `st harmony wcf.28` · `st harmony` | The WCF (and WLC, WSC) word by word against the Savoy Declaration, the 1689 Baptist Confession and its own 1647 text: `[-only in the WCF-]{+only in the other+}`, labelled Identical, Wording only, Changed or Not in …; a chapter as a table; with no section, where the confessions differ, chapter by chapter |
+| `uv run st cited "Rom 9:11" --kind proof` | The standards that use a verse as a proof text, with the words each one supports: for "is this verse used for that doctrine?" or "what do the standards do with Romans 9?" |
 
 Node IDs follow each document's own numbering:
 - WCF, LBCF and Savoy: `wcf.<chapter>.<section>`;
@@ -338,8 +341,15 @@ Cite them in the usual short form, as `st cite` prints it: `WCF 11.1`, `WSC Q. 3
 
 - The standards are the church's summary of Scripture, not one author's opinion. Quote them
   exactly, and give them first when they speak directly to the question.
-- The footnotes give the proof texts, as references only. Look up a proof text with `st verse`
-  when it matters. `st cited "<ref>" -c standards` finds where the standards use a text as proof.
+- The footnotes give the proof texts, as references only. `st proofs <node>` gives them with
+  their verses, footnote by footnote; `st cited "<ref>" --kind proof` finds where the standards
+  use a text as proof. A proof text supports the clause its footnote is attached to, not the
+  whole section: say which clause.
+- **How the traditions differ on a section** (Baptist, Congregational, or the 1647 text before the
+  American revisions): run `uv run st harmony wcf.N.M --with all` and quote the difference exactly,
+  never from memory. Link the reader to the comparison, which opens beside the answer:
+  `[Compare WCF 28.1 with the 1689](#harmony:wcf.28.1?with=lbcf)` (or `#harmony:wcf.28` for a
+  chapter, `#harmony:overview` for every difference).
 - **Church order:** `uv run st search "terms" -c standards/church_order`; read `fog.s7` or `dpw.s5`; cite
   as `Form of Govt. "Deacons"` or `Directory "Of the Preaching of the Word"`.
   - These are **historical (1645), not PCA rules**. Say "the Westminster Directory (1645)

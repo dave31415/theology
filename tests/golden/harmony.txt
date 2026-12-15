@@ -1,0 +1,11 @@
+$ st harmony wcf1647.28.1
+exit status: 0
+# WCF 28.1 compared
+
+*Note:* The 1689 calls baptism an ordinance, and drops its being a seal of the covenant of grace and a solemn admission into the visible church.
+
+## Savoy (1658), Savoy 29.1 (`savoy.29.1`): Changed
+Baptism is a sacrament of the New Testament, ordained by Jesus Christ, [-not only for the solemn admission of-] {+to be unto+} the party baptized [-into the visible Church, but also to be unto him-] a sign and seal of the covenant of grace, of his ingrafting into Christ, of regeneration, of remission of sins, and of his giving up unto God, through Jesus Christ, to walk in newness of life: which [-sacrament-] {+ordinance+} is, by Christ's own appointment, to be continued in his Church until the end of the world.
+
+## 1689 Baptist, LBCF 29.1 (`lbcf.29.1`): Changed
+Baptism is [-a sacrament-] {+an ordinance+} of the New Testament, ordained by Jesus Christ, [-not only for the solemn admission of-] {+to be unto+} the party baptized [-into the visible Church, but also to be unto him-] a sign [-and seal of the covenant of grace,-] of his [-ingrafting-] {+fellowship with him, in his death and resurrection; of his being engrafted+} into [-Christ, of regeneration,-] {+him;+} of remission of sins, and of [-his-] giving up [-unto-] {+into+} God, through Jesus Christ, to {+live and+} walk in newness of life: [-which sacrament is, by Christ's own appointment, to be continued in his Church until the end of the world.-]

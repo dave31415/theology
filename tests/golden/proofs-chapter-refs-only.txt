@@ -1,0 +1,32 @@
+$ st proofs hc.ld2 --refs-only
+exit status: 0
+# HC Lord’s Day 2: proof texts
+
+## HC Q. 3 (LD 2) (`hc.ld2.q3`)
+
+[q3a] “Out of the law of God.”
+- Romans 3:20
+
+## HC Q. 4 (LD 2) (`hc.ld2.q4`)
+
+[q4a] “…shalt love the Lord thy God with all thy heart, with all thy soul, and with all thy mind, and with all thy strength. This is the first and the great commandment; and the second is like unto it, Thou shalt love thy neighbour as thyself. On these two commandments hang all the law and the prophets."”
+- Deuteronomy 6:5
+- Leviticus 19:18
+- Mark 12:30
+- Luke 10:27
+
+## HC Q. 5 (LD 2) (`hc.ld2.q5`)
+
+[q5a] “In no wise”
+- Romans 3:10
+- Romans 3:20
+- Romans 3:23
+- 1 John 1:8
+- 1 John 1:10
+- Romans 8:7
+- Ephesians 2:3
+- Titus 3:3
+- Genesis 6:5
+- Genesis 8:21
+- Jeremiah 17:9
+- Romans 7:23

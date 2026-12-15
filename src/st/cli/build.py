@@ -33,30 +33,26 @@ def ingest(ctx: typer.Context, works: list[str] = typer.Argument(None, help="Wor
         typer.echo(line)
 
 
+# What `st index` says it built, besides the works.
+_BUILT = {
+    "bibles": lambda s: f"bibles: {s['verses']:,} verses",
+    "passages": lambda s: f"passages: {s['rows']:,} commentary sections and sermons indexed by passage",
+    "citations": lambda s: f"citations: {s['rows']:,} verses cited in the library's text",
+    "places": lambda s: f"places: {s['rows']:,} places in the Bible" if s["rows"] else "places: none (st fetch downloads them)",
+    "people": lambda s: f"people: {s['rows']:,} people in the Bible" if s["rows"] else "people: none (st fetch downloads them)",
+    "events": lambda s: f"events: {s['rows']:,} events and periods, for timelines",
+    "glossary": lambda s: f"glossary: {s['rows']:,} terms, every quotation found",
+    "harmony": lambda s: f"harmony: {s['rows']:,} sections of the confessions paired, every one found",
+}
+
+
 @app.command()
 def index(ctx: typer.Context, vectors: bool = typer.Option(True, "--vectors/--no-vectors",
                                        help="Also update the local embedding vectors for hybrid search")):
     """Rebuild data/theology.db from data/books/, then the vectors (only changed chunks are re-embedded)."""
     settings = _settings(ctx)
     for wid, s in build(IndexDb(settings.index_db), settings.books_dir, settings.texts).items():
-        if wid == "bibles":
-            typer.echo(f"bibles: {s['verses']:,} verses")
-        elif wid == "passages":
-            typer.echo(f"passages: {s['rows']:,} commentary sections and sermons indexed by passage")
-        elif wid == "citations":
-            typer.echo(f"citations: {s['rows']:,} verses cited in the library's text")
-        elif wid == "places":
-            typer.echo(f"places: {s['rows']:,} places in the Bible" if s["rows"] else
-                       "places: none (st fetch downloads them)")
-        elif wid == "glossary":
-            typer.echo(f"glossary: {s['rows']:,} terms, every quotation found")
-        elif wid == "people":
-            typer.echo(f"people: {s['rows']:,} people in the Bible" if s["rows"] else
-                       "people: none (st fetch downloads them)")
-        elif wid == "events":
-            typer.echo(f"events: {s['rows']:,} events and periods, for timelines")
-        else:
-            typer.echo(f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
+        typer.echo(_BUILT[wid](s) if wid in _BUILT else f"{wid}: {s['nodes']} nodes, {s['chunks']} chunks, {s['words']:,} words")
     if vectors:
         s = V.build(IndexDb(settings.index_db))
         typer.echo(f"vectors: {s['chunks']:,} chunks, {s['embedded']:,} embedded ({s['seconds']}s)")

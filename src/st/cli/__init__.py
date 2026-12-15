@@ -8,7 +8,7 @@ to `app`, in this order (the order `st --help` lists them):
 
   build       fetch, ingest, index, catalog
   library     topic, works, search, toc, read, find, near, sources, cite, term
-  scripture   verse, commentary, cited, intros, bible-search, bibles
+  scripture   verse, commentary, cited, proofs, harmony, intros, bible-search, bibles
   gazetteer   places, place, people, person, events, event
   service     log-improvement, server, save-conversation
 """

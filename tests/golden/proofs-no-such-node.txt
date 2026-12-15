@@ -1,0 +1,3 @@
+$ st proofs wcf.99.1
+exit status: 1
+No such node: wcf.99.1

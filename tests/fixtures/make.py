@@ -15,10 +15,13 @@ import re
 import shutil
 from pathlib import Path
 
+import yaml
+
 from st import catalog
 from st.books import read_work, write_work
 from st.model import PAGE_MARKER
 from st.index.events import load_timeline, slug
+from st.index.harmony import HARMONY
 from st.settings import load
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +32,11 @@ KEEP = {
     "hc": ["hc.ld1", "hc.ld2"],                                 # confessional (Lord's Days)
     "creeds": ["creeds.apostles", "creeds.nicene"],             # confession shelf, unnumbered
     "wsc1647": ["wsc1647.q1", "wsc1647.q33"],                   # a public-domain alternative (to wsc)
+    # the confession harmony (tests/fixtures/harmony.yaml, cut from data/harmony.yaml): the 1647 WCF,
+    # Savoy and the 1689 on Scripture and baptism, and the chapter Savoy and the 1689 add
+    "wcf1647": ["wcf1647.1", "wcf1647.28"],
+    "savoy": ["savoy.1", "savoy.20", "savoy.29"],
+    "lbcf": ["lbcf.1", "lbcf.20", "lbcf.29"],
     "calvin_romans": ["calvin_romans.x2", "calvin_romans.x4",   # a translator's preface; the Argument
                       "calvin_romans.ch8.x9"],                  # commentary sections on verses
     "henry_nt": ["henry_nt.x4.x1",                              # a book's introduction
@@ -125,6 +133,21 @@ def main() -> None:
     out.write_text(json.dumps(bible, ensure_ascii=False, indent=0))
     people(settings.texts)
     events(settings.texts)
+    harmony()
+
+
+def harmony() -> None:
+    """tests/fixtures/harmony.yaml: the rows and added sections of data/harmony.yaml in the kept
+    chapters (with the PCA's IDs, which the fixture library lacks: a reader who can't see them)."""
+    kept = [r for w in ("wcf1647", "savoy", "lbcf") for r in KEEP[w]]
+    inside = lambda n: any(str(n).startswith(r + ".") for r in kept)  # noqa: E731
+    data = yaml.safe_load(HARMONY.read_text())
+    pairs = {b: row for b, row in data["pairs"].items() if any(inside(n) for k, n in row.items() if k != "note")}
+    added = {w: [n for n in ids if inside(n)] for w, ids in data["added"].items()}
+    out = {"pairs": {b: {k: n for k, n in row.items() if k == "note" or inside(n)} for b, row in pairs.items()},
+           "added": {w: ids for w, ids in added.items() if ids}}
+    (HERE / "harmony.yaml").write_text("# Cut from data/harmony.yaml by tests/fixtures/make.py.\n"
+                                       + yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=120))
 
 
 def people(texts: Path) -> None:

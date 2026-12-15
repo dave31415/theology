@@ -1,0 +1,17 @@
+$ st proofs hc.ld2.q5
+exit status: 0
+# HC Q. 5 (LD 2): proof texts (KJV)
+
+[q5a] “In no wise”
+- Romans 3:10: (not in this Bible)
+- Romans 3:20: (not in this Bible)
+- Romans 3:23: (not in this Bible)
+- 1 John 1:8: (not in this Bible)
+- 1 John 1:10: (not in this Bible)
+- Romans 8:7: [7] Because the carnal mind is enmity against God: for it is not subject to the law of God, neither indeed can be.
+- Ephesians 2:3: (not in this Bible)
+- Titus 3:3: (not in this Bible)
+- Genesis 6:5: (not in this Bible)
+- Genesis 8:21: (not in this Bible)
+- Jeremiah 17:9: (not in this Bible)
+- Romans 7:23: [23] But I see another law in my members, warring against the law of my mind, and bringing me into captivity to the law of sin which is in my members.

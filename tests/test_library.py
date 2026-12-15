@@ -195,8 +195,10 @@ def test_hidden_works_disappear_everywhere(monkeypatch):
         IndexDb(load().index_db).connect({"x'; DROP TABLE nodes; --"})
 
 
-def test_a_reference_nothing_is_written_on_falls_back_to_its_words(db):
-    assert Q.search(db, "Obadiah 1:3") == []                  # no source cites it: searched as words, none found
+def test_a_reference_nothing_is_written_on_falls_back_to_its_words():
+    # no source cites it: searched as words, none found (but in the confessions' lists of the books)
+    db = IndexDb(load().index_db).connect({"wcf1647", "savoy", "lbcf"})
+    assert Q.search(db, "Obadiah 1:3") == []
 
 
 def test_a_work_and_the_figures_for_the_sources_page(db):

@@ -1,0 +1,7 @@
+$ st harmony wcf1647.1.1 --with savoy --spelling
+exit status: 0
+# WCF 1.1 compared
+
+*Note:* The 1689 opens with a clause of its own: the Holy Scripture is the only sufficient, certain, and infallible rule of all saving knowledge, faith, and obedience.
+
+## Savoy (1658), Savoy 1.1 (`savoy.1.1`): Identical

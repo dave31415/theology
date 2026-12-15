@@ -74,7 +74,7 @@ def test_plain_words_find_passages_grouped_by_work_best_first():
 def test_shelf_author_and_work_narrow_the_search():
     c = TestClient(app)
     works = lambda **p: {h["work_id"] for h in c.get("/api/search", params={"q": "comfort", **p}).json()["hits"]}  # noqa: E731
-    assert works(shelf="standards") <= {"hc", "creeds", "wsc1647"}
+    assert works(shelf="standards") <= {"hc", "creeds", "wsc1647", "savoy", "lbcf"}
     assert works(author="Zacharias Ursinus and Caspar Olevianus") == {"hc"}
     assert works(work="hc", k=10) == {"hc"}
     assert works(within="hc.ld1") == {"hc"}

@@ -7,13 +7,14 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from st import catalog
+from st import catalog, licence
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
 from st.index import events, glossary, people, places
+from st.index import harmony
 from st.index import query as Q
-from st.index.scripture import chapter, outline
+from st.index.scripture import chapter, outline, proof_texts
 from st.render import node_markdown
 from theo import search as library_search
 from theo.scripture import lookup
@@ -127,6 +128,90 @@ def cited(ref: str, kind: str = "all", category: str = "", k: int = 3,
         raise HTTPException(503, str(e))
     except sqlite3.OperationalError:
         return []                                  # an index built before the citations table
+
+
+@router.get("/api/standards")
+def standards(ref: str, user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """The sections of the confessions and catechisms that give a verse of `ref` as a proof text,
+    Westminster first (Q.standards_citing): the Bible reader's "In the standards"."""
+    try:
+        refs = parse(ref)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
+        return Q.standards_citing(index_db.connect(hidden_for(user)), refs)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        return []                                  # an index built before the citations table
+
+
+@router.get("/api/proofs/{node_id}")
+def proofs(node_id: str, version: str = "kjv", user: User = Depends(current_user),
+           index_db: IndexDb = Depends(app_index_db)):
+    """A section of the standards' proof texts, footnote by footnote, with the verses in
+    `version` (st.index.scripture.proof_texts); [] for a passage with none."""
+    try:
+        return proof_texts(index_db.connect(hidden_for(user)), node_id, version)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except NotFound as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except sqlite3.OperationalError:
+        return []
+
+
+def _compare_options(db, node_id: str) -> list[dict]:
+    """What the Compare button offers for a section of the WCF, WLC or WSC (or of Savoy, the 1689 or
+    the 1647 text): [] for anything else."""
+    if node_id.split(".")[0] not in harmony.WORKS or "." not in node_id:
+        return []
+    try:
+        return harmony.options(db, node_id)
+    except sqlite3.OperationalError:
+        return []                                  # an index built before the harmony tables
+
+
+@router.get("/api/harmony/overview")
+def harmony_overview(user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """Where the confessions differ, chapter by chapter (st.index.harmony.overview)."""
+    try:
+        db = index_db.connect(licence.comparable(hidden_for(user)))
+        o = harmony.overview(db)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except sqlite3.OperationalError:
+        raise HTTPException(404, "This library has no confession harmony yet")
+    for n in (n for ch in o["chapters"] for n in ch["notes"]):
+        n["cite"] = Q.cite(db, n["id"])
+    return o
+
+
+@router.get("/api/harmony/{node_id}")
+def harmony_compare(node_id: str, with_: str = Query("all", alias="with"), spelling: bool = False,
+                    user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
+    """A section of the confessions word by word against its counterparts (`with`: comma-separated
+    works, or all), or a chapter as a table of its sections' labels (st.index.harmony.compare)."""
+    want = None if with_ == "all" else [w.strip() for w in with_.split(",") if w.strip()]
+    try:
+        db = index_db.connect(licence.comparable(hidden_for(user)))   # the 1647 text too
+        node_id = harmony.resolve(db, node_id)
+        Q.get(db, node_id)
+        c = harmony.compare(db, node_id, want, spelling)
+    except NotReady as e:
+        raise HTTPException(503, str(e))
+    except (NotFound, KeyError):
+        raise HTTPException(404, f"{node_id} isn't in the confession harmony")
+    except sqlite3.OperationalError:
+        raise HTTPException(404, "This library has no confession harmony yet")
+    c["cite"] = Q.cite(db, node_id)
+    for x in c.get("comparisons", []):
+        x["cite"] = Q.cite(db, x["id"]) if x["id"] else None
+    for sec in c.get("sections", []):
+        sec["cite"] = Q.cite(db, sec["id"])
+    return c
 
 
 @router.get("/api/places")
@@ -534,6 +619,7 @@ def node(node_id: str, chunk: int | None = None, user: User = Depends(current_us
         "markdown": node_markdown(db, node_id, max_words=6000, header=False,
                                   at=library_search.chunk_start(db, node_id, chunk) if chunk else None),
         "children": children,
+        "compare": _compare_options(index_db.connect(licence.comparable(hidden_for(user))), node_id),
         "prev": nav(siblings[i - 1]) if i else None,
         "next": nav(siblings[i + 1]) if i is not None and i + 1 < len(siblings) else None,
     }
