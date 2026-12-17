@@ -234,10 +234,10 @@ def test_bible_chapter():
 
 def test_bible_audio(tmp_path, monkeypatch):
     """A chapter can be heard when the catalog lists its recording and the file is here."""
-    configure(monkeypatch, texts=tmp_path)
+    configure(monkeypatch, audio=tmp_path)
     c = TestClient(app)
     assert c.get("/api/bible/audio").json()["chapters"] == []
-    folder = tmp_path / "audio" / "bsb_souer"
+    folder = tmp_path / "bsb_souer"
     folder.mkdir(parents=True)
     (folder / "BSB_43_Jhn_003.mp3").write_bytes(b"ID3" + bytes(range(100)))
     (folder / "BSB_43_Jhn_099.mp3").write_bytes(b"ID3")          # not in the catalog: not offered
@@ -247,6 +247,29 @@ def test_bible_audio(tmp_path, monkeypatch):
     assert (r.status_code, r.content, r.headers["content-type"]) == (206, b"ID3", "audio/mpeg")
     assert c.get("/api/bible/audio/John 4").status_code == 404
     assert c.get("/api/bible/audio/John 99").status_code == 404
+
+
+def test_audio_fetch(tmp_path):
+    """theo audio fetch downloads what the catalog lists and isn't here, and keeps no file that
+    differs from the one recorded."""
+    from st import catalog
+    from theo.scripture import audio
+    recorded = {f.url: f.sha256 for f in catalog.all_files() if f.path.startswith(audio.PREFIX)}
+    asked: list[str] = []
+
+    def download(url: str, dest) -> str:     # stands in for the real download: the sum it got
+        asked.append(url)
+        dest.write_bytes(b"mp3")
+        return "not the sum" if url.endswith("_002.mp3") else recorded[url]
+
+    (tmp_path / "bsb_souer").mkdir()
+    (tmp_path / "bsb_souer" / "BSB_43_Jhn_001.mp3").write_bytes(b"already here")
+    done, failed = audio.fetch(tmp_path, lambda _: None, download)
+    assert len(asked) == len(recorded) - 1 and not any(u.endswith("_001.mp3") for u in asked)
+    assert (done, failed) == (len(recorded) - 2, ["John 2: the file differs from the one catalog.yaml records"])
+    assert not (tmp_path / "bsb_souer" / "BSB_43_Jhn_002.mp3").exists()
+    assert "John 2" not in audio.recordings(tmp_path) and "John 3" in audio.recordings(tmp_path)
+    assert audio.fetch(tmp_path, lambda _: None, download) == (0, ["John 2: the file differs from the one catalog.yaml records"])
 
 
 def test_bible_resolve():

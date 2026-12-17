@@ -16,6 +16,7 @@ ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
     UV_COMPILE_BYTECODE=1 \
     FASTEMBED_CACHE_PATH=/opt/fastembed \
     ST_DATA=/data \
+    THEO_AUDIO=/data/audio \
     PYTHONUNBUFFERED=1
 WORKDIR /app
 

@@ -96,13 +96,13 @@ def bible(ref: str, version: str = "kjv", index_db: IndexDb = Depends(app_index_
 @router.get("/api/bible/audio")
 def bible_audio(settings: Settings = Depends(app_settings)):
     """The chapters the reader can listen to, and who reads them (theo.scripture.audio)."""
-    return {"reader": audio.READER, "version": "BSB", "chapters": list(audio.recordings(settings.texts))}
+    return {"reader": audio.READER, "version": "BSB", "chapters": list(audio.recordings(settings.audio))}
 
 
 @router.get("/api/bible/audio/{chapter_name}")
 def bible_audio_file(chapter_name: str, settings: Settings = Depends(app_settings)):
     """A chapter's recording ('John 3'), an MP3 the browser can seek in."""
-    f = audio.recordings(settings.texts).get(chapter_name)
+    f = audio.recordings(settings.audio).get(chapter_name)
     if not f:
         raise HTTPException(404, f"No recording of {chapter_name}.")
     return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})

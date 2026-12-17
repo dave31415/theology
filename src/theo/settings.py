@@ -18,6 +18,8 @@ The variables:
                        already set for Claude Code); else the Anthropic API
   THEO_LLM_LOG         a folder to write each API request's body to
   CLAUDE_CONFIG_DIR    Claude Code's folder (default ~/.claude), where its transcripts are
+  THEO_AUDIO           the folder of the Bible reader's recordings (default the texts folder's
+                       audio/; the server's image sets /data/audio, filled by `theo audio fetch`)
 
 Where the library is comes from st.settings (ST_DATA): Theo keeps its own files in the same data
 folder, and reads the library's index there.
@@ -49,7 +51,7 @@ class Settings:
     # the library's index, which it only reads. Both in st's data folder unless set apart.
     data: Path = st_settings.ROOT / "data"
     index_db: Path = st_settings.ROOT / "data" / "theology.db"
-    texts: Path = st_settings.ROOT / "texts"   # the library's source texts: the Bible reader's recordings
+    audio: Path = st_settings.ROOT / "texts" / "audio"   # the Bible reader's recordings (theo.scripture.audio)
 
     @property
     def llm_base(self) -> str:
@@ -75,7 +77,7 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         claude_home=Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
         data=library.data,
         index_db=library.index_db,
-        texts=library.texts,
+        audio=Path(env["THEO_AUDIO"]) if env.get("THEO_AUDIO") else library.texts / "audio",
     )
 
 

@@ -98,6 +98,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   `crossrefs` table (`src/st/index/crossrefs.py`) with the corrections in `data/crossrefs.yaml`;
   `st xref` lists them, and the Bible reader shows them for chosen verses (`web/src/components/CrossRefs.tsx`).
   Credit OpenBible.info wherever they are shown.
+- `texts/audio/` holds the Bible reader's recordings (Bob Souer's BSB reading, from OpenBible.com;
+  `support_files`): a Listen button on each chapter that has one. The server doesn't get `texts/`
+  from the bucket: each machine downloads them with `theo audio fetch` (`THEO_AUDIO`; on the server
+  `deploy/theo.sh audio fetch`, into `deploy/data/audio/`). How to add a book: `src/theo/scripture/audio.py`.
 - `texts/people/` holds Theographic Bible Metadata's people (CC BY-SA 4.0; `support_files` too):
   every person the Bible names, their family links and verses. `st index` puts it in the `people`
   tables (`src/st/index/people.py`) with the corrections and notes in `data/genealogy.yaml`

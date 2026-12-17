@@ -16,7 +16,7 @@ import asyncio
 
 from theo import accounts, bookqueue, countries
 from theo.llm import costs, llmcache
-from theo.scripture import intros
+from theo.scripture import audio, intros
 from theo.chat import usage
 from theo import settings as theo_settings
 from theo.api import create_app
@@ -312,3 +312,22 @@ def intros_list(ctx: typer.Context):
         typer.echo(f"- {r['title']} · {r['created'][:10]} · {len(r['text'].split())} words"
                    + (" · hidden" if r["hidden"] else "") + (f" · CHECK: {'; '.join(r['problems'])}" if r["problems"] else ""))
     typer.echo(f"{len(kept)} of 66 written.")
+
+
+audio_app = typer.Typer(no_args_is_help=True, help="The Bible reader's recordings (theo.scripture.audio).")
+app.add_typer(audio_app, name="audio")
+
+
+@audio_app.command("fetch")
+def audio_fetch(ctx: typer.Context):
+    """Download the recordings catalog.yaml lists that aren't here yet (into THEO_AUDIO: on the
+    server /data/audio), checking each one's sha256. Run again to finish an interrupted download."""
+    folder = _settings(ctx).audio
+    done, failed = audio.fetch(folder, typer.echo)
+    for line in failed:
+        typer.echo(f"FAILED {line}")
+    have = len(audio.recordings(folder))
+    typer.echo(f"{done} downloaded; {have} chapters can be heard." if done or failed
+               else f"All {have} recordings are here already.")
+    if failed:
+        raise typer.Exit(1)

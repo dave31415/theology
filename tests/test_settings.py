@@ -63,9 +63,11 @@ def test_theo_settings_defaults_and_each_variable():
     assert s.upstream == "https://api.anthropic.com" and s.llm_log is None
     assert s.claude_home == Path.home() / ".claude" and s.llm_base == "http://127.0.0.1:8000/llm"
     s = theo_settings.load({"THEO_PORT": "8767", "THEO_AUTH": "off", "THEO_CACHE": "no", "THEO_LOOKUPS": "0",
-                            "THEO_LOG_LEVEL": "debug", "THEO_LLM_LOG": "/tmp/llm", "CLAUDE_CONFIG_DIR": "/c"})
+                            "THEO_LOG_LEVEL": "debug", "THEO_LLM_LOG": "/tmp/llm", "CLAUDE_CONFIG_DIR": "/c",
+                            "THEO_AUDIO": "/data/audio"})
     assert (s.port, s.auth, s.cache, s.lookups, s.log_level) == (8767, False, False, False, "DEBUG")
-    assert s.llm_log == Path("/tmp/llm") and s.claude_home == Path("/c")
+    assert s.llm_log == Path("/tmp/llm") and s.claude_home == Path("/c") and s.audio == Path("/data/audio")
+    assert theo_settings.load({"ST_TEXTS": "/texts"}).audio == Path("/texts/audio")
     assert s.llm_base == "http://127.0.0.1:8767/llm"
 
 
