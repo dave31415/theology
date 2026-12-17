@@ -622,7 +622,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .book-intro-body { padding: 0 14px 10px; font-size: 0.9375rem; }
 .book-intro-body .md ul, .summary-view .md ul { padding-left: 1.2em; }
 .intro-sources { margin: 6px 0 0; padding-left: 1.2em; }
-.reader-ch-title { font: 600 1.25rem var(--serif); margin: 22px 0 10px; display: flex; align-items: baseline; gap: 12px; }
+.reader-ch-title { font: 600 1.25rem var(--serif); margin: 22px 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .reader-notes { font-family: var(--sans); font-weight: normal; margin-left: auto; }
 .reader-scroll .verse { font-size: 1.0625rem; line-height: 1.7; cursor: pointer; scroll-margin-top: 48px; }
 .reader-scroll .verse:hover { background: var(--surface-2); }
@@ -1027,6 +1027,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .name-kind { font: 600 0.625rem var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 3px; }
 .name-kind.place { color: var(--accent); }
 .reader-names { font-family: var(--sans); font-weight: normal; }
+.reader-listen { font-family: var(--sans); font-weight: normal; }
+.reader-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.reader-audio audio { width: min(100%, 420px); height: 36px; }
 .chapter-names .names-row { margin: 2px 0; line-height: 1.6; }
 
 /* Timelines (TimelineView): periods as bands, events as marks with labels in lanes */

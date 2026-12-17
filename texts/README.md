@@ -21,6 +21,7 @@ tags in `src/st/ingest/run.py` (`TAGS`) for tradition and era, e.g. `reformed`, 
 | `ministry/` | **Baxter, *The Reformed Pastor***, **Spurgeon, *Commenting and Commentaries*** | starter |
 | `geo/` | OpenBible.info's Bible Geocoding Data (CC BY 4.0): every place the Bible names, with its verses and proposed modern sites, for maps (`st places`, maps in answers) | support files, not a work |
 | `people/` | Theographic Bible Metadata (CC BY-SA 4.0): every person the Bible names, with their parents, spouses, children, siblings and verses, for family trees (`st person`, family trees in answers); corrections in `data/genealogy.yaml` | support files, not a work |
+| `audio/` | Recorded readings for the Bible reader's Listen button: `bsb_souer/`, Bob Souer's reading of the BSB from OpenBible.com, one MP3 per chapter (so far John) | support files, not a work |
 | `sermons/` | Spurgeon, *The New Park Street and Metropolitan Tabernacle Pulpit*, all 63 volumes (1855–1917, 3,557 sermons) | see `sermons/README.md` |
 
 ## The books added in bold

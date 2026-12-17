@@ -27,6 +27,8 @@ async function fetchChapter(ref: string, version: Bible): Promise<Chapter> {
   return r.json();
 }
 
+/** The chapters with a recorded reading ("John 3"), who reads them and from which Bible. */
+type Recordings = { reader: string; version: string; chapters: Set<string> };
 /** A verse (verseKey) and how far its top is below the top of the page, to keep it in place. */
 type Anchor = { key: string; offset: number };
 type Where = { book: string; ch: number; v: number };
@@ -58,6 +60,8 @@ export function BibleReader({
   const asked = useRef(0);
   const [picked, setPicked] = useState<Record<string, Picked>>({});
   const [notes, setNotes] = useState<Set<string>>(new Set()); // chapters showing their commentary list
+  const [recorded, setRecorded] = useState<Recordings | null>(null); // the chapters that can be heard
+  const [playing, setPlaying] = useState<string | null>(null); // the chapter whose player is open
   const [names, setNames] = useState<Set<string>>(new Set()); // chapters showing their people and places
   const flip = (set: (f: (s: Set<string>) => Set<string>) => void, ck: string) =>
     set((s) => {
@@ -78,7 +82,9 @@ export function BibleReader({
   const jumpTo = useRef<{ key: string | null; center: boolean } | null>(null);
   const lastSeen = useRef<Anchor | null>(null); // the top of the page, for reopening
 
-  /** The verse at the top of the page. */
+  /** The verse at the top of the page: or, when headings fill the top (a book's title, its
+   *  introduction and the first chapter's heading), the first verse below them. Without one, a
+   *  chapter loaded above (Luke 24 above John 1) would push the page there. */
   const topVisible = (): Anchor | null => {
     const el = scroller.current;
     if (!el || !el.offsetParent) return null;
@@ -86,6 +92,10 @@ export function BibleReader({
     for (let y = r.top + 4; y < r.top + 240; y += 10) {
       const hit = document.elementFromPoint(r.left + r.width / 2, y)?.closest<HTMLElement>("[data-v]");
       if (hit && el.contains(hit)) return { key: hit.dataset.v!, offset: hit.getBoundingClientRect().top - r.top };
+    }
+    for (const v of el.querySelectorAll<HTMLElement>("[data-v]")) {
+      const top = v.getBoundingClientRect().top - r.top;
+      if (top >= 0) return top < r.height ? { key: v.dataset.v!, offset: top } : null;
     }
     return null;
   };
@@ -225,6 +235,15 @@ export function BibleReader({
   useEffect(() => {
     if (where) savePlace(me.username, { ref: `${where.book} ${where.ch}:${where.v}`, version });
   }, [where, version]);
+
+  useEffect(() => {
+    fetch("/api/bible/audio")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { reader: string; version: string; chapters: string[] } | null) =>
+        d && setRecorded({ reader: d.reader, version: d.version, chapters: new Set(d.chapters) }),
+      )
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -412,7 +431,25 @@ export function BibleReader({
                 <button className="link-btn small reader-names" aria-expanded={named} onClick={() => flip(setNames, ck)}>
                   {named ? "Hide people and places" : "People and places"}
                 </button>
+                {recorded?.chapters.has(ck) && (
+                  <button
+                    className="link-btn small reader-listen"
+                    aria-expanded={playing === ck}
+                    onClick={() => setPlaying(playing === ck ? null : ck)}
+                  >
+                    {playing === ck ? "Stop listening" : "Listen"}
+                  </button>
+                )}
               </h2>
+              {playing === ck && recorded && (
+                <div className="reader-audio">
+                  <audio controls autoPlay src={`/api/bible/audio/${encodeURIComponent(ck)}`} />
+                  <span className="muted small">
+                    Read by {recorded.reader}, from the {recorded.version}
+                    {label(version) !== recorded.version && `, so some words differ from the ${label(version)} shown here`}.
+                  </span>
+                </div>
+              )}
               {open && <OnThisPassage passage={ck} onOpen={onOpen} />}
               {named && <ChapterNames passage={ck} onOpen={onOpen} />}
               <div className="verses">

@@ -4317,3 +4317,91 @@ support_files:
   url: https://creativecommons.org/licenses/by/4.0/legalcode.txt
   sha256: 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411
   note: CC BY 4.0, the licence OpenBible.info's cross-references page gives for its data
+# Recorded readings for the Bible reader (theo.scripture.audio): Bob Souer's reading of the BSB,
+# one MP3 per chapter, from OpenBible.com, whose BSB audio is listed as dedicated to the public
+# domain (YouVersion's BSB audio page). Only John so far; the rest of the files are at the same URL.
+# How to add a book (finding its files, these entries, st fetch): theo.scripture.audio's docstring.
+- path: audio/bsb_souer/BSB_43_Jhn_001.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_001.mp3
+  sha256: 034e7540b1f897d9c3fdab8d3ecf78aaa12e03a2d7307fda2a789490e085aa9c
+  note: The BSB read by Bob Souer, John 1 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_002.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_002.mp3
+  sha256: 6abdec5b16a5fc2af3873ad640fb77d60c969558ee7b800383193513a6612f9c
+  note: The BSB read by Bob Souer, John 2 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_003.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_003.mp3
+  sha256: ebdab31dd2a85a05e2971356ef491dc3af492ee872478bee81070514844cae28
+  note: The BSB read by Bob Souer, John 3 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_004.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_004.mp3
+  sha256: 3e257982f9abe5766c2819147fd58af8c92bf1c47d5354214d8217962ee4a4ed
+  note: The BSB read by Bob Souer, John 4 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_005.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_005.mp3
+  sha256: eac85988d330acdd7bf304f539ef80f143b81dfe7560dc334b81da54f11c72d6
+  note: The BSB read by Bob Souer, John 5 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_006.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_006.mp3
+  sha256: e453259810c51f61bf35aeb70d84c71e9d9be95aa6df3c12d15f9dbfae692569
+  note: The BSB read by Bob Souer, John 6 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_007.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_007.mp3
+  sha256: c11eab1c5205ac1749518addb2fb833b765e2a84b0fe47a93eff80eb9b5d59e5
+  note: The BSB read by Bob Souer, John 7 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_008.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_008.mp3
+  sha256: dfbc6a7b769592c97e59d769eb73c5dc7b3fe8387e36a85cc589c6544fd5f7b6
+  note: The BSB read by Bob Souer, John 8 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_009.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_009.mp3
+  sha256: 7bdf5f975fc9ec8c7d28597dcd4316d3ce39ed43fe7bac3980a60e3d2103553d
+  note: The BSB read by Bob Souer, John 9 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_010.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_010.mp3
+  sha256: 3f4c2a3e7e6fc4ed196c76f68dc5c592532482d00bd0d378f621517629570938
+  note: The BSB read by Bob Souer, John 10 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_011.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_011.mp3
+  sha256: 3353745967f240f155befb5af51dc11d53a092f09baa5d5e3bfd19254fbf0ff6
+  note: The BSB read by Bob Souer, John 11 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_012.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_012.mp3
+  sha256: cb48c2315bfd2498424126629fcceac8d905e2bd0075f330a98ee08694065959
+  note: The BSB read by Bob Souer, John 12 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_013.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_013.mp3
+  sha256: 38eb0077529730925b1601d09b69d43d65428012e7574474eb3df04e81983cc8
+  note: The BSB read by Bob Souer, John 13 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_014.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_014.mp3
+  sha256: 60402fcee05ee0e4317707d8453d7a2679dc2b3f6359e85d270243ef0130f22d
+  note: The BSB read by Bob Souer, John 14 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_015.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_015.mp3
+  sha256: e1b42ee8407c1cda78e7b8c1697ba4f9a6e87356a4e2c1f04a85d82ed5035b3a
+  note: The BSB read by Bob Souer, John 15 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_016.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_016.mp3
+  sha256: d97de059fe7627e71fc2802ba553005746474ae504566b1d67a0617db20d0145
+  note: The BSB read by Bob Souer, John 16 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_017.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_017.mp3
+  sha256: ce86006e984eb4b2bde85bfc74a5089e94340733e51ce39f4273aefdcff5007c
+  note: The BSB read by Bob Souer, John 17 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_018.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_018.mp3
+  sha256: b1b2ac4811d9a27dec186fe6792f7a1084174c76f5d1093ed3172f8cc4c2db9e
+  note: The BSB read by Bob Souer, John 18 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_019.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_019.mp3
+  sha256: 75cf7e56853962ac294afe3fba0f81a2fee5c7e5e9ef5269b9e953d33b2291a9
+  note: The BSB read by Bob Souer, John 19 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_020.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_020.mp3
+  sha256: b127ca42b061b42534b0737bf76a8db3f331ccf0c1a19074746836655cfaf127
+  note: The BSB read by Bob Souer, John 20 (OpenBible.com)
+- path: audio/bsb_souer/BSB_43_Jhn_021.mp3
+  url: https://openbible.com/audio/souer/BSB_43_Jhn_021.mp3
+  sha256: 440416aeb5d3ffa5a41d794fd7cd22e90cad9b53466bd5b0cc04d5c1185a9c11
+  note: The BSB read by Bob Souer, John 21 (OpenBible.com)

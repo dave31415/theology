@@ -6,6 +6,7 @@ from __future__ import annotations
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
 
 from st import catalog, licence
 from st.index.database import IndexDb
@@ -17,10 +18,11 @@ from st.index import query as Q
 from st.index.scripture import chapter, outline, proof_texts
 from st.render import node_markdown
 from theo import search as library_search
-from theo.scripture import lookup
+from theo.scripture import audio, lookup
 from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
-from theo.routes.auth import app_db, app_index_db, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.settings import Settings
 from theo.state import AppState
 from theo.store import AppDb
 
@@ -89,6 +91,21 @@ def bible(ref: str, version: str = "kjv", index_db: IndexDb = Depends(app_index_
         raise HTTPException(404, str(e))
     except NotReady as e:
         raise HTTPException(503, str(e))
+
+
+@router.get("/api/bible/audio")
+def bible_audio(settings: Settings = Depends(app_settings)):
+    """The chapters the reader can listen to, and who reads them (theo.scripture.audio)."""
+    return {"reader": audio.READER, "version": "BSB", "chapters": list(audio.recordings(settings.texts))}
+
+
+@router.get("/api/bible/audio/{chapter_name}")
+def bible_audio_file(chapter_name: str, settings: Settings = Depends(app_settings)):
+    """A chapter's recording ('John 3'), an MP3 the browser can seek in."""
+    f = audio.recordings(settings.texts).get(chapter_name)
+    if not f:
+        raise HTTPException(404, f"No recording of {chapter_name}.")
+    return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/api/commentary")

@@ -49,6 +49,7 @@ class Settings:
     # the library's index, which it only reads. Both in st's data folder unless set apart.
     data: Path = st_settings.ROOT / "data"
     index_db: Path = st_settings.ROOT / "data" / "theology.db"
+    texts: Path = st_settings.ROOT / "texts"   # the library's source texts: the Bible reader's recordings
 
     @property
     def llm_base(self) -> str:
@@ -74,6 +75,7 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         claude_home=Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
         data=library.data,
         index_db=library.index_db,
+        texts=library.texts,
     )
 
 

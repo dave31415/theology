@@ -232,6 +232,23 @@ def test_bible_chapter():
     assert "1 cor" in c.get("/api/bible/books").json()["aliases"]
 
 
+def test_bible_audio(tmp_path, monkeypatch):
+    """A chapter can be heard when the catalog lists its recording and the file is here."""
+    configure(monkeypatch, texts=tmp_path)
+    c = TestClient(app)
+    assert c.get("/api/bible/audio").json()["chapters"] == []
+    folder = tmp_path / "audio" / "bsb_souer"
+    folder.mkdir(parents=True)
+    (folder / "BSB_43_Jhn_003.mp3").write_bytes(b"ID3" + bytes(range(100)))
+    (folder / "BSB_43_Jhn_099.mp3").write_bytes(b"ID3")          # not in the catalog: not offered
+    d = c.get("/api/bible/audio").json()
+    assert d == {"reader": "Bob Souer", "version": "BSB", "chapters": ["John 3"]}
+    r = c.get("/api/bible/audio/John 3", headers={"Range": "bytes=0-2"})
+    assert (r.status_code, r.content, r.headers["content-type"]) == (206, b"ID3", "audio/mpeg")
+    assert c.get("/api/bible/audio/John 4").status_code == 404
+    assert c.get("/api/bible/audio/John 99").status_code == 404
+
+
 def test_bible_resolve():
     from st.bible import guess_book, resolve
     assert resolve("john 3 16") == ("John 3:16", False)

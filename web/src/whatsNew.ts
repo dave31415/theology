@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-17",
+    items: [
+      "Listen to the Gospel of John: in the Bible reader, each chapter of John has a Listen button beside its title that plays it read aloud by Bob Souer, from the Berean Standard Bible.",
+    ],
+  },
+  {
     date: "2026-12-15",
     items: [
       "In the Bible reader, choose a verse to see its cross-references: the passages most often linked to it, with their words, ranked by how many readers found the link helpful. Some are marked where the Westminster divines cited the two verses together. In Read the Bible, tap verses and choose Cross-references.",
