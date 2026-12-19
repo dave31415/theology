@@ -2,15 +2,14 @@
 
 A personal study tool that answers questions in systematic theology **from a library of source
 texts**, citing the page or section. You can ask questions in a Claude Code session (study mode)
-or through **Theo**, a web front end for a few invited readers. Its perspective is Reformed,
-specifically that of the Presbyterian Church in America: the Westminster Standards, in the PCA's
-text, are the confessional reference point. Other traditions are presented fairly for comparison.
+or through **Theo**, a web front end for a few invited readers. Its perspective is Reformed:
+the Westminster Standards are the confessional reference point. Other traditions are presented fairly for comparison.
 
 The library includes:
 - **Scripture:** 12 public-domain Bibles: the KJV, ASV, Revised Version, Geneva, Berean Standard,
   World English and Dutch Statenvertaling; the Greek TR and SBLGNT; the Hebrew WLC; and the
   Septuagint in Greek and in Brenton's English.
-- **Standards:** the Westminster Standards (the PCA text, plus the 1647 text), the creeds, the
+- **Standards:** the Westminster Standards (the American text and the 1647 text), the creeds, the
   Three Forms of Unity, the Scots, Second Helvetic, Thirty-Nine Articles, Savoy and 1689
   confessions, the Catechism for Young Children, and the 1645 Westminster Form of Government and
   Directory for Worship.

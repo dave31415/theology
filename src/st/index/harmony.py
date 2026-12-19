@@ -33,13 +33,13 @@ from st.paths import ROOT
 HARMONY = ROOT / "data" / "harmony.yaml"
 
 # The works compared, as the reader sees them named; the base of every row is the first.
-WORKS = {"wcf": "Westminster (PCA)", "wcf1647": "Original (1647)", "savoy": "Savoy (1658)", "lbcf": "1689 Baptist",
-         "wlc": "Westminster (PCA)", "wlc1647": "Original (1647)", "wsc": "Westminster (PCA)",
+WORKS = {"wcf": "Westminster (American)", "wcf1647": "Original (1647)", "savoy": "Savoy (1658)", "lbcf": "1689 Baptist",
+         "wlc": "Westminster (American)", "wlc1647": "Original (1647)", "wsc": "Westminster (American)",
          "wsc1647": "Original (1647)"}
-MISSING = {"wcf": "Not in the PCA text", "wlc": "Not in the PCA text", "wsc": "Not in the PCA text",
+MISSING = {"wcf": "Not in the American text", "wlc": "Not in the American text", "wsc": "Not in the American text",
            "wcf1647": "Not in the 1647 text", "wlc1647": "Not in the 1647 text",
            "wsc1647": "Not in the 1647 text", "savoy": "Not in Savoy", "lbcf": "Not in the 1689"}
-ADDED = {"savoy": "Added in Savoy", "lbcf": "Added in the 1689", "wcf1647": "Removed from the PCA text"}
+ADDED = {"savoy": "Added in Savoy", "lbcf": "Added in the 1689", "wcf1647": "Removed from the American text"}
 WORDING = 0.9               # similarity at or above which a difference can be "wording only"
 FEW_WORDS = 2               # or so few words differ (a short answer of the catechism)
 CLAUSE_WORDS = 5            # a run of this many words added or dropped is a clause: "changed"

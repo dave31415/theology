@@ -12,10 +12,12 @@ See `DESIGN.md` for the full design and `texts/README.md` for what is in each ca
 
 ## Theological context
 
-The project is focused primarily on **Reformed theology**, from the perspective of the
-**Presbyterian Church in America (PCA)**. The PCA's doctrinal standards are the **Westminster Confession of Faith
-and the Larger and Shorter Catechisms**, in the PCA's text (the American revisions plus the
-PCA's amendments). Those are the confessional reference point.
+The project is focused primarily on **Reformed theology**. The **Westminster Confession of Faith and
+the Larger and Shorter Catechisms** are the confessional reference point. Don't favour or name a
+denomination in what readers see (the owner's decision, 2026-12-19): the edition the owner's account
+reads (`wcf`, `wlc`, `wsc`: the American revisions with later amendments) is "the American text".
+Its publisher, the PCA, is named only in copyright and source records and where code or notes must
+identify the files.
 
 Other traditions in the library are there to be compared fairly, not dismissed:
 - the Three Forms of Unity (Belgic, Heidelberg, Dort);
@@ -29,11 +31,11 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `bibles/`: KJV, ASV, BSB, Statenvertaling, Greek TR and Hebrew WLC (JSON), loaded straight into
     the index.
   - `standards/` (the confessions include the Lutheran *Apology* and *Smalcald Articles*):
-    - `confessions/`: the WCF (PCA text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
+    - `confessions/`: the WCF (American text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
       Thirty-Nine Articles, Savoy and the 1689;
-    - `catechisms/`: the WSC and WLC (PCA text), Heidelberg, and the Catechism for Young Children;
+    - `catechisms/`: the WSC and WLC (American text), Heidelberg, and the Catechism for Young Children;
     - `church_order/`: the 1645 Westminster Form of Government and Directory for Worship. These are
-      historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
+      historical, not any church's rules today. No denomination's book of church order is included.
   - `theology/`:
     - `systematic/`: Hodge, Strong, Berkhof, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, *Ten Commandments* and *Lord's Prayer*, Aquinas's *Summa Theologica*;

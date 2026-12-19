@@ -3528,16 +3528,16 @@ works:
     abbr: WCF
   display: Westminster Assembly, The Westminster Confession of Faith (1646)
   year: 1646
-  tradition: Reformed (Presbyterian) — PCA text
+  tradition: Reformed (Presbyterian) — American text
   category: standards/confessions
   tags:
   - reformed
   - presbyterian
   - westminster
-  - pca
+  - american
   pages: printed
-  page_note: Cited by chapter and section. Text and proof texts as adopted by the PCA (American revisions; 24.4
-    and 25.6 as amended).
+  page_note: Cited by chapter and section. The American text, with proof texts (the revisions of 1788;
+    24.4 and 25.6 as later amended).
   provenance: 'The PCA''s text: the American revisions plus the PCA''s amendments; proof texts from the OPC proof-text
     edition.'
   licence:
@@ -3573,7 +3573,7 @@ works:
   - westminster
   pages: none
   page_note: Cited by chapter and section. The text as the Assembly sent it to Parliament in 1647, before the American
-    revisions of 1788 and the PCA's amendments.
+    revisions of 1788 and later amendments.
   alternative_to: wcf
   provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
   licence:
@@ -3602,7 +3602,7 @@ works:
   - westminster
   pages: none
   page_note: Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American
-    revisions of 1788 and the PCA's amendments.
+    revisions of 1788 and later amendments.
   alternative_to: wsc
   provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
   licence:
@@ -3631,7 +3631,7 @@ works:
   - westminster
   pages: none
   page_note: Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American
-    revisions of 1788 and the PCA's amendments.
+    revisions of 1788 and later amendments.
   alternative_to: wlc
   provenance: Creeds.json (NonlinearFruit/Creeds.json), from the 1647 printing on archive.org; proof texts as given there.
   licence:
@@ -3652,15 +3652,15 @@ works:
     abbr: WSC
   display: Westminster Assembly, The Westminster Shorter Catechism (1647)
   year: 1647
-  tradition: Reformed (Presbyterian) — PCA text
+  tradition: Reformed (Presbyterian) — American text
   category: standards/catechisms
   tags:
   - reformed
   - presbyterian
   - westminster
-  - pca
+  - american
   pages: printed
-  page_note: Cited by question. Text and proof texts as adopted by the PCA.
+  page_note: Cited by question. The American text, with proof texts.
   licence:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
@@ -3681,15 +3681,15 @@ works:
     abbr: WLC
   display: Westminster Assembly, The Westminster Larger Catechism (1647)
   year: 1647
-  tradition: Reformed (Presbyterian) — PCA text
+  tradition: Reformed (Presbyterian) — American text
   category: standards/catechisms
   tags:
   - reformed
   - presbyterian
   - westminster
-  - pca
+  - american
   pages: printed
-  page_note: Cited by question. Text and proof texts as adopted by the PCA.
+  page_note: Cited by question. The American text, with proof texts.
   licence:
     status: copyrighted
     terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
@@ -3964,8 +3964,7 @@ works:
   - westminster
   - historical
   pages: printed
-  page_note: 'Historical Westminster Assembly document (1645), not a PCA standard: the PCA''s own rules are in its
-    Book of Church Order. Cited by section title.'
+  page_note: 'Historical Westminster Assembly document (1645), not any church''s rules today. Cited by section title.'
   licence:
     status: permissive
     terms: Apache-2.0
@@ -3990,8 +3989,7 @@ works:
   - westminster
   - historical
   pages: printed
-  page_note: 'Historical Westminster Assembly document (1645), not a PCA standard: the PCA''s own rules are in its
-    Book of Church Order. Cited by section title.'
+  page_note: 'Historical Westminster Assembly document (1645), not any church''s rules today. Cited by section title.'
   licence:
     status: permissive
     terms: Apache-2.0

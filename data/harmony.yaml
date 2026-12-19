@@ -1,4 +1,4 @@
-# Which section of each confession corresponds to which section of the PCA's Westminster
+# Which section of each confession corresponds to which section of the American Westminster
 # Standards (st.index.harmony). Proposed by text similarity (st.index.harmony.propose), then every pair
 # checked by hand, reading the sections side by side (2026-12-15). st index checks every ID.
 # A section with no counterpart in a work leaves that work out of its row.
@@ -107,7 +107,7 @@ pairs:
   wcf.20.1: {wcf1647: wcf1647.20.1, savoy: savoy.21.1, lbcf: lbcf.21.1}
   wcf.20.2: {wcf1647: wcf1647.20.2, savoy: savoy.21.2, lbcf: lbcf.21.2}
   wcf.20.3: {wcf1647: wcf1647.20.3, savoy: savoy.21.3, lbcf: lbcf.21.3}
-  wcf.20.4: {wcf1647: wcf1647.20.4, note: "The PCA text drops the 1647's closing words, that such persons may be proceeded against \"by the power of the Civil Magistrate\". Savoy and the 1689 have no such section."}
+  wcf.20.4: {wcf1647: wcf1647.20.4, note: "The American text drops the 1647's closing words, that such persons may be proceeded against \"by the power of the Civil Magistrate\". Savoy and the 1689 have no such section."}
   wcf.21.1: {wcf1647: wcf1647.21.1, savoy: savoy.22.1, lbcf: lbcf.22.1}
   wcf.21.2: {wcf1647: wcf1647.21.2, savoy: savoy.22.2, lbcf: lbcf.22.2}
   wcf.21.3: {wcf1647: wcf1647.21.3, savoy: savoy.22.3, lbcf: lbcf.22.3}
@@ -118,19 +118,19 @@ pairs:
   wcf.21.8: {wcf1647: wcf1647.21.8, savoy: savoy.22.8, lbcf: lbcf.22.8}
   wcf.22.1: {wcf1647: wcf1647.22.1, savoy: savoy.23.1, lbcf: lbcf.23.1}
   wcf.22.2: {wcf1647: wcf1647.22.2, savoy: savoy.23.2, lbcf: lbcf.23.2}
-  wcf.22.3: {wcf1647: wcf1647.22.3, savoy: savoy.23.3, lbcf: lbcf.23.3, note: "The PCA text drops the 1647's last sentence: \"Yet it is a sin to refuse an oath touching anything that is good and just, being imposed by lawful authority.\""}
+  wcf.22.3: {wcf1647: wcf1647.22.3, savoy: savoy.23.3, lbcf: lbcf.23.3, note: "The American text drops the 1647's last sentence: \"Yet it is a sin to refuse an oath touching anything that is good and just, being imposed by lawful authority.\""}
   wcf.22.4: {wcf1647: wcf1647.22.4, savoy: savoy.23.4, lbcf: lbcf.23.4}
   wcf.22.5: {wcf1647: wcf1647.22.5, savoy: savoy.23.5}
   wcf.22.6: {wcf1647: wcf1647.22.6}
   wcf.22.7: {wcf1647: wcf1647.22.7, savoy: savoy.23.6, lbcf: lbcf.23.5}
   wcf.23.1: {wcf1647: wcf1647.23.1, savoy: savoy.24.1, lbcf: lbcf.24.1}
   wcf.23.2: {wcf1647: wcf1647.23.2, savoy: savoy.24.2, lbcf: lbcf.24.2}
-  wcf.23.3: {wcf1647: wcf1647.23.3, savoy: savoy.24.3, note: "Rewritten in the American revisions. The 1647 gives the magistrate the duty to suppress blasphemies and heresies and the power to call synods; the PCA text forbids him to interfere in matters of faith and has him protect the church without preferring any denomination. Savoy denies the magistrate warrant to abridge the liberty of those who differ while holding the foundation."}
+  wcf.23.3: {wcf1647: wcf1647.23.3, savoy: savoy.24.3, note: "Rewritten in the American revisions. The 1647 gives the magistrate the duty to suppress blasphemies and heresies and the power to call synods; the American text forbids him to interfere in matters of faith and has him protect the church without preferring any denomination. Savoy denies the magistrate warrant to abridge the liberty of those who differ while holding the foundation."}
   wcf.23.4: {wcf1647: wcf1647.23.4, savoy: savoy.24.4, lbcf: lbcf.24.3}
   wcf.24.1: {wcf1647: wcf1647.24.1, savoy: savoy.25.1, lbcf: lbcf.25.1}
   wcf.24.2: {wcf1647: wcf1647.24.2, savoy: savoy.25.2, lbcf: lbcf.25.2}
   wcf.24.3: {wcf1647: wcf1647.24.3, savoy: savoy.25.3, lbcf: lbcf.25.3}
-  wcf.24.4: {wcf1647: wcf1647.24.4, savoy: savoy.25.4, lbcf: lbcf.25.4, note: "The PCA text drops the 1647's last sentence, that a man may not marry any of his wife's kindred nearer in blood than he may of his own, nor a woman of her husband's."}
+  wcf.24.4: {wcf1647: wcf1647.24.4, savoy: savoy.25.4, lbcf: lbcf.25.4, note: "The American text drops the 1647's last sentence, that a man may not marry any of his wife's kindred nearer in blood than he may of his own, nor a woman of her husband's."}
   wcf.24.5: {wcf1647: wcf1647.24.5}
   wcf.24.6: {wcf1647: wcf1647.24.6}
   wcf.25.1: {wcf1647: wcf1647.25.1, savoy: savoy.26.1, lbcf: lbcf.26.1}
@@ -138,7 +138,7 @@ pairs:
   wcf.25.3: {wcf1647: wcf1647.25.3}
   wcf.25.4: {wcf1647: wcf1647.25.4}
   wcf.25.5: {wcf1647: wcf1647.25.5, savoy: savoy.26.3, lbcf: lbcf.26.3}
-  wcf.25.6: {wcf1647: wcf1647.25.6, savoy: savoy.26.4, lbcf: lbcf.26.4, note: "The PCA text drops the 1647's naming of the pope as \"that Antichrist, that man of sin and son of perdition\"; Savoy and the 1689 keep it."}
+  wcf.25.6: {wcf1647: wcf1647.25.6, savoy: savoy.26.4, lbcf: lbcf.26.4, note: "The American text drops the 1647's naming of the pope as \"that Antichrist, that man of sin and son of perdition\"; Savoy and the 1689 keep it."}
   wcf.26.1: {wcf1647: wcf1647.26.1, savoy: savoy.27.1, lbcf: lbcf.27.1}
   wcf.26.2: {wcf1647: wcf1647.26.2, savoy: savoy.27.2, lbcf: lbcf.27.2}
   wcf.26.3: {wcf1647: wcf1647.26.3}
@@ -166,7 +166,7 @@ pairs:
   wcf.30.2: {wcf1647: wcf1647.30.2}
   wcf.30.3: {wcf1647: wcf1647.30.3}
   wcf.30.4: {wcf1647: wcf1647.30.4}
-  wcf.31.1: {wcf1647: wcf1647.31.1, note: "The PCA text adds that the overseers and rulers of the particular churches appoint synods; the 1647's next section (31.2), on magistrates calling them, is removed."}
+  wcf.31.1: {wcf1647: wcf1647.31.1, note: "The American text adds that the overseers and rulers of the particular churches appoint synods; the 1647's next section (31.2), on magistrates calling them, is removed."}
   wcf.31.2: {wcf1647: wcf1647.31.3}
   wcf.31.3: {wcf1647: wcf1647.31.4}
   wcf.31.4: {wcf1647: wcf1647.31.5}
@@ -480,7 +480,7 @@ pairs:
   wlc.q194: {wlc1647: wlc1647.q194}
   wlc.q195: {wlc1647: wlc1647.q195}
   wlc.q196: {wlc1647: wlc1647.q196}
-added:          # sections with no counterpart in the PCA's text
+added:          # sections with no counterpart in the American text
   wcf1647: [wcf1647.31.2]    # removed by the American revisions (synods called by the magistrate)
   savoy: [savoy.15.1, savoy.15.2, savoy.20.1, savoy.20.2, savoy.20.3, savoy.20.4, savoy.26.5]
   lbcf: [lbcf.4.3, lbcf.7.3, lbcf.8.9, lbcf.8.10, lbcf.15.1, lbcf.15.2, lbcf.20.1, lbcf.20.2, lbcf.20.3, lbcf.20.4, lbcf.26.5, lbcf.26.6, lbcf.26.7, lbcf.26.8, lbcf.26.9, lbcf.26.10, lbcf.26.11, lbcf.26.12, lbcf.26.13, lbcf.26.14, lbcf.26.15]
