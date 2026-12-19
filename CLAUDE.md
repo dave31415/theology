@@ -79,8 +79,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   settings, the data folder and the index with `Depends(...)` (`src/theo/routes/auth.py`).
   SQL: tables are defined in `.sql` files (`src/st/index/sql/`, `src/theo/store/`), and queries are
   written only in the modules that own a table, each named before it is run (`sql = "…"`, then
-  `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's three databases
-  (`app.db`, `usage.db`, `llm_cache.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
+  `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's four databases
+  (`app.db`, `usage.db`, `llm_cache.db`, `journal.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
   function takes the one it uses (`app: AppDb`), and mypy refuses the wrong one.
   The library's index is one too, in `st`: `IndexDb(settings.index_db)` (`src/st/index/database.py`);
   what reads the index takes it (`index_db: IndexDb`) and opens it with `index_db.connect(hidden)`.
@@ -116,6 +116,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   events` and `st event` look them up. The agent writes a ```` ```timeline ```` block of event
   IDs (`study/CLAUDE.md`; `web/src/timelineSpec.ts`), drawn small in the answer and full in the
   side panel (`web/src/components/TimelineView.tsx`). Credit Theographic on every timeline.
+- Readers' journals (`src/theo/journal.py`, `data/journal.db`; `web/src/journal.ts`, `JournalEditor.tsx`,
+  `JournalView.tsx`): private notes on passages, marked in the Bible reader's margin. Only their writer
+  sees them: never show them to the owner, log them, put them in a prompt or copy `journal.db` to
+  another machine. Searching and marks are worked out in the browser.
 - `data/glossary.yaml` is the glossary: terms defined by quotations from the library, which `st index`
   checks against their nodes (`src/st/index/glossary.py`); `st term` reads it, and answers underline
   the terms (`web/src/glossary.ts`). Quote only works every reader may see.

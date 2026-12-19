@@ -774,14 +774,10 @@ theology/                         # dev mode runs here
   strangers, which would draw spam, need its own limits, and still need an address to reply to.
   Related: feedback isn't emailed to the owner and can't be answered from Theo, and **Email on
   accounts** (above) would let readers reset their own passwords.
-- **Bible journaling** (added 2026-12-13; an idea, not designed yet). A reader writes their own
-  dated entries beside the passage they are reading in the Bible reader, and finds them again by
-  passage, date or words. To decide: plain writing only, or prompts too (what it says, what it
-  teaches, a prayer), and drawing or highlighting verses; whether Theo may read an entry when asked
-  about it, and never otherwise; export and deletion. Entries are more personal than questions, and
-  the owner can read what is stored on the server today, so settle privacy first (Phases C and D,
-  FRONTEND.md). Near to "Personal annotations" (#45 in `brainstorm_possible_features.md`): one
-  store of notes on passages could serve both.
+- **Bible journaling** *Done 2026-12-19* (NewFeatures/11): a reader's private entries on verses,
+  chapters or nothing in particular, marked in the Bible reader's margin, with a searchable My
+  journal page. Kept unencrypted in `journal.db` (the owner's decision), never read by Theo. Later,
+  perhaps: highlighting verses; asking Theo about an entry the reader chooses to send.
 - **A development server that starts on demand** (added 2026-12-13). A Linux machine in the cloud for
   all the owner's projects, Theo among them, used as the laptop is but reachable from a phone or
   anywhere, and as large as the work needs. It isn't part of Theo: give it a small private

@@ -12,6 +12,7 @@ import { TermView } from "./GlossaryView";
 import { IntroView } from "./BookIntro";
 import type { ChatPrefs } from "../settings";
 import { CrossRefsView } from "./CrossRefs";
+import { JournalPanel } from "./JournalEditor";
 
 const MapView = lazy(() => import("./MapView")); // Leaflet loads only with a map
 const FamilyView = lazy(() => import("./FamilyView"));
@@ -20,10 +21,10 @@ const HarmonyView = lazy(() => import("./HarmonyView"));
 
 /** What the side panel shows, each in its own section: a passage (books, confessions), a Bible
  *  chapter, a commentary on the Bible passage, a map, a family tree, a timeline, a person's or a
- *  place's page, and a glossary term. An empty section isn't shown. Opening something fills its
+ *  place's page, a glossary term, and the reader's own journal. An empty section isn't shown. Opening something fills its
  *  own section and opens it; the others collapse to their headers, except that the Bible stays
  *  open beside a commentary on it, a map, a family tree, a timeline or a page. */
-type Slot = "passage" | "bible" | "commentary" | "map" | "family" | "timeline" | "person" | "place" | "glossary";
+type Slot = "passage" | "bible" | "commentary" | "map" | "family" | "timeline" | "person" | "place" | "glossary" | "journal";
 
 export type PanelState = Record<Slot, string | null> & { open: Record<Slot, boolean> };
 
@@ -37,12 +38,13 @@ export const EMPTY_PANEL: PanelState = {
   person: null,
   place: null,
   glossary: null,
-  open: { passage: false, bible: false, commentary: false, map: false, family: false, timeline: false, person: false, place: false, glossary: false },
+  journal: null,
+  open: { passage: false, bible: false, commentary: false, map: false, family: false, timeline: false, person: false, place: false, glossary: false, journal: false },
 };
 
 /** Whether the panel has anything to show. */
 export const panelHasContent = (p: PanelState) => SLOTS.some((s) => p[s]);
-const SLOTS: Slot[] = ["glossary", "person", "place", "timeline", "family", "map", "commentary", "bible", "passage"];
+const SLOTS: Slot[] = ["journal", "glossary", "person", "place", "timeline", "family", "map", "commentary", "bible", "passage"];
 
 /** The panel after a link to `target` was clicked: "bible:<ref>", "commentary:<node ID>",
  *  "summary:<chapter>" (the AI summary of its commentaries, in the commentary section),
@@ -50,6 +52,7 @@ const SLOTS: Slot[] = ["glossary", "person", "place", "timeline", "family", "map
  *  introduction, also there), "xrefs:<ref>" (the verses' cross-references, also there), "map:<block>" (a ```map block
  *  from an answer, or a passage: the places it names), "family:<block>" (a ```family block),
  *  "timeline:<block>" (a ```timeline block, or a passage: the events it covers),
+ *  "journal:<entry>" (the reader's own entry, to read or change; "journal:at:<key>", those on a verse),
  *  "person:<id>" and "place:<id>" (their pages), "term:<id>" (a glossary term), "harmony:<node>" (a
  *  comparison of the confessions, in the passage section), or a node ID (a passage). */
 export function openInPanel(p: PanelState, target: string): PanelState {
@@ -69,6 +72,7 @@ export function openInPanel(p: PanelState, target: string): PanelState {
   if (target.startsWith("timeline:")) return { ...p, timeline: target.slice(9), open: only("timeline") };
   if (target.startsWith("person:")) return { ...p, person: target.slice(7), open: only("person") };
   if (target.startsWith("place:")) return { ...p, place: target.slice(6), open: only("place") };
+  if (target.startsWith("journal:")) return { ...p, journal: target.slice(8), open: only("journal") };
   if (target.startsWith("term:")) return { ...p, glossary: target.slice(5), open: only("glossary") };
   return { ...p, passage: target, open: only("passage", false) };
 }
@@ -104,6 +108,7 @@ export function SidePanel({
     person: "",
     place: "",
     glossary: "",
+    journal: "",
   });
   const setTitle = (slot: Slot) => (t: string) => setTitles((x) => (x[slot] === t ? x : { ...x, [slot]: t }));
   const toggle = (slot: Slot) => onChange({ ...state, open: { ...state.open, [slot]: !state.open[slot] } });
@@ -146,6 +151,11 @@ export function SidePanel({
   return (
     <aside className="panel" aria-label="Sources">
       {resizer}
+      {section(
+        "journal",
+        "My journal",
+        <JournalPanel target={state.journal ?? ""} onOpen={onOpen} onTitle={setTitle("journal")} onClose={() => clear("journal")} />,
+      )}
       {section(
         "glossary",
         "Glossary",

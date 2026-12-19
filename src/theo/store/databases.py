@@ -1,9 +1,10 @@
-"""Theo's three databases, each a Database with its own class: AppDb(data_dir).
+"""Theo's four databases, each a Database with its own class: AppDb(data_dir).
 
     app.db         accounts, costs, feedback, public pages, the summaries, explanations and book
                    introductions kept
     usage.db       what each answer was sent and what it used
     llm_cache.db   the API response cache
+    journal.db     readers' private journals
 
 A function takes the one it uses (app: AppDb): its signature says which database it touches, and
 the type checker refuses the wrong one. Each class only says which file, which tables and which
@@ -64,3 +65,10 @@ class CacheDb(Database):
         # added since the table was first made: before responses were tagged with their chat
         columns_added = {"responses": {"chat": "TEXT", "conversation": "TEXT"}}
         super().__init__(full_path, schema, columns_added)
+
+
+class JournalDb(Database):
+    """journal.db in Theo's data folder: readers' private notes on the Bible (theo.journal)."""
+
+    def __init__(self, data_dir: Path):
+        super().__init__(data_dir / "journal.db", "journal.sql", rows=True)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Nightly backup of what exists only on the server: accounts and settings (app.db), the usage log
-# (usage.db), saved conversations, the agent's transcripts (claude/), feedback and the book queue.
+# (usage.db), readers' journals (journal.db), saved conversations, the agent's transcripts (claude/), feedback and the book queue.
 # Not the library (theology.db, vectors): it is built on the owner's machine and kept there.
 #
 # Runs on the server as root (deploy/backup.cron). Each night's copy is encrypted to the public key
@@ -25,7 +25,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/data"
 
 # SQLite's backup API gives a consistent copy even while Theo is writing.
-for db in app.db usage.db; do
+for db in app.db usage.db journal.db; do
   [ -f "$DATA/$db" ] && python3 -c '
 import sqlite3, sys
 src, dst = sqlite3.connect(sys.argv[1]), sqlite3.connect(sys.argv[2])

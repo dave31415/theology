@@ -15,7 +15,7 @@ from theo.chat.sessions import Sessions
 from theo.countries import Countries
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
-from theo.store import AppDb, CacheDb, UsageDb
+from theo.store import AppDb, CacheDb, JournalDb, UsageDb
 from theo.scripture.summaries import Jobs
 
 
@@ -47,6 +47,7 @@ class AppState:
     _app_dbs: dict[Path, AppDb] = field(default_factory=dict)
     _usage_dbs: dict[Path, UsageDb] = field(default_factory=dict)
     _cache_dbs: dict[Path, CacheDb] = field(default_factory=dict)
+    _journal_dbs: dict[Path, JournalDb] = field(default_factory=dict)
 
     def app_db(self, data_dir: Path) -> AppDb:
         return self._app_dbs.setdefault(data_dir, AppDb(data_dir))
@@ -56,6 +57,9 @@ class AppState:
 
     def cache_db(self, data_dir: Path) -> CacheDb:
         return self._cache_dbs.setdefault(data_dir, CacheDb(data_dir))
+
+    def journal_db(self, data_dir: Path) -> JournalDb:
+        return self._journal_dbs.setdefault(data_dir, JournalDb(data_dir))
 
 
 def create(settings: Settings) -> AppState:

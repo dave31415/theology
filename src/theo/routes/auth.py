@@ -18,7 +18,7 @@ from theo import state as theo_state
 from theo.accounts import AccountError, User
 from theo.settings import Settings
 from theo.state import AppState
-from theo.store import AppDb, CacheDb, UsageDb
+from theo.store import AppDb, CacheDb, JournalDb, UsageDb
 
 router = APIRouter()
 COOKIE = "theo_login"
@@ -58,6 +58,11 @@ def usage_db(request: Request) -> UsageDb:
 def cache_db(request: Request) -> CacheDb:
     """llm_cache.db: the API response cache (theo.store)."""
     return theo_state.of(request.app).cache_db(app_data_dir(request))
+
+
+def journal_db(request: Request) -> JournalDb:
+    """journal.db: readers' private journals (theo.store)."""
+    return theo_state.of(request.app).journal_db(app_data_dir(request))
 
 
 def app_index_db(request: Request) -> IndexDb:

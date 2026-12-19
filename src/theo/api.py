@@ -23,8 +23,11 @@
   GET  /api/names?q=                       people and places by name, for the side panel's search
   GET  /api/conversations                  saved conversations, newest first
   GET  /api/conversations/{name}           one saved conversation: Markdown, and its turns (theo.chat.saved)
+  GET  /api/journal                        the reader's own journal (theo.journal)
+  PUT|DELETE /api/journal/{id}             save or delete one entry; DELETE /api/journal deletes them all
+  PUT  /api/journal/template               the reader's own template for entries
 
-The routes are in theo.routes (chat, library, feedback). The built front end (web/dist) is
+The routes are in theo.routes (chat, library, feedback, journal, ...). The built front end (web/dist) is
 served at /.
 """
 
@@ -46,7 +49,7 @@ from theo import lookups
 from theo import state as theo_state
 from theo import log as theo_log
 from theo import settings as theo_settings
-from theo.routes import admin, auth, chat, export, feedback, library, public, summaries
+from theo.routes import admin, auth, chat, export, feedback, journal, library, public, summaries
 from theo.settings import Settings
 
 log = logging.getLogger("theo.api")
@@ -133,7 +136,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Theo", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.theo = theo_state.create(settings)
-    for routes in (llmproxy, auth, admin, summaries, public, export, chat, library, feedback):
+    for routes in (llmproxy, auth, admin, summaries, public, export, chat, library, feedback, journal):
         app.include_router(routes.router)
     _serve_web(app)
     return app

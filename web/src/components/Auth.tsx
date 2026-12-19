@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { acceptInvitation, checkInvitation, getMe, getSignup, login, logout, signUp, SIGNED_OUT, type Me } from "../api";
 import { content } from "../content";
+import { journal } from "../journal";
 import { OwnerFooter } from "./OwnerFooter";
 import { AboutView } from "./AboutView";
 import { Landing } from "./Landing";
@@ -24,6 +25,8 @@ export function useMe(): Me {
 }
 
 export async function signOut() {
+  await journal.flush();
+  if (journal.unsaved() && !window.confirm("Some words in your journal couldn't be saved yet, and would be lost. Sign out anyway?")) return;
   await logout().catch(() => {});
   window.dispatchEvent(new Event(SIGNED_OUT));
 }

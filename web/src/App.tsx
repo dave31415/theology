@@ -31,6 +31,8 @@ import { GlossaryPage } from "./components/GlossaryView";
 import { TermsContext } from "./components/Markdown";
 import { loadGlossary } from "./glossary";
 import { BibleReader } from "./components/BibleReader";
+import { JournalView } from "./components/JournalView";
+import { useJournalFor } from "./journal";
 import { questionAbout } from "./reading";
 import { AdminView } from "./components/admin/AdminView";
 import { AdminReminder } from "./components/admin/Reminder";
@@ -53,6 +55,7 @@ type View =
   | { kind: "sources" }
   | { kind: "glossary" }
   | { kind: "bible" }
+  | { kind: "journal" }
   | { kind: "admin" }
   | { kind: "links" } // every public link (the owner's, from the admin page)
   | { kind: "about" };
@@ -60,6 +63,7 @@ type View =
 export default function App() {
   const me = useMe();
   const refreshMe = useRefreshMe();
+  useJournalFor(me.username);
   const [settings, setSettings] = useSettings(me);
   const [turns, setTurns] = useState<Turn[]>([]);
   const turnsRef = useRef(turns); // the latest turns, for async code
@@ -442,6 +446,7 @@ export default function App() {
           onOpenSources={() => openPage({ kind: "sources" })}
           onOpenGlossary={() => openPage({ kind: "glossary" })}
           onOpenBible={() => openPage({ kind: "bible" })}
+          onOpenJournal={() => openPage({ kind: "journal" })}
           onOpenAbout={() => openPage({ kind: "about" })}
           onOpenAdmin={() => {
             refreshMe();
@@ -464,6 +469,8 @@ export default function App() {
                   ? "Sources"
                   : view.kind === "glossary"
                     ? "Glossary"
+                  : view.kind === "journal"
+                    ? "My journal"
                   : view.kind === "bible"
                     ? "Bible"
                     : view.kind === "admin"
@@ -474,7 +481,7 @@ export default function App() {
                         ? "About"
                         : "Theo"}
             </span>
-            {(view.kind === "sources" || view.kind === "glossary" || view.kind === "bible" || view.kind === "admin" || view.kind === "about") && returnTo && (
+            {(view.kind === "sources" || view.kind === "glossary" || view.kind === "bible" || view.kind === "journal" || view.kind === "admin" || view.kind === "about") && returnTo && (
               <button className="btn" onClick={() => setView(returnTo)}>
                 {busy ? "Back to the answer" : returnTo.kind === "saved" ? "Back to the conversation" : "Back to chat"}
               </button>
@@ -522,6 +529,12 @@ export default function App() {
             <section className="chat">
               <div className="turns saved">
                 <PublicLinksView />
+              </div>
+            </section>
+          ) : view.kind === "journal" ? (
+            <section className="chat">
+              <div className="turns saved">
+                <JournalView onOpen={openItem} />
               </div>
             </section>
           ) : view.kind === "glossary" ? (

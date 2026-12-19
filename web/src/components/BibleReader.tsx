@@ -2,12 +2,13 @@
 // reader nears either end), a book › chapter › verse picker and a box for typing a reference, and
 // verses that can be selected to ask Theo about them. It stays mounted while the reader is
 // elsewhere, and remembers its place per browser (reading.ts), so closing it loses nothing.
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { BIBLES, BibleContext, type Bible } from "../settings";
 import { useMe } from "./Auth";
 import { ChapterNames, OnThisPassage, versesOf, type Chapter } from "./BibleView";
 import { explainTarget } from "./SummaryView";
 import { BookIntro } from "./BookIntro";
+import { chapterKey, journal, marksOf, passagesOf, useJournal, type Passage } from "../journal";
 import {
   BOOK_GROUPS,
   formatPicked,
@@ -309,6 +310,32 @@ export function BibleReader({
   const selRef = formatPicked(sel);
   const label = (b: Bible) => b.toUpperCase();
 
+  // The reader's own journal: marks beside what they have written on, and Write.
+  const { written, ready } = useJournal();
+  const marks = useMemo(() => marksOf(written), [written]);
+  const write = (passages: Passage[]) => onOpen(`journal:${journal.begin(passages)}`);
+  const noteMark = (key: string, where: string) => {
+    const ids = marks.at.get(key);
+    if (!ids) return null;
+    const name = ids.length === 1 ? `Your journal on ${where}` : `Your journal on ${where}: ${ids.length} entries`;
+    return (
+      <button
+        type="button"
+        className="journal-mark"
+        aria-label={name}
+        title={name}
+        onClick={(e) => {
+          e.stopPropagation(); // reading the note doesn't choose the verse
+          onOpen(ids.length === 1 ? `journal:${ids[0]}` : `journal:at:${key}`);
+        }}
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 17.2V21h3.8L18 9.8 14.2 6 3 17.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0L15.2 5.1 19 8.9 20.7 7z" />
+        </svg>
+      </button>
+    );
+  };
+
   const copy = () => {
     navigator.clipboard
       ?.writeText(`${sel.map((p) => p.text).join(" ")} (${selRef} ${label(version)})`)
@@ -424,6 +451,7 @@ export function BibleReader({
                 </>
               )}
               <h2 className="reader-ch-title">
+                {noteMark(chapterKey(c.book, c.chapter), ck)}
                 {c.book} {c.chapter}
                 <button className="link-btn small reader-notes" aria-expanded={open} onClick={() => flip(setNotes, ck)}>
                   {open ? "Hide commentary and sermons" : "Commentary and sermons"}
@@ -431,6 +459,15 @@ export function BibleReader({
                 <button className="link-btn small reader-names" aria-expanded={named} onClick={() => flip(setNames, ck)}>
                   {named ? "Hide people and places" : "People and places"}
                 </button>
+                {ready && (
+                  <button
+                    className="link-btn small reader-names"
+                    title={`Write in your journal about ${ck}`}
+                    onClick={() => write([{ book: c.book, chapter: c.chapter, first: null, last: null }])}
+                  >
+                    Write
+                  </button>
+                )}
                 {recorded?.chapters.has(ck) && (
                   <button
                     className="link-btn small reader-listen"
@@ -459,10 +496,11 @@ export function BibleReader({
                     <p
                       key={v.n}
                       data-v={key}
-                      className={`verse ${c.highlight.includes(v.n) ? "hl" : ""} ${picked[key] ? "picked" : ""} ${v.omitted ? "omitted" : ""}`}
+                      className={`verse ${c.highlight.includes(v.n) ? "hl" : ""} ${picked[key] ? "picked" : ""} ${v.omitted ? "omitted" : ""} ${marks.covered.has(key) ? "noted" : ""}`}
                       onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
                       onClick={(e) => toggle(e, c, v.n, v.text)}
                     >
+                      {noteMark(key, `${ck}:${v.n}`)}
                       <sup className="vnum">{v.n}</sup>{" "}
                       {v.omitted ? (
                         <>
@@ -499,6 +537,11 @@ export function BibleReader({
           <div className="reader-ask-head">
             <strong>{selRef}</strong>
             <span className="reader-ask-tools">
+              {ready && (
+                <button type="button" className="link-btn small" title="Write about these verses in your journal" onClick={() => write(passagesOf(sel))}>
+                  Write
+                </button>
+              )}
               <button type="button" className="link-btn small" onClick={() => onOpen(`xrefs:${selRef}`)}>
                 Cross-references
               </button>
