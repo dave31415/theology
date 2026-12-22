@@ -809,6 +809,22 @@ theology/                         # dev mode runs here
   - Try before building it: Claude Code's cloud sessions (claude.ai/code), which need no machine and
     suit small changes, since `./check` builds its own small library; they have neither the real
     library nor the server. And Remote Control on the Mac, kept awake with `caffeinate -s`.
+- **Theo off until someone opens it** (added 2026-12-21). Worth it only if the owner is nearly
+  Theo's only reader: then the server could sleep most of the day and start when the address is
+  opened. Lightsail can't do this cheaply: it charges for a stopped instance as for a running one,
+  so it means moving Theo to EC2, where a stopped server costs only its disk (about $3–4 a month for
+  40 GB) and its public IP (about $3.60). Running all month, a 4 GB t3.medium costs about $30, more
+  than Lightsail; the saving is perhaps $10–20 a month at a few hours' use a day.
+  - **A front door that is always on:** DNS points at a Cloudflare Worker (or a Lambda behind
+    CloudFront), not the server. It passes requests through when Theo answers; otherwise it starts
+    the instance through the AWS API and shows a "Starting Theo…" page that reloads once Theo is up.
+  - **Idle shutdown in Theo:** after 30 minutes, say, with no requests and no answer being written,
+    the server shuts itself down (like the dev server's idle check).
+  - **The cron jobs** (nightly backup, book queue, monthly countries) would miss their times: run
+    them at boot, or have the backup wake the server once a night.
+  - **First visitor's wait:** about 30 s for EC2 to boot, plus Docker and loading the library
+    (about 0.9 GB), not yet timed: perhaps 45–90 s. Caddy's certificate is kept on the disk.
+    Measure Theo's start first; it decides whether the wait is acceptable.
 - **A home for the data that isn't a laptop** (added 2026-12-13; the owner's decision: no laptop is
   the source of truth for data; the library's part built 2026-12-14, not yet used with a real
   bucket: `src/st/release/`, `deploy/push-data.sh`, `deploy/pull-data.sh`, deploy/README.md "The
