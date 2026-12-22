@@ -1,0 +1,30 @@
+# Set-ups and questions for eval/speed.py. A set-up changes a reader's chat: model, effort,
+# append (extra prompt), settings (Claude Code settings, as JSON), env.
+
+setups:
+  baseline: {}                       # as Theo runs today: Claude Code's default model and effort
+  opus56: {model: claude-opus-5-6}
+  opus55: {model: claude-opus-5-5}
+  opus55-fast: {model: claude-opus-5-5, settings: {fastMode: true}}
+  opus55-low: {model: claude-opus-5-5, effort: low}
+  opus55-medium: {model: claude-opus-5-5, effort: medium}
+  sonnet: {model: claude-sonnet-5-6}
+  sonnet-low: {model: claude-sonnet-5-6, effort: low}
+  haiku: {model: claude-haiku-5-5}
+  parallel:
+    model: claude-opus-5-6
+    append: |
+      # Speed
+
+      The reader is waiting. Every round of lookups costs several seconds, so make few rounds:
+      - Send every lookup you can foresee together, as separate Bash calls in ONE message (they
+        run at the same time): the first sweep, the Westminster Standards search and the likely
+        `st read`s at once; then every section you need to read at once; then `st sources`.
+      - Aim for three rounds of lookups or fewer for an ordinary question. Never run one lookup,
+        wait, then run the next, when you could have sent both.
+      - Don't write progress notes between rounds.
+
+questions:
+  - How is a person justified before God?
+  - Does God change his mind?
+  - What does Romans 8:28 mean?

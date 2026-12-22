@@ -365,6 +365,18 @@ def normalise(s: str) -> str:
     return " ".join(strip_markers(s).translate(_QUOTES).lower().split())
 
 
+def _candidates(db: sqlite3.Connection, words: list[str], phrases: list[str]) -> list[sqlite3.Row]:
+    """The body nodes of the whole library that could hold a paragraph with these words and phrases:
+    those whose text contains every one of their words somewhere, which SQLite checks far faster
+    than find() reads paragraphs (over a minute for the whole library). Only plain ASCII words of
+    three letters or more are checked this way: LIKE ignores case for those alone."""
+    parts = {t for w in words + [x for p in phrases for x in p.split()] for t in re.findall(r"[a-z0-9]+", w)
+             if len(t) >= 3 and w.isascii()}
+    where = "".join(" AND text LIKE ?" for _ in parts)
+    body_nodes = f"SELECT * FROM nodes WHERE kind='body'{where} ORDER BY work_id, seq"
+    return db.execute(body_nodes, [f"%{t}%" for t in sorted(parts, key=len, reverse=True)]).fetchall()
+
+
 def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: int = 120,
          whole_words: bool = False) -> tuple[int, list[tuple[str, str | None, str]]]:
     """Paragraphs inside `within` (a node or a whole work) that contain the query.
@@ -378,9 +390,7 @@ def find(db: sqlite3.Connection, q: str, within: str, limit: int = 5, window: in
     pats += [re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)") for p in phrases] if whole_words else []
     if not phrases and not pats:
         return 0, []
-    body_nodes = "SELECT * FROM nodes WHERE kind='body' ORDER BY work_id, seq"
-    rows = (db.execute(body_nodes).fetchall()
-            if within == "all" else subtree(db, within))
+    rows = _candidates(db, words, phrases) if within == "all" else subtree(db, within)
     if not rows:
         get(db, within)                     # raises "No such node"
         nodes_of_work = "SELECT * FROM nodes WHERE work_id=? ORDER BY seq"

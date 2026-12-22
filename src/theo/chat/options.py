@@ -106,6 +106,9 @@ def agent_options(llm_url: str, resume: str | None = None, append: str = "",
     env = {"ANTHROPIC_BASE_URL": llm_url,
            # Study mode has no use for the repo's git status, and it changes the prompt.
            "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+           # A machine signed in to claude.ai would give every chat its connectors' tools: hundreds
+           # of definitions (measured: 395,000 tokens against 32,000) the agent may not use anyway.
+           "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
            **st_settings.for_agent(hidden, json.dumps(settings) if settings else "", reader)}
     prompt: SystemPromptPreset = {"type": "preset", "preset": "claude_code"}
     if append:
@@ -117,6 +120,7 @@ def agent_options(llm_url: str, resume: str | None = None, append: str = "",
         # The reader's answer preferences (theo.reader.prefs) are appended to the study prompt.
         system_prompt=prompt,
         tools=["Bash", "Skill"] if reader else ["Bash", "Read", "Skill"],
+        strict_mcp_config=True,             # no MCP servers from the machine's own configuration
         can_use_tool=_deny,
         # Every tool call passes Theo's own check first; if the check itself fails, the call is refused.
         hooks={"PreToolUse": [HookMatcher(hooks=[check_tool_call], on_failure="block")]},
