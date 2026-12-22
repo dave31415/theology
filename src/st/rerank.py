@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -45,6 +46,25 @@ CRITERIA = {
 
 def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
     return hashlib.sha256(f"{instructions}\x00{question}\x00{passage}".encode()).hexdigest()
+
+
+# How long one command waits for Jev's judgments in all, and for any one of them. The usual few
+# hundred take 2-4 seconds; without a limit a slow day at the service held answers up for over a
+# minute (the SDK alone allows each request 10 seconds, three times).
+JUDGE_SECONDS = 10.0
+ONE_JUDGMENT_SECONDS = 4.0
+
+
+class OutOfTime(Exception):
+    """A judgment not asked for, or given up on, because the command's time for judging ran out."""
+
+    def __init__(self) -> None:
+        super().__init__(f"the {JUDGE_SECONDS:.0f} seconds allowed for judging ran out")
+
+
+def deadline(seconds: float = JUDGE_SECONDS) -> float:
+    """When a command starting to judge now must stop (time.monotonic())."""
+    return time.monotonic() + seconds
 
 
 class Judge:
@@ -79,16 +99,26 @@ class Judge:
         return self._local.c
 
     def ask(self, question: str, passage: str, instructions: str = INSTRUCTIONS, criteria: dict = CRITERIA,
-            subject_key: str = "question") -> float:
+            subject_key: str = "question", until: float | None = None) -> float:
         """Jev's probability that `passage` addresses `question` (or, with other instructions, a
-        topic). Cached by instructions + question + passage."""
+        topic). Cached by instructions + question + passage. until: when to give up (deadline());
+        an answer already kept is returned whatever the time, and past it OutOfTime is raised."""
         cache = self._cache()
         k = _key(question, passage, instructions)
         if k in cache:
             return cache[k]
-        from typesafe_sdk import Noul            # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
+        from typesafe_sdk import Noul, RetryPolicy   # here, not at the top: 0.14 s to import, only needed to ask Jev  # noqa: PLC0415
+        limits: dict = {}
+        if until is not None:
+            left = until - time.monotonic()
+            if left < 0.3:
+                raise OutOfTime
+            # one more try only while there is time for it
+            limits = {"timeout": min(ONE_JUDGMENT_SECONDS, left),
+                      "retry": RetryPolicy(max_retries=1 if left > 2 * ONE_JUDGMENT_SECONDS else 0)}
         r = self._client().system_one(state={subject_key: question, "passage": passage},
-                                      questions={"addresses": Noul(instructions=instructions, criteria=criteria)})   # type: ignore[call-overload]
+                                      questions={"addresses": Noul(instructions=instructions, criteria=criteria)},   # type: ignore[call-overload]
+                                      **limits)
         p = float(r.nouls["addresses"].noul)
         with self._lock:
             cache[k] = p
@@ -145,14 +175,17 @@ def rerank_hits(db: Q.Connection, judge: Judge, question: str, hits: list, k_per
 
     Within each work, candidates are ordered by Jev's probability; works are ordered by their
     best probability. Works not sent to the service (copyrighted) keep their search order and
-    come last, with probability None. Calls that failed are counted in judge.failures."""
+    come last, with probability None. Calls that failed, or that JUDGE_SECONDS left no time for,
+    are counted in judge.failures."""
     qv = V.embed_query(question)
     send = [h for h in hits if include_copyrighted or not _held(h.work_id)]
     passages = [best_passage(db, h.node_id, qv) for h in send]
 
+    until = deadline()
+
     def safe(p):
         try:
-            return judge.ask(question, p), None
+            return judge.ask(question, p, until=until), None
         except Exception as e:                 # network, rate limit, bad key, SDK error
             return None, e
     with ThreadPoolExecutor(threads) as ex:

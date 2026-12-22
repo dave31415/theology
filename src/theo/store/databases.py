@@ -51,7 +51,8 @@ class UsageDb(Database):
         full_path = data_dir / "usage.db"
         schema = "usage.sql"
         # added since the table was first made: logs from before the column existed lack it
-        columns_added = {"answers": {"report_asked": "INTEGER DEFAULT 1"}}
+        columns_added = {"answers": {"report_asked": "INTEGER DEFAULT 1"},
+                         "calls": {"seconds": "REAL"}}               # 2026-12: how long each lookup took
         super().__init__(full_path, schema, columns_added)
 
 

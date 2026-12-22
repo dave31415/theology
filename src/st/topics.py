@@ -23,7 +23,7 @@ from st.errors import NotFound
 from st.index import query as Q
 from st.index import vectors as V
 from st.paths import ROOT
-from st.rerank import Judge, best_passage
+from st.rerank import Judge, best_passage, deadline
 
 LOCI = ROOT / "data" / "loci.yaml"
 
@@ -110,10 +110,11 @@ def find(db: Q.Connection, judge: Judge, t: Topic, works=None, categories=None, 
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]
     stmt = t.statement()
+    until = deadline()                          # judging stops then; what is left counts as failed
 
     def one(p):
         try:
-            return judge.ask(stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic")
+            return judge.ask(stmt, p, INSTRUCTIONS, CRITERIA, subject_key="topic", until=until)
         except Exception:
             return None
     with ThreadPoolExecutor(threads) as ex:

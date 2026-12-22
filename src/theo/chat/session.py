@@ -88,6 +88,7 @@ class Session:
         self.interrupted = False   # Stop was pressed during the current turn
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained
         self.cost_total = 0.0      # Claude Code reports the chat's running cost; we report per turn
+        self.api_total = 0.0       # and its running time waiting on the API, likewise
         self.user = None           # set by Sessions.new
         self.turn_started: float | None = None
         self.turn = None           # the latest answer (theo.routes.chat.Turn), kept for reconnecting
@@ -163,6 +164,7 @@ class Session:
                                                                 self.settings))
             self.suspended = False
             self.cost_total = 0.0       # the new process counts its cost from zero
+            self.api_total = 0.0        # and its time on the API
         await self.client.connect()
         self.connected = True
 
@@ -185,7 +187,8 @@ class Session:
             usage.record(self.usage_db, conversation=self.conversation, question=text,
                          prefs=self.prefs.model_dump() if self.prefs else None,
                          cost=None if cost is None else max(0.0, cost), answer=answer,
-                         report=report, calls=reply.outputs, commands=reply.commands)
+                         report=report, calls=reply.outputs, commands=reply.commands,
+                         seconds=reply.seconds)
         except Exception:                       # logging must never break an answer
             log.exception("usage log failed")
 
@@ -207,7 +210,9 @@ class Session:
         self.dirty = True          # until the whole response has been read
         async for msg in self.client.receive_response():
             if isinstance(msg, ResultMessage):
-                api_seconds = msg.duration_api_ms / 1000 if msg.duration_api_ms is not None else None
+                if msg.duration_api_ms is not None:      # a running total for the whole chat
+                    api_seconds = max(0.0, msg.duration_api_ms / 1000 - self.api_total)
+                    self.api_total = msg.duration_api_ms / 1000
                 turns = msg.num_turns
                 cost, error = self._finished(msg)
             for ev in reply.read(msg):

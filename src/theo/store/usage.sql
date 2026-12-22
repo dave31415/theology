@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS answers (
     cost_usd REAL, report TEXT, wish TEXT, report_ok INTEGER, answer_chars INTEGER,
     report_asked INTEGER);
 CREATE TABLE IF NOT EXISTS calls (
-    answer_id INTEGER, call INTEGER, command TEXT, output_chars INTEGER);
+    answer_id INTEGER, call INTEGER, command TEXT, output_chars INTEGER,
+    seconds REAL);                   -- how long the command took; NULL before 2026-12-22
 CREATE TABLE IF NOT EXISTS chunks (
     answer_id INTEGER, node_id TEXT, work_id TEXT, kind TEXT, call INTEGER, rank INTEGER,
     chars INTEGER, reported_as TEXT, cited INTEGER, quotes INTEGER);

@@ -62,8 +62,11 @@ def test_record(tmp_path, monkeypatch):
     _, report = usage.split_report(answer + REPORT)
     usage.record(UsageDb(tmp_path), conversation="c1", question="What is the covenant of works?", prefs=None, cost=0.2,
                  answer=answer, report=report, calls=calls,
-                 commands=[c for c, _ in calls] + ["uv run st sources wcf.7.2"])
+                 commands=[c for c, _ in calls] + ["uv run st sources wcf.7.2"], seconds=[12.5, 0.4])
     db = sqlite3.connect(tmp_path / "usage.db")
+    assert [r[0] for r in db.execute("SELECT seconds FROM calls ORDER BY call")] == [12.5, 0.4]
+    slow = usage.slow_lookups(db)                 # the report names the slow one, not the quick one
+    assert "1 took 10 s or more" in slow[0] and "covenant of works" in slow[1] and len(slow) == 3
     rows = {r[0]: r[1:] for r in db.execute("SELECT node_id, kind, reported_as, cited, quotes FROM chunks")}
     assert rows["wcf.7.2"] == ("read", "quoted", 1, 1)
     assert rows["berkhof.part2.d1.ch4"] == ("search", "informed", 0, 0)

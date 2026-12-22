@@ -66,8 +66,8 @@ def delta(text):
                                                          "delta": {"type": "text_delta", "text": text}})
 
 
-def result(total, error=False):
-    return ResultMessage(subtype="error" if error else "success", duration_ms=1, duration_api_ms=1,
+def result(total, error=False, api_ms=1):
+    return ResultMessage(subtype="error" if error else "success", duration_ms=1, duration_api_ms=api_ms,
                          is_error=error, num_turns=1, session_id="conv-1", total_cost_usd=total,
                          result="it broke" if error else None)
 
@@ -177,6 +177,15 @@ def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp
     s.last_used -= chats.IDLE_SECONDS + 1
     asyncio.run(sessions.reap())
     assert s.id not in sessions.by_id
+
+
+def test_model_time_is_each_answers_own(monkeypatch, tmp_path):
+    """Claude Code reports its time on the API as a running total for the chat, like its cost."""
+    FakeClient.turns = [turn("One.", 0.1)[:-1] + [result(0.1, api_ms=4000)],
+                        turn("Two.", 0.2)[:-1] + [result(0.2, api_ms=9000)]]
+    s = chats.Sessions(PROXY).new(AppDb(tmp_path), UsageDb(tmp_path), CacheDb(tmp_path), INDEX)
+    assert collect(s, "First?")[-1]["timing"]["model"] == 4.0
+    assert collect(s, "Second?")[-1]["timing"]["model"] == 5.0
 
 
 def test_each_answer_records_where_its_time_went(monkeypatch, tmp_path):

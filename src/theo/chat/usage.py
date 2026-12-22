@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -218,8 +219,10 @@ def forget(usage: UsageDb, conversation: str) -> int:
 
 
 def record(usage: UsageDb, *, conversation: str | None, question: str, prefs: dict | None, cost: float | None,
-           answer: str, report: dict | None, calls: list[tuple[str, str]], commands: list[str]) -> int:
-    """Log one answer and its delivered chunks. Returns the answer's row id."""
+           answer: str, report: dict | None, calls: list[tuple[str, str]], commands: list[str],
+           seconds: list[float] | None = None) -> int:
+    """Log one answer and its delivered chunks. seconds: how long each of `calls` took. Returns the
+    answer's row id."""
     chunks = delivered(calls)
     used = {}
     if report and isinstance(report.get("used"), list):
@@ -236,8 +239,9 @@ def record(usage: UsageDb, *, conversation: str | None, question: str, prefs: di
              json.dumps(prefs) if prefs else None, cost, json.dumps(report) if report else None,
              (report or {}).get("wish") if ok else None, ok, len(answer), int(report_enabled())))
         aid = cur.lastrowid
-        insert_calls = "INSERT INTO calls VALUES (?,?,?,?)"
-        db.executemany(insert_calls, [(aid, i, cmd, len(out)) for i, (cmd, out) in enumerate(calls)])
+        took = seconds if seconds and len(seconds) == len(calls) else [None] * len(calls)
+        insert_calls = "INSERT INTO calls (answer_id, call, command, output_chars, seconds) VALUES (?,?,?,?,?)"
+        db.executemany(insert_calls, [(aid, i, cmd, len(out), took[i]) for i, (cmd, out) in enumerate(calls)])
         insert_chunks = "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?)"
         db.executemany(insert_chunks, [(aid, c.node_id, c.node_id.split(".")[0], c.kind, c.call, c.rank, c.chars,
               used.get(c.node_id) or next((r for n, r in used.items() if c.kind == "read" and related(n, c.node_id)), None),
@@ -249,6 +253,25 @@ def record(usage: UsageDb, *, conversation: str | None, question: str, prefs: di
 
 
 # ---------------------------------------------------------------- the report
+
+SLOW_SECONDS = 10.0
+
+
+def slow_lookups(db: sqlite3.Connection, most: int = 15) -> list[str]:
+    """The report's lines on how long lookups took: how many were timed, how many were slow
+    (SLOW_SECONDS or more), and the slowest, newest first. Lookups sent together wait for each
+    other, so a slow one's neighbours show its time too."""
+    timed = "SELECT COUNT(*), COALESCE(SUM(seconds >= ?), 0), COALESCE(AVG(seconds), 0) FROM calls WHERE seconds IS NOT NULL"
+    n, slow, mean = db.execute(timed, (SLOW_SECONDS,)).fetchone()
+    if not n:
+        return []
+    out = [f"Lookups timed: {n}, {mean:.1f} s on average; {slow} took {SLOW_SECONDS:.0f} s or more"]
+    slowest = ("SELECT substr(a.at, 1, 16), c.seconds, c.command FROM calls c JOIN answers a ON a.id = c.answer_id "
+               "WHERE c.seconds >= ? ORDER BY a.at DESC, c.seconds DESC LIMIT ?")
+    for at, seconds, command in db.execute(slowest, (SLOW_SECONDS, most)):
+        out.append(f"  {at}  {seconds:>6.1f} s  {' '.join(command.split())[:110]}")
+    return out + [""]
+
 
 def report_text(usage: UsageDb, index_db: IndexDb) -> str:
     """`theo usage`: what was delivered and what behaviour shows was used, then faults, then
@@ -281,6 +304,7 @@ def report_text(usage: UsageDb, index_db: IndexDb) -> str:
                    f"{(f'{opened:.0%}' if kind != 'read' else '–'):>7}")
     out.append("  (cited: named in st sources; quoted: the answer quotes it word for word;")
     out.append("   opened: a listing entry the agent went on to read)\n")
+    out += slow_lookups(db)
 
     out.append("Search hits opened, by rank")
     by_rank = ("SELECT rank, COUNT(*), AVG(opened OR cited) FROM c WHERE kind = 'search' "

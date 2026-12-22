@@ -45,3 +45,21 @@ reader's chat under each set-up (`eval/speed.py`, `eval/speed.yaml`), on the dev
   Fable 5.2, the dearest and slowest set-up tested.
 - The "send lookups together" prompt did not cut the rounds (4 against 4): the models already
   send several lookups in one message.
+
+## The server (read 2026-12-22: `theo costs --days 30`, `answer_times`, `usage.db`)
+
+- Opus 5.5. The last 25 answers: median 69 s. The 15 with under 25 s of lookups: median 41 s
+  (14–105). The 10 with 38–220 s of lookups: 66–266 s.
+- Seven of those ten used `st search --rerank` or `st topic`. Each sends a few hundred passages
+  to Jev, one request each, with no time limit of ours (the SDK allows each request 10 s, three
+  times). On a normal day the judging takes 2–3 s (measured here on two new questions).
+- `st find -i all` takes 110 s there; 5 of 91 logged answers used it.
+- "model" seconds in `answer_times` were a running total for the chat (Claude Code's
+  `duration_api_ms`), so the speed table overstated the model's share for later questions.
+
+## What the branch changes
+
+- Judging stops after 10 s in all (`st.rerank.JUDGE_SECONDS`), 4 s a request: what was not judged
+  keeps its search order (`st search --rerank`) or is left out with a note (`st topic`).
+- Each lookup's seconds are kept (`usage.db`, `calls.seconds`), and `theo usage` lists the slow ones.
+- An answer's model seconds are its own.

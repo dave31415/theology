@@ -51,6 +51,7 @@ class Reply:
     outputs: list[tuple[str, str]] = field(default_factory=list)   # (command, output), for the usage log
     tool_calls: int = 0
     tool_spans: list[tuple[float, float]] = field(default_factory=list)   # (start, end) of each tool call
+    seconds: list[float] = field(default_factory=list)            # how long each of `outputs` took
     hide: usage.StreamFilter = field(default_factory=usage.StreamFilter)  # keeps the usage block out of the stream
     _calls: dict[str, str] = field(default_factory=dict)         # tool_use id -> Bash command
     _tool_start: dict[str, float] = field(default_factory=dict)  # tool_use id -> when the tool was asked for
@@ -100,9 +101,13 @@ class Reply:
         return events
 
     def _result(self, block: ToolResultBlock) -> dict:
+        took = None
         if block.tool_use_id in self._tool_start:
-            self.tool_spans.append((self._tool_start.pop(block.tool_use_id), time.monotonic()))
+            span = (self._tool_start.pop(block.tool_use_id), time.monotonic())
+            self.tool_spans.append(span)
+            took = span[1] - span[0]
         output = _tool_result_text(block)
         if block.tool_use_id in self._calls:
             self.outputs.append((self._calls[block.tool_use_id], output))
+            self.seconds.append(round(took or 0.0, 1))
         return {"type": "result", "detail": output[:600]}
