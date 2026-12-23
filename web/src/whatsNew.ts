@@ -5,6 +5,13 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-19",
+    items: [
+      "Keep a journal as you read the Bible: tap verses and choose Write, or Write beside a chapter's title. A small pencil in the margin shows where you have written; tap it to read or change your entry. My journal, in the menu, holds everything you've written, with a search box, and you can download it all. Add my template puts questions into an entry to write under; change them to your own in My journal. Other readers can't see your journal, and Theo doesn't read it.",
+      "Theo is simply Reformed: its pages and answers no longer favour a particular denomination. The Westminster Standards are still its reference point, and its sources are the same.",
+    ],
+  },
+  {
     date: "2026-12-17",
     items: [
       "Listen to the Gospel of John: in the Bible reader, each chapter of John has a Listen button beside its title that plays it read aloud by Bob Souer, from the Berean Standard Bible.",

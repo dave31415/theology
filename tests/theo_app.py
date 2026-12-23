@@ -15,7 +15,7 @@ from st.index.database import IndexDb
 from theo import settings as theo_settings
 from theo import state as theo_state
 from theo.api import create_app
-from theo.store import AppDb, CacheDb, UsageDb
+from theo.store import AppDb, CacheDb, JournalDb, UsageDb
 
 app = create_app(replace(theo_settings.load(), auth=False))
 state = theo_state.of(app)       # what the app keeps in memory: its chats, the API pass-through, ...
@@ -48,6 +48,10 @@ def usage_db() -> UsageDb:
 
 def cache_db() -> CacheDb:
     return state.cache_db(data_dir())
+
+
+def journal_db() -> JournalDb:
+    return state.journal_db(data_dir())
 
 
 def dbs() -> tuple[AppDb, UsageDb, CacheDb]:

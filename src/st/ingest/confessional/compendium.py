@@ -169,8 +169,8 @@ def young_children(src: Path) -> Work:
 
 # --------------------------------------------------------------------------- church order
 
-HISTORICAL = ("Historical Westminster Assembly document (1645), not a PCA standard: the PCA's own "
-              "rules are in its Book of Church Order. Cited by section title.")
+HISTORICAL = ("Historical Westminster Assembly document (1645), not any church's rules today. "
+              "Cited by section title.")
 
 
 def sections(src: Path, file: str, wid: str, short: str, title: str, year: int,

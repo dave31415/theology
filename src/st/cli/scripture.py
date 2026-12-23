@@ -245,7 +245,7 @@ def _harmony_section(db, node: str, c: dict):
 
 def _harmony_overview(db):
     o = H.overview(db)
-    typer.echo(f"# Where the confessions differ (from the WCF's {'PCA' if o['base'] == 'wcf' else '1647'} text)")
+    typer.echo(f"# Where the confessions differ (from the WCF's {'American' if o['base'] == 'wcf' else '1647'} text)")
     for ch in o["chapters"]:
         parts = []
         for w, n in ch["counts"].items():

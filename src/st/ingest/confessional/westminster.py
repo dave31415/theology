@@ -144,10 +144,10 @@ def build_wcf(texts: Path) -> Work:
                                     text=_footnoted(body, proofs, f"{n}.{a}")))
         root.children.append(ch)
     return Work(id="wcf", author="Westminster Assembly", title="The Westminster Confession of Faith",
-                year=1646, tradition="Reformed (Presbyterian) — PCA text", levels=["Chapter", "Section"],
+                year=1646, tradition="Reformed (Presbyterian) — American text", levels=["Chapter", "Section"],
                 file_level="Chapter", root=root, category="standards/confessions", short="WCF",
-                page_note="Cited by chapter and section. Text and proof texts as adopted by the PCA "
-                          "(American revisions; 24.4 and 25.6 as amended).")
+                page_note="Cited by chapter and section. The American text, with proof texts "
+                          "(the revisions of 1788; 24.4 and 25.6 as later amended).")
 
 
 def _questions(text: str, prefix: str) -> list[tuple[int, str, str]]:
@@ -184,6 +184,6 @@ def build_catechism(texts: Path, which: str) -> Work:
         print(f"{wid}: questions not found: {missing}")
     root.children = [seen[n] for n in sorted(seen)]
     return Work(id=wid, author="Westminster Assembly", title=title, year=1647,
-                tradition="Reformed (Presbyterian) — PCA text", levels=["Question"], file_level="Work",
+                tradition="Reformed (Presbyterian) — American text", levels=["Question"], file_level="Work",
                 root=root, category="standards/catechisms", short=wid.upper(),
-                page_note="Cited by question. Text and proof texts as adopted by the PCA.")
+                page_note="Cited by question. The American text, with proof texts.")

@@ -114,7 +114,7 @@ Log in with `ssh $THEO_SERVER`, then `sudo -i` and `cd /opt/theo/deploy`.
 - **Feedback** from friends: `data/feedback.md`
 - **What to back up:** `data/` except `theology.db` and `vectors/` (which you can pull again):
   `app.db` (accounts), `conversations/`, `claude/` (to continue conversations), `usage.db`,
-  `feedback.md`; `llm_cache.db` is only a cache. The nightly backup below copies these.
+  `journal.db` (readers' private journals: never copy it to a development machine), `feedback.md`; `llm_cache.db` is only a cache. The nightly backup below copies these.
 
 ## Other sites on the same server
 

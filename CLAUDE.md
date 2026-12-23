@@ -12,10 +12,12 @@ See `DESIGN.md` for the full design and `texts/README.md` for what is in each ca
 
 ## Theological context
 
-The project is focused primarily on **Reformed theology**, from the perspective of the
-**Presbyterian Church in America (PCA)**. The PCA's doctrinal standards are the **Westminster Confession of Faith
-and the Larger and Shorter Catechisms**, in the PCA's text (the American revisions plus the
-PCA's amendments). Those are the confessional reference point.
+The project is focused primarily on **Reformed theology**. The **Westminster Confession of Faith and
+the Larger and Shorter Catechisms** are the confessional reference point. Don't favour or name a
+denomination in what readers see (the owner's decision, 2026-12-19): the edition the owner's account
+reads (`wcf`, `wlc`, `wsc`: the American revisions with later amendments) is "the American text".
+Its publisher, the PCA, is named only in copyright and source records and where code or notes must
+identify the files.
 
 Other traditions in the library are there to be compared fairly, not dismissed:
 - the Three Forms of Unity (Belgic, Heidelberg, Dort);
@@ -29,11 +31,11 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   - `bibles/`: KJV, ASV, BSB, Statenvertaling, Greek TR and Hebrew WLC (JSON), loaded straight into
     the index.
   - `standards/` (the confessions include the Lutheran *Apology* and *Smalcald Articles*):
-    - `confessions/`: the WCF (PCA text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
+    - `confessions/`: the WCF (American text), the creeds, Belgic, Dort, Scots, Second Helvetic, the
       Thirty-Nine Articles, Savoy and the 1689;
-    - `catechisms/`: the WSC and WLC (PCA text), Heidelberg, and the Catechism for Young Children;
+    - `catechisms/`: the WSC and WLC (American text), Heidelberg, and the Catechism for Young Children;
     - `church_order/`: the 1645 Westminster Form of Government and Directory for Worship. These are
-      historical, not PCA rules. The PCA Book of Church Order is excluded by its copyright.
+      historical, not any church's rules today. No denomination's book of church order is included.
   - `theology/`:
     - `systematic/`: Hodge, Strong, Berkhof, Boyce, Calvin's *Institutes*,
       Watson's *Body of Divinity*, *Ten Commandments* and *Lord's Prayer*, Aquinas's *Summa Theologica*;
@@ -79,8 +81,8 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   settings, the data folder and the index with `Depends(...)` (`src/theo/routes/auth.py`).
   SQL: tables are defined in `.sql` files (`src/st/index/sql/`, `src/theo/store/`), and queries are
   written only in the modules that own a table, each named before it is run (`sql = "…"`, then
-  `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's three databases
-  (`app.db`, `usage.db`, `llm_cache.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
+  `db.execute(sql, args)`); `tests/test_settings.py` checks all three. Theo's four databases
+  (`app.db`, `usage.db`, `llm_cache.db`, `journal.db`) are classes in `theo.store`, made from the data folder (`AppDb(data_dir)`): a
   function takes the one it uses (`app: AppDb`), and mypy refuses the wrong one.
   The library's index is one too, in `st`: `IndexDb(settings.index_db)` (`src/st/index/database.py`);
   what reads the index takes it (`index_db: IndexDb`) and opens it with `index_db.connect(hidden)`.
@@ -116,6 +118,10 @@ Other traditions in the library are there to be compared fairly, not dismissed:
   events` and `st event` look them up. The agent writes a ```` ```timeline ```` block of event
   IDs (`study/CLAUDE.md`; `web/src/timelineSpec.ts`), drawn small in the answer and full in the
   side panel (`web/src/components/TimelineView.tsx`). Credit Theographic on every timeline.
+- Readers' journals (`src/theo/journal.py`, `data/journal.db`; `web/src/journal.ts`, `JournalEditor.tsx`,
+  `JournalView.tsx`): private notes on passages, marked in the Bible reader's margin. Only their writer
+  sees them: never show them to the owner, log them, put them in a prompt or copy `journal.db` to
+  another machine. Searching and marks are worked out in the browser.
 - `data/glossary.yaml` is the glossary: terms defined by quotations from the library, which `st index`
   checks against their nodes (`src/st/index/glossary.py`); `st term` reads it, and answers underline
   the terms (`web/src/glossary.ts`). Quote only works every reader may see.

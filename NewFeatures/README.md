@@ -17,6 +17,7 @@ the agent's rules (`study/CLAUDE.md`), cost, tests, the What's New line, and ope
 | [08](08-glossary.md) | Glossary | none | — |
 | [09](09-library-search.md) | Library search for readers | none | — |
 | [10](10-search-past-conversations.md) | Search past conversations | none | — |
+| [11](11-bible-journaling.md) | Bible journaling | none | — |
 
 ## Suggested order
 

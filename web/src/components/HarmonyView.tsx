@@ -114,7 +114,7 @@ export function OverviewView({ o, onOpen }: { o: HarmonyOverview; onOpen: (t: st
   return (
     <div className="harmony-overview">
       <p className="muted small">
-        Each chapter of the Westminster Confession ({o.base === "wcf" ? "the PCA's text" : "the 1647 text"}) where another
+        Each chapter of the Westminster Confession ({o.base === "wcf" ? "the American text" : "the 1647 text"}) where another
         confession changed a section or left it out. Open a chapter to compare it section by section.
       </p>
       {o.chapters.map((ch) => (

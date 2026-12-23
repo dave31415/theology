@@ -12,6 +12,7 @@ export function Sidebar({
   onOpenSources,
   onOpenGlossary,
   onOpenBible,
+  onOpenJournal,
   onOpenAdmin,
   onOpenAbout,
   onOpenFeedback,
@@ -32,6 +33,7 @@ export function Sidebar({
   onOpenSources: () => void;
   onOpenGlossary: () => void;
   onOpenBible: () => void;
+  onOpenJournal: () => void;
   onOpenAdmin: () => void;
   onOpenAbout: () => void;
   onOpenFeedback: () => void;
@@ -87,6 +89,9 @@ export function Sidebar({
         </button>
         <button className="btn wide" onClick={onOpenBible}>
           Read the Bible
+        </button>
+        <button className="btn wide" onClick={onOpenJournal}>
+          My journal
         </button>
         <h2 className="side-h">Past conversations</h2>
         <ConversationSearch current={current} onOpen={onOpenHit}>

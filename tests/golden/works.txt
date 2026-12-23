@@ -5,7 +5,7 @@ exit status: 0
 - **creeds** — *The Ecumenical Creeds* (451); Ancient church
   Cited by creed. The Apostles’ Creed here is the modern ecumenical (ELLC) wording (“descended to the dead”); the traditional form (“descended into hell”, “Holy Ghost”) is quoted in HC Q. 23.  [ancient,ecumenical]
 - **wcf1647** — Westminster Assembly, *The Westminster Confession of Faith* (1646); Reformed (Presbyterian) — 1647 text
-  Cited by chapter and section. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and the PCA's amendments.  [reformed,presbyterian,westminster]
+  Cited by chapter and section. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and later amendments.  [reformed,presbyterian,westminster]
 - **savoy** — *The Savoy Declaration* (1658); Reformed (Congregational)
   Cited by chapter and section.  [reformed,congregational,puritan]
 - **lbcf** — *The Second London Baptist Confession (1689)* (1689); Reformed Baptist
@@ -15,7 +15,7 @@ exit status: 0
 - **hc** — Zacharias Ursinus and Caspar Olevianus, *The Heidelberg Catechism* (1563); Reformed (German/Dutch)
   Cited by question (Lord’s Day in brackets).  [reformed,three-forms-of-unity]
 - **wsc1647** — Westminster Assembly, *The Westminster Shorter Catechism* (1647); Reformed (Presbyterian) — 1647 text
-  Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and the PCA's amendments.  [reformed,presbyterian,westminster]
+  Cited by question. The text as the Assembly sent it to Parliament in 1647, before the American revisions of 1788 and later amendments.  [reformed,presbyterian,westminster]
 
 ## theology/systematic
 - **hodge** — Charles Hodge, *Systematic Theology* (1871); Old Princeton (Reformed)
