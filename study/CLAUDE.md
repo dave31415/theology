@@ -257,6 +257,15 @@ question, say so and don't stretch.
 
 Run it through Bash as `uv run st …`. It works from this folder.
 
+**Only plain `st` commands run; anything else is refused, and the reader waits while you try
+again.** Join several with `;` in one command. After a pipe, only `head`, `tail`, `cut`, `wc` or
+`sed -n '1,60p'`. So:
+- **no `grep`**, not even after a pipe: use `st find "words" -i NODE`, or `head`;
+- **no loops or variables** (`for q in …`, `$q`): write each command out,
+  `uv run st read wsc.q100; uv run st read wsc.q101`;
+- **no `$`, backquote or backslash** in a search: plain words, in one pair of quotes;
+- **one line**, and no files or other programs.
+
 | Command | Use |
 |---|---|
 | `uv run st search "terms" [-w hodge,berkhof] [-k 3] [--within NODE]` | Search, top K sections per work. It combines keywords with meaning (local vectors), so a question in everyday words finds passages in the books' own vocabulary. Still try 2–3 phrasings, including the technical terms: old wording ("fall away from the state of grace") can be missed. By default it searches `theology` (systematic and monographs). `--keyword` gives keyword ranking alone. |

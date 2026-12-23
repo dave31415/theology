@@ -63,3 +63,17 @@ reader's chat under each set-up (`eval/speed.py`, `eval/speed.yaml`), on the dev
   keeps its search order (`st search --rerank`) or is left out with a note (`st topic`).
 - Each lookup's seconds are kept (`usage.db`, `calls.seconds`), and `theo usage` lists the slow ones.
 - An answer's model seconds are its own.
+
+## After the first deploy, 2026-12-23
+
+- Four real answers took 34, 51, 61 and 66 s (Opus 5.5); the model was about 3/4 of it.
+- **Topics.** The first `st topic` on a topic took 13-14 s there. `theo prepare-topics` works out all
+  82 ahead, for the owner and for readers: a prepared one takes 0.25 s. A topic Jev has not seen
+  needs 600 judgments, about 440,000 tokens; all of them, about 36M tokens or $1.50 at the published
+  $0.042 a million (from secondary sources).
+- **An oversized passage.** One chunk of 223,000 characters (Fisher's *Marrow*, footnotes) was refused
+  by Jev every time, so `st topic justification` never counted as complete and was worked out again
+  every half hour. At most 20,000 characters of a passage are now sent.
+- **Refused commands.** 31 of the last 278 lookups on the server broke Theo's rules (`grep` after a
+  pipe, `$`, loops), and each cost another round. With the rules stated in study/CLAUDE.md: 0 of 24
+  on four questions, against 3 of 24 before; median 44 s against 48 s, which is within noise.

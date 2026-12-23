@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 
 import typer
 import uvicorn
 
+from st import jev, licence
+from st import settings as st_settings
 from st.bible import BOOKS
+from st.cli.library import prepare_topics
 from st.index.database import IndexDb
+from st.rerank import Judge
 from theo.paths import SOURCE, WEB_DIST
 import asyncio
 
@@ -242,6 +247,24 @@ def book_queue(ctx: typer.Context):
 
 intros_app = typer.Typer(no_args_is_help=True, help="Introductions to the books of the Bible (data/app.db).")
 app.add_typer(intros_app, name="intros")
+
+
+@app.command("prepare-topics")
+def topics_prepare(ctx: typer.Context):
+    """Work out every topic of `st topic` ahead of time, for the owner and for readers (who see
+    different texts of the Westminster Standards), so no answer waits the 13 seconds a new one
+    takes. Slow on purpose (over an hour the first time) and in the background's share of the
+    processor; about $1.50 of Jev the first time, then only what a library update changed. The
+    deploy scripts start it; what is already prepared is skipped."""
+    os.nice(10)
+    mine = st_settings.load()
+    index_db = _settings(ctx).index_db
+    judge = Judge(jev.credentials(mine), index_db)
+    for owner in (False, True):
+        typer.echo("The owner's topics:" if owner else "Readers' topics:")
+        theirs = replace(mine, data=_settings(ctx).data, hidden=frozenset(licence.hidden(owner)))
+        if not prepare_topics(theirs, judge, typer.echo):
+            raise typer.Exit(1)
 
 
 @intros_app.command("write")

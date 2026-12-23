@@ -8,6 +8,7 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-23",
     items: [
       "Fewer long waits: some answers were held up for a minute or more while Theo searched the library. Those searches now take seconds, or stop waiting and carry on.",
+      "Questions on the main doctrines, such as baptism or union with Christ, start sooner: Theo now looks up where each book treats them ahead of time.",
     ],
   },
   {

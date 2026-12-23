@@ -85,9 +85,10 @@ def lookup(name: str) -> Topic:
 
 def find(db: Q.Connection, judge: Judge, t: Topic, works=None, categories=None, tags=None,
          k: int = 3, depth: int = 8,
-         pool: int = 600, threshold: float = 0.5, threads: int = 16):
+         pool: int = 600, threshold: float = 0.5, threads: int = 16, hurry: bool = True):
     """[(Hit, probability or None)], best works first: per work, up to k passages judged at or
-    above `threshold`; then works kept local, unjudged, with their best search candidates."""
+    above `threshold`; then works kept local, unjudged, with their best search candidates.
+    hurry: someone is waiting, so judging stops at its time limit (st.rerank.JUDGE_SECONDS)."""
     definition = f"{t.name}. {t.definition}"
     # the synonyms as exact phrases: precise for keywords, and fast on 100K chunks
     phrases = " OR ".join('"' + x.replace('"', "") + '"' for x in [t.name] + t.synonyms)
@@ -110,7 +111,7 @@ def find(db: Q.Connection, judge: Judge, t: Topic, works=None, categories=None, 
     qv = V.embed_query(definition)
     passages = [best_passage(db, h.node_id, qv) for h in send]
     stmt = t.statement()
-    until = deadline()                          # judging stops then; what is left counts as failed
+    until = deadline() if hurry else None       # judging stops then; what is left counts as failed
 
     def one(p):
         try:

@@ -82,6 +82,8 @@ echo; echo Waiting for Theo to answer …
 for i in $(seq 1 40); do
   if docker compose exec -T theo python3 -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/library/public', timeout=5).read()" </dev/null >/dev/null 2>&1; then
     echo "Theo is running $(git rev-parse --short HEAD), and the library answers."
+    # Topics this library or this code has no prepared answer for, worked out in the background.
+    docker compose exec -d -T theo uv run theo prepare-topics </dev/null || echo "(Topics not prepared: run deploy/theo.sh prepare-topics.)"
     exit 0
   fi
   sleep 3

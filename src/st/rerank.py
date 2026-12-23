@@ -52,6 +52,9 @@ def _key(question: str, passage: str, instructions: str = INSTRUCTIONS) -> str:
 # hundred take 2-4 seconds; without a limit a slow day at the service held answers up for over a
 # minute (the SDK alone allows each request 10 seconds, three times).
 JUDGE_SECONDS = 10.0
+# The most of a passage that is sent, in characters. Jev refuses a request that is too long, so the
+# few enormous chunks (the longest is a chapter's footnotes, 223,000) were never judged at all.
+PASSAGE_CHARS = 20_000
 ONE_JUDGMENT_SECONDS = 4.0
 
 
@@ -92,6 +95,10 @@ class Judge:
                         c[d["key"]] = d["noul"]
                 self._answers = c
         return self._answers
+
+    def known(self) -> int:
+        """How many judgments are kept."""
+        return len(self._cache())
 
     def _client(self):
         if not hasattr(self._local, "c"):
@@ -139,14 +146,14 @@ def _chunks_by_node(index_path: Path) -> dict[str, np.ndarray]:
 
 
 def best_passage(db: Q.Connection, node_id: str, qv: np.ndarray) -> str:
-    """The node's chunk nearest the query, with its heading path."""
+    """The node's chunk nearest the query, with its heading path (at most PASSAGE_CHARS of it)."""
     ids, nodes, _, vecs = V._load(db.path)
     idx = _chunks_by_node(db.path).get(node_id, np.array([], dtype=int))
     j = idx[np.argmax(vecs[idx] @ qv)] if len(idx) else None
     if j is None:
         return ""
     path, text = Q.chunk(db, int(ids[j]))
-    return f"{path}\n\n{text}"
+    return f"{path}\n\n{text}"[:PASSAGE_CHARS]
 
 
 def rerank(db: Q.Connection, judge: Judge, question: str, works: list[str], k_per_work: int = 10,

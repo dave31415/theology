@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from typing import Optional
 
 import typer
@@ -12,9 +14,15 @@ from st import topics as T
 from st.index import glossary as G
 from st.index import query as Q
 from st.index import vectors as V
+from st.index.database import IndexDb
 from st.render import node_markdown
 from st.rerank import rerank_hits
+from st.settings import Settings
 from st.cli.app import _db, _judge, _settings, _size, app
+
+# `st topic`'s defaults: what the agent runs, and so what prepare_topics() works out ahead.
+TOPIC_K = 3
+TOPIC_THRESHOLD = 0.5
 
 
 @app.command()
@@ -23,8 +31,8 @@ def topic(ctx: typer.Context,
           works: Optional[str] = typer.Option(None, "--works", "-w", help="Comma-separated work IDs"),
           category: str = typer.Option("all", "--category", "-c", help="Shelves, comma-separated, or 'all'"),
           tag: Optional[str] = typer.Option(None, "--tag", "-t"),
-          k: int = typer.Option(3, "--k", "-k", help="Passages per work"),
-          threshold: float = typer.Option(0.5, "--threshold", help="Least Jev probability to list a passage")):
+          k: int = typer.Option(TOPIC_K, "--k", "-k", help="Passages per work"),
+          threshold: float = typer.Option(TOPIC_THRESHOLD, "--threshold", help="Least Jev probability to list a passage")):
     """Each work's passages on a topic from the topic map (data/loci.yaml), judged by Jev.
 
     Finds candidates with the topic's definition and its synonyms (the books' own words, old and
@@ -55,15 +63,52 @@ def topic(ctx: typer.Context,
     topic_cache.put(kept, key, text, complete)
 
 
+# While preparing topics, at most this many judgments a second: Jev's published limit is 1,200 a
+# minute, and readers' own searches need room in it.
+PREPARE_RATE = 10
+
+
+def prepare_topics(settings: Settings, judge: R.Judge, say: Callable[[str], None],
+                   rest: Callable[[float], None] = time.sleep) -> bool:
+    """Work out `st topic` for every topic, as the agent runs it (no options), so that none is slow
+    for the first reader to ask. Results already kept are skipped, so running it again costs
+    nothing; after a library update only passages that changed are judged anew. False if it stopped
+    because Jev isn't answering."""
+    if not V.available(settings.index_db):
+        say("The vectors are out of date with the index: run `uv run st index`.")
+        return False
+    kept = topic_cache.folder(settings.data)
+    db = IndexDb(settings.index_db).connect(settings.hidden)
+    done = silent = 0                    # silent: topics in a row that Jev answered nothing for
+    for t in T.load()[1].values():
+        key = topic_cache.key(settings.index_db, t.id, None, "all", None, TOPIC_K, TOPIC_THRESHOLD, settings.hidden)
+        if (kept / f"{key}.md").exists():
+            continue
+        start, before = time.monotonic(), judge.known()
+        out: list[str] = []
+        complete = _topic_text(db, judge, t, None, "all", None, TOPIC_K, TOPIC_THRESHOLD, out, hurry=False)
+        asked = judge.known() - before
+        topic_cache.put(kept, key, "".join(out), complete)
+        done += 1
+        say(f"{t.id}: {time.monotonic() - start:.0f} s, {asked} new judgments{'' if complete else ', some failed'}")
+        silent = 0 if complete or asked else silent + 1
+        if silent == 3:
+            say("Stopped: Jev isn't answering. Run this again later; what is done is kept.")
+            return False
+        rest(max(1.0, asked / PREPARE_RATE - (time.monotonic() - start)))
+    say(f"{done} topics prepared, {len(T.load()[1]) - done} already were.")
+    return True
+
+
 def _topic_text(db: Q.Connection, judge: R.Judge, t, works, category, tag, k, threshold,
-                out: list[str]) -> bool:
+                out: list[str], hurry: bool = True) -> bool:
     """`st topic`'s output, into `out`; False if it is incomplete (failed Jev judgments: it is
     kept only briefly)."""
     def echo(s: str = "") -> None:
         out.append(s + "\n")
     cats = None if category == "all" else category.split(",")
     pairs, failed = T.find(db, judge, t, works.split(",") if works else None, cats, tag.split(",") if tag else None,
-                           k=k, threshold=threshold)
+                           k=k, threshold=threshold, hurry=hurry)
     echo(f"# {t.name}\n\n{t.definition}\n")
     if failed:
         echo(f"**Note: {failed} Jev judgments failed**; those candidates are left out.\n")
