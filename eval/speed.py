@@ -151,6 +151,8 @@ async def main() -> None:
     ap.add_argument("-r", "--repeat", type=int, default=1)
     ap.add_argument("-j", "--parallel", type=int, default=3)
     ap.add_argument("--redo", action="store_true", help="run again what is already kept")
+    ap.add_argument("--max-cost", type=float, help="dollars: start no answer that could take the total past this "
+                    "(answers already kept count; use with -j 1)")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
     if a.report:
@@ -160,12 +162,16 @@ async def main() -> None:
     qs = [int(x) for x in a.questions.split(",")] if a.questions else range(len(spec["questions"]))
     upstream = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")   # eval script: its own entry point
     gate = asyncio.Semaphore(a.parallel)
+    costs = [json.loads(f.read_text()).get("cost") or 0 for f in OUT.glob("*/*.json")]
 
     async def one(name: str, q: int, rep: int) -> None:
         path = OUT / name / f"{q}-{rep}.json"
         if path.exists() and not a.redo:
             return
         async with gate:
+            if a.max_cost and sum(costs) + max(costs, default=0) > a.max_cost:
+                print(f"{name:<22} q{q} r{rep} not run: ${sum(costs):.2f} spent, limit ${a.max_cost:.2f}", flush=True)
+                return
             try:
                 r = await ask(spec["setups"][name] or {}, spec["questions"][q], upstream)
             except Exception as e:                       # one failure shouldn't lose the rest
@@ -173,12 +179,14 @@ async def main() -> None:
                      "error": f"{type(e).__name__}: {e}"}
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(r, indent=1))
+            costs.append(r.get("cost") or 0)
             s = summary(r)
             print(f"{name:<22} q{q} r{rep} {s['total']}s first text {s['first_text']}s, {s['calls']} calls, "
                   f"{s['lookups']} lookups, wait {s['wait']} gen {s['gen']} tools {s['tools']}, "
                   f"${s['cost'] or 0:.2f} {s['models']}" + (f"  ERROR {s['error']}" if s["error"] else ""), flush=True)
 
-    await asyncio.gather(*(one(n, q, rep) for rep in range(a.repeat) for q in qs for n in names))
+    await asyncio.gather(*(one(n, q, rep) for rep in range(a.repeat) for i, q in enumerate(qs)
+                           for n in names[i % len(names):] + names[:i % len(names)]))   # each set-up goes first in turn
     report()
 
 

@@ -8,7 +8,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from theo import accounts
+from theo import accounts, config
 from theo.llm import costs
 from tests.theo_app import app, app_db, configure, state
 
@@ -43,6 +43,12 @@ def test_cost():
     assert costs.price("claude-opus-5-5-20261101") == costs.PRICES["claude-opus-5-5"]
     assert costs.price("claude-opus-5") == costs.PRICES["claude-opus-5"]          # not opus-5-5's
     assert costs.cost("some-new-model", usage) is None
+
+
+def test_every_model_theo_uses_has_a_price():
+    """Without one its calls are recorded with no cost, and the spending limits don't count them."""
+    for model in (config.MODEL, config.SUMMARY_MODEL, config.LOOKUP_MODEL, config.NOTES_MODEL):
+        assert model and costs.price(model), model
 
 
 def test_the_pass_through_logs_each_call_against_its_user(monkeypatch):

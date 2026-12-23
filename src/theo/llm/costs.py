@@ -22,10 +22,11 @@ from theo.store import AppDb
 
 
 # $ per million tokens: (input, output, cache read). Cache writes cost 1.25x input for the default
-# 5-minute cache and 2x for the 1-hour one. Anthropic's list prices, 2026-11.
+# 5-minute cache and 2x for the 1-hour one. Anthropic's list prices, 2026-12.
 PRICES: dict[str, tuple[float, float, float]] = {
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-opus-5": (5.00, 25.00, 0.50),
+    "claude-sonnet-5-6": (2.00, 10.00, 0.10),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-sonnet-5": (2.00, 10.00, 0.20),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),

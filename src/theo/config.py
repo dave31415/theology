@@ -7,7 +7,7 @@ in the environment: deploy/theo.env on a server."""
 
 # The answering agent's model. Named, not left to Claude Code's default for the account, which
 # differs between machines and changes with releases (eval/speed-results.md compares models).
-MODEL: str | None = "claude-opus-5-5"
+MODEL: str | None = "claude-sonnet-5-6"
 # Short titles for saved conversations (theo.chat.summarize).
 SUMMARY_MODEL = "claude-haiku-5-5"
 # Finding a Bible passage from a description in the reader (theo.scripture.lookup).

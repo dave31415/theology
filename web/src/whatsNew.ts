@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-26",
+    items: [
+      "Answers should come a little sooner: a newer, faster model now writes them, from the same library and by the same rules. If an answer seems worse than before, please send feedback.",
+    ],
+  },
+  {
     date: "2026-12-23",
     items: [
       "Fewer long waits: some answers were held up for a minute or more while Theo searched the library. Those searches now take seconds, or stop waiting and carry on.",

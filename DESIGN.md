@@ -923,6 +923,8 @@ theology/                         # dev mode runs here
     China) and training, tell readers, or use a US host of the open models; and check which works'
     licences let their text be sent there (`st.licence`).
   - A likely outcome: a cheap model for everyday answers, and Opus kept for Go deeper.
+  - 2026-12-23: Sonnet 5.6 now writes the answers, after a blind comparison with Opus 5.5 and 5.6 on
+    eight questions (`eval/speed-results.md`). Go deeper uses it too, and was not compared.
 - **A gatekeeper for questions** (added 2026-12-13; for security, cost and speed). A quick, cheap
   first look at what a reader types, before the full agent sees it.
   - It sorts each message: a question for the library goes through; general chat (tomorrow's weather,
@@ -1236,7 +1238,8 @@ Cost and context (see `theo usage`, FRONTEND.md, and
   - precompute the example questions;
   - in Phase C, include the works a user may see in the cache key.
 - **Terse summaries** make an extra session-title request; turn it off.
-- **Study mode on Sonnet** (`config.MODEL`): compare a few answers side by side before switching.
+- **Study mode on Sonnet**: done 2026-12-23 (`config.MODEL`, Sonnet 5.6; the comparison is in
+  `eval/speed-results.md`).
 
 Small bugs and chores
 - **`st read <work-id>` crashes** (e.g. `st read berkhof`). It should show the outline, as

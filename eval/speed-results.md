@@ -77,3 +77,24 @@ reader's chat under each set-up (`eval/speed.py`, `eval/speed.yaml`), on the dev
 - **Refused commands.** 31 of the last 278 lookups on the server broke Theo's rules (`grep` after a
   pipe, `$`, loops), and each cost another round. With the rules stated in study/CLAUDE.md: 0 of 24
   on four questions, against 3 of 24 before; median 44 s against 48 s, which is within noise.
+
+## The model test, 2026-12-23: Theo moves from Opus 5.5 to Sonnet 5.6
+
+Questions 3-10 of `eval/speed.yaml`, one answer each in a fresh reader's chat, one at a time, the
+models taking turns to go first, with the likely topics prepared as on the server. Ten questions
+were planned; the run stopped at its $12 limit (`--max-cost`; $11.20 spent) after eight complete
+ones, and a ninth on Sonnet alone. Two blind graders per question (an Opus and a Sonnet model),
+who saw the answers as A, B and C in random order.
+
+| Model | Total, median (range) | First words | Cost, mean | Grade: both (Opus, Sonnet grader) |
+|---|---|---|---|---|
+| Sonnet 5.6 | 32 s (17-47) | 25 s | $0.28 | 8.1 (8.0, 8.2) |
+| Opus 5.6 | 37 s (28-53) | 28 s | $0.63 | 8.6 (8.6, 8.6) |
+| Opus 5.5 | 42 s (29-48) | 30 s | $0.45 | 7.6 (7.3, 7.9) |
+
+- Mean difference in grade per question, with its standard error: Opus 5.6 over Opus 5.5 1.0
+  (0.27); Sonnet 5.6 over Opus 5.5 0.5 (0.27), so "no worse" is the safe reading; Opus 5.6 over
+  Sonnet 5.6 0.5 (0.16).
+- Quotations: 190 of 195 pieces were found by `eval/speed_quotes.py`. The other five are in the library
+  too: footnote marks inside the sentence, or a quotation running over several verses, hid them.
+- Not tested: Go deeper, follow-up questions, maps, family trees and timelines. No person graded.
