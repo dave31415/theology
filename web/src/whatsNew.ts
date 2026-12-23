@@ -5,6 +5,12 @@ export type WhatsNew = { date: string; items: string[] };
 
 export const whatsNew: WhatsNew[] = [
   {
+    date: "2026-12-23",
+    items: [
+      "Fewer long waits: some answers were held up for a minute or more while Theo searched the library. Those searches now take seconds, or stop waiting and carry on.",
+    ],
+  },
+  {
     date: "2026-12-19",
     items: [
       "Keep a journal as you read the Bible: tap verses and choose Write, or Write beside a chapter's title. A small pencil in the margin shows where you have written; tap it to read or change your entry. My journal, in the menu, holds everything you've written, with a search box, and you can download it all. Add my template puts questions into an entry to write under; change them to your own in My journal. Other readers can't see your journal, and Theo doesn't read it.",
