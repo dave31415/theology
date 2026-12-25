@@ -17,16 +17,19 @@ def _code(token: str) -> str:
     return "".join(token.split()).replace("-", "").upper()
 
 
-def invite(app: AppDb, role: str = "friend", note: str = "", days: int = INVITE_DAYS) -> str:
-    """A new invitation; returns its code, e.g. 7KQM-X4TP (shown once: only its hash is kept)."""
+def invite(app: AppDb, role: str = "friend", note: str = "", days: int = INVITE_DAYS,
+           abroad: bool = False) -> str:
+    """A new invitation; returns its code, e.g. 7KQM-X4TP (shown once: only its hash is kept).
+    abroad: it can be accepted, and its account signed in to, from outside the US."""
     if role not in ROLES:
         raise AccountError(f"Unknown role {role!r}")
     raw = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
     token = f"{raw[:4]}-{raw[4:]}"
     with app.connect() as db:
-        sql = "INSERT INTO invites (token, role, note, created, expires) VALUES (?,?,?,?,?)"
+        sql = "INSERT INTO invites (token, role, note, created, expires, abroad) VALUES (?,?,?,?,?,?)"
         db.execute(sql,
-                   (_hash(_code(token)), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat()))
+                   (_hash(_code(token)), role, note, _now().isoformat(), (_now() + timedelta(days=days)).isoformat(),
+                    int(abroad)))
     return token
 
 
@@ -47,7 +50,8 @@ def invitation(app: AppDb, token: str) -> sqlite3.Row | None:
 
 
 def accept(app: AppDb, token: str, username: str, name: str, password: str) -> User:
-    """A new account from an invitation: approved from the start (no trial)."""
+    """A new account from an invitation: approved from the start (no trial), and
+    allowed from abroad if the invitation is."""
     inv = invitation(app, token)
     if not inv:
         raise AccountError("This invitation has expired or has already been used.")
@@ -58,6 +62,6 @@ def accept(app: AppDb, token: str, username: str, name: str, password: str) -> U
     with app.connect() as db:
         if not db.execute(claim, (inv["token"],)).rowcount:
             raise AccountError("This invitation has expired or has already been used.")
-        user = add_user(db, username, name, password, inv["role"], "approved")
+        user = add_user(db, username, name, password, inv["role"], "approved", bool(inv["abroad"]))
         db.execute(used, (user.id, inv["token"]))
     return user

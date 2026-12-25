@@ -16,6 +16,7 @@ function message(link: string, days: number, questions: number | null): string {
 export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState("");
+  const [abroad, setAbroad] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (!d) return;
     if (open && !d.open) {
       setNote("");
+      setAbroad(false);
       setLink(null);
       setText("");
       setError(null);
@@ -38,7 +40,7 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
   const make = async () => {
     setError(null);
     try {
-      const inv = await createInvitation(note);
+      const inv = await createInvitation(note, abroad);
       const url = window.location.origin + inv.path;   // this site's own address, as the browser sees it
       setLink(url);
       setText(message(url, inv.days, inv.daily_questions));
@@ -75,6 +77,13 @@ export function InviteDialog({ open, onClose }: { open: boolean; onClose: () => 
               <input className="text-input" value={note} onChange={(e) => setNote(e.target.value)}
                      placeholder="e.g. John Smith (for your own reference)" autoFocus />
             </fieldset>
+            <label className="choice">
+              <input type="checkbox" checked={abroad} onChange={(e) => setAbroad(e.target.checked)} />
+              <span>
+                Allow from outside the US{" "}
+                <span className="muted small">(otherwise they can join and sign in only from the US)</span>
+              </span>
+            </label>
             <div className="prefs-actions">
               {error && <span className="error small">{error}</span>}
               <button className="btn" onClick={() => ref.current?.close()}>Cancel</button>

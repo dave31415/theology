@@ -30,6 +30,7 @@ class AppDb(Database):
                       "daily_limit": "INTEGER",
                       "approved_at": "TEXT",                         # 2026-12: approval starts the day afresh
                       "abroad": "INTEGER NOT NULL DEFAULT 0"},       # 2026-12: may sign in from outside the US
+            "invites": {"abroad": "INTEGER NOT NULL DEFAULT 0"},     # 2026-12: may be accepted outside the US
             # how each answer ended (ok, error, stopped, empty), the error, the Claude Code
             # session, and whether the conversation was saved
             "answer_times": {"outcome": "TEXT", "error": "TEXT", "session": "TEXT", "saved": "INTEGER"},

@@ -97,6 +97,33 @@ def test_signing_up_and_invitations_from_abroad():
     assert at(US).post(f"/api/invitations/{code}", json=joining).status_code == 200   # still unused
 
 
+def test_an_invitation_allowed_abroad():
+    boss = accounts.create_user(app_db(), "boss", "Boss", PASSWORD, "owner")
+    owner = at(US)
+    owner.post("/api/login", json={"username": boss.username, "password": PASSWORD})
+    path = "/api/invitations/" + owner.post("/api/invitations", json={"abroad": True}).json()["path"].split("/")[-1]
+    joining = {"username": "ben", "name": "Ben", "password": PASSWORD}
+    assert at(BELGIUM).get(path).status_code == 200
+    assert at(BELGIUM).post(path, json=joining).status_code == 200
+    assert sign_in(BELGIUM, "ben").status_code == 200                     # the account is allowed too
+    # once used, it is refused like any other code
+    again = at(BELGIUM).post(path, json=joining | {"username": "eve"})
+    assert again.status_code == 400 and again.json()["detail"] == REFUSED_ABROAD
+    # an ordinary invitation's account isn't allowed abroad
+    path = "/api/invitations/" + owner.post("/api/invitations", json={}).json()["path"].split("/")[-1]
+    assert at(US).post(path, json=joining | {"username": "amy"}).status_code == 200
+    assert sign_in(BELGIUM, "amy").status_code == 401
+
+
+def test_invitations_from_before_the_choice_stay_us_only():
+    code = accounts.invite(app_db())
+    with app_db().connect() as db:
+        db.execute("ALTER TABLE invites DROP COLUMN abroad")
+    app_db()._ready = False                                  # as when Theo restarts: the column is added
+    assert at(US).get(f"/api/invitations/{code}").status_code == 200
+    assert at(BELGIUM).get(f"/api/invitations/{code}").status_code == 400
+
+
 def test_without_the_database_nothing_is_refused():
     (data_dir() / countries.FILE).unlink()
     accounts.create_user(app_db(), "anna", "Anna", PASSWORD)

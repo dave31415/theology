@@ -982,7 +982,9 @@ theology/                         # dev mode runs here
   outside the US, by DB-IP's free country database (CC BY 4.0, credited on the admin page), kept in
   the data folder and downloaded monthly by `theo countries` (`deploy/countries.cron`). The refusal
   doesn't say why, so as not to suggest a VPN; the admin page shows the reason and the country. The
-  owner, and anyone the owner allows (Allow abroad, under People), may sign in from anywhere. Shared
+  owner, and anyone the owner allows (Allow abroad, under People), may sign in from anywhere. An
+  invitation made with "Allow from outside the US" (`theo invite --abroad`) can be accepted from
+  anywhere, and its account is allowed abroad from the start (2026-12-25). Shared
   pages are open everywhere, and readers already signed in stay so when they travel. An address
   whose country isn't known is let through to the usual checks. A VPN still gets round it, so the
   sign-up question and approval stay the gate.

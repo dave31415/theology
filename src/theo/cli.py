@@ -194,10 +194,11 @@ def user_disable(ctx: typer.Context, username: str,
 @app.command("invite")
 def invite(ctx: typer.Context,
            note: str = typer.Option("", "--note", "-n", help="Who it's for, to recognise it later"),
+           abroad: bool = typer.Option(False, "--abroad", help="Let them join and sign in from outside the US"),
            url: str = typer.Option(None, "--url", help="Theo's address (default: the admin page's Site address, else localhost)")):
     """Make an invitation link for a friend (valid for 14 days, usable once)."""
     app_db = AppDb(_settings(ctx).data)
-    token = accounts.invite(app_db, "friend", note)
+    token = accounts.invite(app_db, "friend", note, abroad=abroad)
     base = (url or accounts.site_url(app_db) or "http://127.0.0.1:8000").rstrip("/")
     typer.echo(f"{base}/join/{token}")
 

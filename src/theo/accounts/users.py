@@ -25,19 +25,21 @@ def create_user(app: AppDb, username: str, name: str, password: str, role: str =
         return add_user(db, username, name, password, role, status)
 
 
-def add_user(db: sqlite3.Connection, username: str, name: str, password: str, role: str, status: str) -> User:
+def add_user(db: sqlite3.Connection, username: str, name: str, password: str, role: str, status: str,
+             abroad: bool = False) -> User:
     """create_user as part of a larger change to the database."""
     if role not in ROLES or status not in STATUSES:
         raise AccountError(f"Unknown role {role!r} or status {status!r}")
     username, name = _check(username, name)
     check_password(password, username, name)
-    sql = "INSERT INTO users (username, name, password, role, created, status) VALUES (?,?,?,?,?,?)"
+    sql = "INSERT INTO users (username, name, password, role, created, status, abroad) VALUES (?,?,?,?,?,?,?)"
     try:
-        cur = db.execute(sql, (username, name, _hasher.hash(password), role, _now().isoformat(), status))
+        cur = db.execute(sql, (username, name, _hasher.hash(password), role, _now().isoformat(), status,
+                               int(abroad)))
     except sqlite3.IntegrityError:
         raise AccountError("That username is taken.") from None
     assert cur.lastrowid is not None
-    return User(cur.lastrowid, username, name, role, status)
+    return User(cur.lastrowid, username, name, role, status, abroad=abroad)
 
 
 def authenticate(app: AppDb, username: str, password: str) -> User | None:

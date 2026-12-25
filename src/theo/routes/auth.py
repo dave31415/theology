@@ -146,6 +146,7 @@ class SignUp(BaseModel):
 class NewInvite(BaseModel):
     note: str = Field(default="", max_length=200)      # who it's for, to recognise it later
     role: str = "friend"
+    abroad: bool = False                               # may be accepted from outside the US
 
 
 @router.get("/api/me")
@@ -291,14 +292,17 @@ def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depe
     return _sign_in(app, response, request, user)
 
 
-def _code_state(app: AppDb, token: str) -> str:
-    return "a good code" if accounts.invitation(app, token) else "expired, used or unknown code"
+def _refuse_code_abroad(app: AppDb, request: Request, token: str, who: str = "") -> None:
+    """Refuse an invitation code from outside the US, unless it is a good one made to work there."""
+    inv = accounts.invitation(app, token)
+    if not (inv and inv["abroad"]):
+        _refuse_abroad(app, request, "invite_failed", who, "a good code" if inv else "expired, used or unknown code")
 
 
 @router.get("/api/invitations/{token}")
 def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
     _attempt(app, request)
-    _refuse_abroad(app, request, "invite_failed", detail=_code_state(app, token))
+    _refuse_code_abroad(app, request, token)
     if not accounts.invitation(app, token):
         accounts.record_event(app, "invite_failed", _client(request), "", "expired, used or unknown code")
         raise HTTPException(404, "This invitation has expired or has already been used.")
@@ -309,7 +313,7 @@ def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
 @router.post("/api/invitations/{token}")
 def accept(token: str, req: Accept, request: Request, response: Response, app: AppDb = Depends(app_db)):
     _attempt(app, request)
-    _refuse_abroad(app, request, "invite_failed", req.username, _code_state(app, token))
+    _refuse_code_abroad(app, request, token, req.username)
     if not accounts.invitation(app, token):
         raise HTTPException(400, "This invitation has expired or has already been used.")
     _succeeded(request)
@@ -324,7 +328,7 @@ def accept(token: str, req: Accept, request: Request, response: Response, app: A
 def new_invitation(req: NewInvite, request: Request, _: User = Depends(owner_only),
                    app: AppDb = Depends(app_db)):
     try:
-        token = accounts.invite(app, req.role, req.note)
+        token = accounts.invite(app, req.role, req.note, abroad=req.abroad)
     except AccountError as e:
         raise HTTPException(400, str(e))
     # the browser builds the link from its own address (path); link is for anything else

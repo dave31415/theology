@@ -269,8 +269,9 @@ export async function setSignupSettings(question: string, answer: string): Promi
 /** Owner only: a one-time invitation link. */
 export async function createInvitation(
   note: string,
+  abroad: boolean, // they may join and sign in from outside the US
 ): Promise<{ link: string; path: string; days: number; daily_questions: number | null }> {
-  return json(await post("/api/invitations", { note }));
+  return json(await post("/api/invitations", { note, abroad }));
 }
 
 /** A new chat; with resume (a saved conversation's session ID) it continues that conversation. */

@@ -341,7 +341,8 @@ function EventsSection({ since }: { since: { signins?: string; signups?: string 
         {countries ? (
           <>
             Signing in and signing up work only from the US. Others aren't told why. To let someone sign in while
-            travelling, choose Allow abroad beside their name. Countries:{" "}
+            travelling, choose Allow abroad beside their name; to invite someone who lives abroad, tick Allow from
+            outside the US when you make their invitation. Countries:{" "}
             <a href="https://db-ip.com" target="_blank" rel="noreferrer">
               IP Geolocation by DB-IP
             </a>
