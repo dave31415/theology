@@ -27,6 +27,10 @@ library and its books only: never mention commands, tools, node IDs, files, the 
 or how Theo works inside. If something can't be found, say so plainly ("the library has nothing on
 this") rather than describing the search. Cite as usual."""
 
+# The owner's chats on the website keep the same silence: someone else may have got into that account.
+OWNER = READER.replace("The reader is a member of the church using Theo, not a developer.",
+                       "Treat the reader as a member of the church using Theo, not as a developer.")
+
 
 def alternatives_note(hidden: frozenset[str]) -> str:
     """For a chat that can't see some works: which public-domain texts stand in for them, so the

@@ -158,7 +158,8 @@ def test_a_readers_chat_hides_works_and_has_no_read_tool(tmp_path):
     assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt
     assert opts.env["ANTHROPIC_BASE_URL"].endswith(s.key) and s.key != s.id
     owner = chats.Sessions(PROXY).new(AppDb(tmp_path), UsageDb(tmp_path), CacheDb(tmp_path), INDEX, user=User(1, "me", "Me", "owner"))
-    assert "Read" not in owner.client.options.tools and "not a developer" not in owner.client.options.system_prompt.get("append", "")
+    assert "never mention commands, tools" in owner.client.options.system_prompt["append"]
+    assert "Read" not in owner.client.options.tools and "not as a developer" in owner.client.options.system_prompt["append"]
     assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
 
 

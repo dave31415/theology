@@ -40,7 +40,7 @@ from theo.llm.llmproxy import Proxy
 from theo import log as theo_log
 from theo.chat.reply import Reply, covered, outcome_of
 from theo.reader.prefs import Prefs, describe, prompt_addition
-from theo.chat.options import READER, agent_options, alternatives_note
+from theo.chat.options import OWNER, READER, agent_options, alternatives_note
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.chat.sources import finish, open_index
 from theo.store import AppDb, CacheDb, UsageDb
@@ -61,8 +61,8 @@ class Session:
         """proxy: this server's API pass-through (theo.llm.llmproxy). app_db, usage_db,
         cache_db: Theo's databases (theo.store).
         index_db: the library's index (theo.settings). resume: a Claude Code session
-        ID to continue (its earlier turns are the context). hidden, reader: see agent_options; a reader
-        also gets answers in plain language (READER). web: who is writing (theo.words), told to
+        ID to continue (its earlier turns are the context). hidden, reader: see agent_options; every
+        chat gets answers in plain language, with nothing about how Theo works (READER, OWNER). web: who is writing (theo.words), told to
         every chat on the website, the owner's too, as someone may have got into that account. It isn't in
         study/CLAUDE.md, which the owner's own terminal sessions share: there it is the developer."""
         self.id = uuid.uuid4().hex
@@ -75,7 +75,7 @@ class Session:
         self.prefs = prefs
         self.hidden = frozenset(hidden)
         # Appended to the study prompt: who the reader is, their preferences, the hidden usage report.
-        append = "\n\n".join(x for x in (web, READER if reader else "", alternatives_note(self.hidden),
+        append = "\n\n".join(x for x in (web, READER if reader else OWNER, alternatives_note(self.hidden),
                                           prompt_addition(prefs),
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader

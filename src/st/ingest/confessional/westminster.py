@@ -8,9 +8,10 @@ references at different sizes, so words are classified by their height using
     WCF       11.6        8.1        9.26            9.2
     WSC/WLC   9.15–9.23   5.2–6.5    7.38            7.42
 
-Running headers sit at the top of each page (y < 38) and are skipped. Markers are
-matched to footnotes by label, in order, so a footnote that continues from an
-earlier PDF (the Larger Catechism comes in two parts) is simply dropped.
+Running headers sit at the top of each page (y < 38) and are skipped. Each PDF has
+exactly one footnote for each marker, in the same order, so they are paired by position;
+the import stops if their numbers differ. The letters themselves can't be relied on: the
+Larger Catechism misprints a few (a footnote "j" for the marker "i").
 """
 
 from __future__ import annotations
@@ -26,7 +27,8 @@ from st import catalog
 from st.model import Node, Work
 
 HEADER_Y = 38
-LABEL = re.compile(r"^([a-z]{1,2}´?)\.$")
+# One letter, or one doubled: a quoted verse ending "me." or "it." is not a footnote.
+LABEL = re.compile(r"^(([a-z])\2?´?)\.$")
 MARK = re.compile(r"^[a-z]{1,2}´?$")
 
 
@@ -89,17 +91,13 @@ def parse(pdfs: list[Path], prof: Profile) -> tuple[str, dict[str, str]]:  # noq
                     else:
                         notes[-1][1].append(w)
                 prev_was_ref = is_ref
-    # match markers to notes by label, in order
+    if len(marks) != len(notes):
+        raise ValueError(f"{', '.join(p.name for p in pdfs)}: {len(marks)} footnote markers but {len(notes)} footnotes")
     proofs: dict[str, str] = {}
-    j = 0
-    for k, (label, pos) in enumerate(marks):
-        while j < len(notes) and notes[j][0] != label:
-            j += 1
+    for k, ((_, pos), (_, found)) in enumerate(zip(marks, notes)):
         key = f"m{k}"
-        if j < len(notes):
-            refs = [re.sub(r"([–,])\s+", r"\1 ", r.rstrip(".")).replace("– ", "–") for r in notes[j][1]]
-            proofs[key] = "; ".join(r for r in refs if re.search(r"\d", r))
-            j += 1
+        refs = [re.sub(r"([–,])\s+", r"\1 ", r.rstrip(".")).replace("– ", "–") for r in found]
+        proofs[key] = "; ".join(r for r in refs if re.search(r"\d", r))
         body[pos] = f"[{key}]"
     text = " ".join(body)
     text = re.sub(r"\s+\[(m\d+)\]", r"[\1]", text)       # marker sticks to the preceding word

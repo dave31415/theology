@@ -423,7 +423,7 @@ Other?:
     Westminster text to the owner; friends get the 1647 Westminster text instead
     (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
     `IndexDb.connect`), so the agent and the library pages follow the same rule.
-  - **Friends' chats:** plain-language answers with no internals (everything comes
+  - **Every chat, the owner's too:** plain-language answers with no internals (everything comes
     through `st`), and no technical-details view.
   - **Hardening:** the agent's API pass-through answers only secret per-chat keys; study mode
     can't run `st index`, `ingest` or `fetch`.
