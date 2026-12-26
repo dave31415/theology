@@ -8,7 +8,7 @@ export const whatsNew: WhatsNew[] = [
     date: "2026-12-26",
     items: [
       "Answers should come a little sooner: a newer, faster model now writes them, from the same library and by the same rules. If an answer seems worse than before, please send feedback.",
-      "To keep Theo safe, every message is now checked before it is answered, and an account that tries to break into Theo is locked. Honest questions of every kind are as welcome as ever. About Theo says which services see what you type.",
+      "To keep Theo safe, every message is now checked before it is answered, and an account that tries to break into Theo is locked. Honest questions of every kind are as welcome as ever. About Theo says what happens to what you type.",
       "Ask Theo how to use Theo: questions such as \"How do I change the Bible version?\" or \"Who can see my questions?\" now get a quick answer in the chat. Messages about other things, such as football or the weather, get a short reply; after several in a day Theo takes an hour's break from them.",
     ],
   },

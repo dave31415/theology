@@ -73,7 +73,7 @@ can search them, set a template and download them all. Other readers can't see i
 
 Theo keeps your name, your email address and your conversations. They are private to you and the person
 who runs Theo, who can see stored conversations in order to look after it. They are used for nothing else.
-What you type is sent to Anthropic, whose AI Theo uses, and to TypeSafe, which helps Theo check messages
-and search; your name and email address are not sent with it. A conversation you delete is gone from Theo at
-once, and from its encrypted backups within 30 days. About Theo, in the menu, says more, and What's new
-lists recent changes.
+What you type is also sent to third-party AI companies, within Theo's own private account with them, to check
+messages, search and write answers. Their terms don't allow it to be used to train their AI models, and your
+name and email address are not sent with it. A conversation you delete is gone from Theo at once, and from its
+encrypted backups within 30 days. About Theo, in the menu, says more, and What's new lists recent changes.
