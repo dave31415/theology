@@ -1137,6 +1137,7 @@ works:
     importer: ccel
     levels: [Book, Chapter, Section]
     commentary: true
+    own_version: Scripture Translations
   files:
   - path: commentaries/Calvin_Commentary-on-Jonah-Micah-Nahum.xml
     url: https://ccel.org/ccel/c/calvin/calcom28.xml

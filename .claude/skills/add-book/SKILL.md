@@ -81,6 +81,10 @@ works before `- id: wcf`, grouped with their kind.
   "N.M" numbering (Watson), repeated titles ("Justification, continued: …" for the *Apology*'s
   parts). Prefer CCEL's own `shorttitle="Book N"` attributes to counting divisions — counting was
   off by the prefaces in the Augustine volumes. Key by div `id` when titles repeat.
+- **Verse tables with Latin:** some of Calvin's commentaries print each passage as the KJV beside his
+  Latin, with the Latin translated in the back matter. `own_version: Scripture Translations` shows that
+  English in place of the Latin, with the notes on it. Used for Jonah, Micah and Nahum; check another
+  volume verse by verse, and that no footnote is lost.
 - **Make retitle patterns specific:** a pattern for "I. …" caught "INDEX." and produced
   "Introduction: Ndex" in Westcott.
 

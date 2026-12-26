@@ -60,7 +60,7 @@ def _from_catalog(texts: Path) -> dict:
                          (e.cite or {}).get("abbr", ""), levels=how.get("levels", ["Book", "Chapter", "Section"]),
                          commentary=bool(how.get("commentary")), retitle=how.get("retitle", {}),
                          skip=how.get("skip", []), split_table=how.get("split_table", {}),
-                         sections=how.get("sections", ""))
+                         sections=how.get("sections", ""), own_version=how.get("own_version", ""))
     return out
 
 

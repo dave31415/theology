@@ -67,6 +67,10 @@ class Spec:
     # leaves unmarked (Boyce's "II. ALMOST UNIVERSAL BELIEF IN GOD."): group 1 the number (Roman or
     # Arabic), group 2 the title. The text after one, to the next or the division's end, is its own.
     sections: str = ""
+    # The title of the back-matter division holding the translator's English of the author's own
+    # version of the text ("Scripture Translations" in Calvin's commentaries): the parallel
+    # English | Latin verse tables then show that English in place of the Latin (_own_version).
+    own_version: str = ""
 
 
 def _tidy(s: str) -> str:
@@ -129,6 +133,109 @@ def _split_table(el, heading: str) -> None:  # noqa: C901
             table.getparent().remove(table)
     for x in lead + sections:
         el.append(x)
+
+
+def _verse_no(el) -> int | None:
+    """The verse number a paragraph starts with, in bold: <p><b>12 </b>…</p>."""
+    b = el.find("b")
+    if b is None or (el.text or "").strip() or not re.fullmatch(r"\s*\d+\.?\s*", b.text or ""):
+        return None
+    return int(re.sub(r"\D", "", b.text or ""))
+
+
+def _own_version(body, title: str) -> None:
+    """Calvin's commentaries (Calvin Translation Society) print each passage as a table, the KJV
+    beside Calvin's Latin version, and in an appendix ("A Translation of Calvin's Version of…")
+    the translator's English of that Latin. Replace each table, in place, with a pair of paragraphs
+    per verse: the KJV, then that English, with the editor's notes on the Latin. A row with no
+    English for it keeps its Latin, so nothing else is lost."""
+    english = _appendix_verses(body, title)
+    if english:
+        for table in list(body.iter("table")):
+            _replace_verse_table(table, english)
+
+
+def _appendix_verses(body, title: str) -> dict:
+    """(book, chapter, verse) → the appendix paragraph with that verse of the author's version."""
+    english: dict = {}
+    for top in body.iter("div1"):
+        if (top.get("title") or "").strip() != title:
+            continue
+        for d2 in top.iter("div2"):
+            book = book_name((d2.get("title") or "").strip())
+            for d3 in d2.iter("div3"):
+                m = re.search(r"\d+", d3.get("title") or "")
+                if not (book and m):
+                    continue
+                for p in d3.iter("p"):
+                    v = _verse_no(p)
+                    if v is not None:
+                        english[(book, int(m.group()), v)] = p
+    return english
+
+
+def _replace_verse_table(table, english: dict) -> None:
+    """One verse table → the KJV and the author's version, verse by verse (see _own_version)."""
+    ref = table.find(".//scripRef")
+    parsed = (ref.get("parsed") or "").split("|") if ref is not None else []
+    book = book_name(parsed[1]) if len(parsed) > 2 else None
+    if not book or not parsed[2].isdigit():
+        return
+    chapter, last = int(parsed[2]), 0
+    out = []
+    for tr in table.iter("tr"):
+        cells = [c for c in tr if isinstance(c.tag, str) and c.tag == "td"]
+        if len(cells) != 2:
+            continue                                    # the passage caption: the section's title
+        kjv, latin = (c.find("p") for c in cells)
+        if kjv is None or latin is None:
+            continue
+        v = _verse_no(latin)
+        if v is not None and v < last:                  # a passage running into the next chapter
+            chapter += 1
+        last = v or last
+        src = english.get((book, chapter, v)) if v is not None else None
+        out.append(_verse_para(kjv, ""))
+        if src is None:
+            out.append(copy.deepcopy(latin))
+            continue
+        version = _verse_para(src, "Calvin’s version: ")
+        for note in latin.iter("note"):                 # the editor's, on the Latin: kept, after the verse
+            note = copy.deepcopy(note)
+            note.tail = ""
+            version.append(note)
+        out.append(version)
+    parent = table.getparent()
+    if parent is None or not out:
+        return
+    i = parent.index(table)
+    out[-1].tail = table.tail
+    parent.remove(table)
+    parent[i:i] = out
+
+
+def _verse_para(p, label: str):
+    """A copy of a verse paragraph, its bold verse number as **N** and the translator's
+    references to his notes ("(<b>52</b>)") left out; `label` in italics before the text."""
+    q = copy.deepcopy(p)
+    b = q.find("b")
+    v = _verse_no(q)
+    if b is not None and v is not None:
+        q.text = (f"*{label.strip()}* " if label else f"**{v}** ") + re.sub(r"^[\s.]+(?=\w)", "", b.tail or "").lstrip()
+        q.remove(b)
+    for b in list(q.iter("b")):                             # "(<b>52</b>)": a note number
+        prev = b.getprevious()
+        before = prev.tail if prev is not None else b.getparent().text
+        if re.fullmatch(r"\d+", (b.text or "").strip()) and (before or "").endswith("(") \
+                and (b.tail or "").startswith(")"):
+            rest = b.tail[1:]
+            if prev is not None:
+                prev.tail = before[:-1].rstrip() + rest
+            else:
+                b.getparent().text = before[:-1].rstrip() + rest
+            b.getparent().remove(b)
+    q.tail = "\n"
+    return q
 
 
 def _number(title: str) -> tuple[str, str, int | None, str]:
@@ -389,6 +496,8 @@ class Builder:
         s = self.spec
         tree = etree.parse(str(s.path), etree.XMLParser(recover=True, huge_tree=True))
         body = tree.find(".//ThML.body")
+        if s.own_version:
+            _own_version(body, s.own_version)
         root = Node(id=s.id, level="Work", title=s.title)
         used: set[str] = set()
         tops = [c for c in body if isinstance(c.tag, str) and c.tag in DIVS]

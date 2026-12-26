@@ -11,6 +11,7 @@ export const whatsNew: WhatsNew[] = [
       "To keep Theo safe, every message is now checked before it is answered, and an account that tries to break into Theo is locked. Honest questions of every kind are as welcome as ever. About Theo says what happens to what you type.",
       "Ask Theo how to use Theo: questions such as \"How do I change the Bible version?\" or \"Who can see my questions?\" now get a quick answer in the chat. Messages about other things, such as football or the weather, get a short reply; after several in a day Theo takes an hour's break from them.",
       "The Westminster Confession and Catechisms are now the American text, as revised in 1788 and later, with proof texts throughout, the Shorter Catechism's included. It differs from the 1647 text shown before mainly on church and state (chapters 20, 23 and 31 of the Confession). To see the changes, open a section and choose Compare.",
+      "Calvin on Jonah, Micah and Nahum is easier to read: beside each verse of the King James Version you now see Calvin's own version of it in English, in place of his Latin.",
     ],
   },
   {

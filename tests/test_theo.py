@@ -470,6 +470,34 @@ def test_split_table():
     assert el[0].text == "Intro."
 
 
+def test_own_version():
+    """Calvin's KJV | Latin verse tables: each verse becomes the KJV, then the translator's English
+    of Calvin's version from the appendix (his note numbers left out), with the notes on the Latin,
+    across a chapter break; a verse the appendix lacks keeps its Latin."""
+    from lxml import etree
+
+    from st.ingest.thml import Builder, _own_version
+    body = etree.fromstring(
+        '<ThML.body><div1 title="Micah"><div2 title="Micah 6:8-7:2">'
+        '<table><tr><td><p><scripRef parsed="|Mic|6|8|7|2">Micah 6:8-7:2</scripRef></p></td></tr>'
+        '<tr><td><p><b>8.</b> He hath shewed thee.</p></td><td><p><b>8.</b> Indicavit tibi.</p></td></tr>'
+        '<tr><td><p><b>1</b>. Woe is me!</p></td><td><p><b>1.</b> Vae mihi!<note><p>On the Latin.</p></note></p></td></tr>'
+        '<tr><td><p><b>2.</b> The good man.</p></td><td><p><b>2.</b> Periit pius.</p></td></tr>'
+        '</table><p>Comment.</p></div2></div1>'
+        '<div1 title="Scripture Translations"><div2 title="Micah">'
+        '<div3 title="Chapter 6"><p><b>8 </b>He has shewed to thee, (<b>40</b>) O man.</p></div3>'
+        '<div3 title="Chapter 7"><p><b>1 </b>Woe to me!</p></div3></div2></div1></ThML.body>')
+    _own_version(body, "Scripture Translations")
+    div = body[0][0]
+    notes: list = []
+    paras = [Builder.__new__(Builder)._inline(p, notes) for p in div]
+    assert paras == ["**8** He hath shewed thee.", "*Calvin’s version:* He has shewed to thee, O man.",
+                     "**1** Woe is me!", "*Calvin’s version:* Woe to me![^1]",
+                     "**2** The good man.", "2. Periit pius.", "Comment."]
+    assert len(notes) == 1 and "On the Latin." in str(notes[0])
+    assert not div.findall("table")
+
+
 def test_settings_used_are_described_and_saved(monkeypatch, tmp_path):
     """Each answer records the settings it was asked with, in the Settings page's words: shown
     under a live answer, and saved per question, so a conversation continued later with other
