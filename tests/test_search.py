@@ -119,7 +119,7 @@ def test_hidden_works_are_left_out_for_a_friend(monkeypatch, tmp_path):
         c = TestClient(app)
         c.post("/api/login", json={"username": name, "password": "correct horse battery"})
         return {h["work_id"] for h in c.get("/api/search", params={"q": "comfort", "shelf": "standards"}).json()["hits"]}
-    assert "hc" in found("owner") and "wsc1647" not in found("owner")      # the PCA text stands in for it
+    assert "hc" in found("owner") and "wsc1647" not in found("owner")      # the American text stands in for it
     assert "hc" not in found("anna")
 
 

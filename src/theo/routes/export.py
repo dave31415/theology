@@ -17,7 +17,7 @@ from theo import accounts, public
 from theo.accounts import User
 from theo.chat import export as exporter
 from theo.chat.sources import open_index
-from theo.routes.auth import app_db, app_index_db, app_settings, current_user, hidden_for
+from theo.routes.auth import app_db, app_index_db, app_settings, current_user, unopenable_for
 from theo.routes.chat import _mine
 from theo.settings import Settings
 from theo.store import AppDb
@@ -38,7 +38,7 @@ def export(conversation: str, question: str | None = Query(None, max_length=5000
     turns = public.thread(settings.claude_home, conversation)
     path = public.transcript(settings.claude_home, conversation)
     title = saved_conversation.parse(path)[0] if path and whole else None
-    db = open_index(index_db, hidden_for(user))
+    db = open_index(index_db, unopenable_for(user))
     try:
         made = exporter.export(turns, question, conversation_title=title, extended=extended, whole=whole,
                                pictures=format == "print", settings=saved_conversation.settings_used(conversation),

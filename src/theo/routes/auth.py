@@ -84,6 +84,12 @@ def hidden_for(user: User) -> frozenset[str]:
     return frozenset(licence.hidden(user.is_owner))
 
 
+def unopenable_for(user: User) -> frozenset[str]:
+    """The works this user can't open even by a link. Fewer than hidden_for: the 1647 Westminster
+    texts are left out of lists and searches, but earlier answers link to them, and the comparison shows them."""
+    return licence.comparable(hidden_for(user))
+
+
 def owner_only(user: User = Depends(current_user)) -> User:
     if not user.is_owner:
         raise HTTPException(403, "Only the owner can do that.")

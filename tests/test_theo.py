@@ -522,7 +522,7 @@ def test_short_titles():
 def test_reader_note_names_works_not_here():
     """A reader's chat is told which hidden works have a stand-in and which aren't here at all,
     so it doesn't go looking for a work named in the study prompt and report it missing. (No work
-    is hidden without a stand-in now; Hodge plays one here.)"""
+    is kept from readers now; the WCF and Hodge play them here.)"""
     from theo.chat.options import alternatives_note
     note = alternatives_note(frozenset({"wcf", "hodge"}))
     assert "`wcf` → `wcf1647`" in note
@@ -530,8 +530,8 @@ def test_reader_note_names_works_not_here():
     assert alternatives_note(frozenset()) == ""
 
 
-def test_owner_is_not_told_the_westminster_standards_are_missing():
-    """The owner sees the PCA's Westminster texts, so the 1647 ones are hidden as duplicates. They
+def test_no_chat_is_told_the_westminster_standards_are_missing():
+    """Everyone sees the American Westminster texts, so the 1647 ones are hidden as duplicates. They
     must not be listed as "not in this library at all": the agent took that to mean the Westminster
     Standards weren't there, and answered "What does WSC 33 say?" without them."""
     from st import licence

@@ -1,7 +1,8 @@
 """Confessions and catechisms from Creeds.json (github.com/NonlinearFruit/Creeds.json): the
-1647 Westminster Confession and Catechisms, shown to readers who may not see the PCA text.
+1647 Westminster Confession and Catechisms, kept for comparison with the American text that is made
+from them (st.ingest.confessional.westminster).
 
-Node IDs follow the PCA works' pattern under their own work ID (wcf1647.11.1, wsc1647.q33), so
+Node IDs follow the American works' pattern under their own work ID (wcf1647.11.1, wsc1647.q33), so
 `wcf.11.1` and `wcf1647.11.1` are the same section. Proof texts become footnotes.
 """
 
@@ -15,11 +16,14 @@ from st.model import Node, Work
 
 
 def _proofs(item: dict) -> dict[str, str]:
-    return {str(p["Id"]): format_refs(p["References"]) for p in item.get("Proofs") or []}
+    return {str(p["Id"]): p.get("Formatted") or format_refs(p["References"]) for p in item.get("Proofs") or []}
 
 
 def build(path: Path, wid: str, title: str, year: int, category: str, short: str) -> Work:
-    d = json.loads(path.read_text(encoding="utf-8"))
+    return from_data(json.loads(path.read_text(encoding="utf-8")), wid, title, year, category, short)
+
+
+def from_data(d: dict, wid: str, title: str, year: int, category: str, short: str, file_level: str = "Work") -> Work:
     root = Node(id=wid, level="Work", title=title)
     fmt = d["Metadata"].get("CreedFormat")
     if fmt == "Confession":
@@ -41,6 +45,6 @@ def build(path: Path, wid: str, title: str, year: int, category: str, short: str
                                       text=with_footnotes(text, _proofs(q), f"q{n}.")))
         levels = ["Question"]
     else:
-        raise ValueError(f"{path}: unsupported CreedFormat {fmt!r}")
+        raise ValueError(f"{wid}: unsupported CreedFormat {fmt!r}")
     return Work(id=wid, author="Westminster Assembly", title=title, year=year, tradition="Reformed (Presbyterian)",
-                levels=levels, file_level="Work", root=root, category=category, short=short)
+                levels=levels, file_level=file_level, root=root, category=category, short=short)

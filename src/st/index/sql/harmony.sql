@@ -1,5 +1,5 @@
 -- Confession harmony (st.index.harmony, from data/harmony.yaml): which section of each confession
--- corresponds to which section of the PCA's Westminster Standards.
+-- corresponds to which section of the American Westminster Standards.
 CREATE TABLE IF NOT EXISTS harmony (
   base TEXT,                         -- the row: a section of wcf, wlc or wsc
   work_id TEXT,                      -- a member's work (the base's own work too)

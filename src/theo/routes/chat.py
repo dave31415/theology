@@ -28,7 +28,7 @@ from theo.chat.sessions import Sessions
 from theo.chat.sources import open_index
 from theo.gatekeeper import LONGEST
 from theo.reader.prefs import Prefs
-from theo.routes.auth import app_db, cache_db, usage_db, app_index_db, app_settings, app_state, client_address, current_user, hidden_for
+from theo.routes.auth import app_db, cache_db, usage_db, app_index_db, app_settings, app_state, client_address, current_user, unopenable_for
 from theo.routes.gates import screen
 from theo.settings import Settings
 from theo.state import AppState
@@ -280,7 +280,7 @@ def _theos_own(app: AppDb, settings: Settings, index_db: IndexDb, user: User, co
     """Whether `text` is (part of) an answer Theo wrote in this conversation of the user's."""
     if not conversation or not _mine(conversation, user, accounts.chat_users(app)):
         return False
-    found = saved.turns(app, settings.claude_home, conversation, open_index(index_db, hidden_for(user))) or []
+    found = saved.turns(app, settings.claude_home, conversation, open_index(index_db, unopenable_for(user))) or []
     wanted = " ".join(text.split())
     return any(wanted in " ".join((t[k] or "").split()) for t in found for k in ("answer", "extended"))
 
@@ -395,7 +395,7 @@ def conversation(name: str, user: User = Depends(current_user), settings: Settin
         raise HTTPException(404, "No such conversation")
     sid = by_name.get(name)
     # Each question as the chat showed it (theo.chat.saved), when its transcript is still here.
-    turns = saved.turns(app, settings.claude_home, sid, open_index(index_db, hidden_for(user))) if sid else None
+    turns = saved.turns(app, settings.claude_home, sid, open_index(index_db, unopenable_for(user))) if sid else None
     return {"name": name, "markdown": path.read_text(encoding="utf-8"), "session": sid, "turns": turns}
 
 

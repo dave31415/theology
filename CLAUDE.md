@@ -14,10 +14,10 @@ See `DESIGN.md` for the full design and `texts/README.md` for what is in each ca
 
 The project is focused primarily on **Reformed theology**. The **Westminster Confession of Faith and
 the Larger and Shorter Catechisms** are the confessional reference point. Don't favour or name a
-denomination in what readers see (the owner's decision, 2026-12-19): the edition the owner's account
-reads (`wcf`, `wlc`, `wsc`: the American revisions with later amendments) is "the American text".
-Its publisher, the PCA, is named only in copyright and source records and where code or notes must
-identify the files.
+denomination in what readers see (the owner's decision, 2026-12-19): the Westminster text every reader
+sees (`wcf`, `wlc`, `wsc`: the American revisions with later amendments, made from public-domain sources by
+`data/westminster-american.yaml`) is "the American text". Don't label it
+with a denomination anywhere, code and docs included (2026-12-26).
 
 Other traditions in the library are there to be compared fairly, not dismissed:
 - the Three Forms of Unity (Belgic, Heidelberg, Dort);

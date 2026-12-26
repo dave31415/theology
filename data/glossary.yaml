@@ -16,8 +16,8 @@
 #   defs       node and quote; the first is the main one
 #   related    other term IDs
 #
-# Only works every reader may see are quoted (not the PCA's Westminster texts, nor the 1647
-# texts that stand in for them).
+# Only works every reader may see are quoted (not the 1647 Westminster texts, kept only for
+# comparison).
 terms:
 
 # ---------------------------------------------------------------- God and his decrees

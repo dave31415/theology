@@ -4,9 +4,9 @@ the 1689 Baptist Confession and their own 1647 text.
 Which section corresponds to which is `data/harmony.yaml`, proposed once by `propose` (text
 similarity) and checked by hand; `st index` checks it (`build`: every ID exists, none paired twice,
 every Savoy and 1689 section paired or listed as added) and puts it in the `harmony` tables, so a
-server needs only the index. Each row of the file is a WCF, WLC or WSC section of the PCA's text
+server needs only the index. Each row of the file is a WCF, WLC or WSC section of the American text
 with its counterparts; any member of a row can be compared with the others the reader may see (a
-reader who can't see the PCA text compares from the 1647).
+library without the American text compares from the 1647).
 
 The diff is on words: punctuation, case, hyphens and quotes are ignored, and the spelling variants
 of the editions (VARIANTS: "unexcusable"/"inexcusable", "fullness"/"fulness") taken as the same
@@ -74,7 +74,7 @@ _QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
 
 def plain(text: str) -> str:
     """A section's own words: without its footnotes, their markers, page markers, emphasis or a
-    heading in capitals over it or run into its end (the PCA's WLC Q. 5: "WHAT MAN OUGHT BELIEVE
+    heading in capitals over it or run into its end (a PDF's WLC Q. 5: "WHAT MAN OUGHT BELIEVE
     GOD")."""
     text = _MARKER.sub("", _FOOTNOTE_DEF.sub("", strip_markers(text))).replace("*", "").replace("\u00ad", "")
     paras = [_CAPITALS_AFTER.sub("", p) for p in re.split(r"\n\s*\n", text) if not _CAPITALS.fullmatch(p.strip())]
@@ -295,11 +295,11 @@ def _sorted(works: Iterable[str]) -> list[str]:
     return sorted(works, key=lambda w: ORDER.index(w) if w in ORDER else len(ORDER))
 
 
-ALTERNATE = {"wcf": "wcf1647", "wlc": "wlc1647", "wsc": "wsc1647"}   # the 1647 text, for a reader without the PCA's
+ALTERNATE = {"wcf": "wcf1647", "wlc": "wlc1647", "wsc": "wsc1647"}   # the 1647 text, for a library without the American
 
 
 def resolve(db: sqlite3.Connection, node_id: str) -> str:
-    """The node to compare from: `node_id`, or, for a reader who can't see the PCA's text (an
+    """The node to compare from: `node_id`, or, where the American text is missing (an
     answer links `wcf.28.1`), the same section or chapter of the 1647 text."""
     if _text(db, node_id) is not None:
         return node_id
@@ -370,7 +370,7 @@ def compare(db: sqlite3.Connection, node_id: str, with_: list[str] | None = None
 
 
 def overview(db: sqlite3.Connection) -> dict:
-    """Where the confessions differ: each chapter of the WCF (the PCA's text, or the 1647 for a
+    """Where the confessions differ: each chapter of the WCF (the American text, or the 1647 for a
     reader who can't see it) with a section that changed or is missing in another, how many in
     each, and the notes; then the sections Savoy and the 1689 add, by chapter."""
     base = "wcf" if _text(db, "wcf.1.1") is not None else "wcf1647"

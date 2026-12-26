@@ -148,19 +148,19 @@ def test_stop_marks_the_turn_interrupted(tmp_path):
     assert not s.interrupted                  # a new turn clears it
 
 
-def test_a_readers_chat_hides_works_and_has_no_read_tool(tmp_path):
+def test_every_chat_sees_the_same_library_and_has_no_read_tool(tmp_path):
     from theo.accounts import User
     s = chats.Sessions(PROXY).new(AppDb(tmp_path), UsageDb(tmp_path), CacheDb(tmp_path), INDEX, user=User(7, "ben", "Ben", "friend"))
     opts = s.client.options
-    assert "wcf" in opts.env["ST_HIDE"].split(",") and "wlc" in opts.env["ST_HIDE"].split(",")
     assert "Read" not in opts.tools
     prompt = opts.system_prompt["append"]
-    assert "not a developer" in prompt and "`wcf` → `wcf1647`" in prompt
+    assert "not a developer" in prompt and "wcf1647" not in prompt
     assert opts.env["ANTHROPIC_BASE_URL"].endswith(s.key) and s.key != s.id
     owner = chats.Sessions(PROXY).new(AppDb(tmp_path), UsageDb(tmp_path), CacheDb(tmp_path), INDEX, user=User(1, "me", "Me", "owner"))
     assert "never mention commands, tools" in owner.client.options.system_prompt["append"]
     assert "Read" not in owner.client.options.tools and "not as a developer" in owner.client.options.system_prompt["append"]
-    assert set(owner.client.options.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
+    for chat in (opts, owner.client.options):
+        assert set(chat.env["ST_HIDE"].split(",")) == {"wcf1647", "wsc1647", "wlc1647"}
 
 
 def test_an_idle_chat_is_suspended_and_resumes_its_conversation(monkeypatch, tmp_path):

@@ -286,7 +286,6 @@ this machine's index and vectors straight to the server as before the bucket exi
 
 ## Who sees what
 
-Friends see every work whose licence allows it (`serve_to_others` in `catalog.yaml`); the owner's
-own copies of copyrighted works stay with the owner, and the 1647 Westminster text stands in for
-the PCA's. Friends get plain-language answers without technical details, and
+Friends see every work whose licence allows it (`serve_to_others` in `catalog.yaml`); a
+work that may not be served stays with the owner. There is none now: everyone sees the same library. Friends get plain-language answers without technical details, and
 the admin page's **Questions a day** (default 10).

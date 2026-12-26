@@ -4,7 +4,7 @@
 
 | ID | Document | Source | Cited as |
 |---|---|---|---|
-| `wcf` | **Westminster Confession of Faith**, PCA text | `westminster_pca/` | WCF 11.1 |
+| `wcf` | **Westminster Confession of Faith**, American text | `creeds_json/`, with `data/westminster-american.yaml` | WCF 11.1 |
 | `creeds` | Apostles', Nicene (381), Athanasian; Definition of Chalcedon (451) | `compendium/` | The Nicene Creed (381) |
 | `belgic` | Belgic Confession (1561) | `compendium/` | BC Art. 22 |
 | `dort` | Canons of Dort (1619), Heads I, II, III/IV, V with Rejections of Errors | `compendium/` | Dort I.7; Dort I, Rej. 3 |
@@ -14,20 +14,12 @@
 | `savoy` | Savoy Declaration (1658), Congregational | `compendium/` | Savoy 11.1 |
 | `lbcf` | Second London Baptist Confession (1689) | `compendium/` | LBCF 11.1 |
 
-## `westminster_pca/`: the PCA's own text
+## `creeds_json/`: the 1647 text, and the American text made from it
 
-These files come from the PCA Administrative Committee
-(<https://www.pcaac.org/bco/westminster-confession/>) and were downloaded on 2026-11-27.
-- `Westminster-Confession_PCA_Scripture-Proofs_2022.pdf`: the Confession with Scripture proofs
-  (the PCA's `WCFScripureProofs2022.pdf`).
-- `Westminster-Confession_PCA_Preface.pdf`: the front matter (the PCA's `WCFPreface.pdf`).
-
-According to the front matter, this is the Confession "as adopted by the Presbyterian Church in
-America", with proof texts. It was originally prepared by the Orthodox Presbyterian Church, and
-the proof-text edition is © 2005, 2007 by the OPC. It is kept here for personal study.
-
-This text includes the **American revisions** and the PCA's amendments. It differs from the 1646
-original in these places, which were checked against the 1646 text word for word:
+From <https://github.com/NonlinearFruit/Creeds.json> (Unlicense): the Confession of 1647 with its proof
+texts, kept as `wcf1647` for comparison. `wcf`, the **American text**, is made from it by
+`src/st/ingest/confessional/westminster.py` with the changes listed, with their sources, in
+`data/westminster-american.yaml`. It differs from the 1647 text in single words and in these places:
 - **20.4:** "and by the power of the civil magistrate" is removed.
 - **22.3:** the clause making it a sin to refuse a lawful oath is removed.
 - **23.3:** rewritten. The magistrate protects the church "without giving the preference to any
@@ -37,9 +29,9 @@ original in these places, which were checked against the 1646 text word for word
 - **Chapter 31:** synods are called by church officers, not magistrates. The 1646 31.2 is removed,
   so the chapter has four sections.
 
-`src/st/ingest/confessional/westminster.py` parses the PDF. Footnote letters become proof-text
-footnotes, and only the references are kept (the PDF prints the verses in full, KJV). The verse
-text can be looked up with `st verse`.
+Its words were compared one by one with a modern printing on 2026-12-26 (only spelling differs); its proof texts are
+those of 1647 and, in 23.3 and 31.1, of an American printing of 1896. The PDFs used until then
+are under copyright and are no longer used.
 
 ## `compendium/`: Reformed Standards compendium
 

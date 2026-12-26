@@ -419,10 +419,11 @@ Other?:
     browser tab). Theo asks again every 5 minutes and when the tab comes back into view.
   - **About page** (`AboutView.tsx`, wording in `web/src/text/about.md`): what Theo is and isn't,
     what it costs, and what it keeps; from the sidebar and the sign-in page.
-  - **Licence filtering:** `serve_to_others: false` keeps the PCA
-    Westminster text to the owner; friends get the 1647 Westminster text instead
-    (`alternative_to`). `st` hides works wherever it opens the index (`ST_HIDE`,
-    `IndexDb.connect`), so the agent and the library pages follow the same rule.
+  - **Licence filtering:** `serve_to_others: false` keeps a work to the owner, and a public-domain
+    text of the same document can stand in for it (`alternative_to`). No work needs it now: everyone
+    reads the American Westminster text, and the 1647 one is left out of lists and searches but opens
+    from links in earlier answers and in the comparison (`unopenable_for`). `st` hides works wherever it
+    opens the index (`ST_HIDE`, `IndexDb.connect`), so the agent and the library pages follow the same rule.
   - **Every chat, the owner's too:** plain-language answers with no internals (everything comes
     through `st`), and no technical-details view.
   - **Hardening:** the agent's API pass-through answers only secret per-chat keys; study mode

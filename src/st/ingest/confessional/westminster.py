@@ -1,187 +1,97 @@
-"""The Westminster Standards as adopted by the PCA, from the PCA's own PDFs (pcaac.org).
+"""The Westminster Standards in the American text, from public-domain sources.
 
-The PDFs set body text, footnote markers, footnote text and the (bold) proof-text
-references at different sizes, so words are classified by their height using
-`pdftotext -bbox`:
-
-              body        marker     footnote text   reference
-    WCF       11.6        8.1        9.26            9.2
-    WSC/WLC   9.15–9.23   5.2–6.5    7.38            7.42
-
-Running headers sit at the top of each page (y < 38) and are skipped. Each PDF has
-exactly one footnote for each marker, in the same order, so they are paired by position;
-the import stops if their numbers differ. The letters themselves can't be relied on: the
-Larger Catechism misprints a few (a footnote "j" for the marker "i").
+The base is the 1647 text (Creeds.json, which `wcf1647`, `wsc1647` and `wlc1647` give unchanged);
+data/westminster-american.yaml lists what the American text changes, and where each change comes
+from. Every change must be found exactly once and every proof-text marker placed, or the import stops.
 """
 
 from __future__ import annotations
 
-import html
+import json
 import re
-import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 
-from st.ingest.confessional.common import with_footnotes
+import yaml
+
 from st import catalog
-from st.model import Node, Work
+from st.errors import CatalogError
+from st.ingest.confessional import creeds_json
+from st.model import Work
+from st.paths import ROOT
 
-HEADER_Y = 38
-# One letter, or one doubled: a quoted verse ending "me." or "it." is not a footnote.
-LABEL = re.compile(r"^(([a-z])\2?´?)\.$")
-MARK = re.compile(r"^[a-z]{1,2}´?$")
-
-
-@dataclass
-class Profile:
-    body: float        # minimum body-text height
-    marker: tuple[float, float]
-    ref: float         # height of bold references in footnotes
+CHANGES = ROOT / "data" / "westminster-american.yaml"
+MARKER = re.compile(r"\[(\w+)\]")
 
 
-WCF = Profile(body=10.5, marker=(7.5, 8.8), ref=9.16)
-CAT = Profile(body=8.9, marker=(4.5, 7.0), ref=7.42)
+def _change(text: str, node: str, pairs: list[list[str]]) -> str:
+    for find, replace in pairs:
+        if text.count(find) != 1:
+            raise CatalogError(f"{CHANGES.name}: {node}: {find!r} is there {text.count(find)} times, not once")
+        text = text.replace(find, replace)
+    return text
 
 
-def _words(pdf: Path):
-    x = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
-    for page_no, page in enumerate(x.split("<page ")[1:], 1):
-        for xmin, ymin, ymax, w in re.findall(
-                r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([^<]*)<', page):
-            y = float(ymin)
-            if y < HEADER_Y:
-                continue
-            yield page_no, y, round(float(ymax) - y, 2), html.unescape(w)
+def _mark(text: str, node: str, proofs: dict[str, str]) -> tuple[str, dict[str, str]]:
+    """The text with a marker after each of the words in `proofs`, in order, and marker → references."""
+    at, notes = 0, {}
+    for n, (words, refs) in enumerate(proofs.items(), 1):
+        m = re.compile(rf"\b{re.escape(words)}(?!\w)[,.;:]?").search(text, at)
+        if m is None:
+            raise CatalogError(f"{CHANGES.name}: {node}: {words!r} isn't there, or not in that order")
+        text = f"{text[:m.end()]}[{n}]{text[m.end():]}"
+        at, notes[str(n)] = m.end() + len(f"[{n}]"), refs
+    return text, notes
 
 
-def parse(pdfs: list[Path], prof: Profile) -> tuple[str, dict[str, str]]:  # noqa: C901
-    """Body text with markers as '[key]' (key unique per document), and key → references."""
-    body: list[str] = []
-    marks: list[tuple[str, int]] = []          # (label, index into body of placeholder)
-    notes: list[tuple[str, list[str]]] = []    # (label, references) in order
-    for pdf in pdfs:
-        prev_was_ref = False
-        last_y = None
-        for _, y, h, w in _words(pdf):
-            if h >= prof.body:
-                if body and body[-1].endswith("-") and last_y is not None and y > last_y + 1:
-                    body[-1] = body[-1][:-1] + w            # hyphenated across a line break
-                else:
-                    body.append(w)
-                last_y = y
-                prev_was_ref = False
-            elif (h < prof.body and body and re.fullmatch(r"[A-Z]+[.,;:’)]*", w)
-                  and re.search(r"(^|\W)[A-Z]$", body[-1])):
-                body[-1] += w                              # small capitals: L + ORD → LORD
-            elif prof.marker[0] <= h <= prof.marker[1] and MARK.match(w):
-                marks.append((w, len(body)))
-                body.append("\0")
-            else:                                          # footnote area
-                m = LABEL.match(w)
-                if m and abs(h - prof.ref) > 0.02:
-                    notes.append((m.group(1), []))
-                    prev_was_ref = False
-                    continue
-                if not notes:
-                    continue
-                is_ref = abs(h - prof.ref) <= 0.02
-                if is_ref:
-                    if prev_was_ref:
-                        notes[-1][1][-1] += " " + w
-                    else:
-                        notes[-1][1].append(w)
-                prev_was_ref = is_ref
-    if len(marks) != len(notes):
-        raise ValueError(f"{', '.join(p.name for p in pdfs)}: {len(marks)} footnote markers but {len(notes)} footnotes")
-    proofs: dict[str, str] = {}
-    for k, ((_, pos), (_, found)) in enumerate(zip(marks, notes)):
-        key = f"m{k}"
-        refs = [re.sub(r"([–,])\s+", r"\1 ", r.rstrip(".")).replace("– ", "–") for r in found]
-        proofs[key] = "; ".join(r for r in refs if re.search(r"\d", r))
-        body[pos] = f"[{key}]"
-    text = " ".join(body)
-    text = re.sub(r"\s+\[(m\d+)\]", r"[\1]", text)       # marker sticks to the preceding word
-    text = re.sub(r"\s+([)\]])", r"\1", text).replace("( ", "(")
-    text = re.sub(r"([a-z])- ([a-z])", r"\1\2", text)    # words broken across lines
-    return text, proofs
+def _spell(text: str, spelling: dict[str, str]) -> str:
+    for old, new in spelling.items():
+        text = text.replace(old, new).replace(old.capitalize(), new.capitalize())
+    return text
 
 
-def _footnoted(text: str, proofs: dict[str, str], prefix: str) -> str:
-    """Re-key the document-wide markers as a, b, c… within one article or answer."""
-    keys = re.findall(r"\[(m\d+)\]", text)
-    local = {}
-    for i, k in enumerate(keys):
-        local[k] = chr(ord("a") + i % 26) * (i // 26 + 1)     # a … z, aa … zz
-    text = re.sub(r"\[(m\d+)\]", lambda m: f"[{local[m.group(1)]}]", text)
-    return with_footnotes(text, {local[k]: proofs[k] for k in keys if proofs.get(k)}, prefix)
+def american(d: dict, changes: dict, spelling: dict[str, str]) -> dict:
+    """A Creeds.json document with the American text's changes. References already formatted are
+    given as {"Id", "Formatted"} (creeds_json.proofs)."""
+    edits, proofs = dict(changes.get("changes", {})), dict(changes.get("proofs", {}))
+    sections, renumber = dict(changes.get("sections", {})), dict(changes.get("renumber", {}))
+    dropped = set(changes.get("drop", []))
 
+    def notes(found: dict) -> list[dict]:
+        return [{"Id": k, "Formatted": v} for k, v in found.items()]
 
-def build_wcf(texts: Path) -> Work:
-    text, proofs = parse([catalog.path(texts, "wcf")], WCF)
-    text = text[text.index("Chapter 1 "):]
-    root = Node(id="wcf", level="Work", title="The Westminster Confession of Faith")
-    chapters = list(re.finditer(r"Chapter (\d+) ", text))
-    for i, m in enumerate(chapters):
-        n = int(m.group(1))
-        chunk = text[m.end(): chapters[i + 1].start() if i + 1 < len(chapters) else len(text)]
-        starts = []
-        pos, k = 0, 1
-        while (p := chunk.find(f"{k}. ", pos)) >= 0 and (k == 1 or p > pos):
-            # an article number begins a sentence: previous char is a space or the title end
-            if p == 0 or chunk[p - 1] == " ":
-                starts.append(p)
-                pos, k = p + 2, k + 1
-            else:
-                pos = p + 1
-        title = chunk[:starts[0]].strip() if starts else chunk.strip()
-        ch = Node(id=f"wcf.{n}", level="Chapter", number=f"Chapter {n}", title=title)
-        for a, p in enumerate(starts, 1):
-            end = starts[a] if a < len(starts) else len(chunk)
-            body = chunk[p + len(f"{a}. "): end].strip()
-            ch.children.append(Node(id=f"wcf.{n}.{a}", level="Section", number=f"{n}.{a}", title="",
-                                    text=_footnoted(body, proofs, f"{n}.{a}")))
-        root.children.append(ch)
-    return Work(id="wcf", author="Westminster Assembly", title="The Westminster Confession of Faith",
-                year=1646, tradition="Reformed (Presbyterian) — American text", levels=["Chapter", "Section"],
-                file_level="Chapter", root=root, category="standards/confessions", short="WCF",
-                page_note="Cited by chapter and section. The American text, with proof texts "
-                          "(the revisions of 1788; 24.4 and 25.6 as later amended).")
-
-
-def _questions(text: str, prefix: str) -> list[tuple[int, str, str]]:
-    out = []
-    qs = list(re.finditer(r"Q\. (\d+)\. ", text))
-    for i, m in enumerate(qs):
-        end = qs[i + 1].start() if i + 1 < len(qs) else len(text)
-        chunk = text[m.end():end]
-        q, sep, a = chunk.partition(" A. ")
-        if not sep:
-            continue
-        out.append((int(m.group(1)), q.strip(), a.strip()))
-    return out
-
-
-def build_catechism(texts: Path, which: str) -> Work:
-    if which == "wsc":
-        pdfs, title, wid = [catalog.path(texts, "wsc")], "The Westminster Shorter Catechism", "wsc"
+    if d["Metadata"]["CreedFormat"] == "Catechism":
+        for q in d["Data"]:
+            node = f"q{q['Number']}"
+            both = f"{q['Question']}\n{q.get('AnswerWithProofs') or q['Answer']}"
+            q["Question"], answer = _spell(_change(both, node, edits.pop(node, [])), spelling).split("\n", 1)
+            if node in proofs:
+                answer, found = _mark(answer, node, proofs.pop(node))
+                q["Proofs"] = notes(found)
+            q["AnswerWithProofs"] = answer
     else:
-        pdfs = [catalog.path(texts, "wlc"), catalog.path(texts, "wlc", "part2")]
-        title, wid = "The Westminster Larger Catechism", "wlc"
-    root = Node(id=wid, level="Work", title=title)
-    seen: dict[int, Node] = {}
-    for pdf in pdfs:                     # parse separately: the two WLC parts overlap
-        text, proofs = parse([pdf], CAT)
-        for n, q, a in _questions(text, wid):
-            if n in seen and len(seen[n].text) > len(a):
-                continue                 # keep the fuller copy of a question the parts share
-            seen[n] = Node(id=f"{wid}.q{n}", level="Question", number=f"Q. {n}",
-                           title=re.sub(r"\[m\d+\]", "", q), text=_footnoted(a, proofs, f"q{n}"))
-    expected = 107 if wid == "wsc" else 196
-    missing = [n for n in range(1, expected + 1) if n not in seen]
-    if missing:
-        print(f"{wid}: questions not found: {missing}")
-    root.children = [seen[n] for n in sorted(seen)]
-    return Work(id=wid, author="Westminster Assembly", title=title, year=1647,
-                tradition="Reformed (Presbyterian) — American text", levels=["Question"], file_level="Work",
-                root=root, category="standards/catechisms", short=wid.upper(),
-                page_note="Cited by question. The American text, with proof texts.")
+        for ch in d["Data"]:
+            kept = []
+            for s in ch["Sections"]:
+                node = f"{ch['Chapter']}.{s['Section']}"
+                if node in dropped:
+                    dropped.discard(node)
+                    continue
+                if new := sections.pop(node, None):
+                    s["ContentWithProofs"], s["Proofs"] = new["text"], notes(new["proofs"])
+                s["ContentWithProofs"] = _spell(_change(s.get("ContentWithProofs") or s["Content"], node,
+                                                        edits.pop(node, [])), spelling)
+                s["Section"] = int(renumber.pop(node, node).split(".")[1])
+                kept.append(s)
+            ch["Sections"] = kept
+    if left := [*edits, *proofs, *sections, *renumber, *dropped]:
+        raise CatalogError(f"{CHANGES.name}: no such section or question: {', '.join(map(str, left))}")
+    return d
+
+
+def build(texts: Path, which: str) -> Work:
+    """which: wcf, wsc or wlc."""
+    changes = yaml.safe_load(CHANGES.read_text(encoding="utf-8"))
+    d = json.loads(catalog.path(texts, which).read_text(encoding="utf-8"))
+    e = catalog.work(which)
+    return creeds_json.from_data(american(d, changes[which], changes["spelling"]), which, e.title or "", e.year or 1647,
+                                 e.category or "", e.cite["abbr"], file_level="Chapter" if which == "wcf" else "Work")

@@ -8,7 +8,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
-from st import catalog, licence
+from st import catalog
 from st.index.database import IndexDb
 from st.bible import BOOKS, DISPLAY, book_names, parse, resolve, versions
 from st.errors import NotFound, NotReady
@@ -21,7 +21,7 @@ from theo import search as library_search
 from theo.scripture import audio, lookup
 from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
-from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user, hidden_for, unopenable_for
 from theo.routes.gates import screen
 from theo.settings import Settings
 from theo.state import AppState
@@ -196,7 +196,7 @@ def proofs(node_id: str, version: str = "kjv", user: User = Depends(current_user
     """A section of the standards' proof texts, footnote by footnote, with the verses in
     `version` (st.index.scripture.proof_texts); [] for a passage with none."""
     try:
-        return proof_texts(index_db.connect(hidden_for(user)), node_id, version)
+        return proof_texts(index_db.connect(unopenable_for(user)), node_id, version)
     except NotReady as e:
         raise HTTPException(503, str(e))
     except NotFound as e:
@@ -222,7 +222,7 @@ def _compare_options(db, node_id: str) -> list[dict]:
 def harmony_overview(user: User = Depends(current_user), index_db: IndexDb = Depends(app_index_db)):
     """Where the confessions differ, chapter by chapter (st.index.harmony.overview)."""
     try:
-        db = index_db.connect(licence.comparable(hidden_for(user)))
+        db = index_db.connect(unopenable_for(user))
         o = harmony.overview(db)
     except NotReady as e:
         raise HTTPException(503, str(e))
@@ -240,7 +240,7 @@ def harmony_compare(node_id: str, with_: str = Query("all", alias="with"), spell
     works, or all), or a chapter as a table of its sections' labels (st.index.harmony.compare)."""
     want = None if with_ == "all" else [w.strip() for w in with_.split(",") if w.strip()]
     try:
-        db = index_db.connect(licence.comparable(hidden_for(user)))   # the 1647 text too
+        db = index_db.connect(unopenable_for(user))   # the 1647 text too
         node_id = harmony.resolve(db, node_id)
         Q.get(db, node_id)
         c = harmony.compare(db, node_id, want, spelling)
@@ -626,7 +626,7 @@ def node(node_id: str, chunk: int | None = None, user: User = Depends(current_us
     """A passage for the side panel; a whole work is its outline. `chunk` (a search hit's): show
     the passage there, when it is too long to show whole."""
     try:
-        db = index_db.connect(hidden_for(user))
+        db = index_db.connect(unopenable_for(user))
     except NotReady as e:
         raise HTTPException(503, str(e))
     try:
@@ -663,7 +663,7 @@ def node(node_id: str, chunk: int | None = None, user: User = Depends(current_us
         "markdown": node_markdown(db, node_id, max_words=6000, header=False,
                                   at=library_search.chunk_start(db, node_id, chunk) if chunk else None),
         "children": children,
-        "compare": _compare_options(index_db.connect(licence.comparable(hidden_for(user))), node_id),
+        "compare": _compare_options(index_db.connect(unopenable_for(user)), node_id),
         "prev": nav(siblings[i - 1]) if i else None,
         "next": nav(siblings[i + 1]) if i is not None and i + 1 < len(siblings) else None,
     }

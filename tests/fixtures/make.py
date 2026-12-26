@@ -145,7 +145,7 @@ def main() -> None:
 
 def harmony() -> None:
     """tests/fixtures/harmony.yaml: the rows and added sections of data/harmony.yaml in the kept
-    chapters (with the PCA's IDs, which the fixture library lacks: a reader who can't see them)."""
+    chapters (with the American text's IDs, which the fixture library lacks)."""
     kept = [r for w in ("wcf1647", "savoy", "lbcf") for r in KEEP[w]]
     inside = lambda n: any(str(n).startswith(r + ".") for r in kept)  # noqa: E731
     data = yaml.safe_load(HARMONY.read_text())

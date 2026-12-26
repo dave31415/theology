@@ -14,26 +14,3 @@ hodge:
     find: "(Rom. vii. 1)"
     replace: "(Rom. viii. 1)"
     note: Same verse, same transcription error.
-
-wcf:
-- node: wcf.1.2
-  find: 'which are these: Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth I Samuel II
-    Samuel I Kings II Kings I Chronicles Of the Old Testament: II Chronicles Daniel Ezra Hosea Nehemiah
-    Joel Esther Amos Job Obadiah Psalms Jonah Proverbs Micah Ecclesiastes Nahum The Song of Songs Habakkuk
-    Isaiah Zephaniah Jeremiah Haggai Lamentations Zechariah Ezekiel Malachi Of the New Testament: The
-    Gospels Galatians The Epistle according to Ephesians of James Matthew Philippians The first and Mark
-    Colossians second Epistles Luke Thessalonians I of Peter John Thessalonians II The first, second,
-    The Acts of the to Timothy I and third Epistles Apostles to Timothy II of John Paul’s Epistles to
-    Titus The Epistle to the Romans to Philemon of Jude Corinthians I The Epistle to The Revelation Corinthians
-    II the Hebrews of John'
-  replace: 'which are these: Of the Old Testament: Genesis, Exodus, Leviticus, Numbers, Deuteronomy, Joshua,
-    Judges, Ruth, I Samuel, II Samuel, I Kings, II Kings, I Chronicles, II Chronicles, Ezra, Nehemiah,
-    Esther, Job, Psalms, Proverbs, Ecclesiastes, The Song of Songs, Isaiah, Jeremiah, Lamentations, Ezekiel,
-    Daniel, Hosea, Joel, Amos, Obadiah, Jonah, Micah, Nahum, Habakkuk, Zephaniah, Haggai, Zechariah, Malachi.
-    Of the New Testament: The Gospels according to Matthew, Mark, Luke, John; The Acts of the Apostles;
-    Paul’s Epistles to the Romans, Corinthians I, Corinthians II, Galatians, Ephesians, Philippians, Colossians,
-    Thessalonians I, Thessalonians II, to Timothy I, to Timothy II, to Titus, to Philemon; The Epistle
-    to the Hebrews; The Epistle of James; The first and second Epistles of Peter; The first, second, and
-    third Epistles of John; The Epistle of Jude; The Revelation of John.'
-  note: The source's two-column table of the books came out jumbled, columns interleaved. The same words,
-    put back in the order of the table (as in the 1647 text, wcf1647.1.2), with its punctuation.

@@ -1,0 +1,229 @@
+# The American text of the Westminster Standards, made from public-domain sources:
+# the 1647 texts (the Creeds.json files the catalog lists), with the changes below.
+# Built by src/st/ingest/confessional/westminster.py.
+#
+# Sources of the changes:
+#   - The Constitution of the Presbyterian Church in the United States of America (Philadelphia:
+#     Presbyterian Board of Publication, 1896; archive.org/details/constitutionofpr1914pres, not in
+#     copyright): the revision of 1788 (20.4, 23.3, 31; WLC 109), its proof texts for the rewritten
+#     sections, and the Shorter Catechism's proof texts (the 1647 copy has none). Its scan was read
+#     beside two later printings', and each reference checked against the KJV words quoted with it.
+#   - Later American amendments, which only leave words out: 22.3, 24.4, 25.6.
+#   - Single words, where the American text reads differently from the 1647 copy.
+#
+# changes: node → [find, replace], each found exactly once in the 1647 text ([1] is a proof-text marker);
+# in a catechism, in the question or the answer.
+# sections: rewritten sections, with their proofs. proofs: where each marker stands (the words before
+# it) and its references.
+
+# The 1647 copy spells the American way but for these.
+spelling: {favour: favor, neighbour: neighbor, endeavour: endeavor}
+
+wcf:
+  # chapter 31: the 1647's section 2 (synods called by magistrates) is gone, so 3–5 are now 2–4
+  drop: ["31.2"]
+  renumber: {"31.3": "31.2", "31.4": "31.3", "31.5": "31.4"}
+  changes:
+    "1.1": [[inexcusable, unexcusable]]
+    "1.2": [[New Testaments, New Testament]]
+    "3.4": [["their number is so certain", "their number so certain"]]
+    "5.5": [["that they be humbled", "that they may be humbled"], ["support unto himself", "support upon himself"]]
+    "5.6": [["occasion of sin", "occasions of sin"]]
+    "6.2": [["all the faculties and parts of", "all the parts and faculties of"]]
+    "7.3": [["incapable of life", "uncapable of life"], ["freely offered unto sinners", "freely offereth unto sinners"], ["ordained unto life", "ordained unto eternal life"]]
+    "7.4": [["in the Scripture", "in Scripture"]]
+    "8.7": [["acteth according", "acts according"]]
+    "9.1": [["that is neither", "that it is neither"]]
+    "9.2": [["which is good", "which was good"]]
+    "10.3": [["incapable of being", "uncapable of being"]]
+    "10.4": [["the law of that", "the laws of that"]]
+    "13.1": [["who are effectually called", "who are once effectually called"]]
+    "13.2": [["there abideth still", "there abiding still"]]
+    "15.3": [["yet is it of such", "yet it is of such"]]
+    "16.6": [["Yet notwithstanding", "Notwithstanding"]]
+    "18.1": [["in a state of", "in the state of"]]
+    "20.2": [["beside it, in matters", "beside it, if matters"]]
+    "20.4":
+    - ["because the power which", "because the powers which"]
+    - ["called to account,[2] and", "called to account, and"]
+    - ["by the censures of the Church, and by the power of the Civil Magistrate.[3]", "by the censures of the Church.[2]"]
+    "21.1": [["doeth good", "doth good"], ["limited to his own", "limited by his own"], ["visible representations", "visible representation"]]
+    "21.5": [["several occasions", "special occasions"]]
+    "21.7": [["it is of the law of nature", "it is the law of nature"]]
+    "22.3": [[" Yet it is a sin to refuse an oath touching anything that is good and just, being imposed by lawful authority.[3]", ""]]
+    "22.7": [["promise or ability", "promise of ability"], ["In which respect,", "In which respects,"]]
+    "23.4": [["tribute and other", "tribute or other"], ["obedience to him:", "obedience to them:"], ["power or jurisdiction", "power and jurisdiction"]]
+    "24.2": [["with a legitimate", "with legitimate"]]
+    "24.4":
+    - ["forbidden in the Word", "forbidden by the Word"]
+    - [" The man may not marry any of his wife's kindred nearer in blood than he may of his own, nor the woman of her husband's kindred nearer in blood than of her own.[3]", ""]
+    "25.6": [["; but is that Antichrist, that man of sin and son of perdition, that exalteth himself in the Church against Christ, and all that is called God.[2]", ".[2]"]]
+    "27.2": [["names and the effects", "names and effects"]]
+    "28.7": [["administered to any", "administered unto any"]]
+    "29.2": [["sins of the elect", "sins of his elect"]]
+  sections:
+    "23.3":
+      text: >-
+        Civil magistrates may not assume to themselves the administration of the Word and Sacraments;[1] or the power
+        of the keys of the kingdom of heaven;[2] or, in the least, interfere in matters of faith.[3] Yet, as nursing
+        fathers, it is the duty of civil magistrates to protect the Church of our common Lord, without giving the
+        preference to any denomination of Christians above the rest, in such a manner that all ecclesiastical persons
+        whatever shall enjoy the full, free, and unquestioned liberty of discharging every part of their sacred
+        functions, without violence or danger.[4] And, as Jesus Christ hath appointed a regular government and
+        discipline in his Church, no law of any commonwealth should interfere with, let, or hinder, the due exercise
+        thereof, among the voluntary members of any denomination of Christians, according to their own profession and
+        belief.[5] It is the duty of civil magistrates to protect the person and good name of all their people, in such
+        an effectual manner as that no person be suffered, either upon pretense of religion or of infidelity, to offer
+        any indignity, violence, abuse, or injury to any other person whatsoever: and to take order, that all religious
+        and ecclesiastical assemblies be held without molestation or disturbance.[6]
+      proofs:
+        1: Heb. 5:4; 2 Chron. 26:18
+        2: Matt. 16:19; 1 Cor. 4:1–2
+        3: John 18:36; Acts 5:29; Eph. 4:11–12
+        4: Isa. 49:23; Rom. 13:1–6
+        5: Ps. 105:15; Acts 18:14–16
+        6: 2 Sam. 23:3; Rom. 13:1
+    "31.1":
+      text: >-
+        For the better government, and further edification of the Church, there ought to be such assemblies as are
+        commonly called synods or councils:[1] and it belongeth to the overseers and other rulers of the particular
+        churches, by virtue of their office, and the power which Christ hath given them for edification and not for
+        destruction, to appoint such assemblies;[2] and to convene together in them, as often as they shall judge it
+        expedient for the good of the Church.[3]
+      proofs:
+        1: Acts 15:2, 4, 6; Rev. 2:1–6; Acts 20:17, 28
+        2: Acts 15
+        3: Acts 20:17; Acts 15
+
+wlc:
+  changes:
+    q3: [["New Testaments", "New Testament"]]
+    q13: [["as he pleases", "as he pleaseth"]]
+    q25: [["Wherein consists", "Wherein consisteth"]]
+    q73: [["and applies Christ", "and applieth Christ"]]
+    q88: [["no man knows", "no man knoweth"]]
+    q99: [["and so reaches", "and so reacheth"]]
+    q101: [["so he delivers us", "so he delivereth us"]]
+    q109: [[" tolerating a false religion;[6]", ""]]
+    q116: [["commandment requires", "commandment requireth"]]
+    q117: [["to betaken up", "to be taken up"]]
+    q121: [["comesthbut", "cometh but"]]
+    q142: [["and depopulations", "and depredation"]]
+    q155: [["Spirit of God makes", "Spirit of God maketh"]]
+    q182: [["the Spirit helps", "the Spirit helpeth"]]
+    q190: [["aright,[2] pray", "aright,[2] we pray"], ["and: whatsoever", "and whatsoever"]]
+    q196: [["teaches us", "teacheth us"]]
+
+wsc:
+  changes:
+    q19: [["to all miseries in this life", "to all the miseries of this life"]]
+    q49: [["thy self", "thyself"]]
+    q54: [["holy and reverend use", "holy and reverent use"]]
+  proofs:
+    q1: {glorify God: "Rom. 11:36; 1 Cor. 10:31", for ever: "Ps. 73:25–26"}
+    q2: {New Testaments: "Luke 24:27, 44; 2 Pet. 3:2, 15–16", enjoy him: "2 Tim. 3:16–17; Luke 16:31; Gal. 1:8–9; John 15:11"}
+    q3: {concerning God: "John 5:39; John 20:31; 1 John 1:3–4", of man: "Rom. 15:4; 1 Cor. 10:11"}
+    q4: {is a Spirit: "John 4:24", in his being: "Exod. 3:14; Ps. 145:3; Ps. 90:2; James 1:17", wisdom: "Rom. 11:33", power: "Gen. 17:1", holiness: "Rev. 4:8", and truth: "Exod. 34:6–7"}
+    q5: {one only: "Deut. 6:4; 1 Cor. 8:4", true God: "Jer. 10:10; John 17:3"}
+    q6: {Holy Ghost: "Matt. 3:16–17; Matt. 28:19; 2 Cor. 13:14", and glory: "John 1:1; John 5:18; Acts 5:3–4; Heb. 1:3"}
+    q7: {comes to pass: "Rom. 11:36; Eph. 1:11; Acts 2:23"}
+    q8: {and providence: "Rev. 4:11; Dan. 4:35; Isa. 40:26"}
+    q9: {of his power: "Gen. 1:1; Heb. 11:3; Ps. 33:9", very good: "Gen. 1:31"}
+    q10: {own image: "Gen. 1:27", in knowledge: "Col. 3:10", and holiness: "Eph. 4:24", the creatures: "Gen. 1:28"}
+    q11: {most holy: "Ps. 145:17", wise: "Ps. 104:24", their actions: "Heb. 1:3; Neh. 9:6; Matt. 10:30"}
+    q12: {pain of death: "Gal. 3:12; Gen. 2:17"}
+    q13: {against God: "Rom. 5:12; Gen. 3:6"}
+    q14: {law of God: "Rom. 4:15; James 2:10; James 4:17; 1 John 3:4"}
+    q15: {forbidden fruit: "Gen. 3:12–13"}
+    q16: {his posterity: "Gen. 1:28", ordinary generation: "Acts 17:26", first transgression: "1 Cor. 15:21–22"}
+    q17: {and misery: "Rom. 5:12–13"}
+    q18: {proceed from it: "Rom. 5:18–19; Eph. 2:1; Rom. 8:7–8"}
+    q19: {communion with God: "Gen. 3:8, 24", and curse: "Eph. 2:3", for ever: "Rom. 6:23; Mark 9:47–48"}
+    q20: {everlasting life: "Eph. 1:4", Redeemer: "Titus 1:2; Titus 3:7; John 17:6"}
+    q21: {Lord Jesus Christ: "1 Tim. 2:5", became man: "John 1:14", one person: "Rom. 9:5; Col. 2:9", forever: "Heb. 13:8"}
+    q22: {true body: "Heb. 2:14", reasonable soul: "Matt. 26:38; Luke 2:52", born of her: "Luke 1:31, 35", without sin: "Heb. 4:15"}
+    q23: {of a prophet: "Acts 3:22", of a priest: "Heb. 5:5–6", of a king: "Ps. 2:6; John 1:49"}
+    q24: {his Word: "John 1:18; Heb. 1:1–2", and Spirit: "John 14:26; John 16:13"}
+    q25: {divine justice: "Heb. 9:28; Rom. 3:26; Rom. 10:4", us to God: "Heb. 2:17", intercession for us: "Heb. 7:25"}
+    q26: {us to himself: "Ps. 110:3", defending us: "Acts 2:36; Acts 18:9–10"}
+    q27: {low condition: "Luke 2:7; Phil. 2:7", under the law: "Gal. 4:4", of this life: "Isa. 53:3", wrath of God: "Matt. 27:46", of the cross: "Gal. 3:13; Phil. 2:8", for a time: "1 Cor. 15:3–4"}
+    q28: {third day: "1 Cor. 15:4", God the Father: "Eph. 1:20", last day: "Acts 17:31"}
+    q29: {of it to us: "John 1:12; John 3:5–6", Holy Spirit: "Titus 3:5–6"}
+    q30: {effectual calling: "Eph. 4:15–16; Gal. 2:20"}
+    q31: {God's Spirit: "2 Thess. 2:13", sin and misery: "Acts 2:37", knowledge of Christ: "Acts 26:18", our wills: "Ezek. 36:26–27; Phil. 2:13", in the gospel: "John 6:37, 44–45"}
+    q32: {justification: "Rom. 8:30", adoption: "Eph. 1:5", flow from them: "1 Cor. 1:30"}
+    q33: {our sins: "Eph. 1:7", his sight: "2 Cor. 5:21; Rom. 3:24", imputed to us: "Rom. 4:6; Rom. 5:18", faith alone: "Gal. 2:16"}
+    q34: {free grace: "1 John 3:1", sons of God: "John 1:12; Rom. 8:17"}
+    q35: {free grace: "1 Pet. 1:2", image of God: "Eph. 4:24", unto righteousness: "Rom. 6:6"}
+    q36: {Holy Ghost: "Rom. 5:1–2, 5; Rom. 14:17", increase of grace: "John 1:16", to the end: "Phil. 1:6; 1 Pet. 1:5"}
+    q37: {perfect in holiness: "Rev. 14:13; Rev. 19:8", into glory: "Luke 23:43; Acts 7:55, 59; Phil. 1:23; 2 Cor. 5:8", united to Christ: "1 Thess. 4:14", the resurrection: "John 5:28"}
+    q38: {up in glory: "1 Cor. 15:43", day of judgment: "Matt. 10:32; Matt. 25:34", all eternity: "Ps. 16:11"}
+    q39: {revealed will: "Mic. 6:8; Luke 10:28"}
+    q40: {moral law: "Rom. 2:14–15"}
+    q41: {ten commandments: "Deut. 10:4; Matt. 19:17"}
+    q42: {as ourselves: "Matt. 22:37–40"}
+    q43: {house of bondage: "Exod. 20:2"}
+    q44: {his commandments: "Deut. 11:1; 1 Pet. 1:17–19"}
+    q45: {before me: "Exod. 20:3"}
+    q46: {to know: "1 Chron. 28:9", and our God: "Deut. 26:17", him accordingly: "Ps. 95:6–7; Matt. 4:10"}
+    q47: {the denying: "Ps. 14:1", as God: "Rom. 1:20–21", our God: "Ps. 81:11", him alone: "Rom. 1:25"}
+    q48: {other God: "Ps. 139:1–3; Deut. 30:17–18"}
+    q49: {my commandments: "Exod. 20:4–6"}
+    q50: {in his Word: "Deut. 12:32; Matt. 28:20"}
+    q51: {by images: "Rom. 1:22–23", in his Word: "Col. 2:18"}
+    q52: {propriety in us: "Ps. 45:11; Ps. 100:3", own worship: "Exod. 34:14; 1 Cor. 10:22"}
+    q53: {name in vain: "Exod. 20:7"}
+    q54: {attributes: "Ps. 29:2; Rev. 15:3–4", ordinances: "Eccl. 5:1", Word: "Ps. 138:2", and works: "Ps. 104:24"}
+    q55: {himself known: "Lev. 19:12; Matt. 5:34–35"}
+    q56: {righteous judgment: "Deut. 28:59"}
+    q57: {hallowed it: "Exod. 20:8–11"}
+    q58: {to himself: "Lev. 19:30; Deut. 5:12"}
+    q59: {weekly sabbath: "Gen. 2:3; Exod. 16:23", Christian sabbath: "Acts 20:7; 1 Cor. 16:1–2; Rev. 1:10"}
+    q60: {other days: "Lev. 23:3", God's worship: "Isa. 58:13–14", and mercy: "Matt. 12:11–12; Mark 2:27"}
+    q61: {itself sinful: "Ezek. 23:38", or recreations: "Jer. 17:21; Luke 23:56"}
+    q62: {own employments: "Exod. 31:15–16", in the seventh: "Lev. 23:3", own example: "Exod. 31:17", sabbath day: "Gen. 2:3"}
+    q63: {giveth thee: "Exod. 20:12"}
+    q64: {superiors: "Lev. 19:32; Eph. 6:1, 5; Rom. 13:1", inferiors: "Eph. 6:9", equals: "Rom. 12:10"}
+    q65: {and relations: "Rom. 13:7–8"}
+    q66: {this commandment: "Eph. 6:2–3"}
+    q67: {not kill: "Exod. 20:13"}
+    q68: {own life: "Eph. 5:29–30", of others: "Ps. 82:3–4"}
+    q69: {own life: "Acts 16:28", unjustly: "Gen. 9:6", thereunto: "Deut. 24:6; Prov. 24:11–12; 1 John 3:15"}
+    q70: {commit adultery: "Exod. 20:14"}
+    q71: {in heart: "1 Thess. 4:4; 2 Tim. 2:22", speech: "Eph. 4:29; Eph. 5:11–12", and behavior: "1 Pet. 3:2"}
+    q72: {unchaste thoughts: "Matt. 5:28", words: "Eph. 5:4", and actions: "Eph. 5:3"}
+    q73: {not steal: "Exod. 20:15"}
+    q74: {of ourselves: "Prov. 27:23", and others: "Lev. 25:35; Deut. 15:10"}
+    q75: {hinder our own: "Prov. 28:19; 1 Tim. 5:8", outward estate: "James 5:4"}
+    q76: {thy neighbor: "Exod. 20:16"}
+    q77: {man and man: "Eph. 4:25", of our own: "1 Pet. 3:16; Acts 25:10", good name: "3 John 12", witness bearing: "Prov. 14:5, 25"}
+    q78: {to truth: "Col. 3:9; Ps. 12:3", to our own: "2 Cor. 8:20–21", good name: "Ps. 15:3"}
+    q79: {thy neighbor's: "Exod. 20:17"}
+    q80: {own condition: "Heb. 13:5; 1 Tim. 6:6", that is his: "Lev. 19:18; 1 Cor. 13:4–6"}
+    q81: {own estate: "1 Cor. 10:10", of our neighbor: "Gal. 5:26", that is his: "Col. 3:5"}
+    q82: {commandments of God: "Rom. 8:8", and deed: "Rom. 3:9–10; James 3:2"}
+    q83: {in themselves: "Ps. 19:13", than others: "Matt. 11:24; Luke 12:10; Heb. 10:29"}
+    q84: {is to come: "Gal. 3:10; James 2:10; Matt. 25:41"}
+    q85: {unto life: "Acts 20:21", of redemption: "2 Pet. 1:10; Heb. 2:3; 1 Tim. 4:16"}
+    q86: {saving grace: "Acts 16:31; Heb. 10:39", we receive: "John 1:12", for salvation: "Phil. 3:9", in the gospel: "Rev. 22:17"}
+    q87: {saving grace: "2 Cor. 7:10", of his sin: "Acts 2:37", God in Christ: "Luke 1:77–79", from it unto God: "Jer. 31:18–19", new obedience: "Rom. 6:18"}
+    q88: {and prayer: "Acts 2:41–42"}
+    q89: {converting sinners: "Neh. 8:8; James 1:21", and comfort: "Acts 20:32; Rom. 15:4", unto salvation: "2 Tim. 3:15"}
+    q90: {with diligence: "Deut. 6:6–7", preparation: "1 Pet. 2:1–2", and prayer: "Ps. 119:18", with faith: "Rom. 1:16", and love: "2 Thess. 2:10", in our hearts: "Ps. 119:11", in our lives: "James 1:25"}
+    q91: {administer them: "1 Pet. 3:21; Rom. 2:28–29", receive them: "1 Cor. 12:13"}
+    q92: {to believers: "Matt. 28:19; Matt. 26:26–28; Rom. 4:11"}
+    q93: {Baptism: "Acts 10:47–48", Lord's Supper: "1 Cor. 11:23–26"}
+    q94: {Holy Ghost: "Matt. 28:19; John 3:5", covenant of grace: "Rom. 6:3, 5", the Lord's: "Gal. 3:27"}
+    q95: {obedience to him: "Acts 18:8", to be baptized: "Gen. 17:7, 10; Acts 2:38–39; 1 Cor. 7:14"}
+    q96: {forth: "1 Cor. 11:23–26", growth in grace: "Acts 3:21; 1 Cor. 10:16"}
+    q97: {to themselves: "1 Cor. 11:27, 31–32; Rom. 6:17–18"}
+    q98: {unto God: "Ps. 10:17; Ps. 145:19", to his will: "1 John 5:14", name of Christ: "John 16:23", our sins: "1 John 1:9", his mercies: "Phil. 4:6"}
+    q99: {in prayer: "Rom. 8:26; Ps. 119:170", Lord's Prayer: "Matt. 6:9–13"}
+    q100: {to help us: "Luke 11:13; Rom. 8:15", for others: "1 Tim. 2:1–2"}
+    q101: {himself known: "Ps. 67:1–3", own glory: "Rom. 11:36; Rev. 4:11"}
+    q102: {be destroyed: "Ps. 68:1; John 12:31", be advanced: "Matt. 9:37–38", kept in it: "2 Thess. 3:1; Rom. 10:1", be hastened: "Rev. 22:20"}
+    q103: {all things: "Matt. 26:39; Phil. 1:9–11", do in heaven: "Ps. 103:20–21"}
+    q104: {of this life: "Prov. 30:8–9; 1 Tim. 6:6–8", with them: "Prov. 10:22"}
+    q105: {our sins: "Ps. 51:1–2, 7", forgive others: "Mark 11:25; Matt. 18:35"}
+    q106: {tempted to sin: "Matt. 26:41; Ps. 19:13", are tempted: "John 17:15; 1 Cor. 10:13"}
+    q107: {God only: "Dan. 9:18–19", glory to him: "Phil. 4:6; 1 Chron. 29:11–13", "we say, Amen": "1 Cor. 14:16; Rev. 22:20–21"}

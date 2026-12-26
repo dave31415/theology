@@ -122,4 +122,4 @@ Appended by study mode; triaged in dev mode.
 **What happened:** WLC Q. 141 proof-text footnotes look misaligned (restitution of goods cites Neh. 8:8; Acts 26:18; later ones are texts on reading the Word)
 **Suggestion:** Check the proof-text numbering for wlc.q141 against the source
 **Evidence:** uv run st read wlc.q141
-**Fixed (2026-12-26):** the importer took words such as "me." for footnote letters, which cut references short in all three PCA texts and shifted WLC Q. 129–196. In the library once it is rebuilt and published.
+**Fixed (2026-12-26):** the Westminster texts are now made from public-domain sources with their own proof texts, and the PDF importer that misread the footnotes is gone. In the library once it is rebuilt and published.

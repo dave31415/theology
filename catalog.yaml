@@ -1,8 +1,8 @@
 # The library catalog: one entry per work (and per Bible), and every file in texts/ it is built from.
 #
 # The single source of truth for each work's display name, citation style, licence and files.
-# `uv run st fetch` downloads the files with a URL and checks each SHA-256 (CCEL, eBible and the
-# PCA can update theirs: a changed checksum is a warning, not an error). Files marked
+# `uv run st fetch` downloads the files with a URL and checks each SHA-256 (CCEL and eBible
+# can update theirs: a changed checksum is a warning, not an error). Files marked
 # user_supplied can't be downloaded (copyright, or no recorded source): put your own copy at
 # `path`. `was:` is the file's previous name; `st fetch` moves an existing copy there to `path`.
 # Large file lists live in their own manifest under sources/ (see `collection:`).
@@ -3535,28 +3535,20 @@ works:
   - presbyterian
   - westminster
   - american
-  pages: printed
-  page_note: Cited by chapter and section. The American text, with proof texts (the revisions of 1788;
+  pages: none
+  page_note: Cited by chapter and section. The American text, with proof texts (the revisions of 1788; 22.3,
     24.4 and 25.6 as later amended).
-  provenance: 'The PCA''s text: the American revisions plus the PCA''s amendments; proof texts from the OPC proof-text
-    edition.'
+  provenance: 'The American text, made here from public-domain sources (data/westminster-american.yaml):
+    the 1647 text (Creeds.json), with the revisions of 1788 from the Constitution of the Presbyterian Church in the U.S.A.
+    (Philadelphia, 1896; archive.org) and the later amendments. Proof texts of 1647, and of the 1896 printing where a section was rewritten.'
   licence:
-    status: copyrighted
-    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    status: public-domain
+    terms: public domain (1647, 1788, 1896); the structured copy it starts from is under the Unlicense
     send_to: [answering_model, judges]
-    serve_to_others: false
-    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
-      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
-  - path: standards/confessions/westminster_pca/Westminster-Confession_PCA_Scripture-Proofs_2022.pdf
-    url: https://www.pcaac.org/wp-content/uploads/2022/04/WCFScripureProofs2022.pdf
-    sha256: d24cbbcdd3e581f24830e7da88ca670d0ab5da7a1d644d1eb42c7bd115556955
-    was: standards/confessions/westminster_pca/WCFScripureProofs2022.pdf
-  - path: standards/confessions/westminster_pca/Westminster-Confession_PCA_Preface.pdf
-    role: preface
-    url: https://www.pcaac.org/wp-content/uploads/2019/11/WCFPreface.pdf
-    sha256: c40baa2f624a50671632812a2ff6b12ce1af219d7fc0d544881e5dc959444f46
-    was: standards/confessions/westminster_pca/WCFPreface.pdf
+  - path: standards/confessions/creeds_json/westminster_confession_of_faith.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_confession_of_faith.json
+    sha256: 90f793e3444f9a6a834c29fc7b6ba21250b33e92979525b5d5158bed16c24f06
 - id: wcf1647
   kind: work
   author: Westminster Assembly
@@ -3659,20 +3651,19 @@ works:
   - presbyterian
   - westminster
   - american
-  pages: printed
+  pages: none
   page_note: Cited by question. The American text, with proof texts.
+  provenance: 'The American text, made here from public-domain sources (data/westminster-american.yaml):
+    the 1647 text (Creeds.json), with the revisions of 1788 from the Constitution of the Presbyterian Church in the U.S.A.
+    (Philadelphia, 1896; archive.org) and the later amendments. Proof texts from the 1896 printing.'
   licence:
-    status: copyrighted
-    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    status: public-domain
+    terms: public domain (1647, 1788, 1896); the structured copy it starts from is under the Unlicense
     send_to: [answering_model, judges]
-    serve_to_others: false
-    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
-      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
-  - path: standards/catechisms/westminster_pca/Westminster-Shorter-Catechism_PCA_Scripture-Proofs.pdf
-    url: https://www.pcaac.org/wp-content/uploads/2026/09/ShorterCatechismwithScriptureProofs.pdf
-    sha256: 11059bca9a8d2ee29de6ba574d39817f291bb1578ea9f7b36ec87e49f882c80a
-    was: standards/catechisms/westminster_pca/ShorterCatechismwithScriptureProofs.pdf
+  - path: standards/catechisms/creeds_json/westminster_shorter_catechism.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_shorter_catechism.json
+    sha256: c73c894d4896c63b44dedd4a91ebc7261682850b088ccf0d33f21d9073ce880c
 - id: wlc
   kind: work
   author: Westminster Assembly
@@ -3688,25 +3679,19 @@ works:
   - presbyterian
   - westminster
   - american
-  pages: printed
+  pages: none
   page_note: Cited by question. The American text, with proof texts.
+  provenance: 'The American text, made here from public-domain sources (data/westminster-american.yaml):
+    the 1647 text (Creeds.json), with the revisions of 1788 from the Constitution of the Presbyterian Church in the U.S.A.
+    (Philadelphia, 1896; archive.org) and the later amendments. Proof texts of 1647.'
   licence:
-    status: copyrighted
-    terms: © 2005, 2007 Orthodox Presbyterian Church (proof-text edition), republished by the PCA; personal study
+    status: public-domain
+    terms: public domain (1647, 1788, 1896); the structured copy it starts from is under the Unlicense
     send_to: [answering_model, judges]
-    serve_to_others: false
-    decision: Sent to Jev for reranking by choice (2026-11-28); the edition is copyrighted, but the
-      Westminster text itself is centuries old and only short excerpts are sent for judging.
   files:
-  - path: standards/catechisms/westminster_pca/Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-1.pdf
-    url: https://www.pcaac.org/wp-content/uploads/2019/11/LargerCatechismwithScriptureProofs1.pdf
-    sha256: abc1fa2c5424038078dde59ac946badeaf312415648b202bcb5f9a2c265351e1
-    was: standards/catechisms/westminster_pca/LargerCatechismwithScriptureProofs1.pdf
-  - path: standards/catechisms/westminster_pca/Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-2.pdf
-    role: part2
-    url: https://www.pcaac.org/wp-content/uploads/2024/02/03-LCLayout2.pdf
-    sha256: a02675c4d22298d8197239a0619fa6a6beab3bc1bc7e5b2586a3dec61c26efc6
-    was: standards/catechisms/westminster_pca/03-LCLayout2.pdf
+  - path: standards/catechisms/creeds_json/westminster_larger_catechism.json
+    url: https://raw.githubusercontent.com/NonlinearFruit/Creeds.json/2ae21a4c5387ecc91f474c9d3d67c826d2a6b9d5/creeds/westminster_larger_catechism.json
+    sha256: 755274a3ba67aa840021dcefde55e357851a95f87daab52bcd2407d131d7cab5
 - id: belgic
   kind: work
   author: null

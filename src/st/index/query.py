@@ -470,7 +470,7 @@ def cited_listing(db: sqlite3.Connection, refs: list[bible.Ref], kinds: tuple[st
     return out
 
 
-# The order the Bible reader lists the standards citing a passage in: the PCA's Westminster
+# The order the Bible reader lists the standards citing a passage in: the Westminster
 # Standards, the Three Forms of Unity, the Baptist and the Congregational confessions, then the
 # rest (OTHER_STANDARDS), oldest first.
 STANDARDS_GROUPS = (("Westminster Standards", ("wcf", "wlc", "wsc")),
@@ -483,7 +483,7 @@ OTHER_STANDARDS = "Other confessions"
 def standards_citing(db: sqlite3.Connection, refs: list[bible.Ref]) -> list[dict]:
     """The sections of the standards that give a verse in `refs` as a proof text, one entry per
     section, in STANDARDS_GROUPS order: {id, work_id, group, cite, marker, clause, span}. A work
-    shown in place of another (the 1647 WCF for the PCA's) appears only to a reader who can't see
+    shown in place of another (the 1647 WCF for the American) appears only to a reader who can't see
     that other."""
     rows = citations.cited(db, refs, ("proof",))
     rank = {w: (g, i) for g, (_, ws) in enumerate(STANDARDS_GROUPS) for i, w in enumerate(ws)}

@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-**Perspective:** the project is primarily focused on Reformed theology, from the perspective of the Presbyterian Church in America (PCA). The PCA's doctrinal standards (the Westminster Confession and Catechisms, in the PCA's own text) are the confessional reference point. Other traditions are represented fairly for comparison.
+**Perspective:** the project is primarily focused on Reformed theology and favours no denomination. The Westminster Confession and Catechisms, in the American text, are the confessional reference point. Other traditions are represented fairly for comparison.
 
 A personal study tool. You ask a question in systematic theology, and it answers **from the library in `texts/` only** (the systematic theologies, the confessions and catechisms, and the Bibles), citing author, work, section and page so you can go to the passage itself.
 
@@ -359,8 +359,7 @@ Extract Scripture references from all texts and index them. This enables questio
 theological and biblical terms, each with other forms it goes by, a group, whether answers
 underline it, and definitions that are quotations from nodes. `st index` checks every quotation
 against its node, compared as `st find` compares text ("…" may leave words out), and fails listing
-every problem. Only works every reader may see are quoted (no PCA
-Westminster text). `st term` reads it; so do `/api/glossary` and the client's underlining.
+every problem. Only works every reader may see are quoted. `st term` reads it; so do `/api/glossary` and the client's underlining.
 ---
 
 ## 8. Topic map (loci)
@@ -598,7 +597,7 @@ theology/                         # dev mode runs here
   pyproject.toml                  # uv; deps: lxml, rich, typer, rapidfuzz, pyyaml
   texts/                          # source texts by category (files untouched)
     bibles/                       # public-domain Bibles (JSON) + README; loaded by st index
-    standards/                    # confessions/ catechisms/ church_order/ (Westminster in the PCA text)
+    standards/                    # confessions/ catechisms/ church_order/ (Westminster in the American text)
     theology/                     # systematic/ (the six + Calvin's Institutes), monographs/
     commentaries/ reference/ apologetics/ history/ practical/ ministry/   # CCEL ThML starters
   src/st/
@@ -634,7 +633,7 @@ theology/                         # dev mode runs here
 
 *Done*
 - **M1 and M2** (extraction and index).
-- **The library:** 41 works on 9 shelves (§17), the standards with the PCA's Westminster text (§16), and 12 Bibles with LXX Psalm numbering (§7).
+- **The library:** 41 works on 9 shelves (§17), the standards with the American Westminster text (§16), and 12 Bibles with LXX Psalm numbering (§7).
 - **Most of M4:** `study/CLAUDE.md` with the shelf guide, the `research-question` skill, the conversation-saving hook, and permissions limited to `uv run st`.
 - **Part of M5:** `st log-improvement` and the log, with a few triage cycles done by hand.
 - **Commands added:** `st find` (search within a section or `all`), `st fetch` with a source manifest, now `catalog.yaml` (§18), and `data/corrections.yaml`.
@@ -647,7 +646,7 @@ theology/                         # dev mode runs here
 - **M6:** the `author-reader` subagent and `compare-authors` skill.
 
 *Next, in suggested order*
-1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse. *Started 2026-11-29:* the `passages` table (`st.index.passages`, `st commentary`) records which passage each commentary section and sermon is *on*; next, split CCEL commentaries at their `<scripCom>` markers and add the commentaries listed in FRONTEND.md. *Citations done 2026-12-15* (NewFeatures/00): the `citations` table (`st.index.citations`, `st cited`, `GET /api/cited`) records every verse the library's text *cites*: the standards' proof texts (13,016, each with the words its footnote is attached to) and the references in prose (303,722, found by `st.findrefs`: Roman chapters, follow-ons, "ver. 5", the comma style of Hodge on Ephesians and the Lutheran confessions). Only references that name verses are kept, and a commentary section doesn't cite the passage it or its ancestors are on. 316,738 rows, 36 MB of the index, about a minute of `st index`. On a hand-marked sample of 45 paragraphs (`tests/fixtures/citations_sample.yaml`): recall 58/60, precision 60/60; 99 of 100 random references found were right before the last fix. The Fathers' Psalms are read in the English numbering: checked, their translators mostly give it ("Ps. li. 5", in sin did my mother conceive; "Ps. l. 16" is Psalm 50:16), so nothing is converted from the LXX's. Not found: references whose book is named only in words ("the first Epistle … to the Corinthians, Chap. 11:23"). *Proof texts and the confession harmony done 2026-12-15* (NewFeatures/01): `st proofs` and the Bible reader's "In the standards" read the proof texts from `citations`; `data/harmony.yaml` pairs every section of the PCA's WCF, WLC and WSC with the 1647 text, and the WCF's with Savoy and the 1689 (`st.index.harmony`, `st harmony`). Against the 1647, the WCF differs in seven sections (1.2, a jumbled book list; 20.4, 22.3, 23.3, 24.4, 25.6 and 31.1, the American revisions and the PCA's amendments), and the catechisms only in wording (6 answers of the WSC and 29 of the WLC; two headings in capitals run into WLC Q. 5 and Q. 90 are left out of the comparison). *Cross-references (2026-12-15, NewFeatures/05):* OpenBible.info's cross-references (CC BY 4.0, `texts/crossrefs/`, a `support_files` entry; about 345,000 links from a verse to a verse or passage, mostly the Treasury of Scripture Knowledge, each with readers' votes) are in the `crossrefs` table (`st.index.crossrefs`, `st xref`, `/api/crossrefs`), corrected by `data/crossrefs.yaml` (`drop:`, `add:`). Links voted below zero are left out. The data lists only about a quarter of its links both ways, so the other way round is added (`reverse = 1`), from each verse of a passage of at most 12 verses with an equal share of its votes, ranked at 0.8 of its votes: about 763,000 rows, 30 MB, 3 seconds of `st index`. Several verses merge their links (votes added up; links within the verses left out). A link is marked where a footnote of a Westminster standard gives both passages (the same `node_id` and `marker` in `citations`). The reader first shows up to ten links with at least 5 votes, never fewer than three (on 20 well-known verses the top ten all had 10 votes or more; below 5 they are mostly the Treasury's single-word links); the rest under Show more.
+1. **Scripture index** (verse reference → nodes). CCEL `<scripRef osisRef=…>` tags give exact references for the CCEL books, and the others need reference parsing (`st.bible.parse`). This makes the commentaries reachable by verse. *Started 2026-11-29:* the `passages` table (`st.index.passages`, `st commentary`) records which passage each commentary section and sermon is *on*; next, split CCEL commentaries at their `<scripCom>` markers and add the commentaries listed in FRONTEND.md. *Citations done 2026-12-15* (NewFeatures/00): the `citations` table (`st.index.citations`, `st cited`, `GET /api/cited`) records every verse the library's text *cites*: the standards' proof texts (13,016, each with the words its footnote is attached to) and the references in prose (303,722, found by `st.findrefs`: Roman chapters, follow-ons, "ver. 5", the comma style of Hodge on Ephesians and the Lutheran confessions). Only references that name verses are kept, and a commentary section doesn't cite the passage it or its ancestors are on. 316,738 rows, 36 MB of the index, about a minute of `st index`. On a hand-marked sample of 45 paragraphs (`tests/fixtures/citations_sample.yaml`): recall 58/60, precision 60/60; 99 of 100 random references found were right before the last fix. The Fathers' Psalms are read in the English numbering: checked, their translators mostly give it ("Ps. li. 5", in sin did my mother conceive; "Ps. l. 16" is Psalm 50:16), so nothing is converted from the LXX's. Not found: references whose book is named only in words ("the first Epistle … to the Corinthians, Chap. 11:23"). *Proof texts and the confession harmony done 2026-12-15* (NewFeatures/01): `st proofs` and the Bible reader's "In the standards" read the proof texts from `citations`; `data/harmony.yaml` pairs every section of the American WCF, WLC and WSC with the 1647 text, and the WCF's with Savoy and the 1689 (`st.index.harmony`, `st harmony`). Against the 1647, the WCF differs in seven sections (1.2, a jumbled book list; 20.4, 22.3, 23.3, 24.4, 25.6 and 31.1, the American revisions and later amendments), and the catechisms only in wording (6 answers of the WSC and 29 of the WLC; two headings in capitals run into WLC Q. 5 and Q. 90 are left out of the comparison). *Cross-references (2026-12-15, NewFeatures/05):* OpenBible.info's cross-references (CC BY 4.0, `texts/crossrefs/`, a `support_files` entry; about 345,000 links from a verse to a verse or passage, mostly the Treasury of Scripture Knowledge, each with readers' votes) are in the `crossrefs` table (`st.index.crossrefs`, `st xref`, `/api/crossrefs`), corrected by `data/crossrefs.yaml` (`drop:`, `add:`). Links voted below zero are left out. The data lists only about a quarter of its links both ways, so the other way round is added (`reverse = 1`), from each verse of a passage of at most 12 verses with an equal share of its votes, ranked at 0.8 of its votes: about 763,000 rows, 30 MB, 3 seconds of `st index`. Several verses merge their links (votes added up; links within the verses left out). A link is marked where a footnote of a Westminster standard gives both passages (the same `node_id` and `marker` in `citations`). The reader first shows up to ten links with at least 5 votes, never fewer than three (on 20 well-known verses the top ten all had 10 votes or more; below 5 they are mostly the Treasury's single-word links); the rest under Show more.
 2. **`st verify`** and its hook.
 3. **The `/dev` skill and the eval set**, to formalize the triage loop.
 4. ~~**The topic map.**~~ Built as a query-time `st topic` (§8).
@@ -741,7 +740,7 @@ theology/                         # dev mode runs here
   search order instead, as `--rerank` does.
 - **Copyrighted works: record how each was acquired** (added 2026-12-08; see
   `theo-fair-use.md`). The six copyrighted works (Grudem, the Bavinck rendering, the Wright
-  essay, all three dropped on 2026-12-14, and the PCA's WCF, WSC and WLC) record their licence terms, and three (the Bavinck
+  essay, all three dropped on 2026-12-14, and the WCF, WSC and WLC, replaced on 2026-12-26) record their licence terms, and three (the Bavinck
   rendering, the Wright essay, the WCF) a `provenance` field describing the edition, but
   nothing records the acquisition. Add it to each catalog entry: from whom, when, in what
   format (purchased ebook, scan of a purchased book, free download), and on what terms. In
@@ -881,28 +880,19 @@ theology/                         # dev mode runs here
   Make it fail closed: a work in the index without a catalog entry is hidden from everyone, the
   owner included, and logged as an error when Theo starts. Then the order in which code and library
   are deployed no longer matters. Needs a test with an index that holds a work the catalog lacks.
-- **A library without copyrighted works: a trial** (added 2026-12-13; done 2026-12-14 without the trial: the owner dropped all three from the catalog, the importers and the index, keeping the source files outside the library in `texts-set-aside/`. Only the PCA's Westminster text is still the owner's alone. Earlier sections of this document still name Grudem and Bavinck in examples). Grudem, the 2024 rendering of
+- **A library without copyrighted works: a trial** (added 2026-12-13; done 2026-12-14 without the trial: the owner dropped all three from the catalog, the importers and the index, keeping the source files outside the library in `texts-set-aside/`. The Westminster text was then still the owner's alone, until 2026-12-26. Earlier sections of this document still name Grudem and Bavinck in examples). Grudem, the 2024 rendering of
   Bavinck's *Wonderful Works of God* and the Wright essay are the owner's alone already; readers
   never see them. Hide them from the owner too for a few weeks (in `st.licence`, as for readers;
-  nothing is deleted) and see whether answers are missed. Not the PCA's Westminster text: see the
+  nothing is deleted) and see whether answers are missed. Not the Westminster text: see the
   next item. For giving them up: the owner sees what readers see; every source text left has a URL
   to fetch it from; fewer limits on other models, charging or sharing the library. Against: Grudem
   is the one modern evangelical systematic theology here, strongest on subjects such as spiritual
   gifts (in 31 of the owner's 98 saved conversations; Bavinck in 10). Look for a replacement in the
   public domain or by permission. Whatever is decided, the landing and About pages list Bavinck
   among the systematic theologies, which readers can't see: correct that.
-- **The American Westminster Standards for every reader** (added 2026-12-13; raised again
-  2026-12-14: since Grudem, Bavinck and Wright were dropped, the PCA's `wcf`, `wsc` and `wlc` are
-  the only copyrighted works left, the only ones kept to the owner, and their PDFs and text go into
-  the library's bucket with every release. The owner is content for them
-  to stay and go into the bucket, as small edits of public-domain texts; replacing them is still worth
-  looking into). The owner sees the
-  PCA's text; readers get the 1647 text (`wcf1647`, `wlc1647`, `wsc1647`), without the American
-  revisions (the civil magistrate, for one), though the PCA's standards are this project's
-  reference point. The revision of 1788 should be in the public domain; the copyright in the catalog
-  is on the modern edition with its proof texts. Find a clean copy with clear terms, compare it with
-  the PCA's text and note where the PCA's later amendments differ, then give it to everyone, keeping
-  1647 for comparison.
+- **The American Westminster Standards for every reader** (added 2026-12-13; done 2026-12-26): `wcf`,
+  `wsc` and `wlc` are now made from public-domain sources and shown to everyone, so no copyrighted work is
+  left (§16). The copyrighted PDFs and their importer are gone.
 - **Cheaper models for answers: an experiment** (added 2026-12-13). Opus 5.5 writes the answers and
   Go deepers, about 94% of the API cost, at about 31 cents an answer. At the prices of 2026-12-13,
   and if each model used the same number of tokens (about 25,000 a call), an answer would cost:
@@ -1284,7 +1274,7 @@ M1 is the step most likely to need manual adjustment, especially Strong's and Bo
 
 ## 16. Confessions and catechisms (added 2026-11-27)
 
-- **Sources.** The Westminster Standards come from the PCA's own PDFs (pcaac.org). They are parsed by font size: body, footnote markers, footnote text and bold references are each set at a different size. They were checked word for word against the 1646/47 text, and the differences are exactly the American revisions and the PCA's amendments (WCF 20.4, 22.3, 23.3, 24.4, 25.6 and ch. 31; WLC Q. 109). The other documents come from the Apache-licensed Reformed Standards compendium (YAML). See `texts/confessions/README.md` and `texts/catechisms/README.md`.
+- **Sources.** The Westminster Standards are the American text, made from public-domain sources (2026-12-26): the 1647 text (Creeds.json) with the changes listed in `data/westminster-american.yaml`, taken from an 1896 printing of the American Presbyterian constitution (the revisions of 1788 and the Shorter Catechism's proof texts) and from later amendments, which only leave words out. The result was compared word for word with a modern printing: only spelling differs. The proof texts are those of 1647 and 1896, not the modern edition's. The importer stops if a change no longer fits. The other documents come from the Apache-licensed Reformed Standards compendium (YAML). See `texts/confessions/README.md` and `texts/catechisms/README.md`.
 - **Structure.** Each document keeps its own numbering:
   - WCF, LBCF, Savoy: Chapter › Section (`wcf.11.1`);
   - WSC, WLC, CYC: Questions (`wsc.q33`);
@@ -1330,9 +1320,9 @@ How it works:
 
 ## 18. Repository and source texts (added 2026-11-28)
 
-The public GitHub repository holds **code, docs, the study-mode setup, `catalog.yaml` (with `sources/`) and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the PCA's proof-text PDFs are under copyright, and so is their extracted text in `data/books/` and in the index.
+The public GitHub repository holds **code, docs, the study-mode setup, `catalog.yaml` (with `sources/`) and `data/corrections.yaml`**. It does not hold the texts. The split is by licence: Grudem, the 2024 Bavinck rendering and the Westminster proof-text PDFs, all since dropped, are under copyright, as was their extracted text in `data/books/` and in the index.
 
-- **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, and `send_to`, the destinations its text may go to, read by `st.licence`) and every file in `texts/` with its URL (CCEL, eBible, the PCA site, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
+- **`catalog.yaml`** (replacing `sources.yaml`, 2026-11-28) has one entry per work and per Bible, and is the single source of truth for what used to be spread across the code: display name, author, title, year, tradition, tags, citation style (`cite`, `pages`), provenance notes, licence (`status`, `terms`, and `send_to`, the destinations its text may go to, read by `st.licence`) and every file in `texts/` with its URL (CCEL, eBible, and GitHub collections pinned to a commit) and SHA-256. Work IDs and Bible version IDs are separate namespaces (`wlc` is both the Larger Catechism and the Leningrad Codex). The importers supply only each work's tree. Big file lists live under `sources/` (`sources/spurgeon_mtp.yaml`).
 - **File names** follow `Author_Title[_Qualifier].ext`, with underscores between fields and hyphens within them (`Hodge_Systematic-Theology_Vol-1.pdf`, `King-James-Version_1769.json`); no author for Bibles and confessions. Third-party bundles keep their upstream names inside a readable folder. A file's previous name is kept as `was:`, and `st fetch` moves an existing copy to the new name when its checksum matches.
 - **`st fetch`** downloads them and verifies the checksums. It warns if an upstream site has changed a file. On 2026-11-28 a fetch into an empty directory got all 60 downloadable files, every checksum matched, and it took about 20 seconds. Retested after the move to `catalog.yaml`: all 60 single files plus a sample of sermons, every checksum matched, 27 seconds.
 - **User-supplied books** (`user_supplied: true`): none since 2026-12-14, when Grudem, the 2024 Bavinck rendering and the Wright essay were dropped (Strong and Boyce had been re-sourced with URLs on 2026-12-06). `st ingest` skips any work whose source file is missing.

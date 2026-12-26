@@ -5,29 +5,19 @@ file per catechism.
 
 | ID | Catechism | Source | Cited as |
 |---|---|---|---|
-| `wsc` | **Westminster Shorter Catechism**, PCA text | `westminster_pca/` | WSC Q. 33 |
-| `wlc` | **Westminster Larger Catechism**, PCA text | `westminster_pca/` | WLC Q. 109 |
+| `wsc` | **Westminster Shorter Catechism**, American text | `creeds_json/`, with `data/westminster-american.yaml` | WSC Q. 33 |
+| `wlc` | **Westminster Larger Catechism**, American text | `creeds_json/`, with `data/westminster-american.yaml` | WLC Q. 109 |
 | `hc` | Heidelberg Catechism (1563), 52 Lord's Days | `compendium/` | HC Q. 60 (LD 23) |
 | `cyc` | Catechism for Young Children (Engles, 1840) | `compendium/` | CYC Q. 57 |
 
-## `westminster_pca/`: the PCA's own text
+## `creeds_json/`: the 1647 texts, and the American texts made from them
 
-These files come from the PCA Administrative Committee
-(<https://www.pcaac.org/bco/westminster-confession/>) and were downloaded on 2026-11-27:
-- `Westminster-Shorter-Catechism_PCA_Scripture-Proofs.pdf` (the PCA's `ShorterCatechismwithScriptureProofs.pdf`);
-- `Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-1.pdf` (Q. 1–115; the PCA's `LargerCatechismwithScriptureProofs1.pdf`);
-- `Westminster-Larger-Catechism_PCA_Scripture-Proofs_Part-2.pdf` (Q. 113–196; the PCA's `03-LCLayout2.pdf`). The two parts overlap, and the importer keeps the fuller copy of
-  each question.
-
-The proof-text edition is © 2005, 2007 by the Orthodox Presbyterian Church and republished by
-the PCA. It is kept here for personal study.
-
-Checked word for word against the 1647 text:
-- **WSC:** identical to 1647.
-- **WLC:** differs only at **Q. 109**, where "tolerating a false religion" is removed (an American
-  revision).
-
-The proof texts are the PCA/OPC ones, with references only; look the verses up with `st verse`.
+From <https://github.com/NonlinearFruit/Creeds.json> (Unlicense): the catechisms of 1647, kept as `wsc1647` and
+`wlc1647` for comparison. `wsc` and `wlc`, the **American text**, are made from them with the changes in
+`data/westminster-american.yaml`: single words, and in the **WLC Q. 109**, where "tolerating a false
+religion" is removed. The Larger Catechism's proof texts are those of 1647; the 1647 copy of the Shorter
+has none, so its come from an American printing of 1896. The PDFs used until 2026-12-26
+are under copyright and are no longer used.
 
 ## `compendium/`: Reformed Standards compendium
 

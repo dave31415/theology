@@ -72,7 +72,7 @@ def test_the_real_harmony_file_is_well_formed():
     data = H.load()
     found = H.problems(data, lambda n: True, set())
     assert found == []
-    assert sum(1 for b in data["pairs"] if b.startswith("wcf.")) == 171 + 0   # every section of the PCA's WCF
+    assert sum(1 for b in data["pairs"] if b.startswith("wcf.")) == 171 + 0   # every section of the American WCF
     assert sum(1 for b in data["pairs"] if b.startswith("wsc.")) == 107
     assert sum(1 for b in data["pairs"] if b.startswith("wlc.")) == 196
     notes = [r["note"] for r in data["pairs"].values() if r.get("note")]
@@ -80,7 +80,7 @@ def test_the_real_harmony_file_is_well_formed():
 
 
 def test_comparing_a_section_from_the_1647_text():
-    """The fixture library lacks the PCA's text, as a reader who may not see it does."""
+    """The fixture library lacks the American text."""
     c = H.compare(_db(), "wcf1647.28.4")
     assert [o["work"] for o in c["options"]] == ["savoy", "lbcf"]
     assert [(x["work"], x["id"], x["kind"]) for x in c["comparisons"]] == [
@@ -120,9 +120,9 @@ def test_harmony_endpoints():
     assert c.get("/api/harmony/hc.ld2.q3").status_code == 404
     assert c.get("/api/harmony/nonesuch.1").status_code == 404
     assert c.get("/api/harmony/overview").json()["base"] == "wcf1647"
-    # an answer's link to the PCA's text opens the 1647 for a reader without it (the fixture lacks it)
+    # an answer's link to the American text opens the 1647 in a library without it, as this one is
     assert c.get("/api/harmony/wcf.28.4").json()["id"] == "wcf1647.28.4"
     assert c.get("/api/harmony/wcf.28").json()["id"] == "wcf1647.28"
-    # the 1647 text is offered to the owner, though hidden from them elsewhere (an alternative to the PCA's)
+    # the 1647 text is offered here, though hidden elsewhere (an alternative to the American)
     assert [o["work"] for o in c.get("/api/node/savoy.29.4").json()["compare"]] == ["wcf1647", "lbcf"]
     assert c.get("/api/node/hc.ld2.q3").json()["compare"] == []

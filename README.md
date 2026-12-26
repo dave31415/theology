@@ -42,7 +42,7 @@ See `DESIGN.md` for the full design and `FRONTEND.md` for Theo.
 
 The texts are large, and a few are published under terms of their own, so this repository holds only code and *recipes*.
 `catalog.yaml` lists every work and source file with its URL, licence and checksum, and `st fetch`
-downloads them from the original sites: CCEL, eBible.org, pcaac.org, spurgeongems.org, and pinned
+downloads them from the original sites: CCEL, eBible.org, spurgeongems.org, and pinned
 GitHub collections.
 
 Every source file has a URL: none has to be supplied by hand. Any book that's missing is simply

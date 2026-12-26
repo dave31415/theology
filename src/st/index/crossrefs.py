@@ -228,7 +228,7 @@ def _gather(db: sqlite3.Connection, chosen: list[Span]) -> dict[Span, dict]:
 
 def _footnotes(db: sqlite3.Connection, refs: list[Ref]) -> list[dict]:
     """The Westminster footnotes that give a verse of refs as a proof text, each with every passage
-    it gives: [{node_id, marker, spans}]. Which text of the standards a reader sees (the PCA's, or
+    it gives: [{node_id, marker, spans}]. Which text of the standards a reader sees (the American, or
     the 1647 in its place) is st.index.query.standards_citing's choice."""
     out = []
     for s in Q.standards_citing(db, refs):

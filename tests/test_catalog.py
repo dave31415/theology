@@ -47,7 +47,7 @@ def test_shelves_cover_every_category_in_the_catalog():
 
 def test_who_sees_what():
     friend, owner = licence.hidden(owner=False), licence.hidden(owner=True)
-    assert friend == {"wcf", "wsc", "wlc"}                                  # the only works kept to the owner
-    assert not {"wcf1647", "wsc1647", "wlc1647", "hodge"} & friend         # the 1647 texts stand in
-    assert owner == {"wcf1647", "wsc1647", "wlc1647"}                       # the owner sees the PCA text
-    assert not licence.may_serve("wcf") and licence.may_serve("hodge")
+    # everyone sees the same library: no work is kept to the owner, and the 1647 Westminster texts are
+    # left out of lists and searches, as the American text is there
+    assert friend == owner == {"wcf1647", "wsc1647", "wlc1647"}
+    assert licence.may_serve("wcf") and not licence.comparable(friend)

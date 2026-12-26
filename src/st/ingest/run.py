@@ -74,7 +74,7 @@ def registry(texts: Path) -> dict:
     reg = {wid: partial(_book, texts, wid) for wid in BOOKS}
     reg |= {
         # confessions
-        "wcf": partial(W.build_wcf, texts),
+        "wcf": partial(W.build, texts, "wcf"),
         "creeds": partial(C.creeds, conf),
         "belgic": partial(C.articles, conf, "belgic-confession", "belgic", "BC", "The Belgic Confession",
                           1561, "Reformed (Dutch)"),
@@ -91,8 +91,8 @@ def registry(texts: Path) -> dict:
         "lbcf": partial(C.chapters_articles, conf, "1689-confession", "lbcf", "LBCF",
                         "The Second London Baptist Confession (1689)", 1689, "Reformed Baptist"),
         # catechisms
-        "wsc": partial(W.build_catechism, texts, "wsc"),
-        "wlc": partial(W.build_catechism, texts, "wlc"),
+        "wsc": partial(W.build, texts, "wsc"),
+        "wlc": partial(W.build, texts, "wlc"),
         "hc": partial(C.heidelberg, cat),
         "cyc": partial(C.young_children, cat),
         # sermons
