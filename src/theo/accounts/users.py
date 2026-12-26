@@ -11,6 +11,7 @@ from datetime import timedelta
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from theo.accounts.db import AccountError, CODE_ALPHABET, LOGIN_DAYS, ROLES, STATUSES, User, _check, _hash, _hasher, _now, _user
+from theo.accounts.events import record_event
 from theo.accounts.passwords import check_password
 from theo.store import AppDb
 
@@ -76,6 +77,14 @@ def set_disabled(app: AppDb, username: str, disabled: bool) -> None:
             raise AccountError(f"No user {username!r}")
         if disabled:
             db.execute(SIGN_OUT_EVERYWHERE, (username,))
+
+
+def lock(app: AppDb, user: User, message: str, address: str) -> None:
+    """Shut an account at once, for a message that tried to exploit Theo (theo.gatekeeper), signing it
+    out everywhere, and record it for the admin page, where the owner can enable it again. The
+    owner's own is locked like any other; `theo user disable NAME --enable` on the server opens it."""
+    set_disabled(app, user.username, True)
+    record_event(app, "locked", address, user.username, message)
 
 
 def username_of(app: AppDb, user_id: int) -> str:

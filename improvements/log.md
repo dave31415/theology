@@ -117,3 +117,8 @@ Appended by study mode; triaged in dev mode.
 **What happened:** Asked to build a clickable family-tree viewer (Abraham–Jacob, Gen 11–36). Study mode can only run 'uv run st', so it can't write the HTML file; it had to be given inline for the reader to save by hand.
 **Suggestion:** Give study mode a way to save artifacts (for example 'st artifact save NAME.html' writing to a gitignored artifacts/ folder), or let Theo render an html/artifact block in the answer.
 **Evidence:** Patriarchs family tree request; verses read: Gen 11:10-32, 16:15, 17:5, 17:15, 19:15, 19:36-38, 20:12, 21:3, 22:20-24, 24:29, 25:1-26, 26:34, 28:9, 29:16, 29:31-35, 30:1-24, 32:28, 35:16-26, 36:1-19
+
+### 2026-12-26 · data-problem · open · from a reader's chat
+**What happened:** WLC Q. 141 proof-text footnotes look misaligned (restitution of goods cites Neh. 8:8; Acts 26:18; later ones are texts on reading the Word)
+**Suggestion:** Check the proof-text numbering for wlc.q141 against the source
+**Evidence:** uv run st read wlc.q141

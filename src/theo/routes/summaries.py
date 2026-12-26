@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,7 @@ from theo.scripture import explain, intros, summaries
 from theo.accounts import User
 from theo.reader.prefs import Prefs
 from theo.routes.auth import app_db, app_index_db, app_state, current_user, hidden_for
+from theo.routes.gates import screen
 from theo.state import AppState
 from theo.store import AppDb
 
@@ -100,7 +101,7 @@ class Explain(BaseModel):
 
 
 @router.post("/api/explain")
-async def explain_verses(req: Explain, user: User = Depends(current_user), state: AppState = Depends(app_state),
+async def explain_verses(req: Explain, request: Request, user: User = Depends(current_user), state: AppState = Depends(app_state),
                          app: AppDb = Depends(app_db), index_db: IndexDb = Depends(app_index_db)):
     """A quick explanation of verses chosen in the reader, as NDJSON (text as it's written, then
     done with the commentaries it drew on). "What do they mean?" is kept and shared; a new one
@@ -115,6 +116,7 @@ async def explain_verses(req: Explain, user: User = Depends(current_user), state
         if not user.is_owner and user.id and explain.written_today(app, user.id) >= per_day:
             raise HTTPException(429, f"You've had {per_day} quick explanations today. You can still ask Theo "
                                      "in depth, or try again tomorrow.")
+        await screen(request, user, question)
         try:
             job = explain.start(app, state.jobs, index_db.connect(hidden_for(user)), ref, question, p, user.id or None)
         except ValueError:

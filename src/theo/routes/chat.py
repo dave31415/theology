@@ -13,7 +13,7 @@ import logging
 import re
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -22,11 +22,14 @@ from st.index.database import IndexDb
 from theo.chat import forget, saved, search
 from theo.chat import summarize as summarizer
 from theo.accounts import User
+from theo.chat.guard import Guard, done as _done
 from theo.chat.conversations import conversations_dir, resumable, saved_sessions
 from theo.chat.sessions import Sessions
 from theo.chat.sources import open_index
+from theo.gatekeeper import LONGEST
 from theo.reader.prefs import Prefs
-from theo.routes.auth import app_db, cache_db, usage_db, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.routes.auth import app_db, cache_db, usage_db, app_index_db, app_settings, app_state, client_address, current_user, hidden_for
+from theo.routes.gates import screen
 from theo.settings import Settings
 from theo.state import AppState
 from theo.store import AppDb, CacheDb, UsageDb
@@ -37,7 +40,7 @@ CONV_NAME = re.compile(r"^[\w.-]+\.md$")
 
 
 class Message(BaseModel):
-    text: str
+    text: str = Field(max_length=LONGEST)
 
 
 class NewSession(BaseModel):
@@ -92,6 +95,12 @@ async def _one_device(sessions: Sessions, conversation: str | None, but=None) ->
 def _spend(app: AppDb, user: User, kind: str) -> None:
     """Count a question against the user's quota, or refuse it: on the trial, its free questions
     in all; once approved, the daily limit."""
+    wait = accounts.paused(app, user) if user.id else 0
+    if wait:
+        raise HTTPException(429, f"You've sent several messages that aren't questions for Theo, so it is taking a break. "
+                                 f"You can ask again in {wait} minute{'s' if wait > 1 else ''}; until then you can still "
+                                 "read. If you are in trouble or danger, don't wait: call your local emergency number, or "
+                                 "988 in the US and Canada.")
     a = accounts.allowance(app, user)
     if a["limit"] is not None and a["used"] >= a["limit"]:
         if a["kind"] == "trial":
@@ -103,6 +112,16 @@ def _spend(app: AppDb, user: User, kind: str) -> None:
                                  "It resets 24 hours after your earlier questions.")
     if user.id:                                   # not the local owner of `theo serve --no-auth`
         accounts.use_question(app, user, kind)
+
+
+def _guard(request: Request, state: AppState, app: AppDb, user: User, s, text: str) -> Guard | None:
+    """The gates `text` must pass (theo.chat.guard); None for the local user of `theo serve
+    --no-auth`, on their own machine. Made before the question is counted, so that it doesn't
+    count towards how new the account is."""
+    if not user.id:
+        return None
+    return Guard(app, state.gate, state.sessions, user, client_address(request), text, list(s.said),
+                 accounts.is_new(app, user))
 
 
 async def _owned(app: AppDb, events, user: User):
@@ -135,7 +154,7 @@ async def new_session(req: NewSession | None = None, user: User = Depends(curren
 
 
 @router.post("/api/sessions/{sid}/messages")
-async def send(sid: str, msg: Message, user: User = Depends(current_user), state: AppState = Depends(app_state),
+async def send(sid: str, msg: Message, request: Request, user: User = Depends(current_user), state: AppState = Depends(app_state),
                app: AppDb = Depends(app_db)):
     sessions = state.sessions
     s = _session(sessions, sid, user)
@@ -145,13 +164,12 @@ async def send(sid: str, msg: Message, user: User = Depends(current_user), state
         raise HTTPException(409, "Still answering the last question")
     await _one_device(sessions, s.conversation, but=s)
     _room(app, sessions)
+    guard = _guard(request, state, app, user, s, msg.text)
     _spend(app, user, "answer")
+    s.said.append(msg.text)
     s.busy = True                                # claimed now, so a double submit gets 409
-    return _start(s, _owned(app, s.ask(msg.text), user))
-
-
-def _done(error: str | None) -> dict:
-    return {"type": "done", "answer": "", "read": [], "cost_usd": None, "cached": "none", "error": error}
+    events = _owned(app, s.ask(msg.text), user)
+    return _start(s, guard.answer(s, events) if guard else events)
 
 
 class Turn:
@@ -240,7 +258,7 @@ DEEPER = ("Go deeper on my question: \"{q}\". Give it a thorough look across the
 
 
 @router.post("/api/sessions/{sid}/deeper")
-async def deeper(sid: str, req: Deeper, user: User = Depends(current_user), state: AppState = Depends(app_state),
+async def deeper(sid: str, req: Deeper, request: Request, user: User = Depends(current_user), state: AppState = Depends(app_state),
                  app: AppDb = Depends(app_db)):
     """The thorough answer to a question already answered, asked as a follow-up in the same chat
     so it builds on what was read. Slower and dearer, so only on request."""
@@ -249,16 +267,34 @@ async def deeper(sid: str, req: Deeper, user: User = Depends(current_user), stat
         raise HTTPException(409, "Still answering the last question")
     await _one_device(state.sessions, s.conversation, but=s)
     _room(app, state.sessions)
+    question = req.question.strip()[:500]              # as the browser sent it, so checked like any other
+    guard = _guard(request, state, app, user, s, question)
     _spend(app, user, "deeper")
     s.busy = True
-    return _start(s, _owned(app, s.ask(DEEPER.format(q=req.question.strip()[:500]), kind="deeper"), user))
+    events = _owned(app, s.ask(DEEPER.format(q=question), kind="deeper"), user)
+    return _start(s, guard.answer(s, events) if guard else events)
+
+
+def _theos_own(app: AppDb, settings: Settings, index_db: IndexDb, user: User, conversation: str | None,
+               text: str) -> bool:
+    """Whether `text` is (part of) an answer Theo wrote in this conversation of the user's."""
+    if not conversation or not _mine(conversation, user, accounts.chat_users(app)):
+        return False
+    found = saved.turns(app, settings.claude_home, conversation, open_index(index_db, hidden_for(user))) or []
+    wanted = " ".join(text.split())
+    return any(wanted in " ".join((t[k] or "").split()) for t in found for k in ("answer", "extended"))
 
 
 @router.post("/api/summarize")
-async def summarize(req: Summarize, user: User = Depends(current_user), state: AppState = Depends(app_state),
-                    app: AppDb = Depends(app_db)):
+async def summarize(req: Summarize, request: Request, user: User = Depends(current_user),
+                    state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
+                    settings: Settings = Depends(app_settings), index_db: IndexDb = Depends(app_index_db)):
+    """A terse version of an answer. The browser sends the text, so unless it is Theo's own it is
+    checked like anything else a reader types."""
     if not req.text.strip():
         raise HTTPException(400, "Nothing to summarize")
+    if not _theos_own(app, settings, index_db, user, req.conversation, req.text):
+        await screen(request, user, req.text)
     out = await summarizer.summarize(state.proxy, req.text, user_id=user.id, audience=req.audience)
     if req.conversation and req.question and out["text"] and _mine(req.conversation, user, accounts.chat_users(app)):
         summarizer.keep(app, req.conversation, req.question, out)

@@ -13,6 +13,7 @@ export type AgentEvent =
   | { type: "result"; detail: string }
   | {
       type: "done";
+      agent?: boolean; // false: the guide answered, or the message was refused; the chat itself doesn't hold it
       answer: string;
       read: ReadPassage[];
       cost_usd: number | null;
@@ -215,8 +216,8 @@ export async function getAnswerReport(days = 7): Promise<AnswerReport> {
 
 /** What needs the owner: people waiting for approval, feedback not yet handled, and answers that
  *  went wrong, sign-in problems and sign-ups since they last looked (src/theo/attention.py). */
-export type Attention = { waiting: number; feedback: number; answers: number; signins: number; signups: number; total: number };
-export type Seen = "answers" | "signins" | "signups";
+export type Attention = { waiting: number; feedback: number; answers: number; signins: number; signups: number; locked: number; flagged: number; total: number };
+export type Seen = "answers" | "signins" | "signups" | "locked" | "flagged";
 export type AttentionReport = Attention & { seen: Record<Seen, string> };
 
 export async function getAttention(): Promise<AttentionReport> {
@@ -234,13 +235,13 @@ export async function getAuthEvents(days = 30): Promise<{ days: number; countrie
 
 /** A limit the owner sets on the admin page (src/theo/accounts.py LIMITS). */
 export type Limit = { key: string; label: string; help: string; value: number; default: number; min: number; max: number };
-export type AdminSettings = { limits: Limit[]; site_url: string };
+export type AdminSettings = { limits: Limit[]; site_url: string; second_check: string; second_checks: Record<string, string>; own_words: boolean };
 
 export async function getAdminSettings(): Promise<AdminSettings> {
   return json(await fetch("/api/admin/settings"));
 }
 
-export async function putAdminSettings(change: { limits?: Record<string, number>; site_url?: string }): Promise<AdminSettings> {
+export async function putAdminSettings(change: { limits?: Record<string, number>; site_url?: string; second_check?: string }): Promise<AdminSettings> {
   return json(
     await fetch("/api/admin/settings", {
       method: "PUT",

@@ -16,10 +16,14 @@ The variables:
   THEO_LOG_LEVEL       how much is logged (default INFO; DEBUG adds every API call)
   THEO_UPSTREAM        where the agent's API calls really go; else ANTHROPIC_BASE_URL (a gateway
                        already set for Claude Code); else the Anthropic API
+  ANTHROPIC_API_KEY    the API key: Claude Code finds it by itself; Theo uses it for the one call it
+                       makes directly (theo.gatekeeper)
   THEO_LLM_LOG         a folder to write each API request's body to
   CLAUDE_CONFIG_DIR    Claude Code's folder (default ~/.claude), where its transcripts are
   THEO_AUDIO           the folder of the Bible reader's recordings (default the texts folder's
                        audio/; the server's image sets /data/audio, filled by `theo audio fetch`)
+  THEO_GATES           the private wording of the gates on what readers type (theo.words; default
+                       gates.yaml in the data folder)
 
 Where the library is comes from st.settings (ST_DATA): Theo keeps its own files in the same data
 folder, and reads the library's index there.
@@ -29,9 +33,10 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from st import jev
 from st import settings as st_settings
 
 ANTHROPIC_API = "https://api.anthropic.com"
@@ -45,6 +50,8 @@ class Settings:
     lookups: bool = True              # the lookup service runs beside the server
     log_level: str = "INFO"
     upstream: str = ANTHROPIC_API     # where the agent's API calls are forwarded
+    api_key: str = field(default="", repr=False)
+    jev: jev.Credentials = field(default_factory=lambda: jev.credentials(st_settings.load({})), repr=False)
     llm_log: Path | None = None       # a folder for each API request's body
     claude_home: Path = Path.home() / ".claude"
     # Where Theo keeps its own files (accounts and costs in app.db, usage.db, llm_cache.db), and
@@ -52,6 +59,7 @@ class Settings:
     data: Path = st_settings.ROOT / "data"
     index_db: Path = st_settings.ROOT / "data" / "theology.db"
     audio: Path = st_settings.ROOT / "texts" / "audio"   # the Bible reader's recordings (theo.scripture.audio)
+    gates: Path = st_settings.ROOT / "data" / "gates.yaml"
 
     @property
     def llm_base(self) -> str:
@@ -73,11 +81,14 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         lookups=env.get("THEO_LOOKUPS", "1") != "0",
         log_level=env.get("THEO_LOG_LEVEL", "INFO").upper(),
         upstream=upstream.rstrip("/"),
+        api_key=env.get("ANTHROPIC_API_KEY", "").strip(),
+        jev=jev.credentials(library),
         llm_log=Path(env["THEO_LLM_LOG"]) if env.get("THEO_LLM_LOG") else None,
         claude_home=Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
         data=library.data,
         index_db=library.index_db,
         audio=Path(env["THEO_AUDIO"]) if env.get("THEO_AUDIO") else library.texts / "audio",
+        gates=Path(env["THEO_GATES"]) if env.get("THEO_GATES") else library.data / "gates.yaml",
     )
 
 

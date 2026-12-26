@@ -44,6 +44,7 @@ from theo.chat.options import READER, agent_options, alternatives_note
 from theo.chat.conversations import conversations_dir, saved_sessions
 from theo.chat.sources import finish, open_index
 from theo.store import AppDb, CacheDb, UsageDb
+from theo.words import BUILT_IN
 
 
 # After an answer, how long to wait for the Stop hook to have saved the conversation.
@@ -56,12 +57,14 @@ log = logging.getLogger("theo.agent")
 class Session:
     def __init__(self, proxy: Proxy, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: IndexDb,
                  resume: str | None = None, prefs: Prefs | None = None,
-                 hidden: frozenset[str] = frozenset(), reader: bool = False) -> None:
+                 hidden: frozenset[str] = frozenset(), reader: bool = False, web: str = BUILT_IN.web) -> None:
         """proxy: this server's API pass-through (theo.llm.llmproxy). app_db, usage_db,
         cache_db: Theo's databases (theo.store).
         index_db: the library's index (theo.settings). resume: a Claude Code session
         ID to continue (its earlier turns are the context). hidden, reader: see agent_options; a reader
-        also gets answers in plain language (READER)."""
+        also gets answers in plain language (READER). web: who is writing (theo.words), told to
+        every chat on the website, the owner's too, as someone may have got into that account. It isn't in
+        study/CLAUDE.md, which the owner's own terminal sessions share: there it is the developer."""
         self.id = uuid.uuid4().hex
         self.proxy = proxy
         self.app_db, self.usage_db, self.cache_db, self.index_db = app_db, usage_db, cache_db, index_db
@@ -72,7 +75,7 @@ class Session:
         self.prefs = prefs
         self.hidden = frozenset(hidden)
         # Appended to the study prompt: who the reader is, their preferences, the hidden usage report.
-        append = "\n\n".join(x for x in (READER if reader else "", alternatives_note(self.hidden),
+        append = "\n\n".join(x for x in (web, READER if reader else "", alternatives_note(self.hidden),
                                           prompt_addition(prefs),
                                           usage.INSTRUCTION if usage.report_enabled() else "") if x)
         self._append, self._reader = append, reader
@@ -84,6 +87,7 @@ class Session:
         self.suspended = False     # its process was shut down while idle; restart it from the transcript
         self.last_used = time.monotonic()
         self.questions: list[str] = []
+        self.said: list[str] = []  # these and what the guide answered (theo.chat.guard): for judging a follow-up
         self.busy = False          # claimed by the API before a reply starts streaming
         self.interrupted = False   # Stop was pressed during the current turn
         self.dirty = False         # a turn was abandoned midway; its leftovers must be drained

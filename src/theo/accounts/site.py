@@ -29,6 +29,18 @@ LIMITS: dict[str, dict] = {
     "trial_questions": {
         "default": 10, "min": 0, "max": 1000, "label": "Free questions",
         "help": "What someone who signs up may ask before you approve them."},
+    "new_account_questions": {
+        "default": 10, "min": 0, "max": 1000, "label": "Questions while an account is new",
+        "help": "Until someone has asked this many, their account counts as new for the second check on "
+                "questions (Security, below). Anyone you haven't approved yet always does."},
+    "asides_flag": {
+        "default": 3, "min": 0, "max": 1000, "label": "Off-subject messages before you're told",
+        "help": "In a day, from one reader: jibes, the weather, or questions about how Theo is built. They appear "
+                "under People, with the messages; the reader isn't told. 0: never."},
+    "asides_pause": {
+        "default": 5, "min": 0, "max": 1000, "label": "Off-subject messages before a pause",
+        "help": "In a day, from one reader: then they can ask nothing for an hour, though they can still read. "
+                "Greetings and questions about Theo itself don't count. 0: never."},
     "lookups_per_day": {
         "default": 50, "min": 0, "max": 10000, "label": "Bible-reader lookups a day",
         "help": "Passages found from a description (\"the prodigal son\"), for each reader. Cheap, not free."},
@@ -53,6 +65,23 @@ LIMITS: dict[str, dict] = {
         "help": "Answers written at the same moment; more get \"Theo is busy\". Each takes up to about "
                 "0.5 GB of memory: about 4 on a 4 GB server, 8 on 8 GB."},
 }
+
+
+# Which messages the second check on questions reads (theo.gatekeeper), besides those Jev flags.
+CHECKS = {"flagged": "Only messages Jev flags", "new": "New accounts, and messages Jev flags",
+          "all": "Every message"}
+
+
+def second_check(app: AppDb) -> str:
+    """The owner's choice (a key of CHECKS)."""
+    chosen = setting(app, "second_check")
+    return chosen if chosen in CHECKS else "new"
+
+
+def set_second_check(app: AppDb, value: str) -> None:
+    if value not in CHECKS:
+        raise AccountError(f"There's no such check: {value!r}")
+    set_setting(app, "second_check", value)
 
 
 def limit(app: AppDb, key: str) -> int:

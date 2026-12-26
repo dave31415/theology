@@ -59,3 +59,18 @@ def no_save_wait(monkeypatch):
     """No Stop hook runs in tests, so don't wait for one to save the conversation after an answer."""
     import theo.chat.session
     monkeypatch.setattr(theo.chat.session, "SAVE_WAIT", 0)
+
+
+@pytest.fixture(autouse=True)
+def open_gates(monkeypatch):
+    """The checks on questions find nothing, and call no one; tests/test_gatekeeper.py sets them."""
+    from tests.theo_app import state
+    from theo.gatekeeper import Jev
+
+    async def jev(text, earlier):
+        return Jev(0.0, 0.0, 0.0)
+
+    async def model(app, text, earlier, user_id):
+        return False
+    monkeypatch.setattr(state.gate, "jev", jev)
+    monkeypatch.setattr(state.gate, "model", model)

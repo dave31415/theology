@@ -12,7 +12,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from theo.chat.sessions import Sessions
+from theo import words
 from theo.countries import Countries
+from theo.gatekeeper import Gatekeeper
 from theo.llm.llmproxy import Proxy
 from theo.settings import Settings
 from theo.store import AppDb, CacheDb, JournalDb, UsageDb
@@ -23,6 +25,7 @@ from theo.scripture.summaries import Jobs
 class AppState:
     proxy: Proxy                 # the API pass-through: its secret paths, cache counts, connection
     sessions: Sessions           # the chats open now
+    gate: Gatekeeper             # the checks on what readers type
     jobs: Jobs                   # chapter summaries and quick explanations being written
     # client address -> its recent failed sign-ins: when, and the username tried (theo.routes.auth)
     sign_in_failures: dict[str, list[tuple[float, str]]] = field(default_factory=dict)
@@ -64,7 +67,9 @@ class AppState:
 
 def create(settings: Settings) -> AppState:
     proxy = Proxy(settings.llm_base, settings.upstream)
-    return AppState(proxy=proxy, sessions=Sessions(proxy), jobs=Jobs(proxy))
+    own = words.load(settings.gates)
+    return AppState(proxy=proxy, sessions=Sessions(proxy, own),
+                    gate=Gatekeeper(proxy, settings.api_key, settings.jev, own), jobs=Jobs(proxy))
 
 
 def of(app) -> AppState:

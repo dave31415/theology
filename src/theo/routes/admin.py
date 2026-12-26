@@ -137,18 +137,24 @@ def feedback_done(feedback_id: int, req: Done, app: AppDb = Depends(app_db)):
 class Settings(BaseModel):
     limits: dict[str, int] = {}
     site_url: str | None = Field(default=None, max_length=200)
+    second_check: str | None = None       # which messages the model checks (accounts.CHECKS)
 
 
 @router.get("/settings")
-def settings(app: AppDb = Depends(app_db)):
-    """What the owner may change while Theo runs: the limits, and the site's address."""
-    return {"limits": accounts.limits(app), "site_url": accounts.site_url(app)}
+def settings(app: AppDb = Depends(app_db), state: AppState = Depends(app_state)):
+    """What the owner may change while Theo runs: the limits, the site's address and the second check on questions.
+    own_words: the gates use this server's own wording, not the public stand-ins (theo.words)."""
+    return {"limits": accounts.limits(app), "site_url": accounts.site_url(app),
+            "second_check": accounts.second_check(app), "second_checks": accounts.CHECKS,
+            "own_words": state.gate.words.private}
 
 
 @router.put("/settings")
-def set_settings(req: Settings, app: AppDb = Depends(app_db)):
+def set_settings(req: Settings, app: AppDb = Depends(app_db), state: AppState = Depends(app_state)):
     try:
         accounts.set_limits(app, req.limits)
+        if req.second_check is not None:
+            accounts.set_second_check(app, req.second_check)
     except AccountError as e:
         raise HTTPException(400, str(e))
     if req.site_url is not None:
@@ -156,7 +162,7 @@ def set_settings(req: Settings, app: AppDb = Depends(app_db)):
         if url and not url.startswith(("http://", "https://")):
             raise HTTPException(400, "The site address starts with https:// (or http://).")
         accounts.set_setting(app, "site_url", url)
-    return settings(app)
+    return settings(app, state)
 
 
 @router.get("/attention")
@@ -167,7 +173,7 @@ def needs_attention(app: AppDb = Depends(app_db)):
 
 
 class Seen(BaseModel):
-    what: str = Field(pattern="^(answers|signins|signups)$")
+    what: str = Field(pattern="^(answers|signins|signups|locked|flagged)$")
 
 
 @router.post("/seen")

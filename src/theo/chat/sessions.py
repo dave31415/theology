@@ -13,6 +13,7 @@ from theo.llm.llmproxy import Proxy
 from theo.reader.prefs import Prefs
 from theo.chat.session import Session
 from theo.store import AppDb, CacheDb, UsageDb
+from theo.words import BUILT_IN, Words
 
 
 # An idle chat's Claude Code process is shut down after SUSPEND_SECONDS and started again, from its
@@ -24,9 +25,10 @@ IDLE_SECONDS = 12 * 60 * 60
 class Sessions:
     """Live chat sessions, closed after an hour idle (part of theo.state.AppState)."""
 
-    def __init__(self, proxy: Proxy) -> None:
-        """proxy: the API pass-through their agents call through."""
-        self.proxy = proxy
+    def __init__(self, proxy: Proxy, words: Words = BUILT_IN) -> None:
+        """proxy: the API pass-through their agents call through. words: for what each is told
+        about who is writing (Words.web)."""
+        self.proxy, self.words = proxy, words
         self.by_id: dict[str, Session] = {}
 
     def new(self, app_db: AppDb, usage_db: UsageDb, cache_db: CacheDb, index_db: IndexDb,
@@ -34,7 +36,7 @@ class Sessions:
             user=None) -> Session:
         owner = user is None or user.is_owner
         s = Session(self.proxy, app_db, usage_db, cache_db, index_db, resume, prefs,
-                    hidden=frozenset(licence.hidden(owner)), reader=not owner)
+                    hidden=frozenset(licence.hidden(owner)), reader=not owner, web=self.words.web)
         s.user = user              # a theo.accounts.User; only they can use this chat
         self.proxy.keys[s.key]["user_id"] = user.id if user else None
         self.by_id[s.id] = s
@@ -47,6 +49,12 @@ class Sessions:
         s = self.by_id.pop(sid, None)
         if s:
             await s.close()
+
+    async def drop_user(self, user_id: int) -> None:
+        """Close every chat of a user whose account was locked, stopping any answer."""
+        for sid, s in list(self.by_id.items()):
+            if s.user is not None and s.user.id == user_id:
+                await self.drop(sid)
 
     async def reap(self) -> None:
         now = time.monotonic()

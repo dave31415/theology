@@ -172,6 +172,11 @@ export default function App() {
       else if (e.type === "done") {
         t.streaming = false;
         t.text = e.answer || t.text;
+        if (e.agent === false) {
+          // no lengths, saved conversation or place in the server's chat: only the words
+          Object.assign(t, { working: null, error: e.error });
+          return [...ts.slice(0, -1), t];
+        }
         // Record the version just written: the thorough one if this was "Go deeper".
         const v = t.working === "extended" ? "extended" : "regular";
         if (!e.error || t.text) t.versions = { ...(t.versions ?? {}), [v]: t.text };
@@ -208,7 +213,12 @@ export default function App() {
   const ask = async (text: string) => {
     noteAsked(text); // an example question, if it is one, isn't offered again
     const gen = generation.current;
-    const apply = applier(gen);
+    let byAgent = true;
+    const show = applier(gen);
+    const apply = (e: AgentEvent) => {
+      if (e.type === "done" && e.agent === false) byAgent = false;
+      show(e);
+    };
     setNotice(null);
     setBusy(true);
     setTurns((ts) => [...ts, { question: text, text: "", steps: [], read: [], streaming: true, started: Date.now() }]);
@@ -229,13 +239,13 @@ export default function App() {
         }
         await sendMessage(session.current, text, apply, connection(gen));
       }
-      placeLastTurn(gen, session.current);
+      if (byAgent) placeLastTurn(gen, session.current);
     } catch (err) {
       apply({ type: "done", answer: "", read: [], cost_usd: null, error: errorText(err) });
     } finally {
       finish(gen);
     }
-    if (settings.length === "terse" && gen === generation.current) showTerse(gen);
+    if (byAgent && settings.length === "terse" && gen === generation.current) showTerse(gen);
   };
 
   const updateTurn = (gen: number, i: number, f: (t: Turn) => Turn) => {

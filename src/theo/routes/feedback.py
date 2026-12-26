@@ -9,13 +9,14 @@ import re
 from pathlib import Path
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from theo import feedback as store
 from theo.paths import IMPROVEMENTS, REPO_DATA
 from theo.accounts import User
 from theo.routes.auth import app_data_dir, app_db, current_user
+from theo.routes.gates import screen
 from theo.store import AppDb
 
 router = APIRouter(dependencies=[Depends(current_user)])
@@ -86,11 +87,12 @@ def _store(app: AppDb, user: User, kind: str, text: str, rating=None, question=N
 
 
 @router.post("/api/feedback")
-def feedback(req: Feedback, user: User = Depends(current_user), app: AppDb = Depends(app_db),
+async def feedback(req: Feedback, request: Request, user: User = Depends(current_user), app: AppDb = Depends(app_db),
              data_dir: Path = Depends(app_data_dir)):
     """A general message from the Feedback dialog."""
     kind = req.kind if req.kind in FEEDBACK_KINDS else "other"
     c = req.context
+    await screen(request, user, f"From {user.name}:", req.text, *((c.question, c.answer) if c else ()))
     lines = [f"**Feedback:** {_one(req.text)}"]
     if c and (c.question or c.answer):
         lines.append(f"**Question:** {_one(c.question)}")
@@ -105,13 +107,14 @@ def feedback(req: Feedback, user: User = Depends(current_user), app: AppDb = Dep
 
 
 @router.post("/api/answer-feedback")
-def answer_feedback(req: AnswerFeedback, user: User = Depends(current_user), app: AppDb = Depends(app_db),
+async def answer_feedback(req: AnswerFeedback, request: Request, user: User = Depends(current_user), app: AppDb = Depends(app_db),
                     data_dir: Path = Depends(app_data_dir)):
     """A note on one answer: how useful it was (1-5), a comment, or both."""
     rating = req.rating if req.rating in {"1", "2", "3", "4", "5"} else None
     text = _one(req.text)
     if not rating and not text:
         raise HTTPException(400, "Choose how useful it was, or write a comment.")
+    await screen(request, user, f"From {user.name}:", req.text, req.question, req.answer)
     lines = [f"**Question:** {_one(req.question)}"]
     if rating:
         lines.append(f"**Rating:** {RATINGS[rating]}")

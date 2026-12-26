@@ -27,8 +27,8 @@ def owner():
 def test_nothing_needs_the_owner_at_first():
     c = owner()
     assert c.get("/api/admin/attention").json() == {"waiting": 0, "feedback": 0, "answers": 0, "signins": 0,
-                                                    "signups": 0, "total": 0,
-                                                    "seen": {"answers": "", "signins": "", "signups": ""}}
+                                                    "signups": 0, "locked": 0, "flagged": 0, "total": 0,
+                                                    "seen": {"answers": "", "signins": "", "signups": "", "locked": "", "flagged": ""}}
     assert c.get("/api/me").json()["attention"]["total"] == 0
 
 
@@ -41,7 +41,7 @@ def test_what_needs_the_owner_until_handled_or_seen():
                         error="boom")
     needs = c.get("/api/admin/attention").json()
     seen = needs.pop("seen")
-    assert needs == {"waiting": 0, "feedback": 1, "answers": 1, "signins": 1, "signups": 1, "total": 4}
+    assert needs == {"waiting": 0, "feedback": 1, "answers": 1, "signins": 1, "signups": 1, "locked": 0, "flagged": 0, "total": 4}
     assert c.get("/api/me").json()["attention"] == needs
     assert c.post("/api/admin/seen", json={"what": "answers"}).json()["seen"]["answers"] > seen["answers"]
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
 from st import catalog, licence
@@ -22,6 +22,7 @@ from theo.scripture import audio, lookup
 from theo.accounts import User
 from theo.reader.prefs import shelf_prompts
 from theo.routes.auth import app_db, app_index_db, app_settings, app_state, current_user, hidden_for
+from theo.routes.gates import screen
 from theo.settings import Settings
 from theo.state import AppState
 from theo.store import AppDb
@@ -53,7 +54,7 @@ def bible_outline(version: str = "kjv", index_db: IndexDb = Depends(app_index_db
 
 
 @router.get("/api/bible/find")
-async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_user),
+async def bible_find(q: str, request: Request, version: str = "kjv", user: User = Depends(current_user),
                      state: AppState = Depends(app_state), app: AppDb = Depends(app_db),
                      index_db: IndexDb = Depends(app_index_db)):
     """What was typed into the reader's box, read forgivingly: as a reference, with its spacing
@@ -69,6 +70,7 @@ async def bible_find(q: str, version: str = "kjv", user: User = Depends(current_
     if not lookup.allowed(app, state.lookups_used, user.id or 0):
         raise HTTPException(429, "That's as many passages as can be looked up by description today. "
                                  "References such as John 3:16 still work.")
+    await screen(request, user, text)
     ref = await lookup.suggest(state.proxy, text, user_id=user.id or None)
     checked = resolve(ref) if ref else None
     if checked:

@@ -23,7 +23,7 @@ export function PeopleTab({
 }: {
   onInvite: () => void;
   onChanged: () => void; // what needs the owner may have changed
-  since: { signins?: string; signups?: string };
+  since: { signins?: string; signups?: string; locked?: string; flagged?: string };
 }) {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [trial, setTrial] = useState(10);
@@ -310,7 +310,7 @@ function SignupSection() {
   );
 }
 
-function EventsSection({ since }: { since: { signins?: string; signups?: string } }) {
+function EventsSection({ since }: { since: { signins?: string; signups?: string; locked?: string; flagged?: string } }) {
   const [events, setEvents] = useState<AuthEvent[] | null>(null);
   const [countries, setCountries] = useState<string | null>(null);
   const [problemsOnly, setProblemsOnly] = useState(false);
@@ -327,15 +327,15 @@ function EventsSection({ since }: { since: { signins?: string; signups?: string 
   const shown = problemsOnly ? events.filter((e) => e.kind !== "signup") : events;
   const failed = events.filter((e) => e.kind !== "signup").length;
   const signups = events.length - failed;
-  const sinceFor = (e: AuthEvent) => (e.kind === "signup" ? since.signups : since.signins);
+  const sinceFor = (e: AuthEvent) => (e.kind === "signup" ? since.signups : e.kind === "locked" || e.kind === "refused" ? since.locked : e.kind === "flagged" || e.kind === "paused" ? since.flagged : since.signins);
   const fresh = events.filter((e) => sinceFor(e) !== undefined && e.at > sinceFor(e)!).length;
   const rows = all ? shown : shown.slice(0, 15);
   return (
     <Section
       id="admin-signins"
-      title="Sign-ups and sign-in problems"
+      title="Sign-ups, sign-in problems and locked accounts"
       badge={fresh > 0 && <span className="badge">{fresh} new</span>}
-      help="Failed sign-ups with the reason, failed sign-ins, refused invitation codes. An address is blocked for a while after repeated failures."
+      help="Failed sign-ups with the reason, failed sign-ins, refused invitation codes. An address is blocked for a while after repeated failures. An account is locked at once for a message that tried to exploit Theo, shown here in full: if it was a mistake, choose Enable beside their name. Someone who sends several messages in a day that aren't for Theo is noted here, with the messages, and after more can ask nothing for an hour (the numbers are in Settings)."
     >
       <p className="muted small">
         {countries ? (

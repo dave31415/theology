@@ -228,8 +228,8 @@ export function TurnView({
           </p>
         )}
         {turn.error &&
-          // A quota reached (free questions used, or today's limit) isn't a fault: say it plainly.
-          (/^You've (used|reached)/.test(turn.error) ? (
+          // A quota reached (free questions used, or today's limit) or a message refused, isn't a fault: say it plainly.
+          (/^(You've (used|reached|sent)|This account has been locked|That message)/.test(turn.error) ? (
             <p className="notice-limit">{turn.error}</p>
           ) : (
             <p className="error">Something went wrong: {turn.error}</p>

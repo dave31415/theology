@@ -14,7 +14,7 @@ const TABS: { key: AdminTab; label: string }[] = [
 ];
 const TAB_KEY = "theo.adminTab"; // the tab last open, for next time
 /** What looking at each tab counts as having seen (src/theo/attention.py). */
-const SEES: Record<AdminTab, Seen[]> = { people: ["signins", "signups"], activity: ["answers"], settings: [] };
+const SEES: Record<AdminTab, Seen[]> = { people: ["locked", "flagged", "signins", "signups"], activity: ["answers"], settings: [] };
 const WEEK = 7 * 86400_000; // the counts go back a week at most
 
 function savedTab(): AdminTab {
@@ -128,7 +128,7 @@ export function AdminView({
           <PeopleTab
             onInvite={onInvite}
             onChanged={changed}
-            since={{ signins: since("signins"), signups: since("signups") }}
+            since={{ signins: since("signins"), signups: since("signups"), locked: since("locked"), flagged: since("flagged") }}
           />
         ) : tab === "activity" ? (
           <ActivityTab onChanged={changed} onOpenLinks={onOpenLinks} since={since("answers")} />

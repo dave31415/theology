@@ -94,6 +94,12 @@ def questions_in(app: AppDb, user: User, days: int) -> int:
         return db.execute(sql, (user.id, since.isoformat())).fetchone()[0]
 
 
+def is_new(app: AppDb, user: User) -> bool:
+    """Whether to look harder at what this reader sends: not approved yet, or few questions so far
+    (someone invited is approved from the start)."""
+    return user.status == "trial" or questions_in(app, user, 36500) < limit(app, "new_account_questions")
+
+
 def use_question(app: AppDb, user: User, kind: str) -> None:
     """Count one question (an answer, Go deeper or a refresh) against the user's quota."""
     with app.connect() as db:

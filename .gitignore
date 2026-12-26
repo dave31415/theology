@@ -36,6 +36,8 @@ data/.incoming/
 data/vectors/
 # Which country an address is in (theo countries)
 data/dbip-country-lite.csv.gz
+# The private wording of Theo's gates (theo.words)
+data/gates.yaml
 # Theo's accounts, logins and quotas (theo.accounts): password hashes, never in git
 data/app.db
 # Readers' private journals (theo.journal), never in git

@@ -93,6 +93,7 @@ async def lifespan(app: FastAPI):
             with contextlib.suppress(asyncio.CancelledError):
                 await service
         await state.sessions.close_all()
+        await state.gate.close()
         await state.proxy.close()
 
 

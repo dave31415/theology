@@ -480,7 +480,7 @@ def test_admin_settings():
     got = owner.get("/api/admin/settings").json()
     assert {x["key"]: x["value"] for x in got["limits"]} == {
         "daily_questions": 10, "trial_questions": 10, "lookups_per_day": 50, "explains_per_day": 20, "summaries_per_day": 10,
-        "signups_per_address": 3, "signups_per_day": 20, "max_active": 5}
+        "new_account_questions": 10, "asides_flag": 3, "asides_pause": 5, "signups_per_address": 3, "signups_per_day": 20, "max_active": 5}
     assert got["site_url"] == "" and anna.get("/api/admin/settings").status_code == 403
     got = owner.put("/api/admin/settings", json={"limits": {"daily_questions": 7},
                                                  "site_url": "https://theo.example.org/"}).json()

@@ -26,6 +26,7 @@ from theo.store import AppDb
 PRICES: dict[str, tuple[float, float, float]] = {
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-opus-5": (5.00, 25.00, 0.50),
+    "claude-opus-4-8": (5.00, 25.00, 0.50),
     "claude-sonnet-5-6": (2.00, 10.00, 0.10),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-sonnet-5": (2.00, 10.00, 0.20),
@@ -34,7 +35,7 @@ PRICES: dict[str, tuple[float, float, float]] = {
 }
 KINDS = {"answer": "Answers", "deeper": "Go deeper", "refresh": "Refreshed answers",
          "restore": "Restoring a chat (refresh)", "summary": "Terse summaries", "notes": "Commentary summaries",
-         "explain": "Quick explanations", "intro": "Book introductions", "other": "Other"}
+         "explain": "Quick explanations", "intro": "Book introductions", "check": "Checks on questions", "help": "Questions about using Theo", "aside": "Replies to asides", "other": "Other"}
 
 
 def price(model: str) -> tuple[float, float, float] | None:

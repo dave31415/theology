@@ -10,6 +10,7 @@ const SERVER = new Set(["signups_per_address", "signups_per_day", "max_active"])
 export function SettingsTab() {
   const [s, setS] = useState<AdminSettings | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [check, setCheck] = useState("new");
   const [site, setSite] = useState("");
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,6 +18,7 @@ export function SettingsTab() {
     setS(d);
     setValues(Object.fromEntries(d.limits.map((l) => [l.key, String(l.value)])));
     setSite(d.site_url);
+    setCheck(d.second_check);
   };
   useEffect(() => {
     getAdminSettings()
@@ -39,7 +41,7 @@ export function SettingsTab() {
       limits[l.key] = Number(v);
     }
     try {
-      show(await putAdminSettings({ limits, site_url: site }));
+      show(await putAdminSettings({ limits, site_url: site, second_check: check }));
       setSaved(true);
       setTimeout(() => setSaved(false), 1500);
     } catch (err) {
@@ -75,6 +77,30 @@ export function SettingsTab() {
             <input className="admin-site" value={site} onChange={(e) => setSite(e.target.value)} placeholder="https://…" />
             <span className="muted small admin-setting-help">
               For invitation links made with <code>theo invite</code>; filled in from your browser.
+            </span>
+          </label>
+        </div>
+      </Section>
+      <Section title="Security">
+        <div className="admin-settings-group">
+          {!s.own_words && (
+            <p className="notice-limit">
+              Theo's checks on questions are using the plain wording that is public with its code, not your private
+              one. To put yours in place, run deploy/push-gates.sh.
+            </p>
+          )}
+          <label className="admin-setting">
+            <span className="admin-setting-name">Second check on questions</span>
+            <select value={check} onChange={(e) => setCheck(e.target.value)}>
+              {Object.entries(s.second_checks).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <span className="muted small admin-setting-help">
+              Jev checks every message for attempts to exploit Theo. This says which ones a stronger AI also reads;
+              it decides, and locks the account if the attempt is clear. Your own account is treated like any other, so don't use Theo's chat to work on Theo itself.
             </span>
           </label>
         </div>

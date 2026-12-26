@@ -3,7 +3,8 @@ reminder the app shows the owner when something is waiting.
 
 - people waiting for approval (they've used their free questions), until approved or disabled;
 - feedback not yet marked handled;
-- answers that went wrong, sign-in problems and new sign-ups since the owner last looked at
+- accounts locked for trying to exploit Theo, readers who send much that isn't for it, answers that went wrong, sign-in problems and new
+  sign-ups since the owner last looked at
   them (the admin page marks them seen: seen()), over the last week at most.
 """
 
@@ -16,7 +17,10 @@ from theo.llm import costs
 from theo.store import AppDb
 
 DAYS = 7                                        # how far back the "since you looked" counts go
-SEEN = {"answers": "admin_seen_answers", "signins": "admin_seen_signins", "signups": "admin_seen_signups"}
+SEEN = {"answers": "admin_seen_answers", "signins": "admin_seen_signins", "signups": "admin_seen_signups",
+        "locked": "admin_seen_locked", "flagged": "admin_seen_flagged"}
+LOCKED = {"locked", "refused"}                  # by the check on questions (theo.gatekeeper)
+FLAGGED = {"flagged", "paused"}                 # for sending much that isn't for Theo
 SIGNIN_PROBLEMS = {"signup_failed", "login_failed", "invite_failed", "blocked"}
 
 
@@ -35,6 +39,8 @@ def counts(app: AppDb) -> dict[str, int]:
         "signins": sum(e["kind"] in SIGNIN_PROBLEMS and e["at"] > _since(app, "signins") for e in events),
         "signups": sum(e["kind"] == "signup" and e["at"] > _since(app, "signups") for e in events),
     }
+    out["locked"] = sum(e["kind"] in LOCKED and e["at"] > _since(app, "locked") for e in events)
+    out["flagged"] = sum(e["kind"] in FLAGGED and e["at"] > _since(app, "flagged") for e in events)
     return out | {"total": sum(out.values())}
 
 
@@ -44,7 +50,7 @@ def last_seen(app: AppDb) -> dict[str, str]:
 
 
 def seen(app: AppDb, what: str) -> None:
-    """The owner has looked at these (answers, signins or signups): count only newer ones."""
+    """The owner has looked at these (a key of SEEN): count only newer ones."""
     if what not in SEEN:
         raise ValueError(f"Not something to mark seen: {what!r}")
     accounts.set_setting(app, SEEN[what], datetime.now(timezone.utc).isoformat())

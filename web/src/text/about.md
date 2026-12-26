@@ -45,6 +45,11 @@ them. They are private to you and the person who runs Theo, who can see stored
 conversations in order to look after it, and they are used for nothing else. A fully
 private mode, where only you can see your conversations, is planned.
 
+To protect Theo, every message is checked before it is answered. The words you type are sent to
+the services that do this and that write the answers: Anthropic, whose AI Theo uses, and
+TypeSafe, which also helps Theo search. Your name and email address are not sent with them.
+Honest questions of any kind are welcome. An account that tries to break into Theo is locked.
+
 You can delete a conversation yourself: open it from Past conversations and press Delete.
 It is removed from Theo at once, and from the encrypted nightly backups within 30 days. A
 public link made from it keeps working, but says only that the conversation was deleted. To

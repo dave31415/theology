@@ -11,10 +11,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function needs(a: Attention): Need[] {
   const all: Need[] = [
+    { key: "locked", n: a.locked, text: plural(a.locked, "attempt to exploit Theo", "attempts to exploit Theo"), tab: "people", anchor: "admin-signins" },
     { key: "waiting", n: a.waiting, text: `${plural(a.waiting, "person", "people")} waiting for approval`, tab: "people", anchor: "admin-waiting" },
     { key: "feedback", n: a.feedback, text: `${a.feedback} new feedback`, tab: "activity", anchor: "admin-feedback" },
     { key: "answers", n: a.answers, text: `${plural(a.answers, "answer", "answers")} went wrong`, tab: "activity", anchor: "admin-answers" },
     { key: "signins", n: a.signins, text: plural(a.signins, "sign-in problem", "sign-in problems"), tab: "people", anchor: "admin-signins" },
+    { key: "flagged", n: a.flagged, text: plural(a.flagged, "note of a reader sending much that isn't for Theo", "notes of readers sending much that isn't for Theo"), tab: "people", anchor: "admin-signins" },
     { key: "signups", n: a.signups, text: plural(a.signups, "new sign-up", "new sign-ups"), tab: "people", anchor: "admin-signins" },
   ];
   return all.filter((x) => x.n > 0);

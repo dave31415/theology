@@ -47,7 +47,8 @@ def test_cost():
 
 def test_every_model_theo_uses_has_a_price():
     """Without one its calls are recorded with no cost, and the spending limits don't count them."""
-    for model in (config.MODEL, config.SUMMARY_MODEL, config.LOOKUP_MODEL, config.NOTES_MODEL):
+    for model in (config.MODEL, config.SUMMARY_MODEL, config.LOOKUP_MODEL, config.NOTES_MODEL,
+                  config.CHECK_MODEL, config.CHECK_FALLBACK):
         assert model and costs.price(model), model
 
 

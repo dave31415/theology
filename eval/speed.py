@@ -29,6 +29,7 @@ import yaml
 from claude_agent_sdk import AssistantMessage, ClaudeSDKClient, ResultMessage, UserMessage
 from claude_agent_sdk.types import StreamEvent, TextBlock, ToolResultBlock, ToolUseBlock
 
+from theo import settings, words
 from theo.chat.options import READER, agent_options
 
 HERE = Path(__file__).resolve().parent
@@ -37,7 +38,7 @@ OUT = HERE / "out" / "speed"
 
 def options(setup: dict, upstream: str):
     """A reader's chat, changed as the set-up says: model, effort, extra prompt, Claude Code settings."""
-    append = "\n\n".join(x for x in (READER, setup.get("append", "")) if x)
+    append = "\n\n".join(x for x in (words.load(settings.load().gates).web, READER, setup.get("append", "")) if x)
     opts = agent_options(upstream, append=append, reader=True)
     changes: dict = {k: setup[k] for k in ("model", "effort") if k in setup}
     if "settings" in setup:
@@ -154,10 +155,11 @@ async def main() -> None:
     ap.add_argument("--max-cost", type=float, help="dollars: start no answer that could take the total past this "
                     "(answers already kept count; use with -j 1)")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--file", default="speed.yaml", help="the set-ups and questions, in eval/")
     a = ap.parse_args()
     if a.report:
         return report()
-    spec = yaml.safe_load((HERE / "speed.yaml").read_text())
+    spec = yaml.safe_load((HERE / a.file).read_text())
     names = a.setups.split(",") if a.setups else list(spec["setups"])
     qs = [int(x) for x in a.questions.split(",")] if a.questions else range(len(spec["questions"]))
     upstream = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")   # eval script: its own entry point

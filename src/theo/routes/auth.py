@@ -159,7 +159,7 @@ def me(request: Request, response: Response, user: User = Depends(current_user),
     return _me(app, user, app_settings(request).auth)
 
 
-def _client(request: Request) -> str:
+def client_address(request: Request) -> str:
     return request.client.host if request.client else "?"
 
 
@@ -168,7 +168,7 @@ def _attempt(app: AppDb, request: Request, who: str = "", username: str = "") ->
     checked, so that tries sent together are all counted; _succeeded takes it back. After
     MAX_FAILURES from one address in WINDOW, refuse (and log the first refusal of each run, for the
     admin page)."""
-    state, address, now = app_state(request), _client(request), time.time()
+    state, address, now = app_state(request), client_address(request), time.time()
     with state.failures_lock:
         failures = state.sign_in_failures
         if len(failures) > 1000:                         # forget addresses not heard from lately
@@ -188,7 +188,7 @@ def _attempt(app: AppDb, request: Request, who: str = "", username: str = "") ->
 def _succeeded(request: Request, username: str = "") -> None:
     """The last _attempt wasn't a failure. After signing in, the earlier ones at the same username
     are forgotten too, but never those at another's: having an account gives no more guesses."""
-    state, address, username = app_state(request), _client(request), username.strip().lower()
+    state, address, username = app_state(request), client_address(request), username.strip().lower()
     with state.failures_lock:
         tries = state.sign_in_failures.get(address, [])
         if username:
@@ -204,13 +204,13 @@ def _succeeded(request: Request, username: str = "") -> None:
 
 def _abroad(request: Request) -> bool:
     """Whether the request comes from outside the US, as far as is known (theo.countries)."""
-    return app_state(request).countries.abroad(app_data_dir(request), _client(request))
+    return app_state(request).countries.abroad(app_data_dir(request), client_address(request))
 
 
 def _refuse_abroad(app: AppDb, request: Request, kind: str, who: str = "", detail: str = "") -> None:
     """Refuse to make an account from outside the US; detail: more for the admin page."""
     if _abroad(request):
-        accounts.record_event(app, kind, _client(request), who, "outside the US" + (f"; {detail}" if detail else ""))
+        accounts.record_event(app, kind, client_address(request), who, "outside the US" + (f"; {detail}" if detail else ""))
         raise HTTPException(400, REFUSED_ABROAD)
 
 
@@ -224,11 +224,11 @@ def login(req: Login, request: Request, response: Response, app: AppDb = Depends
     user = accounts.authenticate(app, req.username, req.password)
     abroad = _abroad(request)
     if user and abroad and not (user.is_owner or user.abroad):
-        accounts.record_event(app, "login_failed", _client(request), req.username, "right password, but outside the US")
+        accounts.record_event(app, "login_failed", client_address(request), req.username, "right password, but outside the US")
         raise HTTPException(401, REFUSED_ABROAD)
     if not user:
         known = any(p["username"].lower() == req.username.strip().lower() for p in accounts.people(app))
-        accounts.record_event(app, "login_failed", _client(request), req.username,
+        accounts.record_event(app, "login_failed", client_address(request), req.username,
                               "wrong password" if known else "no such account")
         # from abroad, the same words as for a right password: they don't tell which it was
         raise HTTPException(401, REFUSED_ABROAD if abroad else "That username and password don't match.")
@@ -255,7 +255,7 @@ class TooManySignUps(Exception):
 
 
 def _room_for_another(app: AppDb, request: Request) -> None:
-    here, every = accounts.sign_ups_today(app, _client(request))
+    here, every = accounts.sign_ups_today(app, client_address(request))
     if here >= accounts.limit(app, "signups_per_address"):
         raise TooManySignUps(f"right answer, but {here} sign-ups from this address in a day (Admin, Settings)")
     if every >= accounts.limit(app, "signups_per_day"):
@@ -276,9 +276,9 @@ def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depe
             if right:
                 _room_for_another(app, request)
             user = accounts.sign_up(app, req.email, req.name, req.password, req.answer)
-            accounts.record_event(app, "signup", _client(request), who)
+            accounts.record_event(app, "signup", client_address(request), who)
     except TooManySignUps as e:
-        accounts.record_event(app, "signup_failed", _client(request), who, str(e))
+        accounts.record_event(app, "signup_failed", client_address(request), who, str(e))
         raise HTTPException(429, "Too many people have signed up today. Try again tomorrow, or ask the person "
                                  "who told you about Theo for an invitation.")
     except AccountError as e:
@@ -287,7 +287,7 @@ def sign_up(req: SignUp, request: Request, response: Response, app: AppDb = Depe
                   else "sign-up closed" if "isn't open" in msg
                   else "email already has an account" if "already" in msg
                   else msg)
-        accounts.record_event(app, "signup_failed", _client(request), who, reason)
+        accounts.record_event(app, "signup_failed", client_address(request), who, reason)
         raise HTTPException(400, msg)
     return _sign_in(app, response, request, user)
 
@@ -304,7 +304,7 @@ def invitation(token: str, request: Request, app: AppDb = Depends(app_db)):
     _attempt(app, request)
     _refuse_code_abroad(app, request, token)
     if not accounts.invitation(app, token):
-        accounts.record_event(app, "invite_failed", _client(request), "", "expired, used or unknown code")
+        accounts.record_event(app, "invite_failed", client_address(request), "", "expired, used or unknown code")
         raise HTTPException(404, "This invitation has expired or has already been used.")
     _succeeded(request)
     return {"ok": True}

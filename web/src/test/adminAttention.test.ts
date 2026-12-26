@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { needs, needsSentence, signature } from "../components/admin/attention";
 
-const none = { waiting: 0, feedback: 0, answers: 0, signins: 0, signups: 0, total: 0 };
+const none = { waiting: 0, feedback: 0, answers: 0, signins: 0, signups: 0, locked: 0, flagged: 0, total: 0 };
 
 describe("what needs the owner", () => {
   it("is nothing when nothing is waiting", () => {

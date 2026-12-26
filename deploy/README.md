@@ -81,6 +81,8 @@ export THEO_SERVER=ubuntu@SERVER_IP
 | **Deploy library changes** | `deploy/push-data.sh` | After `uv run st ingest …` / `uv run st index` here, once you like the result: publishes the library as a release in the bucket (the index, its vectors, and the texts and books it was built from; only files the bucket lacks are uploaded), then the server pulls it, as below. Refused if someone else has published since this library was built: pull theirs first (`deploy/pull-data.sh --here`). |
 | **Publish without touching the server** | `deploy/push-data.sh --s3-only` | The release becomes the live one in the bucket; the server keeps its library until `deploy/pull-data.sh`. |
 | **Have the server take the live release** | `deploy/pull-data.sh` | The server downloads the index and vectors beside its live copy, checks them against the release's checksums, swaps them in, restarts Theo and checks the library answers. A failed or corrupt download changes nothing. Nothing to download: Theo is left running. |
+| **Unlock an account** | `deploy/theo.sh user disable NAME --enable` | An account is locked at once for a message that tries to exploit Theo (`src/theo/gatekeeper.py`). Admin › People shows the message and can enable it again; this does the same, and is the way back in if the owner's own account is locked. |
+| **Update the gates' wording** | `deploy/push-gates.sh` | Copies the private wording of the checks on questions (`gates.yaml` in the private repository `theology-private`, cloned beside this one) to the server's data folder and restarts Theo. Run it before the first deploy that has the gates, and after changing the wording. Without it Theo uses plain stand-ins, and Admin › Settings says so. |
 | **Prepare the topics** | `deploy/theo.sh prepare-topics` | Works out every `st topic` ahead of time, so no reader waits for one. `update.sh` and `pull-data.sh` start it in the background by themselves (over an hour the first time and about $1.50 of Jev; later only what changed), so run it by hand only to watch it or after it stopped early. |
 | **Roll the library back** | `deploy/pull-data.sh --to RELEASE` | The same, for an earlier release (the last five are kept). `uv run python -m st.release status` lists them, and each pull names the release it replaced. A later plain `deploy/pull-data.sh` returns to the live one. |
 | **Undo a bad publish for everyone** | `uv run python -m st.release live RELEASE` | Makes an earlier release the live one again in the bucket, so a plain `deploy/pull-data.sh` and every other machine get it. `--to` alone fixes only the server. A machine built on the release this replaces must pull before it can publish. |
@@ -144,7 +146,7 @@ www.example.com {
 ## Backups
 
 Every night at 04:15 UTC `deploy/backup.sh` copies what exists only on the server (the list
-above) to a private bucket (Lightsail object storage, `theo-store-66` in us-east-1), as
+above) to a private bucket (Lightsail object storage, its name is in the server's `/etc/theo-backup/aws.env`), as
 `backups/theo-YYYY-MM-DD.tar.zst.age`, and keeps 30 days. Each copy is encrypted to the public key
 in `deploy/backup-recipient.txt`: the server can make backups but can't read them. The private key
 is in LastPass ("Theo backup key") and `~/.config/theo/backup-key.txt` on the owner's machine;
@@ -161,7 +163,7 @@ Setting it up (once):
 
 Restoring (to see what a backup holds, or to rebuild the server's data):
 ```sh
-aws s3 cp s3://theo-store-66/backups/theo-2026-12-06.tar.zst.age .     # or download it in Lightsail
+aws s3 cp s3://BUCKET/backups/theo-2026-12-06.tar.zst.age .     # or download it in Lightsail
 age -d -i ~/.config/theo/backup-key.txt theo-2026-12-06.tar.zst.age | zstd -d | tar -xf -
 ```
 That gives a `data/` folder; to restore the server, stop Theo, copy its files over

@@ -10,6 +10,11 @@ in the environment: deploy/theo.env on a server."""
 MODEL: str | None = "claude-sonnet-5-6"
 # Short titles for saved conversations (theo.chat.summarize).
 SUMMARY_MODEL = "claude-haiku-5-5"
+# Whether a message is an attack on Theo, for new accounts and what Jev flags, and the guide that
+# answers questions about using it, and the host that replies to asides (theo.gatekeeper).
+CHECK_MODEL = "claude-sonnet-5-6"
+# The same request goes to this one if CHECK_MODEL declines to answer it.
+CHECK_FALLBACK = "claude-opus-4-8"
 # Finding a Bible passage from a description in the reader (theo.scripture.lookup).
 LOOKUP_MODEL = "claude-haiku-5-5"
 # Summaries of the commentaries on a Bible chapter (theo.scripture.summaries).
